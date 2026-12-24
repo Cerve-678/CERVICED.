@@ -115,7 +115,7 @@ import { signpostColours } from "./heroes/SignpostHero";
 import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazeMenuCard, GlazePanel, GlazeTabs, GlazeTagMe, GlazeTitle, glazeColours, type GlazeCategory } from "./heroes/GlazeHero";
 import { AfterDarkBackdrop, afterDarkColours } from "./heroes/AfterDarkHero";
-import { BILLBOARD_SCRIPT, BillboardTabs, billboardColours, billboardPosterTitle } from "./heroes/BillboardHero";
+import { BILLBOARD_SCRIPT, BillboardTabs, billboardCapsStep, billboardColours, billboardPosterTitle } from "./heroes/BillboardHero";
 import { glazeCategoryStandIn, pageSpotPhotoSet, type PagePhotoPicks } from "./page/pagePhotoPicks";
 import { reelColours } from "./heroes/ReelHero";
 import { nameLines } from "./heroes/nameLines";
@@ -1171,7 +1171,7 @@ export function ProfileStylePreview({
                 {title ? (
                   <View style={styles.billboardPosterTitle} accessible accessibilityLabel={services[index]!.name}>
                     {title.script ? <Text style={[styles.billboardPosterScript, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{title.script}</Text> : null}
-                    {title.caps ? <Text style={[styles.billboardPosterCaps, title.script ? styles.billboardPosterCapsUnder : null, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{title.caps}</Text> : null}
+                    {title.caps ? <Text style={[styles.billboardPosterCaps, title.script ? [styles.billboardPosterCapsUnder, billboardCapsStep(title.caps)] : null, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{title.caps}</Text> : null}
                   </View>
                 ) : (
                   // The script word over the stepped-in capitals, as bars.
@@ -1862,8 +1862,8 @@ const styles = StyleSheet.create({
   billboardPosterTitle: { alignSelf: "flex-start", maxWidth: "100%", marginBottom: 6 },
   billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start" },
   billboardPosterCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 48, textAlign: "right" },
-  // Under a script word the capitals step in from it.
-  billboardPosterCapsUnder: { marginTop: -16, marginLeft: 44, textAlign: "left" },
+  // Under a script word the capitals step in from it (billboardCapsStep).
+  billboardPosterCapsUnder: { marginTop: -16 },
   billboardScriptBar: { width: 110, height: 16, borderRadius: 8, marginTop: 14, transform: [{ rotate: "-6deg" }] },
   billboardCapsBar: { width: 200, height: 36, marginLeft: 44, marginTop: 10 },
   billboardPosterRow: { flexDirection: "row", alignItems: "center" },

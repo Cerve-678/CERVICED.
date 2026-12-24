@@ -152,6 +152,21 @@ export function billboardPosterTitle(name: string): { script: string; caps: stri
   return { script: words[0]!, caps: words.slice(1).join(" ").toUpperCase() };
 }
 
+/** Capitals this long or shorter sit on one line well short of the card, so
+ *  they step right in from the script word; longer ones only nudge. */
+const BILLBOARD_SHORT_CAPS = 12;
+
+/** How far a poster's capitals sit in from its script word: short titles the
+ *  full 44pt (owner, 2026-12-23: "consistent with all"); a long one only 10pt,
+ *  taking the 10pt back from the card's right padding, so a name that fitted
+ *  on one line still does (owner, 2026-12-24: "i only wanted like slight
+ *  shift"). The page and Branding's Preview both use it. */
+export function billboardCapsStep(caps: string): { marginLeft: number; marginRight: number; textAlign: "left" } {
+  return caps.length <= BILLBOARD_SHORT_CAPS
+    ? { marginLeft: 44, marginRight: 0, textAlign: "left" }
+    : { marginLeft: 10, marginRight: -10, textAlign: "left" };
+}
+
 /** The top's measures: the strips, the field between them, and the cut-out's
  *  room. The strips sit close (owner, 2026-12-22: "come a bit closer
  *  together"), and the cut-out takes up to 42% of the width, as wide as its

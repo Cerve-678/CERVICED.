@@ -10,7 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours } from "../heroes/ParlourHero";
-import { BILLBOARD_PLAIN, BILLBOARD_SCRIPT, BillboardTabs, billboardColours, billboardPosterTitle } from "../heroes/BillboardHero";
+import { BILLBOARD_PLAIN, BILLBOARD_SCRIPT, BillboardTabs, billboardCapsStep, billboardColours, billboardPosterTitle } from "../heroes/BillboardHero";
 import { PINSTRIPE_CAPS, PINSTRIPE_ITALIC, PINSTRIPE_MEDIUM } from "../heroes/PinstripeHero";
 import { TornPaper, ZINE_BODY, ZINE_HEAVY, ZINE_PAPER, zineColours } from "../heroes/ZineHero";
 import { afterglowLower } from "../heroes/afterglowType";
@@ -1522,7 +1522,7 @@ function ProviderPageServicesInner({
                         </Text>
                       ) : null}
                       {title.caps ? (
-                        <Text style={[styles.billboardPosterCaps, title.script ? [styles.billboardPosterCapsUnder, title.caps.length <= BILLBOARD_SHORT_CAPS ? styles.billboardPosterCapsStep : styles.billboardPosterCapsNudge] : null, { color: TV.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+                        <Text style={[styles.billboardPosterCaps, title.script ? [styles.billboardPosterCapsUnder, billboardCapsStep(title.caps)] : null, { color: TV.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
                           {title.caps}
                         </Text>
                       ) : null}
@@ -1864,11 +1864,6 @@ const GLAZE_CARD_WIDTH = 150;
 const GLAZE_CARD_GAP = 8;
 const TONAL_CARD_GAP = 12;
 
-/** Capitals this long or shorter sit on one line well short of the card, so
- *  they step right in from the script word (billboardPosterCapsStep); longer
- *  ones only nudge (billboardPosterCapsNudge). */
-const BILLBOARD_SHORT_CAPS = 12;
-
 const styles = StyleSheet.create({
   // Tonal's row runs to both of the page's edges, the first card in line with the page.
   glazeRow: { marginHorizontal: -BACKDROP_ROW_BLEED },
@@ -2151,15 +2146,7 @@ const styles = StyleSheet.create({
   // Anton clips its capitals on iOS under a line of 1.19 (blur-caps-cut-off-top).
   billboardPosterCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 48, textAlign: "right" },
   billboardPosterCapsUnder: { marginTop: -16 },
-  // Every title under a script steps its capitals in from the script word,
-  // each line from the same edge ("Re" over "  INSTALL"), long or short
-  // (owner, 2026-12-23: "do it to the rest, consistent with all").
-  billboardPosterCapsStep: { marginLeft: 44, textAlign: "left" },
-  // A long title only nudges in, and takes the same room back from the card's
-  // right padding, so a name that fitted on one line still does (owner,
-  // 2026-12-24: the full step "made bold text go to second line i only
-  // wanted like slight shift").
-  billboardPosterCapsNudge: { marginLeft: 10, marginRight: -10, textAlign: "left" },
+  // Under a script the capitals step in from it: billboardCapsStep.
   billboardPosterRow: { flexDirection: "row", alignItems: "center" },
   billboardPhoto: { width: "62%", aspectRatio: 0.7, overflow: "hidden" },
   billboardBoxWords: { flex: 1, marginLeft: -36, marginRight: -14, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingVertical: 10 },
