@@ -28,9 +28,11 @@ OUT = os.path.join(ROOT, "src/features/providers/heroes/nameFontWidths.ts")
 # Light; Lounge: League Gothic; Afterglow: League Spartan; Pinstripe: Bodoni
 # and Monsieur La Doulaise; Parlour, Linen: Cormorant Light; Spotlight: DM
 # Serif Display and Parisienne; Letterhead: Gilda Display; Glaze: Fraunces
-# Soft Black; the rest are name fonts already).
+# Soft Black; Billboard: Archivo Expanded ExtraBold; Reel: Mrs Saint
+# Delafield; the rest are name fonts already).
 OWN_FACES = [
     "Anton-Regular",
+    "ArchivoExpanded-ExtraBold",
     "DMSerifDisplay-Regular",
     "Fraunces-SoftBlack",
     "GildaDisplay-Regular",
@@ -39,6 +41,7 @@ OWN_FACES = [
     "LeagueGothic-Regular",
     "LeagueSpartan-ExtraBold",
     "MonsieurLaDoulaise-Regular",
+    "MrsSaintDelafield-Regular",
 ]
 
 CHARSET = string.ascii_uppercase + string.ascii_lowercase + string.digits + " &.,'-!?"

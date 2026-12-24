@@ -36,6 +36,7 @@ import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { glazeCutout } from "./GlazeHero";
+import { nameInkUnits } from "./pickedFace";
 
 /** The wide heavy capitals: the name, titles, pills and card titles. */
 export const BILLBOARD_HEAVY = "ArchivoExpanded-ExtraBold";
@@ -132,6 +133,20 @@ export function billboardNameSize(name: string, width: number): number {
   return Math.max(NAME_MIN, Math.min(NAME_MAX, Math.floor(width / (longest * HEAVY_ADVANCE))));
 }
 
+/**
+ * The name's size in the Business Name Font they picked: Billboard's own
+ * size, or smaller so the widest word fits the width ink to ink, a script's
+ * swashes and loops included. Billboard sized the name for its own wide
+ * capitals and drew a picked script at that size, which ran off the sides
+ * (owner, 2026-12-24: "cursive or script fonts cut off").
+ */
+export function billboardPickedNameSize(name: string, width: number, ownSize: number, fontFamily: string): number {
+  if (!name || width <= 0) return ownSize;
+  const widest = name.split(/\s+/).reduce((most, word) => Math.max(most, nameInkUnits(fontFamily, word) ?? 0), 0);
+  if (widest <= 0) return ownSize;
+  return Math.max(NAME_MIN, Math.min(ownSize, Math.floor(width / widest)));
+}
+
 /** The second strip's words: when bookings open each month; with no
  *  monthly release the strip is bare, as what they do is under their name. */
 export function billboardStripWords(releaseDay: number | null | undefined): string {
@@ -226,7 +241,9 @@ export function BillboardHero({
   const besideFigure = cutout ? figureWidth - 4 : 0;
   const nameWords = letterName(name.trim(), "upper", nameCase);
   const nameWidth = Math.max(0, width - 28 - besideFigure);
-  const nameSize = billboardNameSize(nameWords, nameWidth);
+  const pickedFamily = typeof pickedNameStyle?.fontFamily === "string" ? pickedNameStyle.fontFamily : null;
+  const ownNameSize = billboardNameSize(nameWords, nameWidth);
+  const nameSize = pickedFamily ? billboardPickedNameSize(nameWords, nameWidth, ownNameSize, pickedFamily) : ownNameSize;
   const subtitle = billboardSubtitle(kicker, location);
   const strip = billboardStripWords(releaseDay);
   const stripText = [styles.stripText, { color: colours.onBand }, cutout && { marginRight: besideFigure }];
@@ -241,11 +258,13 @@ export function BillboardHero({
         <View style={[styles.field, { paddingRight: 14 + besideFigure }]}>
           <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
             <Text
-              style={[
+              // A picked script gets room round its loops, given back as
+              // negative margin so the name sits where it did.
+              style={withScriptRoom([
                 styles.name,
                 { fontSize: nameSize, lineHeight: Math.ceil(nameSize * 1.1), color: colours.ink },
-                typeof pickedNameStyle?.fontFamily === "string" && { fontFamily: pickedNameStyle.fontFamily },
-              ]}
+                pickedFamily ? { fontFamily: pickedFamily } : null,
+              ])}
             >
               {nameWords}
             </Text>

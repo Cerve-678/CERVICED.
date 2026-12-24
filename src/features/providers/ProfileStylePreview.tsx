@@ -1243,7 +1243,7 @@ export function ProfileStylePreview({
               <View testID="billboard-poster" style={[styles.billboardBox, { backgroundColor: ground }]}>
                 {title ? (
                   <View style={styles.billboardPosterTitle} accessible accessibilityLabel={services[index]!.name}>
-                    {title.script ? <Text style={[styles.billboardPosterScript, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{title.script}</Text> : null}
+                    {title.script ? <Text style={withScriptRoom([styles.billboardPosterScript, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{title.script}</Text> : null}
                     {title.caps ? <Text style={[styles.billboardPosterCaps, title.script ? [styles.billboardPosterCapsUnder, billboardCapsStep(title.caps)] : null, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{title.caps}</Text> : null}
                   </View>
                 ) : (
