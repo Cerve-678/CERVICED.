@@ -30,6 +30,7 @@ import * as Haptics from "expo-haptics";
 import { type PageSectionKey } from "../../../constants/pageStyles";
 import { blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
+import { PROVIDER_FONTS } from "../../../constants/providerFonts";
 import { ordinalSuffix } from "../../../utils/dateUtils";
 import { isMonthlyRelease } from "../../../utils/bookingHorizon";
 import { tr, useTranslation } from "../../../i18n";
@@ -139,13 +140,17 @@ export function billboardNameSize(name: string, width: number): number {
  * size, or smaller so the widest word fits the width ink to ink, a script's
  * swashes and loops included. Billboard sized the name for its own wide
  * capitals and drew a picked script at that size, which ran off the sides
- * (owner, 2026-12-24: "cursive or script fonts cut off").
+ * (owner, 2026-12-24: "cursive or script fonts cut off"). A thin script
+ * reads smaller than the capitals at the same size, so it may stand at its
+ * own `sizeScale` over Billboard's size, as on every other top (owner,
+ * 2026-12-24: the signature fonts were too small).
  */
 export function billboardPickedNameSize(name: string, width: number, ownSize: number, fontFamily: string): number {
-  if (!name || width <= 0) return ownSize;
-  const widest = name.split(/\s+/).reduce((most, word) => Math.max(most, nameInkUnits(fontFamily, word) ?? 0), 0);
-  if (widest <= 0) return ownSize;
-  return Math.max(NAME_MIN, Math.min(ownSize, Math.floor(width / widest)));
+  const most = Math.round(ownSize * (PROVIDER_FONTS.find(font => font.fontFamily === fontFamily)?.sizeScale ?? 1));
+  if (!name || width <= 0) return most;
+  const widest = name.split(/\s+/).reduce((longest, word) => Math.max(longest, nameInkUnits(fontFamily, word) ?? 0), 0);
+  if (widest <= 0) return most;
+  return Math.max(NAME_MIN, Math.min(most, Math.floor(width / widest)));
 }
 
 /** The second strip's words: when bookings open each month; with no
