@@ -24,6 +24,7 @@ import {
   ProviderZebraHoursContact,
   ProviderAfterglowHoursContact,
   ProviderParlourHoursContact,
+  ProviderLinenHoursContact,
   ProviderPinstripeHoursContact,
   ProviderZineHoursContact,
   ProviderReelHoursContact,
@@ -89,6 +90,16 @@ export function ProviderPageHoursContact({
   ) : pageStyle.parlourPage ? (
     // Parlour: "Hours" and "Find me" as two columns under one hairline.
     <ProviderParlourHoursContact
+      contact={contact}
+      openingHours={shownHours}
+      palette={orderedPalette}
+      onOpenLink={onOpenLink}
+      onOpenPublicLink={onOpenPublicLink}
+      onGetInTouch={onGetInTouch}
+    />
+  ) : pageStyle.linenPage ? (
+    // Linen: "Hours" and "Find me" as two columns under small spaced labels.
+    <ProviderLinenHoursContact
       contact={contact}
       openingHours={shownHours}
       palette={orderedPalette}

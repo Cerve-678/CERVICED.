@@ -10,6 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours } from "../heroes/ParlourHero";
+import { LINEN_PHOTO_RATIO, LINEN_SANS, LINEN_SANS_MEDIUM, LINEN_SERIF, LINEN_SIDE_ROOM, LinenSwipe, linenColours } from "../heroes/LinenHero";
 import { BILLBOARD_PLAIN, BILLBOARD_SCRIPT, BillboardTabs, billboardCapsStep, billboardColours, billboardPosterTitle } from "../heroes/BillboardHero";
 import { PINSTRIPE_CAPS, PINSTRIPE_ITALIC, PINSTRIPE_MEDIUM } from "../heroes/PinstripeHero";
 import { TornPaper, ZINE_BODY, ZINE_HEAVY, ZINE_PAPER, zineColours } from "../heroes/ZineHero";
@@ -37,7 +38,7 @@ import { BlurView } from "expo-blur";
 import { backdropRowSplit } from "../heroes/BackdropHero";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 
 import CategoryTabItem from "../CategoryTabPill";
 import { MULTI_SERVICE_BOOKING_ENABLED } from "../../../constants/featureFlags";
@@ -441,7 +442,15 @@ function ProviderPageServicesInner({
   // Custom's Card Deck: one card at a time, drawn like Riviera's with the
   // photo on top, two more tilted behind it (owner, 2026-12-13, mockup 8).
   const serviceDeck = pageStyle.serviceLayout === "deck";
-  const servicePhotoCards = pageStyle.serviceLayout === "photoCards" || serviceLooks || serviceDeck;
+  // Linen: one card at a time like the deck, the photos either side leaning
+  // away behind it, the name big under the photo, the length and price in a
+  // capsule, a glossy pill to book.
+  const serviceLinen = pageStyle.serviceLayout === "linenSwipe";
+  const linenPillButtons = pageStyle.buttonShape === "linenPill";
+  const linen = serviceLinen || linenPillButtons ? linenColours(accentFill, OP.bg) : null;
+  // The deck and Linen show one service's card at a time, with its first photo.
+  const oneCardAtATime = serviceDeck || serviceLinen;
+  const servicePhotoCards = pageStyle.serviceLayout === "photoCards" || serviceLooks || oneCardAtATime;
   // Raw: no photos, the name in bold caps, the length and price in typewriter type.
   const serviceSpecs = pageStyle.serviceLayout === "specRows";
   // Cover Story: a contents page, the number in a heavy serif instead of a photo.
@@ -560,7 +569,7 @@ function ProviderPageServicesInner({
   const deckIndex = deckTurn.category === selectedCategory ? Math.min(deckTurn.index, Math.max(0, services.length - 1)) : 0;
   // The photos either side of the deck's top card, loaded before they're
   // turned to, so a card never arrives with its photo still blank.
-  const deckNeighbourPhotos = serviceDeck && services.length > 1
+  const deckNeighbourPhotos = oneCardAtATime && services.length > 1
     ? [services[(deckIndex + 1) % services.length], services[(deckIndex - 1 + services.length) % services.length]]
         .map(service => photoUri(service?.images?.[0] ?? service?.image))
         .filter((uri): uri is string => uri !== null)
@@ -737,7 +746,7 @@ function ProviderPageServicesInner({
     : 0;
   const serviceTileImageWidth = serviceTileWidth > 0 ? serviceTileWidth - SERVICE_TILE_PADDING * 2 - SERVICE_CARD_BORDER_ROOM : 132;
   // The deck's top card is a little narrower, for the corners behind it.
-  const serviceWideImageWidth = cardsWidth > 0 ? Math.floor(cardsWidth) - SERVICE_CARD_PADDING * 2 - SERVICE_CARD_BORDER_ROOM - (serviceDeck ? DECK_SIDE_ROOM * 2 : 0) : 280;
+  const serviceWideImageWidth = cardsWidth > 0 ? Math.floor(cardsWidth) - SERVICE_CARD_PADDING * 2 - SERVICE_CARD_BORDER_ROOM - (serviceDeck ? DECK_SIDE_ROOM * 2 : serviceLinen ? LINEN_SIDE_ROOM * 2 : 0) : 280;
   // Zigzag's photo: two fifths of the card, a little taller than wide.
   const serviceZigzagWidth = cardsWidth > 0 ? Math.floor((cardsWidth - SERVICE_CARD_PADDING * 2) * 0.4) : 124;
   const serviceZigzagImage = { width: serviceZigzagWidth, height: Math.round(serviceZigzagWidth * 1.08), borderRadius: 14 };
@@ -757,6 +766,8 @@ function ProviderPageServicesInner({
     // a playing card's face (owner, 2026-12-13: "needs to be bigger").
     : serviceDeck
     ? { width: serviceWideImageWidth, height: Math.round(serviceWideImageWidth * DECK_PHOTO_RATIO), borderRadius: 16 }
+    : serviceLinen
+    ? { width: serviceWideImageWidth, height: Math.round(serviceWideImageWidth * LINEN_PHOTO_RATIO), borderRadius: 20 }
     : { width: serviceWideImageWidth, height: Math.round(serviceWideImageWidth * 0.5), borderRadius: 16 };
   // Storefront's arch frame round each photo: a soft wash of the accent.
   const archFrame = serviceArches
@@ -822,7 +833,7 @@ function ProviderPageServicesInner({
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             {serviceZine ? <TornPaper shape="strip" fill={ZINE_PAPER} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, serviceBillboard && styles.billboardItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceAfterDark && styles.afterDarkItem, serviceParlour && styles.parlourItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
+              <View style={[styles.serviceItem, serviceLinen && styles.linenItem, serviceBillboard && styles.billboardItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceAfterDark && styles.afterDarkItem, serviceParlour && styles.parlourItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
                 {serviceParlour && parlour ? (
                   // Parlour: the round button books too, like the word under the price.
                   // Hidden from screen readers, which have Book itself.
@@ -905,8 +916,8 @@ function ProviderPageServicesInner({
                   // The deck's card swipes as a whole, so it shows the first
                   // photo rather than a row of them to swipe, and a tap opens
                   // them all.
-                  const isMulti = (service.images?.length ?? 0) > 1 && !serviceDeck;
-                  const hasSingle = (service.images?.length ?? 0) === 1 || (serviceDeck && (service.images?.length ?? 0) > 1);
+                  const isMulti = (service.images?.length ?? 0) > 1 && !oneCardAtATime;
+                  const hasSingle = (service.images?.length ?? 0) === 1 || (oneCardAtATime && (service.images?.length ?? 0) > 1);
                   const hasLocal = !!service.image;
 
                   if (isMulti) {
@@ -990,7 +1001,7 @@ function ProviderPageServicesInner({
                           contentFit="cover"
                           transition={0}
                           // The deck reads the photos loaded ahead for it from memory.
-                          cachePolicy={serviceDeck ? "memory-disk" : "disk"}
+                          cachePolicy={oneCardAtATime ? "memory-disk" : "disk"}
                         />
                       </View>
                     </TouchableOpacity>
@@ -1003,7 +1014,7 @@ function ProviderPageServicesInner({
                 ) : null}
 
                 <ZigzagColumn on={serviceZigzag || serviceCocoa} right={serviceCocoa && serviceIndex % 2 === 1}>
-                <View style={[styles.serviceInfo, narrowRows && styles.narrowGap, (serviceTwoUp || serviceZigzag || serviceCocoa) && styles.serviceInfoTile, serviceColumns && styles.tableInfo, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushInfo, serviceCocoa && serviceIndex % 2 === 1 && styles.cocoaInfoRight]}>
+                <View style={[styles.serviceInfo, serviceLinen && styles.linenInfo, narrowRows && styles.narrowGap, (serviceTwoUp || serviceZigzag || serviceCocoa) && styles.serviceInfoTile, serviceColumns && styles.tableInfo, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushInfo, serviceCocoa && serviceIndex % 2 === 1 && styles.cocoaInfoRight]}>
                   {serviceZigzag ? (
                     <Text style={[styles.zigzagNumber, { color: placeholderAccent }]}>{menuNumber(serviceIndex)}</Text>
                   ) : null}
@@ -1052,7 +1063,7 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceZebra && styles.serviceNameZebra, serviceBillboard && styles.serviceNameBillboard, serviceAfterglow && [styles.serviceNameAfterglow, { color: afterglow?.heavy ?? TV.text }], servicePinstripe && styles.serviceNamePinstripe, serviceZine && styles.serviceNameZine, serviceParlour && styles.serviceNameParlour, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceLinen && styles.serviceNameLinen, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceZebra && styles.serviceNameZebra, serviceBillboard && styles.serviceNameBillboard, serviceAfterglow && [styles.serviceNameAfterglow, { color: afterglow?.heavy ?? TV.text }], servicePinstripe && styles.serviceNamePinstripe, serviceZine && styles.serviceNameZine, serviceParlour && styles.serviceNameParlour, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
                     {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark || serviceZebra || servicePinstripe || serviceZine ? service.name.toUpperCase() : serviceAfterglow ? afterglowLower(service.name) : service.name}
                   </Text>
                   )}
@@ -1084,7 +1095,7 @@ function ProviderPageServicesInner({
                     service.description && !(service.images?.[0] ?? service.image) ? <Text style={[styles.serviceDescription, styles.billboardDescription, { color: TV.sub }, bodyFont]}>{service.description}</Text> : null
                   ) : (
                   <ServiceDescription
-                    textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceGlaze ? styles.glazeDescription : serviceAfterglow ? styles.afterglowDescription : serviceParlour ? styles.parlourDescription : undefined}
+                    textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceGlaze ? styles.glazeDescription : serviceAfterglow ? styles.afterglowDescription : serviceParlour ? styles.parlourDescription : serviceLinen ? styles.linenDescription : undefined}
                     linkStyle={serviceGlaze ? styles.glazeSeeMore : serviceAfterDark ? styles.afterDarkSeeMore : undefined}
                     fontStyle={bodyFont}
                     text={service.description ?? ""}
@@ -1140,7 +1151,7 @@ function ProviderPageServicesInner({
                     </View>
                   )}
                   {serviceColumns || serviceCocoa || serviceBillboard ? null : (
-                  <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushDetails, serviceAfterDark && styles.afterDarkDetails]}>
+                  <View style={[styles.serviceDetails, serviceLinen && [styles.linenDetails, { borderColor: linen?.line, backgroundColor: linen?.ground }], pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushDetails, serviceAfterDark && styles.afterDarkDetails]}>
                     {serviceSlots || ((serviceSignpost || serviceMosaic || serviceGlaze) && canBook) ? null : (
                     <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam || serviceReel) && styles.statementLength, serviceAfterDark && styles.afterDarkLength, serviceZebra && styles.zebraLength, serviceAfterglow && [styles.afterglowLength, { color: TV.text }], servicePinstripe && styles.pinstripeLength, serviceZine && styles.zineLength, serviceParlour && [styles.parlourLength, { color: parlour?.soft ?? TV.sub }], serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
                       {serviceGallery
@@ -1170,7 +1181,7 @@ function ProviderPageServicesInner({
                 {/* Booking controls are absent, rather than merely disabled,
                     on the provider's own profile and while ownership loads. */}
                 {canBook && (
-                <View style={[styles.serviceActionColumn, serviceTwoUp && styles.serviceActionTile, serviceTonal && styles.tonalAction, serviceGlaze && styles.glazeAction, serviceArc && styles.arcActionRow, serviceSignpost && [styles.signpostActionRow, serviceIndex % 2 === 1 && styles.signpostActionRowRight], serviceZigzag && styles.zigzagAction, serviceCocoa && [styles.cocoaAction, serviceIndex % 2 === 1 && styles.cocoaActionRight], serviceColumns && styles.tableAction, serviceParlour && styles.parlourAction, serviceMosaic && styles.mosaicActionRow, serviceBulletin && styles.bulletinActionRow, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushAction]}>
+                <View style={[styles.serviceActionColumn, serviceLinen && styles.linenAction, serviceTwoUp && styles.serviceActionTile, serviceTonal && styles.tonalAction, serviceGlaze && styles.glazeAction, serviceArc && styles.arcActionRow, serviceSignpost && [styles.signpostActionRow, serviceIndex % 2 === 1 && styles.signpostActionRowRight], serviceZigzag && styles.zigzagAction, serviceCocoa && [styles.cocoaAction, serviceIndex % 2 === 1 && styles.cocoaActionRight], serviceColumns && styles.tableAction, serviceParlour && styles.parlourAction, serviceMosaic && styles.mosaicActionRow, serviceBulletin && styles.bulletinActionRow, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushAction]}>
                   {/* Signpost: the length and price beside Book, on the sign's other side. */}
                   {/* Mosaic: the price and length beside the small BOOK. */}
                   {serviceMosaic ? <Text style={[styles.mosaicMeta, { color: TV.sub }]} numberOfLines={2}>{`£${service.price} · ${service.duration.toUpperCase()}`}</Text> : null}
@@ -1281,6 +1292,7 @@ function ProviderPageServicesInner({
                           afterglowPillButtons && [styles.afterglowPillButton, { borderColor: fullyBooked ? TV.border : afterglow?.heavy ?? TV.text }],
                           pinstripeDashed && [styles.pinstripeButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           parlourLinkButtons && styles.parlourLinkButton,
+                          linenPillButtons && [styles.linenPillButton, { borderColor: linen?.rim ?? TV.border, backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : linen?.button[1] ?? TV.text }],
                           zineStickerButtons && [styles.zineStickerButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : zine?.second ?? adaptiveAccentColor }],
                           afterDarkLineButtons && [styles.afterDarkLineButton, { borderBottomColor: fullyBooked ? TV.border : TV.text }],
                           tonalPillButtons && [styles.tonalPillButton, { borderColor: fullyBooked ? TV.border : tonal?.ink ?? TV.text }],
@@ -1327,6 +1339,7 @@ function ProviderPageServicesInner({
                             afterglowPillButtons && [styles.afterglowPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             pinstripeDashed && [styles.pinstripeButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             parlourLinkButtons && [styles.parlourLinkButtonText, { color: fullyBooked ? TV.sub : parlour?.accent ?? TV.text }],
+                            linenPillButtons && [styles.linenPillButtonText, { color: fullyBooked ? TV.sub : linen?.onButton ?? OP.bg }],
                             zineStickerButtons && [styles.zineStickerButtonText, { color: fullyBooked ? TV.sub : zine?.onSecond ?? TV.text }],
                             afterDarkLineButtons && [styles.afterDarkLineButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             tonalPillButtons && [styles.tonalPillButtonText, { color: fullyBooked ? TV.sub : tonal?.ink ?? TV.text }],
@@ -1358,6 +1371,8 @@ function ProviderPageServicesInner({
                         accessibilityRole={glazePlusButtons || zebraArrowButtons ? "button" : undefined}
                         accessibilityLabel={(glazePlusButtons || zebraArrowButtons) && !fullyBooked ? `${tr('discover.page.book')} ${service.name}, £${service.price}` : undefined}
                       >
+                        {/* Linen: lit from the top, like the site's glossy pills. */}
+                        {linenPillButtons && takingBookings && !fullyBooked && linen ? <LinearGradient colors={linen.button} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
                         {glazePlusButtons && !fullyBooked ? (
                           <Ionicons name="add" size={18} color={roleBook?.ink ?? (isDarkColor(glaze?.ink ?? TV.text) ? "#FFF3F6" : "#2A0E1A")} />
                         ) : zebraArrowButtons && takingBookings && !fullyBooked ? (
@@ -1392,6 +1407,7 @@ function ProviderPageServicesInner({
                         {dollButtons && !fullyBooked ? <ChromeSheen radius={999} colours={dollSheen(adaptiveAccentColor)} /> : null}
                         {osButtons && !fullyBooked ? <ChromeSheen radius={999} colours={OS_CHROME} /> : null}
                         {metalButtons && !fullyBooked ? <VelvetSheen accent={adaptiveAccentColor} /> : null}
+                        {linenPillButtons && takingBookings && !fullyBooked ? <Feather name="arrow-up-right" size={15} color={roleBook?.ink ?? linen?.onButton ?? OP.bg} /> : null}
                         {arrowPillButtons && takingBookings && !fullyBooked ? (
                           <View style={[styles.arrowPillCircle, { borderColor: pillInk }]}>
                             <Ionicons name="chevron-forward" size={11} color={pillInk} />
@@ -1761,7 +1777,22 @@ function ProviderPageServicesInner({
                   {canBook ? <View style={styles.tableAction} /> : null}
                 </View>
               ) : null}
-              {serviceDeck && services.length > 0 ? (
+              {serviceLinen && linen && services.length > 0 ? (
+                <LinenSwipe
+                  key={`linen-${selectedCategory}`}
+                  count={services.length}
+                  index={deckIndex}
+                  onTurn={index => setDeckTurn({ category: selectedCategory, index })}
+                  photoHeight={SERVICE_CARD_PADDING + serviceTopImage.height}
+                  neighbours={{
+                    before: services.length > 1 ? photoUri(services[(deckIndex - 1 + services.length) % services.length]?.images?.[0] ?? services[(deckIndex - 1 + services.length) % services.length]?.image) : null,
+                    after: services.length > 1 ? photoUri(services[(deckIndex + 1) % services.length]?.images?.[0] ?? services[(deckIndex + 1) % services.length]?.image) : null,
+                  }}
+                  colours={linen}
+                >
+                  {renderServiceCard(services[deckIndex]!, deckIndex)}
+                </LinenSwipe>
+              ) : serviceDeck && services.length > 0 ? (
                 <ServiceDeck
                   // A new category deals a new deck, with nothing of the last still in flight.
                   key={`deck-${selectedCategory}`}
@@ -1898,6 +1929,14 @@ const styles = StyleSheet.create({
   tonalPrice: { fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 19 },
   tonalLength: { fontFamily: undefined, fontWeight: "400", fontSize: 14, lineHeight: 19, marginTop: 2 },
   tonalAction: { alignSelf: "stretch", alignItems: "stretch", marginTop: 14, marginLeft: 0 },
+  linenItem: { flexDirection: "column", alignItems: "center", flexWrap: "nowrap" },
+  linenInfo: { alignSelf: "stretch", alignItems: "center", marginRight: 0, marginTop: 6 },
+  serviceNameLinen: { fontFamily: LINEN_SERIF, fontWeight: "400", fontSize: 32, lineHeight: 38, textAlign: "center" },
+  linenDescription: { fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 15, lineHeight: 24, textAlign: "center" },
+  linenDetails: { alignSelf: "center", justifyContent: "center", gap: 14, marginTop: 14, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24, borderWidth: 1 },
+  linenAction: { alignSelf: "center", marginTop: 18 },
+  linenPillButton: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50, minWidth: 150, paddingHorizontal: 26, borderRadius: 25, borderWidth: 1, overflow: "hidden" },
+  linenPillButtonText: { fontFamily: LINEN_SANS_MEDIUM, fontWeight: "400", fontSize: 16, lineHeight: 21 },
   parlourItem: { alignItems: "flex-start", paddingHorizontal: 0, paddingTop: 0, paddingBottom: 20 },
   parlourRadio: { marginRight: 14, marginTop: 1 },
   parlourAction: { alignItems: "flex-end", gap: 2 },

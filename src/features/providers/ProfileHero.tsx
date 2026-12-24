@@ -55,6 +55,7 @@ import { AfterDarkHero } from "./heroes/AfterDarkHero";
 import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ParlourHero } from "./heroes/ParlourHero";
+import { LinenHero } from "./heroes/LinenHero";
 import { BillboardHero } from "./heroes/BillboardHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
 import { ZineHero } from "./heroes/ZineHero";
@@ -2111,6 +2112,26 @@ function ProfileHeroLayoutBody({
           accent={accent}
           page={sheetColour ?? cardColour}
           logo={renderLogo(96)}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "linenTop":
+      // Linen: centred on ivory, the name in light serif small capitals with
+      // its second half in their colour, two photos tilted at the edges, a
+      // glossy Book pill (heroes/LinenHero).
+      return (
+        <LinenHero pickedFont={pickedNameFont}
+          name={typedName}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          portraitUri={portraitUri}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
           onBookNow={onBookNow}
           tick={tick}
           details={details}

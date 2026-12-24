@@ -80,7 +80,9 @@ describe('Card Deck and Letter Board services in Custom (owner, 2026-12-13: "add
     expect(list).toContain('key={`deck-${selectedCategory}`}');
     // The photos either side are loaded before they're turned to.
     expect(list).toContain('Image.prefetch(deckNeighbourPhotos.split');
-    expect(list).toContain('cachePolicy={serviceDeck ? "memory-disk" : "disk"}');
+    expect(list).toContain('cachePolicy={oneCardAtATime ? "memory-disk" : "disk"}');
+    // Linen's one card at a time shares the deck's turning and photo loading.
+    expect(list).toContain('const oneCardAtATime = serviceDeck || serviceLinen;');
   });
 
   it('the cards behind fan out either side and close up as the top card is pulled away', () => {
@@ -91,7 +93,7 @@ describe('Card Deck and Letter Board services in Custom (owner, 2026-12-13: "add
 
   it("the deck's photo stands tall, and a card with several photos shows the first rather than a row to swipe", () => {
     expect(list).toContain('height: Math.round(serviceWideImageWidth * DECK_PHOTO_RATIO)');
-    expect(list).toContain('const isMulti = (service.images?.length ?? 0) > 1 && !serviceDeck;');
+    expect(list).toContain('const isMulti = (service.images?.length ?? 0) > 1 && !oneCardAtATime;');
     expect(preview).toContain('deck && styles.deckThumb');
   });
 

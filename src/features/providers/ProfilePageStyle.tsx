@@ -56,6 +56,7 @@ import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterD
 import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/AfterglowHero";
 import { ParlourPolicies, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
+import { LinenFolds, LinenTitle, linenColours } from "./heroes/LinenHero";
 import { BILLBOARD_PAGE, BillboardCircles, BillboardTitle, billboardColours } from "./heroes/BillboardHero";
 import { PinstripePolicies, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
 import { ZineNotes, ZineTitle, zineColours } from "./heroes/ZineHero";
@@ -124,7 +125,7 @@ export function slotOf(palette: PageStylePalette, section: PageSectionKey): Page
  *  on the band) turns light on the deep bands. Every other style gets its
  *  palette back unchanged. */
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
-  if (palette.pageStyle?.billboardPage) return billboardBandPalette(palette, section);
+  if (palette.pageStyle?.billboardPage || palette.pageStyle?.linenPage) return bandSectionPalette(palette, section);
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
   const band = sectionBand(palette.pageStyle, palette.accent, sheet, slotOf(palette, section));
@@ -151,6 +152,7 @@ export function usePourPalette(palette: PageStylePalette, section: PageSectionKe
  *  on every other style. */
 export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
   if (palette.pageStyle?.billboardPage) return onBillboardBand(palette) ? { ...surfaceStyles.billboardBand, backgroundColor: palette.background } : null;
+  if (palette.pageStyle?.linenPage) return onLinenBand(palette) ? { ...surfaceStyles.linenBand, backgroundColor: palette.background, borderColor: palette.separator } : null;
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return null;
   const shape = palette.pageStyle.cards === "torn" || palette.pageStyle.cards === "cocoa" ? surfaceStyles.torn : surfaceStyles.pour;
   return { ...shape, backgroundColor: palette.background };
@@ -162,17 +164,30 @@ export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
  *  photos and "Before your appointment"), wherever they're moved to. */
 const BILLBOARD_BAND_SECTIONS: ReadonlySet<PageSectionKey> = new Set<PageSectionKey>(["portfolio", "keyInfo"]);
 
-/** Billboard: a band section's palette, the grey in place of the page and
- *  white on it; every other section gets its palette back unchanged. */
-function billboardBandPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
-  if (!BILLBOARD_BAND_SECTIONS.has(section)) return palette;
+/** Linen: the sections on its sand band the page's width (the services and the work). */
+const LINEN_BAND_SECTIONS: ReadonlySet<PageSectionKey> = new Set<PageSectionKey>(["services", "portfolio"]);
+
+/** Billboard and Linen: a band section's palette, the band in place of the
+ *  page and the ink that reads on it (white on Billboard's grey); every other
+ *  section gets its palette back unchanged. */
+function bandSectionPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
+  const linen = !!palette.pageStyle?.linenPage;
+  if (!(linen ? LINEN_BAND_SECTIONS : BILLBOARD_BAND_SECTIONS).has(section)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
   if (!isSolidHex(sheet)) return palette;
-  const band = billboardColours(palette.accent, sheet).band;
+  // Linen with make-your-own colours: the band is their Card colour, as every
+  // box is (colourParts.spreadsColoursByRole); its own colours open in sand.
+  const roleBand = linen && palette.roleCard && isSolidHex(palette.roleCard) ? palette.roleCard : null;
+  const band = roleBand ?? (linen ? linenColours(palette.accent, sheet).band : billboardColours(palette.accent, sheet).band);
   const ink = readableInk(band);
   // roleCard off: Make-your-own colours title the page in their accent,
   // which wouldn't read on the band; on it every word is white.
   return { ...palette, pourSheet: sheet, background: band, text: ink.text, sub: ink.sub, border: ink.border, separator: ink.separator, cardBackground: band, roleCard: null };
+}
+
+/** Linen: whether this palette is one of its band sections'. */
+export function onLinenBand(palette: PageStylePalette): boolean {
+  return !!palette.pageStyle?.linenPage && !!palette.pourSheet && palette.pourSheet !== palette.background;
 }
 
 /** Billboard: whether this palette is one of its band sections'. */
@@ -878,6 +893,9 @@ export function PageSectionHeading({
     case "zineCaps":
       // Zine: heavy capitals, the last word in their colour.
       return <ZineTitle section={section} custom={custom} title={title} colours={zineColours(accentFillOf(palette), palette.background)} />;
+    case "linenPair":
+      // Linen: a small spaced label over two light serif lines, the second in their colour.
+      return <LinenTitle section={section} custom={custom} title={title} colours={linenColours(palette.accent, palette.background)} />;
     case "parlourCaps":
       // Parlour: tall light capitals on the left.
       return <ParlourTitle section={section} custom={custom} title={title} colours={parlourColours(palette.accent, palette.background)} />;
@@ -2248,6 +2266,10 @@ function styleServiceCardSurface(
     // Zine: no box of its own; the torn paper strip is drawn inside the card.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
+  if (style.serviceLayout === "linenSwipe") {
+    // Linen: no box of its own; the framed photo and the words sit on the band.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 };
+  }
   if (style.serviceLayout === "parlourRadios") {
     // Parlour: rows straight on the panel, as on a form.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
@@ -2669,7 +2691,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2794,6 +2816,16 @@ function PolicyRowsLayout({
   if (layout === "zineNotes") {
     // Zine: notes two across, outlined and taped on.
     return <ZineNotes rows={rows} colours={zineColours(accentFillOf(palette), palette.background)} />;
+  }
+
+  if (layout === "linenFolds") {
+    // Linen: ruled rows numbered 01, 02…, each opening to its words.
+    return (
+      <LinenFolds
+        rows={rows.map(row => ({ key: row.label, label: row.label, value: row.value, notes: row.notes, tag: row.tag }))}
+        colours={linenColours(palette.accent, palette.background)}
+      />
+    );
   }
 
   if (layout === "parlourRadios") {
@@ -4050,6 +4082,8 @@ const surfaceStyles = StyleSheet.create({
   // Torn Paper: full width like Latte's bands, square, the torn edge drawn above it (TornEdge).
   // Billboard: the grey band the page's width (the sheet's sides are 20).
   billboardBand: { marginHorizontal: -20, paddingHorizontal: 18, paddingTop: 40, paddingBottom: 22, marginTop: 4, marginBottom: 30 },
+  // Linen: the sand band the page's width, a fine rule along its top and foot.
+  linenBand: { marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 48, paddingBottom: 40, marginTop: 4, marginBottom: 44, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   torn: {
     marginHorizontal: -20,
     paddingHorizontal: 24,

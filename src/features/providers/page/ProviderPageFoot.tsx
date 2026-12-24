@@ -1,7 +1,7 @@
 // src/features/providers/page/ProviderPageFoot.tsx
 //
 // What a style puts under its last section: Arc's name huge and faint, the
-// thank-yous (Bulletin, Pinstripe, Parlour, Afterglow, Zebra, Reel) and the
+// thank-yous (Bulletin, Pinstripe, Parlour, Linen, Afterglow, Zebra, Reel) and the
 // tag-me parts (Zine, After Dark, Plush). One place for both the profile
 // (ProviderPageSheet) and Branding's Preview (ProfileStylePreview).
 
@@ -14,6 +14,7 @@ import { ArcGhostName } from "../heroes/ArcHero";
 import { BulletinThankYou } from "../heroes/BulletinHero";
 import { PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
 import { ParlourThankYou, parlourColours } from "../heroes/ParlourHero";
+import { LinenFoot, linenColours } from "../heroes/LinenHero";
 import { ZineTagMe, zineColours } from "../heroes/ZineHero";
 import { AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
 import { ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
@@ -73,6 +74,18 @@ export function ProviderPageFoot({
       {/* Parlour: "Thank you for choosing me", and their Instagram. */}
       {pageStyle.parlourPage ? (
         <ParlourThankYou handle={instagramHandle(instagram)} colours={parlourColours(accent, pageBg)} onInstagram={openInstagram} />
+      ) : null}
+
+      {/* Linen: a sand card asking if they're ready, with Book; then the name
+        large in lowercase, their Instagram and the thank-you. */}
+      {pageStyle.linenPage ? (
+        <LinenFoot
+          name={name}
+          handle={instagramHandle(instagram)}
+          colours={linenColours(accent, pageBg)}
+          onBook={isLinkOnly ? undefined : onChooseService}
+          onInstagram={openInstagram}
+        />
       ) : null}
 
       {/* Zine: "TAG ME in your selfies" and their handle, when they have an Instagram. */}

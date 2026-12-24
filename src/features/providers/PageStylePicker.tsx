@@ -27,6 +27,7 @@ import { afterglowColours } from './heroes/AfterglowHero';
 import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
 import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
 import { PARLOUR_CAPS, parlourColours } from './heroes/ParlourHero';
+import { LINEN_SERIF, linenColours } from './heroes/LinenHero';
 import { reelColours } from './heroes/ReelHero';
 import { BILLBOARD_HEAVY, billboardColours } from './heroes/BillboardHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
@@ -239,6 +240,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   pinstripe: { lead: 'BOOKING', text: 'Policies' },
   zine: { lead: 'THE', text: 'MENU' },
   parlour: { text: 'POLICIES' },
+  linen: { lead: 'Pick your', text: 'next look.' },
   reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
@@ -502,6 +504,17 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={[mini.zineStrip, { backgroundColor: ZINE_PAPER }]}>
             <View style={[mini.bar, { flex: 1, backgroundColor: '#151517' }]} />
             <View style={[mini.zineSticker, { backgroundColor: z.second }]} />
+          </View>
+        );
+      }
+      case 'linenSwipe': {
+        // Linen: one framed photo card, the ones either side leaning away behind it.
+        const l = linenColours(accent, sheet);
+        return (
+          <View style={mini.linenSwipe}>
+            <View style={[mini.linenSide, { backgroundColor: l.frame }]} />
+            <View style={[mini.linenCard, { backgroundColor: l.frame, borderColor: l.frame }]} />
+            <View style={[mini.linenSide, { backgroundColor: l.frame }]} />
           </View>
         );
       }
@@ -1061,6 +1074,15 @@ export const MiniProfile = React.memo(function MiniProfile({
           </Text>
         );
       }
+      case 'linenPair': {
+        // Linen: two light serif lines, the second in their colour.
+        const l = linenColours(accent, sheet);
+        return (
+          <Text style={[mini.linenTitle, { color: l.ink }]} numberOfLines={2}>
+            {`${heading.lead ?? ''}\n`}<Text style={{ color: l.title }}>{heading.text}</Text>
+          </Text>
+        );
+      }
       case 'parlourCaps':
         // Parlour: tall light capitals on the left.
         return <Text style={[mini.parlourCaps, { color: parlourColours(accent, sheet).title }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1553,6 +1575,14 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.zineDot, { backgroundColor: zineColours(accent, sheet).second }]} />
             <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'linenTop' ? (
+          // Linen: centred, the name in light serif small capitals, its second half in their colour, a glossy pill.
+          <View style={mini.linenHero}>
+            <Text style={[mini.linenName, { color: linenColours(accent, sheet).ink }]} numberOfLines={1}>
+              {'Na'}<Text style={{ color: linenColours(accent, sheet).title }}>{'me'}</Text>
+            </Text>
+            <View style={[mini.linenPill, { backgroundColor: linenColours(accent, sheet).button[1] }]} />
           </View>
         ) : style.hero === 'parlourTop' ? (
           // Parlour: the panel's head: a round photo, the name in tall light capitals, a flat Book now.
@@ -2464,6 +2494,13 @@ const mini = StyleSheet.create({
   zineDot: { position: 'absolute', right: -14, top: -14, width: 40, height: 40, borderRadius: 20, opacity: 0.55 },
   zineWelcome: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 17 },
   zineName: { fontFamily: 'Anton-Regular', fontSize: 22, lineHeight: 27, marginTop: -4 },
+  linenSwipe: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: 40 },
+  linenSide: { width: 10, height: 28, borderRadius: 4, opacity: 0.7 },
+  linenCard: { width: 36, height: 40, borderRadius: 6, borderWidth: 2 },
+  linenTitle: { fontFamily: LINEN_SERIF, fontSize: 15, lineHeight: 16 },
+  linenHero: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', height: 70, gap: 6 },
+  linenName: { fontFamily: LINEN_SERIF, fontSize: 25, lineHeight: 28, letterSpacing: 1 },
+  linenPill: { width: 44, height: 10, borderRadius: 5 },
   parlourRow: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 13 },
   parlourRadio: { width: 9, height: 9, borderRadius: 4.5, borderWidth: 1 },
   parlourCaps: { fontFamily: PARLOUR_CAPS, fontSize: 17, lineHeight: 20, letterSpacing: 0.3 },

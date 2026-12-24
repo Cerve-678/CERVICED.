@@ -17,7 +17,7 @@ jest.mock('../contexts/DisplaySettingsContext', () => ({
 }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', Feather: 'Feather' }));
 jest.mock('../components/FramedLogo', () => ({ LogoCircle: () => null }));
 // The backdrop is judged apart: on many styles something is drawn over it.
 jest.mock('../features/providers/ProfileHeroBackdrop', () => ({
