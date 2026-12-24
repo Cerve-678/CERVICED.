@@ -223,7 +223,7 @@
 - `packTemplates.ts` — **allPackTemplates** · mentions · **packTemplatesFor** · **rankPackTemplates** · **servicesForTemplate** · t · words
 
 ### `src/features/intake-forms/` (10)
-- `answerRules.ts` — **beforeBookingEntries** · canStop · **firstStop** · **followUpProblem** · **formsForService** · **formsStopOnPregnancy** · **pregnancyFlagStillShown** · **readBeforeBookingAnswers** · **ruleAnswers** · **ruleFor** · **shownQuestions** · **tidyRules** · validAnswer
+- `answerRules.ts` — **beforeBookingEntries** · canStop · **cartQuestionProblems** · **firstStop** · **followUpProblem** · **formsForService** · **formsStopOnPregnancy** · **pregnancyFlagStillShown** · **readBeforeBookingAnswers** · **ruleAnswers** · **ruleFor** · **shownQuestions** · **tidyRules** · validAnswer
 - `AnswerRulesEditor.tsx` — **AnswerRulesEditor** · FollowUpEditor · makeId · newFollowUp · pick · removeOption · setOption · setRule · setType · thenLabel · typeLabel
 - `BeforeBookingQuestions.tsx` — **BeforeBookingQuestions**
 - `formAnswers.ts` — **formAnswerProblem**

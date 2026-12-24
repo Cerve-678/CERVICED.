@@ -105,6 +105,9 @@ const CART_ISSUE_KEYS = {
   // doesn't have the answers (reloaded since, or added another way). Edit
   // opens the booking sheet on them.
   answerQuestions: 'cart.issue.answerQuestions',
+  // One of the answers means the artist can't do it. Edit opens the sheet,
+  // which shows which answer and lets the client change a wrong tap.
+  cantGoAhead: 'cart.issue.cantGoAhead',
   bookingFailed: 'cart.issue.bookingFailed',
 } as const satisfies Record<string, TranslationKey>;
 

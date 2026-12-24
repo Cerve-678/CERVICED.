@@ -1,5 +1,6 @@
 import {
   beforeBookingEntries,
+  cartQuestionProblems,
   firstStop,
   followUpProblem,
   pregnancyFlagStillShown,
@@ -191,5 +192,49 @@ describe('payment refused when the questions were skipped', () => {
   it('shows the client a plain line, not the server text', async () => {
     const error = await getPaymentRequestError(null, { code: 'before_booking_answers_required' }, 'fallback');
     expect(error.message).toBe('This artist asks a few questions before you book. Please answer them, then pay.');
+  });
+});
+
+describe('cart questions checked when Continue is pressed', () => {
+  const hair = {
+    id: 'f1',
+    title: 'Hair consultation',
+    providerId: 'p1',
+    serviceNames: ['Frontal install'],
+    questions: [
+      { id: 'h', type: 'choice', label: 'Hair history', required: true, options: ['Virgin', 'Bleached'],
+        rules: { Bleached: { then: 'stop' } } },
+    ] as IntakeFormQuestion[],
+  };
+  const line = (id: string, answers?: Record<string, Record<string, string>>, serviceName = 'Frontal install') => ({
+    id,
+    providerId: 'p1',
+    serviceName,
+    ...(answers ? { beforeBooking: { answers, stopsOnPregnancy: false } } : {}),
+  });
+
+  it('passes a line whose answers still fit the questions', () => {
+    expect(cartQuestionProblems([line('a', { f1: { h: 'Virgin' } })], [hair]).size).toBe(0);
+  });
+
+  it('asks again when the answers were lost, e.g. the app was reopened', () => {
+    expect(cartQuestionProblems([line('a')], [hair]).get('a')).toBe('missing');
+  });
+
+  it('asks again when the artist changed the questions since', () => {
+    expect(cartQuestionProblems([line('a', { f1: { old: 'Yes' } })], [hair]).get('a')).toBe('missing');
+  });
+
+  it('says it can\'t go ahead when an answer now stops the booking', () => {
+    expect(cartQuestionProblems([line('a', { f1: { h: 'Bleached' } })], [hair]).get('a')).toBe('stop');
+  });
+
+  it('leaves services the questions don\'t cover alone', () => {
+    expect(cartQuestionProblems([line('a', undefined, 'Cornrows')], [hair]).size).toBe(0);
+  });
+
+  it('needs the tick even when no question is required', () => {
+    const optional = { ...hair, questions: [{ ...hair.questions[0]!, required: false }] };
+    expect(cartQuestionProblems([line('a')], [optional]).get('a')).toBe('missing');
   });
 });
