@@ -238,11 +238,12 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(src).toMatch(/Billboard stands you beside your name/);
   });
 
-  it('steps every title\'s capitals in from its script word, long or short, from the same left edge (owner, 2026-12-23)', () => {
+  it('steps a short title\'s capitals in from its script word, and only nudges a long one so it keeps its line (owner, 2026-12-23/24)', () => {
     const source = readFileSync(join(__dirname, '../features/providers/page/ProviderPageServices.tsx'), 'utf8');
-    expect(source).toContain('title.script ? [styles.billboardPosterCapsUnder, styles.billboardPosterCapsStep] : null');
-    expect(source).not.toContain('BILLBOARD_SHORT_CAPS');
+    expect(source).toContain('title.caps.length <= BILLBOARD_SHORT_CAPS ? styles.billboardPosterCapsStep : styles.billboardPosterCapsNudge');
     expect(source).toMatch(/billboardPosterCapsStep: \{ marginLeft: 44, textAlign: "left" \}/);
+    // The nudge gives back what it takes, so the line is as wide as before.
+    expect(source).toMatch(/billboardPosterCapsNudge: \{ marginLeft: 10, marginRight: -10, textAlign: "left" \}/);
   });
 
   it('titles a service poster with its first word in a script over the rest in capitals', () => {
