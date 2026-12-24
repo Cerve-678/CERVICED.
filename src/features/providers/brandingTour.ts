@@ -33,7 +33,7 @@ export const BRANDING_TOUR_STEPS: readonly BrandingTourStep<BrandingTourKey>[] =
   {
     key: 'parts',
     title: 'One part at a time',
-    body: 'Colours is your colours and backdrop. Layout is your style, photos and how your page opens. Name is the font and capitals of your business name. Custom is a page you put together yourself.',
+    body: 'Colours is your colours, backdrop, moving background and background photo. Layout is your style, photos and how your page opens. Name is the font and capitals of your business name. Custom is a page you put together yourself.',
     icon: 'albums-outline',
     radius: 14,
   },
