@@ -1091,7 +1091,7 @@ export function ProfileStylePreview({
           {surface ? null : <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />}
           {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
           {pageStyle.serviceLayout === "insertCards" ? <InsertCardFrame ink={serviceInk.text} /> : null}
-          <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow, zigzag && index % 2 === 1 && styles.rowReversed]}>
+          <View style={[styles.serviceRow, tiles && styles.tileColumn, turning ? styles.turningColumn : photoCards && styles.photoCardRow, zigzag && index % 2 === 1 && styles.rowReversed]}>
             {parlourRows && parlour ? <ParlourRadio colours={parlour} /> : null}
             {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
             {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
@@ -1110,7 +1110,7 @@ export function ProfileStylePreview({
             </View>
             )}
             {services[index] ? (
-              <View style={styles.serviceText}>
+              <View style={[styles.serviceText, turning && styles.turningText]}>
                 {zigzag ? <Text style={[styles.zigzagNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
                 {columns ? (
                   <View style={styles.menuRow}>
@@ -1144,10 +1144,10 @@ export function ProfileStylePreview({
                     <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                   </View>
                 ) : (
-                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, linenSwipe && styles.linenName, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, statementRows && styles.statementName, plushPills && styles.plushName, zebraRows && styles.zebraName, pinRows && styles.pinstripeName, zineRows && styles.zineName, parlourRows && styles.parlourName, glowCards && [styles.afterglowName, { color: afterglow?.heavy ?? serviceInk.text }], reelRows && styles.reelName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, bentoMenu && [styles.bentoName, { color: accent }], (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || statementRows || plushPills || zebraRows || pinRows || zineRows || reelRows || arcPlans || bentoMenu || blurRows || signposts ? services[index].name.toUpperCase() : glowCards ? afterglowLower(services[index].name) : services[index].name}</Text>
+                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, turning && styles.turningLabel, linenSwipe && styles.linenName, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, statementRows && styles.statementName, plushPills && styles.plushName, zebraRows && styles.zebraName, pinRows && styles.pinstripeName, zineRows && styles.zineName, parlourRows && styles.parlourName, glowCards && [styles.afterglowName, { color: afterglow?.heavy ?? serviceInk.text }], reelRows && styles.reelName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, bentoMenu && [styles.bentoName, { color: accent }], (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || statementRows || plushPills || zebraRows || pinRows || zineRows || reelRows || arcPlans || bentoMenu || blurRows || signposts ? services[index].name.toUpperCase() : glowCards ? afterglowLower(services[index].name) : services[index].name}</Text>
                 )}
                 {columns ? null : (
-                <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta, parlourRows && styles.parlourMeta]} numberOfLines={1}>
+                <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, turning && styles.turningLabel, specs && styles.specMeta, contents && styles.contentsMeta, parlourRows && styles.parlourMeta]} numberOfLines={1}>
                   {slots
                     ? previewPrice(services[index].price)
                     : menu || tagged
@@ -1157,7 +1157,7 @@ export function ProfileStylePreview({
                 )}
               </View>
             ) : (
-              <View style={styles.serviceText}>
+              <View style={[styles.serviceText, turning && styles.turningText]}>
                 <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
                 <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
               </View>
@@ -1816,6 +1816,9 @@ const styles = StyleSheet.create({
   deckBackNear: { transform: [{ translateX: -10 }, { rotate: "-5deg" }, { scale: 0.96 }] },
   deckBackFar: { transform: [{ translateX: 13 }, { rotate: "6deg" }, { scale: 0.92 }] },
   deckThumb: { aspectRatio: 1 / DECK_PHOTO_RATIO },
+  turningColumn: { flexDirection: "column" },
+  turningText: { flex: 0, alignSelf: "stretch", alignItems: "center" },
+  turningLabel: { textAlign: "center" },
   linenStack: { paddingHorizontal: 30 },
   wheelStack: { paddingHorizontal: 30, overflow: "hidden" },
   wheelSide: { position: "absolute", top: 34, width: 150, height: 188, borderRadius: 18, overflow: "hidden" },
