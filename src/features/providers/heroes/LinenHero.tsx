@@ -534,6 +534,25 @@ export function photoWheelPlace(d: number, photoWidth: number): TurnPlace {
 /** The two ways the photos turn: Linen's leaning row, or Custom's wheel. */
 export type PhotoTurnShape = "lean" | "wheel";
 
+/** Whether the photos come back round past the last. With two services that
+ *  would show the other one on both sides at once (owner, 2026-12-24: "if
+ *  there's only 2 there's only 2"), so two, like one, stop at the ends. */
+export function linenCarouselLoops(count: number): boolean {
+  return count >= 3;
+}
+
+/** Which photos to draw with `turned` in the middle: a few either side when
+ *  they come back round, otherwise each service once, in its own place. */
+export function linenCarouselDrawn(turned: number, count: number): number[] {
+  const drawn: number[] = [];
+  if (linenCarouselLoops(count)) {
+    for (let k = turned - DRAWN; k <= turned + DRAWN; k++) drawn.push(k);
+  } else {
+    for (let k = 0; k < count; k++) drawn.push(k);
+  }
+  return drawn;
+}
+
 /** Which service the photo `k` turns from the first shows: it comes back round. */
 export function linenCarouselService(k: number, count: number): number {
   return ((k % count) + count) % count;
@@ -569,7 +588,8 @@ export function LinenCarousel({
 }: {
   count: number;
   index: number;
-  /** The service now in the middle. Past either end it comes round to the other. */
+  /** The service now in the middle. With three or more, past either end it
+   *  comes round to the other; two stop at the ends. */
   onTurn: (index: number) => void;
   /** Each service's photo, in the list's order. */
   photos: readonly LinenCarouselPhoto[];
@@ -600,8 +620,10 @@ export function LinenCarousel({
     setTurned(to);
     onTurn(linenCarouselService(to, count));
   };
+  const loops = linenCarouselLoops(count);
   const spin = (step: number) => {
-    const to = turned + step;
+    // Two stop at the ends: a turn past one goes back to the other.
+    const to = loops ? turned + step : ((turned + step) % count + count) % count;
     position.value = withSpring(to, TURN_SPRING);
     settle(to);
   };
@@ -629,7 +651,9 @@ export function LinenCarousel({
     })
     .onUpdate(e => {
       const most = MOST_TURN + 0.4;
-      position.value = start.value + Math.max(-most, Math.min(most, -e.translationX / slot));
+      const dragged = start.value + Math.max(-most, Math.min(most, -e.translationX / slot));
+      // Two stop at the ends, giving a little past them, then springing back.
+      position.value = loops ? dragged : Math.max(-0.2, Math.min(count - 0.8, dragged));
     })
     .onEnd((e, success) => {
       if (!success) {
@@ -639,16 +663,12 @@ export function LinenCarousel({
       }
       // Where a flick would carry it, then the nearest photo to that.
       const carried = position.value - (e.velocityX / slot) * 0.18;
-      const to = start.value + Math.max(-MOST_TURN, Math.min(MOST_TURN, Math.round(carried - start.value)));
+      const turnedTo = start.value + Math.max(-MOST_TURN, Math.min(MOST_TURN, Math.round(carried - start.value)));
+      const to = loops ? turnedTo : Math.max(0, Math.min(count - 1, turnedTo));
       position.value = withSpring(to, { ...TURN_SPRING, velocity: -e.velocityX / slot });
       runOnJS(settle)(to);
     });
-  const drawn: number[] = [];
-  if (count > 1) {
-    for (let k = turned - DRAWN; k <= turned + DRAWN; k++) drawn.push(k);
-  } else {
-    drawn.push(turned);
-  }
+  const drawn = linenCarouselDrawn(turned, count);
   return (
     <View>
       <GestureDetector gesture={pan} touchAction="pan-y">

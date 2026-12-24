@@ -5,7 +5,7 @@
 
 #generated
 
-**6046 functions** across **905 files**.
+**6049 functions** across **905 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -448,7 +448,7 @@
 - `heroNameCase.ts` — **useHeroNameCase**
 - `heroWidth.ts` — **useHeroWidth**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
-- `LinenHero.tsx` — CarouselPhoto · **linenAboutPair** · **LinenAboutPhotos** · **linenBehindStrip** · **LinenCarousel** · **linenCarouselPlace** · **linenCarouselService** · **linenColours** · **linenDrawOrder** · **LinenFolds** · **LinenFoot** · linenGloss · **LinenHero** · **linenNameHalves** · **LinenPill** · **LinenReviewCard** · **linenSmallCapsWidth** · **LinenTitle** · onLayout · **photoWheelPlace** · settle · sideOffset · SmallCapsLine · spin · TiltedPhoto
+- `LinenHero.tsx` — CarouselPhoto · **linenAboutPair** · **LinenAboutPhotos** · **linenBehindStrip** · **LinenCarousel** · **linenCarouselDrawn** · **linenCarouselLoops** · **linenCarouselPlace** · **linenCarouselService** · **linenColours** · **linenDrawOrder** · **LinenFolds** · **LinenFoot** · linenGloss · **LinenHero** · **linenNameHalves** · **LinenPill** · **LinenReviewCard** · **linenSmallCapsWidth** · **LinenTitle** · onLayout · **photoWheelPlace** · settle · sideOffset · SmallCapsLine · spin · TiltedPhoto
 - `MaisonHero.tsx` — categoryCaps · inkOn · **MaisonBand** · **maisonBandWords** · **MaisonCategoryCards** · **maisonColours** · **maisonFace** · **maisonFacts** · **MaisonFacts** · **MaisonFoot** · **MaisonHero** · **maisonKicker** · **MaisonLooks** · **maisonOpenDays** · **MaisonTitle** · onRunLayout · run
 - `MonogramHero.tsx` — by · **defaultMonogramLetters** · **LetterheadHero** · **letterheadNameSize** · **MonogramBackdropHero** · **MonogramHero** · **monogramInitials** · MonogramMark · onLayout · **scaleMonogramLayout** · **signOffName**
 - `monogramLayout.ts` — arrange · bodyRight · bodyWidth · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · isLowercase · metricsFor · **monogramLayout** · placed · plainChar
