@@ -30,6 +30,7 @@ import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { TornEdge } from "./TornHero";
 import { withScriptRoom } from "./scriptRoom";
+import { pickedFace } from "./pickedFace";
 
 /** The cream of the icon circles, the BOOK tabs and the polaroids, and the cocoa written on it. */
 export const COCOA_CREAM = "#F7EADF";
@@ -106,6 +107,7 @@ export function CocoaHeart({ colour, size = 18, filled = false }: { colour: stri
 }
 
 export function CocoaHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -119,6 +121,8 @@ export function CocoaHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   location: string;
@@ -169,7 +173,7 @@ export function CocoaHero({
       ) : null}
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
         <Text
-          style={[styles.name, { color: heroText }]}
+          style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])}
           numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.6}

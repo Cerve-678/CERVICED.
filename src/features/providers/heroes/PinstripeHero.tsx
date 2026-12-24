@@ -38,6 +38,7 @@ import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameAtBy } from "./afterglowType";
+import { pickedFaceOnly } from "./pickedFace";
 
 export const PINSTRIPE_CAPS = "BodoniModa-Regular";
 export const PINSTRIPE_SCRIPT = "MonsieurLaDoulaise-Regular";
@@ -162,7 +163,9 @@ export function pinstripeOneLine(caps: string, script: string, room: number, cap
 /** The capitals with the script beside them on the same line, never across
  *  them. A name too long for one line puts the capitals on their lines and
  *  the script centred under them, still clear of them. */
-function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colours }: {
+function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colours, face = null }: {
+  /** The picked Business Name Font's face only: the pair is measured to fit. */
+  face?: Pick<TextStyle, "fontFamily"> | null;
   caps: string;
   script: string;
   room: number;
@@ -182,7 +185,7 @@ function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colour
       <View style={styles.row}>
         <Text
           onLayout={e => setCapsWidth(Math.round(e.nativeEvent.layout.width))}
-          style={[styles.caps, capsType(one.caps), { color: colours.ink, marginHorizontal: squeezeRoom }]}
+          style={withScriptRoom([styles.caps, capsType(one.caps), { color: colours.ink, marginHorizontal: squeezeRoom }, face])}
         >
           {capitals(caps)}
         </Text>
@@ -192,7 +195,7 @@ function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colour
             fontSize: one.script,
             lineHeight: Math.round(one.script * 1.3),
             marginLeft: -Math.round(one.script * PAIR_TUCK),
-          }])}
+          }, face])}
         >
           {script}
         </Text>
@@ -206,7 +209,7 @@ function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colour
   return (
     <View style={styles.pair}>
       {lines.map(line => (
-        <Text key={line} style={[styles.caps, capsType(size), { color: colours.ink }]}>{line}</Text>
+        <Text key={line} style={withScriptRoom([styles.caps, capsType(size), { color: colours.ink }, face])}>{line}</Text>
       ))}
       {script ? (
         <Text
@@ -216,7 +219,7 @@ function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colour
             lineHeight: Math.round(scriptSize * 1.3),
             // Centred under the capitals, its loops clear of them.
             marginTop: lines.length > 0 ? Math.round(size * 0.08) : 0,
-          }])}
+          }, face])}
         >
           {script}
         </Text>
@@ -226,6 +229,7 @@ function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colour
 }
 
 export function PinstripeHero({
+  pickedFont = null,
   name,
   phrase,
   location,
@@ -237,6 +241,8 @@ export function PinstripeHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do as a phrase ("Knotless braids & cornrows"). */
   phrase: string;
@@ -263,7 +269,7 @@ export function PinstripeHero({
     <View style={styles.words} accessible accessibilityRole="header" accessibilityLabel={name}>
       <Text style={[styles.welcome, { color: colours.ink }]}>{tr("discover.page.pinstripeWelcome").toUpperCase()}</Text>
       <View style={styles.name}>
-        <CapsAndScript caps={caps} script={scriptWord} room={room} capsMost={64} scriptMost={88} least={30} colours={colours} />
+        <CapsAndScript caps={caps} script={scriptWord} room={room} capsMost={64} scriptMost={88} least={30} colours={colours} face={pickedFaceOnly(pickedFont)} />
       </View>
       {place || tick ? (
         <View style={styles.place}>

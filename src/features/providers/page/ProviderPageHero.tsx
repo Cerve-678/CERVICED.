@@ -225,7 +225,7 @@ function ProviderPageHeroInner({
           with Branding's preview). Classic is the profile as it was. */}
       <ProfileHeroLayout
         pageStyle={pageStyle}
-        pickedNameFont={pickedNameFont(pageStyle, provider.brandFont)}
+        pickedNameFont={pickedNameFont(provider.brandFont)}
         name={provider.displayName}
         kicker={heroKicker}
         location={provider.location}
@@ -279,7 +279,7 @@ function ProviderPageHeroInner({
           />
         )}
         renderName={({ scale, letterSpacing }) => {
-          const pickedFont = pickedNameFont(pageStyle, provider.brandFont);
+          const pickedFont = pickedNameFont(provider.brandFont);
           const nameStyle: TextStyle = pageStyle.heroNameFont
             // A parts style letters the name in its own face (Noir's
             // Gloock), or in the font they picked once they pick one.

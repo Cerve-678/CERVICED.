@@ -45,6 +45,8 @@ import { letterName } from "../../../constants/nameCase";
 import type { OpeningHoursRun } from "../page/groupOpeningHours";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The faces: a heavy grotesque for the wordmark and the big words (rhode's
  *  Rektorat Heavy), a bold sans for the titles, a plain sans for the labels. */
@@ -264,6 +266,7 @@ function TonalTopPhotos({
 }
 
 export function TonalHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -275,6 +278,8 @@ export function TonalHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do, its parts split by "·". */
   kicker: string;
@@ -301,7 +306,7 @@ export function TonalHero({
           <Text
             accessibilityRole="header"
             accessibilityLabel={name}
-            style={[styles.word, { color: colours.ink }]}
+            style={withScriptRoom([styles.word, { color: colours.ink }, pickedFace(styles.word, pickedFont)])}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.45}

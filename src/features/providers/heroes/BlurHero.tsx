@@ -29,6 +29,8 @@ import { accentOnSheet, isDarkColor, withAlpha } from "../../../constants/provid
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFaceOnly } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The mockup's card was 324 wide; the top's words are placed as shares of it. */
 const MAST_WIDTH = 324;
@@ -199,6 +201,7 @@ export function BlurGhost({ word, width, colour }: { word: string; width: number
 }
 
 export function BlurHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -212,6 +215,8 @@ export function BlurHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do, its parts split by "·" ("Lashes · Brows"). */
   kicker: string;
@@ -272,7 +277,7 @@ export function BlurHero({
               <BlurGhost word={ghost} width={width} colour={accent} />
             </View>
             <View style={styles.crispRow}>
-              <Text style={[styles.crisp, { color: heroText, fontSize: crispSize, lineHeight: Math.ceil(crispSize * ANTON_LINE), letterSpacing: -0.03 * crispSize }]} numberOfLines={1}>
+              <Text style={withScriptRoom([styles.crisp, { color: heroText, fontSize: crispSize, lineHeight: Math.ceil(crispSize * ANTON_LINE), letterSpacing: -0.03 * crispSize }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>
                 {first}
               </Text>
               {tick ? <View style={styles.tick}>{tick}</View> : null}
@@ -286,7 +291,7 @@ export function BlurHero({
               return (
                 <Text
                   key={`${index}-${word}`}
-                  style={[styles.small, { color: heroText, left, top: Math.round(place.top * Math.max(0.9, scale)), maxWidth: Math.max(40, width - left - 10) }]}
+                  style={withScriptRoom([styles.small, { color: heroText, left, top: Math.round(place.top * Math.max(0.9, scale)), maxWidth: Math.max(40, width - left - 10) }, pickedFaceOnly(pickedFont)])}
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.6}
@@ -297,7 +302,7 @@ export function BlurHero({
             })}
             {big ? (
               <Text
-                style={[styles.big, { color: heroText, fontSize: bigSize, lineHeight: Math.ceil(bigSize * ANTON_LINE), letterSpacing: -0.03 * bigSize, top: Math.round(120 * Math.max(0.9, scale)) }]}
+                style={withScriptRoom([styles.big, { color: heroText, fontSize: bigSize, lineHeight: Math.ceil(bigSize * ANTON_LINE), letterSpacing: -0.03 * bigSize, top: Math.round(120 * Math.max(0.9, scale)) }, pickedFaceOnly(pickedFont)])}
                 numberOfLines={1}
               >
                 {big}

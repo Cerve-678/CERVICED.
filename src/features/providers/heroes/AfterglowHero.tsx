@@ -30,6 +30,7 @@ import { afterDarkTrade } from "./AfterDarkHero";
 import { GlowText } from "./NeonHero";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { pickedFamily } from "./pickedFace";
 import {
   AFTERGLOW_HEAVY_LINE, AFTERGLOW_SCRIPT_LINE, AFTERGLOW_TRACKING,
   afterglowBeside, afterglowCross, afterglowHeavyType, afterglowHeavyWidth, afterglowLower, afterglowName, afterglowPerson, afterglowScriptSize, afterglowScriptWidth, afterglowTitleScript,
@@ -113,12 +114,12 @@ const GLOW_PAD = 40;
  *  the room its light and loops need is added and taken back, so nothing moves.
  *  Never clamped to one line: with that room given back as margin, the web
  *  squeezes a clamped word to an ellipsis. */
-export function AfterglowScript({ text, size, colours, place }: { text: string; size: number; colours: AfterglowColours; place?: ViewStyle | undefined }) {
+export function AfterglowScript({ text, size, colours, place, face = null }: { text: string; size: number; colours: AfterglowColours; place?: ViewStyle | undefined; face?: string | null }) {
   return (
     <View style={place} pointerEvents="none">
       <View style={styles.glowRoom}>
         <GlowText
-          style={withScriptRoom([styles.script, { fontSize: size, lineHeight: Math.round(size * AFTERGLOW_SCRIPT_LINE) }])}
+          style={withScriptRoom([styles.script, { fontSize: size, lineHeight: Math.round(size * AFTERGLOW_SCRIPT_LINE) }, face ? { fontFamily: face } : null])}
           tube={colours.script}
           glow={colours.glow}
           strength={colours.dark ? 0.75 : 0.9}
@@ -145,7 +146,11 @@ function Pair({
   scriptSize,
   colours,
   lean,
+  face = null,
 }: {
+  /** The picked Business Name Font's face, over both: only the face, since
+   *  the chunky word's measured width places the handwriting. */
+  face?: string | null;
   lines: readonly string[];
   script: string;
   heavySize: number;
@@ -160,13 +165,14 @@ function Pair({
   return (
     <View style={styles.pair}>
       {lines.map(line => (
-        <Text key={line} style={[styles.heavy, heavyType(heavySize), { color: colours.heavy }]}>{line}</Text>
+        <Text key={line} style={withScriptRoom([styles.heavy, heavyType(heavySize), { color: colours.heavy }, face ? { fontFamily: face } : null])}>{line}</Text>
       ))}
       {script ? (
         <AfterglowScript
           text={script}
           size={scriptSize}
           colours={colours}
+          face={face}
           place={lines.length > 0 ? { alignSelf: "flex-start", marginLeft: Math.round(left), ...afterglowCross(script, heavySize, scriptSize) } : undefined}
         />
       ) : null}
@@ -175,6 +181,7 @@ function Pair({
 }
 
 export function AfterglowHero({
+  pickedFont = null,
   name,
   phrase,
   kicker,
@@ -185,6 +192,8 @@ export function AfterglowHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do as a phrase ("Lashes & brows"). */
   phrase: string;
@@ -219,6 +228,7 @@ export function AfterglowHero({
           heavySize={size}
           scriptSize={afterglowScriptSize(words, size, room)}
           colours={colours}
+          face={pickedFont ? pickedFamily(pickedFont, "") : null}
         />
       </View>
       {phrase || place || tick ? (

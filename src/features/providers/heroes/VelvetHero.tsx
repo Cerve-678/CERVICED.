@@ -16,6 +16,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { ChromeText } from "./ChromeText";
 import { scriptWidth } from "./ObjectHero";
+import { pickedFamily } from "./pickedFace";
 
 /** The middle tone of the metal: the accent, lifted when it's too dark to shine. */
 function metalBase(accent: string): string {
@@ -96,6 +97,7 @@ export function velvetLineWidth(line: string): number {
 const NAME_BLEED = 28;
 
 export function VelvetHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -105,6 +107,8 @@ export function VelvetHero({
   details,
   tick,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do ("WIGS · INSTALLS"). */
   kicker: string;
@@ -129,9 +133,10 @@ export function VelvetHero({
         <View style={styles.name}>
           <ChromeText
             text={text}
-            fontFamily="GreatVibes_400Regular"
+            fontFamily={pickedFamily(pickedFont, "GreatVibes_400Regular")}
             fontSize={70}
-            measure={velvetLineWidth}
+            // Great Vibes' own widths; a picked font fits by the usual estimate.
+            {...(pickedFont ? null : { measure: velvetLineWidth })}
             stops={stops}
             depth={0}
             lineRatio={1.7}

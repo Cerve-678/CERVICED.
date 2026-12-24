@@ -419,12 +419,15 @@ describe('the 2026-11-14 heroes', () => {
     expect(screen.queryByText('PRACTITIONER')).toBeNull();
   });
 
-  it('sets the name in the style\'s own font even when the provider chose a Branding font', () => {
+  // Owner, 2026-12-24: the Business Name Font shows on every style. A style
+  // keeps its own lettering on Classic and takes any other picked font.
+  it('sets the name in the style\'s own font on Classic, and in the Branding font once one is picked', () => {
     renderPreview('groovy', 'great-vibes');
     expect(screen.getByText('amara lashes')).toBeTruthy();
+    renderPreview('apothecary', 'default');
+    expect(StyleSheet.flatten(screen.getAllByText('Amara Lashes')[0]!.props['style']).fontFamily).toBe('MarcellusSC-Regular');
     renderPreview('apothecary', 'great-vibes');
-    const padName = screen.getAllByText('Amara Lashes')[0]!;
-    expect(StyleSheet.flatten(padName.props['style']).fontFamily).toBe('MarcellusSC-Regular');
+    expect(StyleSheet.flatten(screen.getAllByText('Amara Lashes')[0]!.props['style']).fontFamily).toBe('GreatVibes_400Regular');
   });
 
 });

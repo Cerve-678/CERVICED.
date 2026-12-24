@@ -24,6 +24,8 @@ import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** Words drawn in the script rather than the caps, wherever they fall. */
 const JOINING_WORDS = new Set(["&", "and", "the", "by", "of", "with", "at", "for", "in", "x"]);
@@ -63,6 +65,7 @@ export function studioWordmark(name: string, nameCase: NameCase | null = null): 
 }
 
 export function StudioHero({
+  pickedFont = null,
   name,
   phrase,
   location,
@@ -72,6 +75,8 @@ export function StudioHero({
   tick,
   onBookNow,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do as a phrase, "Lashes & brows": the line on the bar. */
   phrase: string;
@@ -149,7 +154,7 @@ export function StudioHero({
                 ? { high: "rgba(255,255,255,0.22)", shade: "rgba(0,0,0,0.55)", drop: "rgba(0,0,0,0.3)" }
                 : { high: "rgba(255,255,255,0.9)", shade: "rgba(60,40,36,0.42)", drop: "rgba(60,40,36,0.16)" }
             }
-            style={styles.wordmark}
+            style={withScriptRoom([styles.wordmark, pickedFace(styles.wordmark, pickedFont)])}
             numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.5}

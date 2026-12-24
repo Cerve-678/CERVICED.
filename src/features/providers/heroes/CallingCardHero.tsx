@@ -18,6 +18,7 @@ import { blend, contrastRatio, isDarkColor } from "../../../constants/providerTh
 
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
 /** The cream paper of the portfolio's clipped prints. */
 export const CALLING_CARD_PAPER = "#F4EBDD";
 
@@ -97,6 +98,7 @@ export function SatinBackdrop({ colour, style }: { colour: string; style?: Style
 
 /** The hero itself. */
 export function CallingCardHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -107,6 +109,8 @@ export function CallingCardHero({
   details,
   tick,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   location: string;
@@ -134,7 +138,7 @@ export function CallingCardHero({
           <View style={hero.cardRow}>
             <View style={hero.logo}>{logo}</View>
             <View style={hero.text} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={withScriptRoom([hero.name, { color: ink }])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
+              <Text style={withScriptRoom([hero.name, { color: ink }, pickedFace(hero.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {name}
               </Text>
               {kicker ? <Text style={[hero.kicker, { color: ink }]} numberOfLines={2}>{kicker}</Text> : null}

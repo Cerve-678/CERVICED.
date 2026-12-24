@@ -38,6 +38,7 @@ import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
+import { pickedFace, pickedFaceOnly } from "./pickedFace";
 
 /** How far Lounge's name line hangs below the panel's foot, as a share of its
  *  size. 0.55 at first, 0.42 (#578), 0.16 once the photo went (owner,
@@ -120,13 +121,14 @@ const boxes = StyleSheet.create({
 // ── Lounge ──────────────────────────────────────────────────────────────────
 
 export function LoungeHero({
+  pickedFont = null,
   name,
   accent,
   sheetColour,
   renderLogo,
   details,
   tick,
-}: Pick<DemureHeroProps, "name" | "renderLogo" | "details" | "tick"> & {
+}: { pickedFont?: string | null } & Pick<DemureHeroProps, "name" | "renderLogo" | "details" | "tick"> & {
   accent: string;
   /** The content sheet's colour: the name and the strip under the panel. */
   sheetColour: string;
@@ -153,7 +155,8 @@ export function LoungeHero({
           </View>
         ) : null}
         <Text
-          style={[lounge.name, { fontSize: size, lineHeight: Math.round(size * 1.3), bottom: -Math.round(size * LOUNGE_NAME_DROP), color: sheetColour }]}
+          // Only the face: the name's size and line set how far it drops below the panel.
+          style={[lounge.name, { fontSize: size, lineHeight: Math.round(size * 1.3), bottom: -Math.round(size * LOUNGE_NAME_DROP), color: sheetColour }, pickedFaceOnly(pickedFont)]}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.5}
@@ -183,6 +186,7 @@ const lounge = StyleSheet.create({
 // ── Soft Focus ──────────────────────────────────────────────────────────────
 
 export function SoftFocusHero({
+  pickedFont = null,
   name,
   phrase,
   location,
@@ -190,7 +194,7 @@ export function SoftFocusHero({
   renderLogo,
   details,
   tick,
-}: Pick<DemureHeroProps, "name" | "phrase" | "location" | "renderLogo" | "details" | "tick"> & { accent: string }) {
+}: { pickedFont?: string | null } & Pick<DemureHeroProps, "name" | "phrase" | "location" | "renderLogo" | "details" | "tick"> & { accent: string }) {
   const nameCase = useHeroNameCase();
   // Always a pale tint of the accent, so the ink is always dark.
   const tint = blend(accent, "#FFFFFF", 0.72);
@@ -205,7 +209,7 @@ export function SoftFocusHero({
         <View style={soft.logo}>{renderLogo(118)}</View>
         <View style={soft.text}>
           <View style={soft.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text style={[soft.name, { color: ink }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
+            <Text style={withScriptRoom([soft.name, { color: ink }, pickedFace(soft.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
               {letterName(name, "upper", nameCase)}
             </Text>
             {tick}
@@ -313,13 +317,14 @@ const hush = StyleSheet.create({
 // ── Stripes ─────────────────────────────────────────────────────────────────
 
 export function StripesHero({
+  pickedFont = null,
   name,
   phrase,
   accent,
   renderLogo,
   details,
   tick,
-}: Pick<DemureHeroProps, "name" | "phrase" | "renderLogo" | "details" | "tick"> & {
+}: { pickedFont?: string | null } & Pick<DemureHeroProps, "name" | "phrase" | "renderLogo" | "details" | "tick"> & {
   accent: string;
 }) {
   const nameCase = useHeroNameCase();
@@ -332,7 +337,7 @@ export function StripesHero({
         <PearlRing diameter={64} pearl={7} count={20} onDark={isDarkColor(strong)} />
       </View>
       <View style={stripes.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[stripes.name, { color: ink.text }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([stripes.name, { color: ink.text }, pickedFace(stripes.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "upper", nameCase)}
         </Text>
         {tick}
@@ -368,6 +373,7 @@ const stripes = StyleSheet.create({
 // ── Bow ─────────────────────────────────────────────────────────────────────
 
 export function BowHero({
+  pickedFont = null,
   name,
   phrase,
   heroText,
@@ -378,7 +384,7 @@ export function BowHero({
   renderLogo,
   details,
   tick,
-}: Pick<DemureHeroProps, "name" | "phrase" | "heroText" | "heroSub" | "shadow" | "renderLogo" | "details" | "tick"> & {
+}: { pickedFont?: string | null } & Pick<DemureHeroProps, "name" | "phrase" | "heroText" | "heroSub" | "shadow" | "renderLogo" | "details" | "tick"> & {
   accent: string;
   photoUri: string | undefined;
 }) {
@@ -396,7 +402,7 @@ export function BowHero({
       </View>
       <View style={bow.logo}>{renderLogo(76)}</View>
       <View style={bow.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[bow.name, { color: heroText }, shadow]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([bow.name, { color: heroText }, pickedFace(bow.name, pickedFont), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {name}
         </Text>
         {tick}

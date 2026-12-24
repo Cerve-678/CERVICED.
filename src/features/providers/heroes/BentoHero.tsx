@@ -26,6 +26,8 @@ import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { antonFitSize, antonStackLine, antonWidth } from "./antonFit";
+import { pickedFaceOnly } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The ink the mockup sets on light pages and on its tiles. */
 const BENTO_INK = "#1A1617";
@@ -96,6 +98,7 @@ const PREVIEW_TABS: readonly PageSectionKey[] = ["services", "policies", "review
 const PHOTO_HEIGHT = 300;
 
 export function BentoHero({
+  pickedFont = null,
   name,
   heroText,
   kicker,
@@ -109,6 +112,8 @@ export function BentoHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** The page's ink, for the pill of links above the photo. */
   heroText: string;
@@ -200,7 +205,7 @@ export function BentoHero({
           {width > 0
             ? nameLines.map((line, index) => (
                 <View key={line} style={styles.nameRow}>
-                  <Text style={[styles.name, { color: onPhoto }, antonStackLine(size, 0.96)]}>{line}</Text>
+                  <Text style={withScriptRoom([styles.name, { color: onPhoto }, antonStackLine(size, 0.96), pickedFaceOnly(pickedFont)])}>{line}</Text>
                   {tick && index === nameLines.length - 1 ? <View style={styles.tick}>{tick}</View> : null}
                 </View>
               ))

@@ -19,6 +19,7 @@ import Svg, { Path } from "react-native-svg";
 import { ChromeText } from "./ChromeText";
 import { neonHue } from "./ChromeHero";
 import { blend } from "../../../constants/providerThemes";
+import { pickedFamily } from "./pickedFace";
 
 /** The accent as chrome, for the name and the section titles alike: mostly
  *  white with a soft tint of the accent's hue (made vivid, then washed pale),
@@ -63,6 +64,7 @@ export function SpikeStar({ size, colour }: { size: number; colour: string }) {
 }
 
 export function DollHero({
+  pickedFont = null,
   name,
   kicker,
   heroText,
@@ -71,6 +73,8 @@ export function DollHero({
   details,
   tick,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   heroText: string;
@@ -94,7 +98,7 @@ export function DollHero({
       <ChromeText
         text={script}
         accessibilityLabel={name}
-        fontFamily="Parisienne-Regular"
+        fontFamily={pickedFamily(pickedFont, "Parisienne-Regular")}
         maxLines={2}
         // Owner, 2026-12-01: slightly smaller (it was 108 and 84).
         fontSize={script.length <= 6 ? 92 : 72}
