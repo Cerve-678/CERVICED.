@@ -8,7 +8,7 @@ import { policiesBringOwnSurface, pourBandStyle, pourPalette, type PageStylePale
 import {
   LINEN_LINES, LinenAboutPhotos, LinenFolds, LinenFoot, LinenHero, LinenTitle, LinenCarousel,
   linenAboutPair,
-  linenColours, linenNameHalves, linenSmallCapsWidth, linenCarouselPlace, linenCarouselService, linenDrawOrder, linenBehindStrip, LINEN_SIDE_ROOM,
+  linenColours, linenNameHalves, linenSmallCapsWidth, linenCarouselPlace, linenCarouselService, linenDrawOrder, linenBehindStrip, linenCarouselDrawn, linenCarouselLoops, LINEN_SIDE_ROOM,
 } from '../features/providers/heroes/LinenHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
@@ -185,6 +185,36 @@ describe('Linen\'s services, swinging round (owner, 2026-12-24: the old look, th
     expect(linenBehindStrip(16)).toBeLessThan(LINEN_SIDE_ROOM + 16);
     const side = linenCarouselPlace(1, 240, linenBehindStrip(16));
     expect(side.x + (240 / 2) * side.scale - 240 / 2).toBeCloseTo(linenBehindStrip(16));
+  });
+
+  it('shows each of two services once: no photo of the other on both sides (owner, 2026-12-24: "if there\'s only 2 there\'s only 2")', () => {
+    expect(linenCarouselLoops(2)).toBe(false);
+    expect(linenCarouselDrawn(0, 2)).toEqual([0, 1]);
+    expect(linenCarouselDrawn(1, 2)).toEqual([0, 1]);
+    expect(linenCarouselDrawn(0, 1)).toEqual([0]);
+    // Three or more come round, with a few drawn either side.
+    expect(linenCarouselLoops(3)).toBe(true);
+    expect(linenCarouselDrawn(0, 3)).toContain(-1);
+  });
+
+  it('with two, a screen reader turn past the end goes back to the other one', () => {
+    const onTurn = jest.fn();
+    const page = render(
+      <GestureHandlerRootView><LinenCarousel count={2} index={0} onTurn={onTurn} photos={photos.slice(0, 2)} photoWidth={300} onOpenPhotos={jest.fn()} colours={IVORY}>
+        <Text>the card</Text>
+      </LinenCarousel></GestureHandlerRootView>,
+    );
+    // Each service's photo once.
+    expect(page.getAllByLabelText('Gel Manicure', { includeHiddenElements: true })).toHaveLength(1);
+    expect(page.getAllByLabelText('BIAB', { includeHiddenElements: true })).toHaveLength(1);
+    const turn = (actionName: string) => fireEvent(page.getByRole('adjustable'), 'accessibilityAction', { nativeEvent: { actionName } });
+    turn('increment');
+    expect(onTurn).toHaveBeenLastCalledWith(1);
+    turn('increment');
+    expect(onTurn).toHaveBeenLastCalledWith(0);
+    turn('decrement');
+    expect(onTurn).toHaveBeenLastCalledWith(1);
+    expect(page.getAllByLabelText('Gel Manicure', { includeHiddenElements: true })).toHaveLength(1);
   });
 
   it('comes back round past either end', () => {
