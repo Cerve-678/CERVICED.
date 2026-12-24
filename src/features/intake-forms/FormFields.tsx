@@ -11,6 +11,7 @@ import * as Haptics from 'expo-haptics';
 
 import { tr, useTranslation } from '../../i18n';
 import type { IntakeFormQuestion } from '../../services/databaseService';
+import { isStatement } from './statementOpenings';
 
 export type FormColours = Record<'card' | 'surface' | 'bg' | 'border' | 'text' | 'sub' | 'accent' | 'accentText' | 'onAccent', string>;
 
@@ -26,6 +27,30 @@ export function FormQuestion({
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
+
+  // A statement they tick to agree to ("I agree that …").
+  if (isStatement(question)) {
+    const ticked = value === 'Acknowledged';
+    return (
+      <TouchableOpacity
+        style={[styles.qCard, styles.statementRow, { backgroundColor: P.card, borderColor: ticked ? P.accent : P.border }]}
+        onPress={() => { Haptics.selectionAsync().catch(() => {}); onChange(ticked ? '' : 'Acknowledged'); }}
+        activeOpacity={0.7}
+        disabled={readOnly}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: ticked, disabled: readOnly }}
+      >
+        <View style={[styles.tickBox, { borderColor: ticked ? P.accent : P.sub, backgroundColor: ticked ? P.accent : 'transparent' }]}>
+          {ticked && <Ionicons name="checkmark" size={15} color={P.onAccent} />}
+        </View>
+        <Text style={[styles.qLabel, { color: P.text }]}>
+          {question.label.trim()}
+          {question.required && <Text style={{ color: '#FF3B30' }}> *</Text>}
+        </Text>
+      </TouchableOpacity>
+    );
+  }
+
   return (
     <View style={[styles.qCard, { backgroundColor: P.card, borderColor: P.border }]}>
       <View style={styles.qLabelRow}>
@@ -226,6 +251,8 @@ const styles = StyleSheet.create({
   },
   yesnoText: { fontSize: 15, fontWeight: '700' },
 
+  statementRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  tickBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   policyBody: {
     borderWidth: 1, borderRadius: 10,
     padding: 12, marginBottom: 12,

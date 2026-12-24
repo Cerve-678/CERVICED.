@@ -232,7 +232,7 @@
 - `FormsWelcome.tsx` — answers · **FormsWelcome** · renderStage · writeIn
 - `formTemplates.ts` — **declaredCategories** · **detectTemplate** · **getRelevantTemplates** · mentions · scoreAgainst · **templateLabel** · **templateSubtitle**
 - `sendForms.ts` — **appointmentLabel** · **bookingsHoldingForm** · **formProblem** · **sentFormsMessage** · startMs · **upcomingForForms**
-- `statementOpenings.ts` — **statementQuestion**
+- `statementOpenings.ts` — **isStatement** · **statementQuestion**
 
 ### `src/features/loyalty/` (8)
 - `BookingLoyaltyCard.tsx` — **BookingLoyaltyCard** · loadDesign · refresh · stamp

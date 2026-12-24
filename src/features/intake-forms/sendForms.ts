@@ -44,6 +44,7 @@ interface CheckableQuestion {
   label: string;
   body?: string;
   options?: string[];
+  statement?: boolean;
 }
 
 /** Why a form can't be saved or sent yet, or null when it's ready. A client
@@ -54,7 +55,7 @@ export function formProblem(questions: readonly CheckableQuestion[]): string | n
   for (const [i, q] of questions.entries()) {
     const name = q.label.trim() ? `"${q.label.trim()}"` : `Question ${i + 1}`;
     if (!q.label.trim()) return `${name} needs wording.`;
-    if (q.type === 'policy' && !(q.body ?? '').trim()) return `Add the policy text to ${name}.`;
+    if (q.type === 'policy' && !q.statement && !(q.body ?? '').trim()) return `Add the policy text to ${name}.`;
     if (q.type === 'choice' && (q.options ?? []).filter(o => o.trim()).length < 2) return `Give ${name} at least two options.`;
   }
   return null;

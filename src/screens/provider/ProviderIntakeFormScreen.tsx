@@ -49,7 +49,7 @@ import { FormsWelcome } from '../../features/intake-forms/FormsWelcome';
 import { DEADLINE_OPTIONS, deadlineLabel, dueByLabel } from '../../features/intake-forms/formDeadline';
 import { appointmentLabel, formProblem, sentFormsMessage, upcomingForForms } from '../../features/intake-forms/sendForms';
 import { followUpProblem, shownQuestions, tidyRules } from '../../features/intake-forms/answerRules';
-import { STATEMENT_OPENINGS, statementQuestion, type StatementOpening } from '../../features/intake-forms/statementOpenings';
+import { STATEMENT_OPENINGS, isStatement, statementQuestion, type StatementOpening } from '../../features/intake-forms/statementOpenings';
 import { AnswerRulesEditor } from '../../features/intake-forms/AnswerRulesEditor';
 import { recordTourSeen, resolveTourForUser } from '../../services/tourService';
 import { TOUR_KEYS } from '../../utils/coachMarkTours';
@@ -386,12 +386,12 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
     }]);
   }, []);
 
-  /** A yes/no statement already started ("I understand …"); the artist
-   *  finishes the sentence. */
+  /** A statement the client ticks, already started ("I understand …"); the
+   *  artist finishes the sentence. */
   const addStatement = useCallback((opening: StatementOpening) => {
     Haptics.selectionAsync().catch(() => {});
-    setQuestions(prev => [...prev, { id: makeId(), ...statementQuestion(opening, askBeforeBooking) }]);
-  }, [askBeforeBooking]);
+    setQuestions(prev => [...prev, { id: makeId(), ...statementQuestion(opening) }]);
+  }, []);
 
   const updateQuestion = useCallback((id: string, patch: Partial<IntakeFormQuestion>) => {
     setQuestions(prev => prev.map(q => q.id === id ? { ...q, ...patch } : q));
@@ -986,7 +986,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
                   onPress={() => addStatement(opening)}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel={`Add a yes or no question starting “${opening}”`}
+                  accessibilityLabel={`Add a statement to tick, starting “${opening}”`}
                 >
                   <Ionicons name="add" size={14} color={P.text} />
                   <Text style={[styles.serviceChipText, { color: P.text }]}>{opening}…</Text>
@@ -1186,7 +1186,13 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
                     ))}
                   </View>
                 )}
-                {q.type === 'policy' && (
+                {isStatement(q) && (
+                  <View style={[styles.previewYesNoBtn, styles.previewAckBtn, { borderColor: P.border, backgroundColor: P.bg, flexDirection: 'row', gap: 8 }]}>
+                    <Ionicons name="square-outline" size={18} color={P.sub} />
+                    <Text style={{ color: P.sub, fontSize: 14, fontWeight: '600' }}>They tick this to agree</Text>
+                  </View>
+                )}
+                {q.type === 'policy' && !isStatement(q) && (
                   <>
                     <View style={[styles.previewInput, { borderColor: P.border, backgroundColor: P.bg, height: 'auto' }]}>
                       <Text style={{ color: P.text, fontSize: 13, lineHeight: 19 }}>{q.body || '(no policy text)'}</Text>
@@ -1439,8 +1445,8 @@ function QuestionCard({ question, index, isReadOnly, existingAnswer, P, onUpdate
     <View style={[styles.qCard, { backgroundColor: P.card, borderColor: P.border }]}>
       <View style={styles.qCardHeader}>
         <View style={[styles.qTypeTag, { backgroundColor: P.surface, borderColor: P.border }]}>
-          <Ionicons name={TYPE_ICON[question.type] as any} size={12} color={P.sub} />
-          <Text style={[styles.qTypeTagText, { color: P.sub }]}>{TYPE_LABEL[question.type]}</Text>
+          <Ionicons name={(isStatement(question) ? 'checkbox-outline' : TYPE_ICON[question.type]) as any} size={12} color={P.sub} />
+          <Text style={[styles.qTypeTagText, { color: P.sub }]}>{isStatement(question) ? 'Tick to agree' : TYPE_LABEL[question.type]}</Text>
         </View>
         <Text style={[styles.qNum, { color: P.sub }]}>Q{index + 1}</Text>
         {!isReadOnly && (
@@ -1490,7 +1496,7 @@ function QuestionCard({ question, index, isReadOnly, existingAnswer, P, onUpdate
         </View>
       )}
 
-      {question.type === 'policy' && !isReadOnly && (
+      {question.type === 'policy' && !isStatement(question) && !isReadOnly && (
         <TextInput
           style={[styles.qLabelInput, { color: P.text, borderColor: P.border, backgroundColor: P.bg, marginTop: 10, minHeight: 90 }]}
           value={question.body ?? ''}
@@ -1501,7 +1507,7 @@ function QuestionCard({ question, index, isReadOnly, existingAnswer, P, onUpdate
           textAlignVertical="top"
         />
       )}
-      {question.type === 'policy' && isReadOnly && (
+      {question.type === 'policy' && !isStatement(question) && isReadOnly && (
         <Text style={[styles.qLabelText, { color: P.sub, fontSize: 13, marginTop: 6 }]}>{question.body}</Text>
       )}
 
