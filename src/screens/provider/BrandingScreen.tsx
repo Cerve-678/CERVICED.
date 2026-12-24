@@ -85,6 +85,8 @@ import { getCachedProviderData, uploadToStorage, patchCachedProviderBranding } f
 import { normalizeSectionOrder, resolveBlockOrder, type PageBlockKey } from '../../features/providers/page/sectionOrder';
 import { normalizeSectionTitles, type SectionTitles } from '../../features/providers/page/sectionTitles';
 import { normalizePagePhotoPicks, pagePhotoSpots, withSpotPicks, type PagePhotoPicks, type PagePhotoSpot } from '../../features/providers/page/pagePhotoPicks';
+import { customPartPlace, movedBlock, pickedSpotPlace, policyLookPlace, renamedBlock, type PreviewJump, type PreviewPlace } from '../../features/providers/page/previewJump';
+import { useJumpOnChange } from '../../features/providers/page/useJumpOnChange';
 import { SectionOrderCard } from '../../features/providers/SectionOrderCard';
 import { addPortfolioItem, deletePortfolioItem, getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, removePortfolioStorageObject, setPortfolioItemsInPortfolio, updateProviderBranding } from '../../services/databaseService';
 import type { DbPortfolioItem, HeroPhotoFrame } from '../../types/database';
@@ -808,6 +810,28 @@ export default function BrandingScreen({ navigation }: any) {
   const liveStyle = useMemo(() => getPageStyle(pageStyle, customChoices), [pageStyle, customChoices]);
   const liveSectionOrder = useMemo(() => resolveBlockOrder(sectionOrder, liveStyle), [sectionOrder, liveStyle]);
 
+  // A change made in the full Preview (its Options, or Custom's Tap Your
+  // Page) scrolls the page to where it shows (owner, 2026-12-24).
+  const [previewJump, setPreviewJump] = useState<PreviewJump | null>(null);
+  const jumpPreviewTo = useCallback((place: PreviewPlace | null) => {
+    if (place) setPreviewJump(prev => ({ place, n: (prev?.n ?? 0) + 1 }));
+  }, []);
+  useJumpOnChange(cutoutUrl, previewOpen, () => 'top', jumpPreviewTo);
+  useJumpOnChange(heroPicked, previewOpen, () => 'top', jumpPreviewTo);
+  useJumpOnChange(heroFrames, previewOpen, () => 'top', jumpPreviewTo);
+  useJumpOnChange(portraitUrl, previewOpen, () => 'about', jumpPreviewTo);
+  useJumpOnChange(pagePhotoPicks, previewOpen, pickedSpotPlace, jumpPreviewTo);
+  // Typeset's section titles; a new style picked isn't a change to them.
+  const styleWithTitles = `${pageStyle}:${styleExtra ? 'script' : 'caps'}`;
+  useJumpOnChange(styleWithTitles, previewOpen, (before, after) => (before.split(':')[0] === after.split(':')[0] ? 'sheet' : null), jumpPreviewTo);
+  useJumpOnChange(sectionOrder, previewOpen, (before, after) => movedBlock(resolveBlockOrder(before, liveStyle), resolveBlockOrder(after, liveStyle)), jumpPreviewTo);
+  useJumpOnChange(ownSectionNames, previewOpen, renamedBlock, jumpPreviewTo);
+  useJumpOnChange(policyLook, previewOpen, (_, after) => policyLookPlace(after), jumpPreviewTo);
+  useJumpOnChange(cardShape, previewOpen, () => 'services', jumpPreviewTo);
+  // Tap Your Page: to the part picked, and again to it once it's changed.
+  useJumpOnChange(tapPart, previewOpen, (_, after) => (after ? customPartPlace(after) : null), jumpPreviewTo);
+  useJumpOnChange(customChoices, previewOpen, () => (tapPart ? customPartPlace(tapPart) : null), jumpPreviewTo);
+
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
     themeChoice === 'custom' ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice,
@@ -1445,6 +1469,7 @@ export default function BrandingScreen({ navigation }: any) {
               // Clears the Options bar along the preview's foot.
               pinnedBarBottom={tapPart ? 40 : 120}
               editParts={tapPart ? { active: tapPart, onPress: setTapPart, accent: accentColor } : undefined}
+              jumpTo={previewJump}
             >
               {/* Room for the Options bar, or the taller Tap Your Page panel. */}
               <View style={{ height: tapPart ? 150 : 90 }} />
