@@ -6603,6 +6603,10 @@ export type Database = {
         Args: { p_booking_id: string | null }
         Returns: {
           allergies: string[]
+          appointment_chat: string
+          appointment_drink: string[]
+          appointment_listening: string[]
+          appointment_snack: string[]
           blush_style: string[]
           brow_condition: string[]
           brow_style: string[]
@@ -6644,6 +6648,10 @@ export type Database = {
         Args: { p_client_id: string | null }
         Returns: {
           allergies: string[]
+          appointment_chat: string
+          appointment_drink: string[]
+          appointment_listening: string[]
+          appointment_snack: string[]
           blush_style: string[]
           brow_condition: string[]
           brow_style: string[]
