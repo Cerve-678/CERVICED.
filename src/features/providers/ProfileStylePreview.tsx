@@ -39,7 +39,7 @@ import { ProviderPageStyleAbout, drawsStyleAbout } from "./page/ProviderPageStyl
 import { ProviderPageFoot } from "./page/ProviderPageFoot";
 import { HeroWidthContext } from "./heroes/heroWidth";
 import { SelfieSignOff, instagramHandle } from "./page/SelfieSignOff";
-import { MaisonFacts, maisonColours, maisonFacts } from "./heroes/MaisonHero";
+import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, MaisonFacts, maisonColours, maisonFace, maisonFacts, type MaisonCategory } from "./heroes/MaisonHero";
 import { GlamSlay } from "./heroes/GlamHero";
 import { CocoaTagMe, cocoaGlow } from "./heroes/CocoaHero";
 import { PinstripeReadFirst, pinstripeColours } from "./heroes/PinstripeHero";
@@ -459,6 +459,13 @@ export function ProfileStylePreview({
   const works = pageStyle.serviceLayout === "works";
   // Arc: side by side like price plans.
   const arcPlans = pageStyle.serviceLayout === "arcPlans";
+  const arcBook = pageStyle.buttonShape === "arcPill";
+  // Maison's Shop Menu, on Maison and Custom: a photo card for each group,
+  // then each service on a fine rule, no photo, a square outlined BOOK.
+  const maisonRows = pageStyle.serviceLayout === "maisonMenu";
+  const maisonBook = pageStyle.buttonShape === "maisonBox";
+  // Mosaic's Numbered Tiles: a small square outlined BOOK in heavy capitals.
+  const mosaicBook = pageStyle.buttonShape === "mosaicBox";
   // Bento: each service a rounded outlined tile, "1/" over the name in condensed capitals.
   const bentoMenu = pageStyle.serviceLayout === "bentoMenu";
   // Mosaic: two across, a tall photo over each name.
@@ -682,6 +689,14 @@ export function ProfileStylePreview({
         uri: list.map(service => service.imageUri).find((uri): uri is string => !!uri) ?? glazeCategoryStandIn(spotSet, index),
       }));
   }, [pageStyle.glazePage, content?.categories, content?.servicesByCategory, content?.services, spotSet]);
+  // Shop Menu's photo card for each group, as on the profile.
+  const maisonCategories = useMemo<MaisonCategory[]>(() => {
+    if (!maisonRows) return [];
+    return categories.map((category, index) => {
+      const list = content?.servicesByCategory?.[category] ?? (index === 0 ? content?.services ?? [] : []);
+      return { name: category, count: list.length, image: list.map(service => service.imageUri).find((uri): uri is string => !!uri) ?? null };
+    });
+  }, [maisonRows, categories, content?.servicesByCategory, content?.services]);
   // Glaze's menu (its tabs, product cards and panel): on Glaze, and on a
   // Custom page with its Product Cards, in the profile's colours for them.
   const glazeMenu = glaze ?? (pageStyle.serviceLayout === "glazeRail"
@@ -706,8 +721,8 @@ export function ProfileStylePreview({
   const squareButtons = pageStyle.buttonShape === "square";
   // Book as the style draws it; with make-your-own colours on a page with
   // no content card it is the accent, whatever the style drew it in.
-  const styleBookButton: StyleProp<ViewStyle> = [styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : fill }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, inkPillBook && { backgroundColor: serviceInk.text }, pageStyle.buttonShape === "softBox" && styles.bookSoftBox, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }], blurBook && styles.bookBlur, signpostBook && { backgroundColor: signpostColours(accent, OP.bg).pill }, plushLink && styles.bookPlush, afterDarkBook && [styles.bookAfterDark, { borderBottomColor: serviceInk.text }], zebraBook && styles.bookPlush, pinBook && [styles.bookOutline, styles.bookPinstripe, { backgroundColor: "transparent", borderColor: serviceInk.text }], parlourBook && styles.bookParlour, zineBook && [styles.bookZine, { backgroundColor: zineColours(fill, OP.bg).second }], glowCardBook && [styles.bookOutline, { backgroundColor: "transparent", borderColor: afterglow?.heavy ?? serviceInk.text }], reelBook && reel && [styles.bookOutline, styles.bookReel, { backgroundColor: "transparent", borderColor: reel.script }], linenBook && linen && [styles.bookLinen, { backgroundColor: linen.button[1], borderColor: linen.rim }]];
-  const styleBookWord: StyleProp<TextStyle> = [styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? (board ? boardBook : accent) : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(fill).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], inkPillBook && [styles.bookDarkPillText, { color: OP.bg }], dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: inkRowBookWord(accent, serviceInk.text, inkRowFill) }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }], blurBook && [styles.bookBlurText, { color: serviceInk.text }], signpostBook && [styles.bookBlurText, { color: signpostColours(accent, OP.bg).pillInk }], plushLink && [styles.bookPlushText, { color: serviceInk.text }], afterDarkBook && [styles.bookAfterDarkText, { color: serviceInk.text }], zebraBook && [styles.bookZebraText, { color: serviceInk.text }], pinBook && [styles.bookPinstripeText, { color: serviceInk.text }], parlourBook && [styles.bookParlourText, { color: parlour?.accent ?? accent }], zineBook && [styles.bookZineText, { color: zineColours(fill, OP.bg).onSecond }], glowCardBook && [styles.bookAfterglowText, { color: serviceInk.text }], reelBook && reel && [styles.bookReelText, { color: reel.text }], linenBook && linen && [styles.bookLinenText, { color: linen.onButton }]];
+  const styleBookButton: StyleProp<ViewStyle> = [styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : fill }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, inkPillBook && { backgroundColor: serviceInk.text }, pageStyle.buttonShape === "softBox" && styles.bookSoftBox, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }], blurBook && styles.bookBlur, signpostBook && { backgroundColor: signpostColours(accent, OP.bg).pill }, plushLink && styles.bookPlush, afterDarkBook && [styles.bookAfterDark, { borderBottomColor: serviceInk.text }], zebraBook && styles.bookPlush, pinBook && [styles.bookOutline, styles.bookPinstripe, { backgroundColor: "transparent", borderColor: serviceInk.text }], parlourBook && styles.bookParlour, zineBook && [styles.bookZine, { backgroundColor: zineColours(fill, OP.bg).second }], glowCardBook && [styles.bookOutline, { backgroundColor: "transparent", borderColor: afterglow?.heavy ?? serviceInk.text }], reelBook && reel && [styles.bookOutline, styles.bookReel, { backgroundColor: "transparent", borderColor: reel.script }], linenBook && linen && [styles.bookLinen, { backgroundColor: linen.button[1], borderColor: linen.rim }], (maisonBook || mosaicBook) && [styles.bookOutline, styles.bookSquareBox, mosaicBook && styles.bookMosaicBox, { backgroundColor: "transparent", borderColor: serviceInk.text }], arcBook && styles.bookArc];
+  const styleBookWord: StyleProp<TextStyle> = [styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? (board ? boardBook : accent) : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(fill).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], inkPillBook && [styles.bookDarkPillText, { color: OP.bg }], dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: inkRowBookWord(accent, serviceInk.text, inkRowFill) }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }], blurBook && [styles.bookBlurText, { color: serviceInk.text }], signpostBook && [styles.bookBlurText, { color: signpostColours(accent, OP.bg).pillInk }], plushLink && [styles.bookPlushText, { color: serviceInk.text }], afterDarkBook && [styles.bookAfterDarkText, { color: serviceInk.text }], zebraBook && [styles.bookZebraText, { color: serviceInk.text }], pinBook && [styles.bookPinstripeText, { color: serviceInk.text }], parlourBook && [styles.bookParlourText, { color: parlour?.accent ?? accent }], zineBook && [styles.bookZineText, { color: zineColours(fill, OP.bg).onSecond }], glowCardBook && [styles.bookAfterglowText, { color: serviceInk.text }], reelBook && reel && [styles.bookReelText, { color: reel.text }], linenBook && linen && [styles.bookLinenText, { color: linen.onButton }], maisonBook && [styles.bookMaisonText, { color: serviceInk.text }], mosaicBook && [styles.bookMosaicText, { color: serviceInk.text }], arcBook && styles.bookArcText];
   const roleBook = byRole ? bookByRole(styleBookButton, fill, OP.bg) : null;
   // An outlined Book a style draws on its own (Backdrop's rows), in the accent.
   const roleLine = byRole ? bookByRole(null, accent, OP.bg).ink : null;
@@ -899,7 +914,17 @@ export function ProfileStylePreview({
           })}
         </View>
       ) : null}
-      {billboard && categories.length > 0 ? (
+      {maisonRows && maisonCategories.length > 0 ? (
+        // Shop Menu: a photo card for each group in place of the pills, as on the profile.
+        <MaisonCategoryCards
+          categories={maisonCategories}
+          selected={selectedCategory || maisonCategories[0]!.name}
+          onSelect={setSelectedCategory}
+          kicker={name.toUpperCase()}
+          colours={maisonColours(isSolidHex(accent) ? accent : "#26201E", isSolidHex(OP.bg) ? OP.bg : "#FFFFFF")}
+          fontKey={pageStyle.titleFontKey}
+        />
+      ) : billboard && categories.length > 0 ? (
         // Billboard: grey square tabs in heavy capitals, as on the profile.
         <BillboardTabs categories={categories} selected={selectedCategory || categories[0] || ""} onSelect={setSelectedCategory} colours={billboard} />
       ) : glazeMenu ? (
@@ -1098,7 +1123,7 @@ export function ProfileStylePreview({
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
             {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || plushPills || zebraRows || glowCards || pinRows || zineRows || parlourRows || reelRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns || billboardRows ? null : (
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || plushPills || zebraRows || glowCards || pinRows || zineRows || parlourRows || reelRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns || billboardRows || maisonRows ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, deck && styles.deckThumb, turning && styles.linenThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight || zigzag ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -1136,6 +1161,9 @@ export function ProfileStylePreview({
                     <Text style={[styles.serviceName, styles.menuName, styles.taggedName, { color: serviceInk.text }]} numberOfLines={1}>{services[index].name}</Text>
                     <Text style={[styles.taggedPrice, { color: serviceInk.text }]}>{previewPrice(services[index].price)}</Text>
                   </View>
+                ) : maisonRows ? (
+                  // Shop Menu: the name in Maison's serif, or their picked font, as on the profile.
+                  <Text style={withScriptRoom([styles.maisonName, maisonFace(pageStyle.titleFontKey, 21), { color: serviceInk.text }])} numberOfLines={1}>{services[index].name}</Text>
                 ) : menu ? (
                   // Muse: the printed menu line, as on the profile.
                   <View style={styles.menuRow}>
@@ -1147,7 +1175,7 @@ export function ProfileStylePreview({
                   <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, turning && styles.turningLabel, linenSwipe && styles.linenName, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, statementRows && styles.statementName, plushPills && styles.plushName, zebraRows && styles.zebraName, pinRows && styles.pinstripeName, zineRows && styles.zineName, parlourRows && styles.parlourName, glowCards && [styles.afterglowName, { color: afterglow?.heavy ?? serviceInk.text }], reelRows && styles.reelName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, bentoMenu && [styles.bentoName, { color: accent }], (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || statementRows || plushPills || zebraRows || pinRows || zineRows || reelRows || arcPlans || bentoMenu || blurRows || signposts ? services[index].name.toUpperCase() : glowCards ? afterglowLower(services[index].name) : services[index].name}</Text>
                 )}
                 {columns ? null : (
-                <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, turning && styles.turningLabel, specs && styles.specMeta, contents && styles.contentsMeta, parlourRows && styles.parlourMeta]} numberOfLines={1}>
+                <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, turning && styles.turningLabel, specs && styles.specMeta, contents && styles.contentsMeta, parlourRows && styles.parlourMeta, maisonRows && styles.maisonLength]} numberOfLines={1}>
                   {slots
                     ? previewPrice(services[index].price)
                     : menu || tagged
@@ -1167,7 +1195,7 @@ export function ProfileStylePreview({
               {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
               {metalBook ? <VelvetSheen accent={accent} radius={100} /> : null}
               {blurBook ? <BlurCircle colour={blurRed(accent, OP.bg)} /> : null}
-              <Text style={bookWord}>{zebraBook ? "→" : plushLink || afterDarkBook || pinBook || zineBook || parlourBook ? tr('discover.page.book').toUpperCase() : reelBook ? tr('discover.page.book').toUpperCase() : arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : blurBook ? tr('discover.page.book').toLowerCase() : pageStyle.bookLabel ?? "Book"}</Text>
+              <Text style={bookWord}>{zebraBook ? "→" : plushLink || afterDarkBook || pinBook || zineBook || parlourBook || maisonBook || mosaicBook ? tr('discover.page.book').toUpperCase() : reelBook ? tr('discover.page.book').toUpperCase() : arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : blurBook ? tr('discover.page.book').toLowerCase() : pageStyle.bookLabel ?? "Book"}</Text>
               {arrowBook ? (
                 <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(fill).text }]}>
                   <Ionicons name="chevron-forward" size={10} color={onAccentInk(fill).text} />
@@ -1772,6 +1800,16 @@ const styles = StyleSheet.create({
   bookArrow: { flexDirection: "row", alignItems: "center", gap: 7, paddingRight: 6 },
   bookArrowCircle: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.3, alignItems: "center", justifyContent: "center" },
   bookShopBox: { borderWidth: 1, borderRadius: 1 },
+  // Maison's and Mosaic's square outlined BOOK, and Arc's small pill, at the profile's sizes (page/ProviderPageServices).
+  bookSquareBox: { borderWidth: 1, borderRadius: 0, height: undefined, paddingVertical: 8, paddingHorizontal: 14 },
+  bookMosaicBox: { paddingVertical: 4, paddingHorizontal: 9 },
+  bookMaisonText: { fontFamily: MAISON_SANS, fontSize: 11.5, letterSpacing: 1.8 },
+  bookMosaicText: { fontFamily: "Montserrat-ExtraBold", fontSize: 9.5, letterSpacing: 1.6 },
+  bookArc: { height: undefined, paddingVertical: 4, paddingHorizontal: 9 },
+  bookArcText: { fontFamily: "Montserrat-Medium", fontSize: 10 },
+  // Shop Menu's rows, as on the profile.
+  maisonName: { fontFamily: MAISON_SERIF, fontWeight: "400", fontSize: 21, lineHeight: 25 },
+  maisonLength: { fontFamily: "Jost-Light", fontWeight: "400", fontSize: 12.5, lineHeight: 17, marginTop: 3 },
   bookDoll: { overflow: "hidden", borderWidth: 1.5, borderColor: "#C9CFD6" },
   bookDollText: { color: "#FFFFFF", fontFamily: "Montserrat-ExtraBold", fontStyle: "italic" },
   specName: { fontFamily: "Archivo-ExtraBold", letterSpacing: 0.3 },
