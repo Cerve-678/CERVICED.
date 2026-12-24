@@ -711,6 +711,7 @@ export const discover = {
   'discover.page.zineTagMe': 'Tag me',
   'discover.page.zineInYourSelfies': 'in your selfies',
   'discover.page.parlourThankYou': 'Thank you for choosing me',
+  'discover.page.linenTopPhoto': 'A photo of my work',
   'discover.page.linenEndLabel': 'Your next appointment',
   'discover.page.linenEndFirst': 'Ready for',
   'discover.page.linenEndSecond': 'your next look?',

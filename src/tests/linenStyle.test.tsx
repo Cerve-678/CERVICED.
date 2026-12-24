@@ -6,9 +6,9 @@ import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/page
 import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface, pourBandStyle, pourPalette, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
-  LINEN_LINES, LinenAboutPhotos, LinenFolds, LinenFoot, LinenHero, LinenTitle, LinenWheel,
+  LINEN_LINES, LinenAboutPhotos, LinenFolds, LinenFoot, LinenHero, LinenTitle, LinenCarousel,
   linenAboutPair,
-  linenColours, linenNameHalves, linenSmallCapsWidth, linenWheelPlace, linenWheelService,
+  linenColours, linenNameHalves, linenSmallCapsWidth, linenCarouselPlace, linenCarouselService,
 } from '../features/providers/heroes/LinenHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
@@ -32,8 +32,8 @@ describe('Linen (owner, 2026-12-24, after an ivory nail-studio site)', () => {
     }
     expect(style.barePage).toBe(true);
     expect(PAGE_STYLES.filter(s => s.linenPage).map(s => s.key)).toEqual(['linen']);
-    // The top shows their logo, no photos to pick (owner, 2026-12-24).
-    expect(heroPhotoPickLimit(style)).toBe(0);
+    // The two tilted photos at the top (owner, 2026-12-24: keep them, with the logo).
+    expect(heroPhotoPickLimit(style)).toBe(2);
     expect(policiesBringOwnSurface(style)).toBe(true);
   });
 
@@ -95,7 +95,7 @@ describe('Linen\'s name', () => {
     const onBookNow = jest.fn();
     const page = render(
       <LinenHero name="Nails by Ama" phrase="Nail artist" location="Peckham" accent="#7A6351" page="#FBF9F4"
-        logo={() => null} onBookNow={onBookNow} tick={null} details={null} />,
+        logo={() => null} portraitUri={null} photoUris={[]} onBookNow={onBookNow} tick={null} details={null} />,
     );
     expect(page.getByLabelText('Nails by Ama')).toBeTruthy();
     expect(page.getByText('Nail artist · Peckham')).toBeTruthy();
@@ -103,54 +103,68 @@ describe('Linen\'s name', () => {
     expect(onBookNow).toHaveBeenCalled();
   });
 
-  it('has no Book on a link-only page, and their logo at the top', () => {
+  it('has no Book on a link-only page, their logo, and two tilted photos only when it has them', () => {
     const logo = jest.fn((size: number) => <Text>{`logo ${size}`}</Text>);
     const page = render(
       <LinenHero name="Nails by Ama" phrase="" location="" accent="#7A6351" page="#FBF9F4"
-        logo={logo} tick={null} details={null} />,
+        logo={logo} portraitUri={null} photoUris={[]} tick={null} details={null} />,
     );
     expect(page.queryByLabelText('Book now. Go to services')).toBeNull();
     expect(page.getByText('logo 92')).toBeTruthy();
+    expect(page.queryByLabelText('A photo of my work')).toBeNull();
+    const withPhotos = render(
+      <LinenHero name="Nails by Ama" phrase="" location="" accent="#7A6351" page="#FBF9F4"
+        logo={logo} portraitUri="https://x/me.jpg" photoUris={['https://x/1.jpg', 'https://x/2.jpg', 'https://x/3.jpg']} tick={null} details={null} />,
+    );
+    expect(withPhotos.getAllByLabelText('A photo of my work')).toHaveLength(2);
+    expect(withPhotos.getByLabelText('Photo of Nails by Ama')).toBeTruthy();
+    expect(withPhotos.getByText('logo 92')).toBeTruthy();
   });
 });
 
-describe('Linen\'s services wheel (owner, 2026-12-24: "more of a wheel")', () => {
+describe('Linen\'s services, swinging round (owner, 2026-12-24: the old look, the switch rotating)', () => {
   const photos = [
     { source: 'https://x/1.jpg', name: 'Gel Manicure' },
     { source: 'https://x/2.jpg', name: 'BIAB' },
     { source: null, name: 'Nail Art' },
   ];
 
-  it('puts the middle photo upright and the ones round from it lower, smaller and tilted away', () => {
-    const middle = linenWheelPlace(0, 300);
-    expect(middle).toEqual({ x: 0, y: 0, deg: 0, scale: 1, opacity: 1 });
-    const right = linenWheelPlace(1, 300);
-    const left = linenWheelPlace(-1, 300);
-    expect(right.x).toBeGreaterThan(200);
-    expect(right.x).toBeCloseTo(-left.x);
-    expect(right.y).toBeGreaterThan(0);
-    expect(right.y).toBeCloseTo(left.y);
-    expect(right.deg).toBe(18);
-    expect(right.scale).toBeLessThan(1);
-    expect(linenWheelPlace(2, 300).opacity).toBe(0);
-    // Half way round, it is half way between.
-    expect(linenWheelPlace(0.5, 300).x).toBeGreaterThan(0);
-    expect(linenWheelPlace(0.5, 300).x).toBeLessThan(right.x);
+  it('has the middle photo flat and the next ones leaning in either side, smaller', () => {
+    expect(linenCarouselPlace(0, 300)).toEqual({ x: 0, y: 0, deg: 0, scale: 1, opacity: 1 });
+    const right = linenCarouselPlace(1, 300);
+    const left = linenCarouselPlace(-1, 300);
+    expect(right.x).toBeGreaterThan(0);
+    expect(right.x).toBe(-left.x);
+    // Leaning away, as the old still side photos did.
+    expect(right.deg).toBe(-28);
+    expect(left.deg).toBe(28);
+    expect(right.scale).toBe(0.8);
+    // Its edge shows past the middle photo's.
+    expect(right.x + 150 * right.scale).toBeGreaterThan(150);
+    expect(linenCarouselPlace(1.5, 300).opacity).toBe(0);
+  });
+
+  it('swings round through the turn rather than jumping', () => {
+    const half = linenCarouselPlace(0.5, 300);
+    expect(half.x).toBeGreaterThan(0);
+    expect(half.x).toBeLessThan(linenCarouselPlace(1, 300).x);
+    expect(half.deg).toBe(-14);
+    expect(half.scale).toBeCloseTo(0.9);
   });
 
   it('comes back round past either end', () => {
-    expect(linenWheelService(3, 3)).toBe(0);
-    expect(linenWheelService(-1, 3)).toBe(2);
-    expect(linenWheelService(-4, 3)).toBe(2);
+    expect(linenCarouselService(3, 3)).toBe(0);
+    expect(linenCarouselService(-1, 3)).toBe(2);
+    expect(linenCarouselService(-4, 3)).toBe(2);
   });
 
   it('has no arrows, turns for a screen reader, comes round past the first, and opens the middle one', () => {
     const onTurn = jest.fn();
     const onOpenPhotos = jest.fn();
     const page = render(
-      <GestureHandlerRootView><LinenWheel count={3} index={0} onTurn={onTurn} photos={photos} photoWidth={300} onOpenPhotos={onOpenPhotos} colours={IVORY}>
+      <GestureHandlerRootView><LinenCarousel count={3} index={0} onTurn={onTurn} photos={photos} photoWidth={300} onOpenPhotos={onOpenPhotos} colours={IVORY}>
         <Text>the card</Text>
-      </LinenWheel></GestureHandlerRootView>,
+      </LinenCarousel></GestureHandlerRootView>,
     );
     expect(page.getByText('the card')).toBeTruthy();
     expect(page.queryByLabelText('Next service')).toBeNull();
@@ -171,9 +185,9 @@ describe('Linen\'s services wheel (owner, 2026-12-24: "more of a wheel")', () =>
 
   it('is one photo and nothing to turn for one service', () => {
     const page = render(
-      <GestureHandlerRootView><LinenWheel count={1} index={0} onTurn={jest.fn()} photos={photos.slice(0, 1)} photoWidth={300} onOpenPhotos={jest.fn()} colours={IVORY}>
+      <GestureHandlerRootView><LinenCarousel count={1} index={0} onTurn={jest.fn()} photos={photos.slice(0, 1)} photoWidth={300} onOpenPhotos={jest.fn()} colours={IVORY}>
         <Text>the card</Text>
-      </LinenWheel></GestureHandlerRootView>,
+      </LinenCarousel></GestureHandlerRootView>,
     );
     expect(page.queryByRole('adjustable')).toBeNull();
     expect(page.getAllByLabelText('Gel Manicure', { includeHiddenElements: true })).toHaveLength(1);
@@ -239,6 +253,23 @@ describe('Linen\'s numbered rows', () => {
     fireEvent.press(page.getByLabelText('Running late'));
     expect(page.getByText('Message me')).toBeTruthy();
     expect(page.queryByText('£15 holds your time')).toBeNull();
+  });
+
+  it('shows every policy open, with no plus or minus (owner, 2026-12-24)', () => {
+    const page = render(
+      <LinenFolds
+        colours={IVORY}
+        allOpen
+        rows={[
+          { key: 'deposit', label: 'Deposit', value: '£15 holds your time' },
+          { key: 'late', label: 'Running late', value: 'Message me' },
+        ]}
+      />,
+    );
+    expect(page.getByText('£15 holds your time')).toBeTruthy();
+    expect(page.getByText('Message me')).toBeTruthy();
+    expect(page.queryByRole('button')).toBeNull();
+    expect(page.getByText('02')).toBeTruthy();
   });
 });
 

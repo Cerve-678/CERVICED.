@@ -94,7 +94,7 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
   | 'blur' | 'arc' | 'letterhead' | 'headline' | 'glaze';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes' | 'plush' | 'table' | 'dieCut';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches' | 'wheel';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints' | 'moodboard' | 'looks' | 'swipe' | 'taped' | 'paperClips';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -206,6 +206,9 @@ export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] 
 export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[] = [
   { key: 'list', name: 'With Photos', description: 'Each service with its photo' },
   { key: 'numbered', name: 'Numbered', description: '01, 02, 03 instead of photos' },
+  // Owner, 2026-12-24: Linen's wheel, "I did like this previous look so add
+  // in custom". Near the front so it shows without swiping.
+  { key: 'wheel', name: 'Photo Wheel', description: 'Your photos on a wheel that turns, the service centred and still under it' },
   // Owner, 2026-11-20: the ways the page styles lay their services out.
   { key: 'twoAcross', name: 'Two Across', description: 'Photo tiles, two to a row' },
   { key: 'wide', name: 'Wide Photo', description: 'One across, a wide photo on top' },
@@ -514,6 +517,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   productCards: { serviceLayout: 'glazeRail', buttonShape: 'glazePlus' }, // Glaze
   mosaic: { serviceLayout: 'mosaicTiles', buttonShape: 'mosaicBox', numberedServices: true }, // Mosaic, numbered as there
   fineArches: { serviceLayout: 'afterDarkArches', buttonShape: 'afterDarkLine' }, // After Dark
+  wheel: { serviceLayout: 'photoWheel' }, // Linen's wheel (#1439), kept for Custom
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {

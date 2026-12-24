@@ -469,7 +469,10 @@ export function ProfileStylePreview({
   const deck = pageStyle.serviceLayout === "deck";
   // Linen: one card at a time, the photos either side leaning away behind it.
   const linenSwipe = pageStyle.serviceLayout === "linenSwipe";
-  const photoCards = pageStyle.serviceLayout === "photoCards" || looks || deck || linenSwipe;
+  // Custom's Photo Wheel: drawn at rest, the photos either side tilted on the rim.
+  const wheelSwipe = pageStyle.serviceLayout === "photoWheel";
+  const turning = linenSwipe || wheelSwipe;
+  const photoCards = pageStyle.serviceLayout === "photoCards" || looks || deck || turning;
   const specs = pageStyle.serviceLayout === "specRows";
   const contents = pageStyle.serviceLayout === "contents";
   // Planner: the length on the left like a diary's time.
@@ -1057,12 +1060,12 @@ export function ProfileStylePreview({
             </ScrollView>
           ))}
         </View>
-      )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : board ? styles.board : deck ? styles.deckStack : linenSwipe ? styles.linenStack : undefined}>{linenSwipe && linen && services.length > 1 ? (
+      )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : board ? styles.board : deck ? styles.deckStack : linenSwipe ? styles.linenStack : wheelSwipe ? styles.wheelStack : undefined}>{turning && services.length > 1 ? (
         <>
-          <View pointerEvents="none" style={[styles.linenSide, styles.linenSideLeft, { backgroundColor: linen.frame }]}>
+          <View pointerEvents="none" style={wheelSwipe ? [styles.wheelSide, styles.wheelSideLeft, { backgroundColor: linenColours(accent, OP.bg).frame }] : [styles.linenSide, styles.linenSideLeft, { backgroundColor: linenColours(accent, OP.bg).frame }]}>
             {services[services.length - 1]?.imageUri ? <Image source={{ uri: services[services.length - 1]!.imageUri! }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
           </View>
-          <View pointerEvents="none" style={[styles.linenSide, styles.linenSideRight, { backgroundColor: linen.frame }]}>
+          <View pointerEvents="none" style={wheelSwipe ? [styles.wheelSide, styles.wheelSideRight, { backgroundColor: linenColours(accent, OP.bg).frame }] : [styles.linenSide, styles.linenSideRight, { backgroundColor: linenColours(accent, OP.bg).frame }]}>
             {services[1]?.imageUri ? <Image source={{ uri: services[1]!.imageUri! }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
           </View>
         </>
@@ -1078,7 +1081,7 @@ export function ProfileStylePreview({
           <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tablePrice')}</Text>
           <View style={styles.tableBook} />
         </View>
-      ) : null}{(deck || linenSwipe ? [0] : services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
+      ) : null}{(deck || turning ? [0] : services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
         <BlurView
           key={index}
           intensity={surface ? 0 : blurIntensity}
@@ -1096,7 +1099,7 @@ export function ProfileStylePreview({
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
             {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
             {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || plushPills || zebraRows || glowCards || pinRows || zineRows || parlourRows || reelRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns || billboardRows ? null : (
-            <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, deck && styles.deckThumb, linenSwipe && styles.linenThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
+            <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, deck && styles.deckThumb, turning && styles.linenThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight || zigzag ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
               ) : (
@@ -1229,10 +1232,10 @@ export function ProfileStylePreview({
             </View>
           ) : null}
         </BlurView>
-      ))}{(deck || linenSwipe) && services.length > 1 ? (
+      ))}{(deck || turning) && services.length > 1 ? (
         <View style={styles.deckDots}>
           {Array.from({ length: Math.min(services.length, 8) }, (_, i) => (
-            <View key={i} style={[styles.deckDot, linenSwipe && i === 0 && styles.linenDotOn, { backgroundColor: i === 0 ? serviceInk.text : withAlpha(serviceInk.text, 0.25) }]} />
+            <View key={i} style={[styles.deckDot, turning && i === 0 && styles.linenDotOn, { backgroundColor: i === 0 ? serviceInk.text : withAlpha(serviceInk.text, 0.25) }]} />
           ))}
         </View>
       ) : null}</View>)}
@@ -1813,12 +1816,15 @@ const styles = StyleSheet.create({
   deckBackNear: { transform: [{ translateX: -10 }, { rotate: "-5deg" }, { scale: 0.96 }] },
   deckBackFar: { transform: [{ translateX: 13 }, { rotate: "6deg" }, { scale: 0.92 }] },
   deckThumb: { aspectRatio: 1 / DECK_PHOTO_RATIO },
-  // The wheel at rest: the photos round from the middle one lower and tilted away.
-  linenStack: { paddingHorizontal: 30, overflow: "hidden" },
+  linenStack: { paddingHorizontal: 30 },
+  wheelStack: { paddingHorizontal: 30, overflow: "hidden" },
+  wheelSide: { position: "absolute", top: 34, width: 150, height: 188, borderRadius: 18, overflow: "hidden" },
+  wheelSideLeft: { left: -128, transform: [{ rotate: "-18deg" }, { scale: 0.86 }] },
+  wheelSideRight: { right: -128, transform: [{ rotate: "18deg" }, { scale: 0.86 }] },
   linenThumb: { aspectRatio: 1 / LINEN_PHOTO_RATIO, borderRadius: 20 },
-  linenSide: { position: "absolute", top: 34, width: 150, height: 188, borderRadius: 18, overflow: "hidden" },
-  linenSideLeft: { left: -128, transform: [{ rotate: "-18deg" }, { scale: 0.86 }] },
-  linenSideRight: { right: -128, transform: [{ rotate: "18deg" }, { scale: 0.86 }] },
+  linenSide: { position: "absolute", top: 40, width: 56, height: 170, borderRadius: 14, overflow: "hidden", opacity: 0.85 },
+  linenSideLeft: { left: -6, transform: [{ perspective: 700 }, { rotateY: "28deg" }] },
+  linenSideRight: { right: -6, transform: [{ perspective: 700 }, { rotateY: "-28deg" }] },
   linenName: { fontFamily: LINEN_SERIF, fontWeight: "400", fontSize: 26, lineHeight: 31 },
   linenDotOn: { width: 22 },
   bookLinen: { borderRadius: 25, borderWidth: 1, paddingHorizontal: 22 },

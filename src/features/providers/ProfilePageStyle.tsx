@@ -2819,11 +2819,12 @@ function PolicyRowsLayout({
   }
 
   if (layout === "linenFolds") {
-    // Linen: ruled rows numbered 01, 02…, each opening to its words.
+    // Linen: ruled rows numbered 01, 02…, every one open with its words.
     return (
       <LinenFolds
         rows={rows.map(row => ({ key: row.label, label: row.label, value: row.value, notes: row.notes, tag: row.tag }))}
         colours={linenColours(palette.accent, palette.background)}
+        allOpen
       />
     );
   }

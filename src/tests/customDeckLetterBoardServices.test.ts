@@ -82,7 +82,7 @@ describe('Card Deck and Letter Board services in Custom (owner, 2026-12-13: "add
     expect(list).toContain('Image.prefetch(deckNeighbourPhotos.split');
     expect(list).toContain('cachePolicy={oneCardAtATime ? "memory-disk" : "disk"}');
     // Linen's one card at a time shares the deck's turning and photo loading.
-    expect(list).toContain('const oneCardAtATime = serviceDeck || serviceLinen;');
+    expect(list).toContain('const oneCardAtATime = serviceDeck || turningPhotos;');
   });
 
   it('the cards behind fan out either side and close up as the top card is pulled away', () => {
