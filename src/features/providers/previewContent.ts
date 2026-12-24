@@ -3,7 +3,10 @@
 // categories and services the same way.
 
 import { serviceDurationToMinutes } from '../../services/providerRegistrationService';
-import type { PreviewContent, PreviewService } from './ProfileStylePreview';
+import type { BusinessType } from '../../types/database';
+import { buildPolicyDisplayRows, type PolicyDisplayData } from '../../utils/policyDisplay';
+import { slotsPillText } from '../../utils/slotsRowText';
+import type { PreviewContent, PreviewDetails, PreviewService } from './ProfileStylePreview';
 import { BUSINESS_TYPE_LABEL } from './profilePresentation';
 
 interface DraftService {
@@ -29,6 +32,12 @@ export interface DraftMenu {
   categories?: Readonly<Record<string, readonly DraftService[]>> | null;
   categoryDescriptions?: Readonly<Record<string, string>> | null;
   addOnLibrary?: readonly DraftAddOn[] | null;
+  /** Every type they offer, in their order (LASHES, BROWS…). */
+  serviceCategories?: readonly string[] | null;
+  /** Their headline type: the type of a category categoryServiceTypes leaves out. */
+  providerService?: string | null;
+  /** Which type each category sits under. */
+  categoryServiceTypes?: Readonly<Record<string, string>> | null;
 }
 
 /** Categories with at least one named service (an empty one isn't shown on
@@ -52,12 +61,45 @@ export function previewContentFrom(menu: DraftMenu): PreviewContent {
     if (services.length > 0) servicesByCategory[category] = services;
   }
   const categories = Object.keys(servicesByCategory);
+  // As the profile groups them: the types they declared, in their order,
+  // leaving out a type with nothing under it (profileMapper's serviceTypes).
+  const headline = menu.providerService || menu.serviceCategories?.[0] || '';
+  const categoryTypes: Record<string, string> = {};
+  for (const category of categories) categoryTypes[category] = menu.categoryServiceTypes?.[category] || headline;
+  const used = new Set(Object.values(categoryTypes));
+  const declared = (menu.serviceCategories?.length ? menu.serviceCategories : [headline]).filter(type => used.has(type));
+  const serviceTypes = [...new Set([...declared, ...[...used].filter(type => type && !declared.includes(type))])];
   return {
     about: menu.aboutText ?? '',
     categories,
     services: categories[0] ? servicesByCategory[categories[0]]!.slice(0, 2) : [],
     servicesByCategory,
     categoryDescriptions: { ...(menu.categoryDescriptions ?? {}) },
+    serviceTypes,
+    categoryTypes,
+  };
+}
+
+export interface PreviewDetailSource {
+  instagram?: string | null;
+  yearsExperience?: string | null;
+  businessType?: BusinessType | '' | null;
+  scheduleReleaseDay?: number | null;
+  scheduleReleaseTime?: string | null;
+  bookingPolicies?: PolicyDisplayData | null;
+  cancellationNoticeHours?: number | null;
+}
+
+/** What the top of the profile shows besides the name (their years, the
+ *  slots pill's words, Instagram, the business-type glyph) and their own
+ *  policy lines, read the way the profile reads them. */
+export function previewDetailsFrom(data: PreviewDetailSource, options?: { linkOnly?: boolean }): PreviewDetails {
+  return {
+    instagram: data.instagram?.trim() || null,
+    yearsExperience: data.yearsExperience?.trim() || null,
+    businessType: data.businessType || null,
+    slotsText: slotsPillText(data.scheduleReleaseDay ?? null, data.scheduleReleaseTime ?? null),
+    policyRows: buildPolicyDisplayRows(data.bookingPolicies ?? null, data.cancellationNoticeHours ?? undefined, { linkOnly: options?.linkOnly ?? false }),
   };
 }
 

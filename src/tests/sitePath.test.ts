@@ -21,6 +21,11 @@ describe('parseSitePath', () => {
     expect(parseSitePath('/_dev/page-styles', '?style=ledger', false)).toEqual({ kind: 'notFound' });
   });
 
+  it('only opens the Branding preview comparison in a development build', () => {
+    expect(parseSitePath('/_dev/branding-preview', '?from=0&count=3', true)).toEqual({ kind: 'brandingPreviewComparison' });
+    expect(parseSitePath('/_dev/branding-preview', '', false)).toEqual({ kind: 'notFound' });
+  });
+
   it('opens a booking from its private link, keeping the key', () => {
     const id = '3f2a1c4e-0000-4000-8000-000000000001';
     expect(parseSitePath(`/booking/${id}`, '?k=abc_DEF-123', false)).toEqual({ kind: 'booking', bookingId: id, key: 'abc_DEF-123', openForm: false });

@@ -35,6 +35,12 @@ import type { DbPortfolioItem, LogoFraming } from "../../types/database";
 import { ProviderPortfolioSection } from "./ProviderProfileSections";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { formatDurationMinutes } from "../../utils/dateUtils";
+import type { BusinessType } from "../../types/database";
+import { BellIcon } from "../../components/IconLibrary";
+import { BUSINESS_TYPE_ICON, BUSINESS_TYPE_LABEL } from "./profilePresentation";
+import { cardInk as inkOnCard } from "./heroes/BoutiqueHero";
+import { stripesHeroColour } from "./heroes/DemureHeroes";
+import { HERO_ABOUT_STYLES } from "./page/ProviderPageHero";
 import { formatAddOnExtraTime } from "../bookings/addOnTime";
 import { VelvetSheen, velvetMetalInk } from "./heroes/VelvetHero";
 import { VeilBackdrop, veilAccent, veilPageTheme } from "./heroes/SheerHero";
@@ -200,6 +206,9 @@ export interface ProfileStylePreviewProps {
   /** Branding → Custom's Tap Your Page: each part of the page is outlined,
    *  and tapping one picks that part to change. */
   editParts?: { active: CustomPartKey; onPress: (part: CustomPartKey) => void; accent: string } | undefined;
+  /** Their years, Instagram, policies and the like (previewDetailsFrom).
+   *  Without it the top shows only Stay updated and the policies their titles. */
+  details?: PreviewDetails | undefined;
 }
 
 export interface PreviewService {
@@ -228,6 +237,22 @@ export interface PreviewContent {
   /** Every category's services, so tapping a pill shows that category. */
   servicesByCategory?: Readonly<Record<string, readonly PreviewService[]>>;
   categoryDescriptions?: Readonly<Record<string, string>>;
+  /** Their types with something under them, in their order: two or more
+   *  draw the LASHES / BROWS switch above the categories, as on the profile. */
+  serviceTypes?: readonly string[];
+  /** Which type each category sits under. */
+  categoryTypes?: Readonly<Record<string, string>>;
+}
+
+/** The rest of what the profile shows from their details: the years line,
+ *  the slots pill's words, Instagram beside it, the business-type glyph
+ *  after the meta line, and their own policy lines. */
+export interface PreviewDetails {
+  instagram: string | null;
+  yearsExperience: string | null;
+  businessType: BusinessType | null;
+  slotsText: string;
+  policyRows: PolicyDisplayRow[];
 }
 
 /** "£45", or "£45.50" when there are pence. */
@@ -264,6 +289,7 @@ export function ProfileStylePreview({
   sectionOrder = null,
   sectionTitles = null,
   editParts,
+  details,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -322,6 +348,18 @@ export function ProfileStylePreview({
   const highlight = (OP.isDark
     ? ["rgba(255,255,255,0.08)", "transparent"]
     : ["rgba(255,255,255,0.3)", "transparent"]) as [string, string];
+  // As providerPagePalette: Duet, Calling Card, Boutique, Lounge and Stripes
+  // draw the stars, years and pill on a card or strip, in that colour's ink.
+  const detailsOnCard = detailsSitOnCard(pageStyle);
+  const cardDetailsInk = pageStyle.hero === "stripes"
+    ? inkOnCard(stripesHeroColour(accent))
+    : pageStyle.hero === "lounge"
+      ? inkOnCard(veilTheme ? veilTheme.sheetFill : OP.bg)
+      : inkOnCard(OP.card);
+  const detailsText = detailsOnCard ? cardDetailsInk.text : heroText;
+  const detailsSub = detailsOnCard ? cardDetailsInk.sub : heroSub;
+  const detailsShadow = heroIsDark && !detailsOnCard;
+  const policyRows = details?.policyRows.length ? details.policyRows : PREVIEW_POLICY_ROWS;
 
   const palette: PageStylePalette = useMemo(() => ({
     text: OP.text,
@@ -492,8 +530,52 @@ export function ProfileStylePreview({
         : lines(barColour, widths)}
     </AboutWithPortrait>
   );
+  // Their About in the top that carries it, lettered as the profile letters
+  // it there (ProviderPageHero): Arch, Framed and the like in the top's ink
+  // beside their portrait, Mosaic, Cocoa and Bulletin in their own capitals.
+  // Bars when they haven't written one.
+  const heroAboutKey = pageStyle.hero === "mosaicAbout" || pageStyle.hero === "bulletinTop" || pageStyle.hero === "cocoaTorn"
+    ? pageStyle.hero
+    : pageStyle.aboutInHero ? "inHero" : null;
+  const heroAbout = (() => {
+    if (!heroAboutKey) return null;
+    if (!about) return lines(withAlpha(heroText, 0.45), [100, 94, 70]);
+    const look = HERO_ABOUT_STYLES[heroAboutKey];
+    const ink = look.ink === "text" ? heroText : heroSub;
+    const centred = heroAboutKey === "bulletinTop" || heroAboutKey === "cocoaTorn";
+    const text = (
+      <ExpandableAboutText
+        text={about}
+        textStyle={[...look.text, { color: ink }, heroAboutKey === "inHero" && heroIsDark && styles.textShadow, heroAboutKey === "inHero" && bodyFont]}
+        linkStyle={[styles.aboutMoreRow, centred && styles.aboutMoreCentred]}
+        linkTextStyle={[styles.aboutMore, { color: heroText }]}
+      />
+    );
+    return heroAboutKey === "inHero" ? (
+      <AboutWithPortrait uri={portraitUri} name={name} ringColor={heroText} above={pageStyle.hero === "masthead" || pageStyle.hero === "sideBySide"}>
+        {text}
+      </AboutWithPortrait>
+    ) : text;
+  })();
+  // Two or more types (LASHES, BROWS): the switch above the categories, and
+  // only the picked type's categories under it, as on the profile.
+  const serviceTypes = useMemo(() => content?.serviceTypes ?? [], [content?.serviceTypes]);
+  const [selectedType, setSelectedType] = useState(serviceTypes[0] ?? "");
+  const shownType = serviceTypes.includes(selectedType) ? selectedType : serviceTypes[0] ?? "";
+  const typeSwitch = serviceTypes.length > 1;
+  const typeCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const category of content?.categories ?? []) {
+      const type = content?.categoryTypes?.[category] ?? "";
+      counts[type] = (counts[type] ?? 0) + (content?.servicesByCategory?.[category]?.length ?? 0);
+    }
+    return counts;
+  }, [content?.categories, content?.categoryTypes, content?.servicesByCategory]);
   // Memoised: a fresh [] each render re-ran the effect below every render.
-  const categories = useMemo(() => content?.categories ?? [], [content?.categories]);
+  const categories = useMemo(
+    () => (content?.categories ?? []).filter(category => !typeSwitch || content?.categoryTypes?.[category] === shownType),
+    [content?.categories, content?.categoryTypes, typeSwitch, shownType],
+  );
   const [selectedCategory, setSelectedCategory] = useState(categories[0] ?? "");
   useEffect(() => {
     if (categories.length > 0 && !categories.includes(selectedCategory)) setSelectedCategory(categories[0] ?? "");
@@ -563,6 +645,7 @@ export function ProfileStylePreview({
     // Classic's tabbed About / Policy card, at About's place.
     about: classicCombined ? (
       // Classic's tabbed About / Policy card.
+      <View style={[styles.aboutCardShadow, squareCards && styles.square]}>
       <BlurView
         intensity={blurIntensity}
         tint={blurTint}
@@ -570,7 +653,7 @@ export function ProfileStylePreview({
       >
         <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />
         <View style={[styles.tabs, { borderBottomColor: OP.border }]}>
-          <View style={[styles.tab, { borderBottomColor: accent, borderBottomWidth: 2 }]}>
+          <View style={[styles.tab, { borderBottomColor: accent }]}>
             <Text style={[styles.tabText, { color: OP.text }]}>{ownSectionTitle(sectionTitles, 'about') ?? tr('discover.profile.tab.about')}</Text>
           </View>
           <View style={styles.tab}>
@@ -579,6 +662,7 @@ export function ProfileStylePreview({
         </View>
         {aboutBody(OP.text, OP.sep)}
       </BlurView>
+      </View>
     ) : (
       glaze ? (
                       // Glaze: their About on the blush card beside their portrait.
@@ -619,24 +703,24 @@ export function ProfileStylePreview({
                       // Glaze: the rows on the pale card, the title inside it.
                       <GlazeCard colour={glaze.card} style={styles.tonalPolicies}>
                         <PageSection section="policies" palette={policiesPalette} bare>
-                          <StyledPolicyList rows={PREVIEW_POLICY_ROWS} palette={policiesPalette} ink={{ text: glaze.ink, sub: glaze.soft }} />
+                          <StyledPolicyList rows={policyRows} palette={policiesPalette} ink={{ text: glaze.ink, sub: glaze.soft }} />
                         </PageSection>
                       </GlazeCard>
                     )) : tonal ? zone("policies", "Policies", (
                       // Tonal: the rows on their own soft card.
                       <TonalCard colour={tonal.card} style={styles.tonalPolicies}>
                         <PageSection section="policies" palette={policiesPalette} bare>
-                          <StyledPolicyList rows={PREVIEW_POLICY_ROWS} palette={policiesPalette} ink={{ text: tonal.ink, sub: tonal.ink }} />
+                          <StyledPolicyList rows={policyRows} palette={policiesPalette} ink={{ text: tonal.ink, sub: tonal.ink }} />
                         </PageSection>
                       </TonalCard>
                     )) : pageStyle.policies === "band" ? (
                       <AccentBandSection section="policies" palette={orderedPalette}>
-                        <StyledPolicyList rows={PREVIEW_POLICY_ROWS} palette={orderedPalette} ink={onAccentInk(accent)} />
+                        <StyledPolicyList rows={policyRows} palette={orderedPalette} ink={onAccentInk(accent)} />
                       </AccentBandSection>
                     ) : zone("policies", "Policies", (
                       <PageSection section="policies" palette={policiesPalette} bare={policiesBringOwnSurface(pageStyle)}>
                         <StyledPolicyList
-                          rows={PREVIEW_POLICY_ROWS}
+                          rows={policyRows}
                           palette={policiesPalette}
                           ink={policiesBringOwnSurface(pageStyle) ? sheetInk(policiesPalette.background) : sectionInk(policiesPalette)}
                         />
@@ -665,7 +749,25 @@ export function ProfileStylePreview({
         </View>
       ))}
       {(() => {
+      const serviceInk = sheetInk(servicesPalette.background);
       const list = (<>
+      {typeSwitch ? (
+        // As the profile's: a plain underline row, not a second row of pills.
+        <View style={[styles.typeSwitch, { borderBottomColor: serviceInk.border }]}>
+          {serviceTypes.map(type => {
+            const on = type === shownType;
+            const count = typeCounts[type] ?? 0;
+            return (
+              <TouchableOpacity key={type} style={[styles.typeTab, on && { borderBottomColor: sheetAccent }]} onPress={() => setSelectedType(type)} activeOpacity={0.7}>
+                <Text style={[styles.typeTabText, { color: on ? serviceInk.text : serviceInk.sub, fontWeight: on ? "700" : "600" }]}>
+                  {type}
+                  {count > 0 ? `  ${count}` : ""}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      ) : null}
       {glazeMenu ? (
         // Glaze: thin words with a degree mark, as on the profile.
         <GlazeTabs categories={categories.length > 0 ? categories : [kicker.split("·")[0]?.trim() || "Menu"]} selected={selectedCategory || categories[0] || kicker.split("·")[0]?.trim() || "Menu"} onSelect={setSelectedCategory} colours={glazeMenu} />
@@ -1115,9 +1217,22 @@ export function ProfileStylePreview({
               pageStyle.heroPills ? (
                 <HeroPills labels={pillLabels} />
               ) : (
-                <Text style={[styles.meta, { color: heroSub }, heroIsDark && styles.textShadow]} numberOfLines={1}>
-                  {metaLabels.join(" · ")}
-                </Text>
+                // As the profile: the line, then how they work as its glyph.
+                <View style={styles.metaRow}>
+                  <Text style={[styles.meta, { color: heroSub }, heroIsDark && styles.textShadow]} numberOfLines={2}>
+                    {metaLabels.join(" · ")}
+                    {details?.businessType ? " · " : ""}
+                  </Text>
+                  {details?.businessType ? (
+                    <Ionicons
+                      name={BUSINESS_TYPE_ICON[details.businessType] as keyof typeof Ionicons.glyphMap}
+                      size={13}
+                      color={heroSub}
+                      style={styles.metaIcon}
+                      accessibilityLabel={BUSINESS_TYPE_LABEL[details.businessType]}
+                    />
+                  ) : null}
+                </View>
               )
             }
             details={
@@ -1125,28 +1240,55 @@ export function ProfileStylePreview({
                 {/* On Duet's card they lead the line, as on the profile. */}
                 {/* Cover Story leaves them off: its cover prints the rating. */}
                 {detailsInOneRow(pageStyle) ? null : (
-                <View style={[styles.ratingRow, (detailsSitOnCard(pageStyle) || detailsSideBySide(pageStyle)) && styles.ratingRowInline]}>
+                <View style={[styles.ratingRow, (detailsOnCard || detailsSideBySide(pageStyle)) && styles.ratingRowInline]}>
                   {[1, 2, 3, 4, 5].map(star => (
-                    <Ionicons key={star} name={Number(rating) >= star - 0.25 ? "star" : Number(rating) >= star - 0.75 ? "star-half" : "star-outline"} size={12} color={Number(rating) > 0 ? "#D7A900" : heroSub} />
+                    <Ionicons key={star} name={Number(rating) >= star - 0.25 ? "star" : Number(rating) >= star - 0.75 ? "star-half" : "star-outline"} size={12} color={Number(rating) > 0 ? "#D7A900" : detailsSub} />
                   ))}
                   {rating !== undefined ? (
                     <Text style={[
                       styles.ratingText,
-                      { color: heroText },
-                      heroIsDark && styles.textShadow,
+                      { color: detailsText },
+                      detailsShadow && styles.textShadow,
                     ]}>{rating}</Text>
                   ) : null}
                 </View>
                 )}
-                <View style={detailsSitOnCard(pageStyle) ? DETAILS_OWN_LINE : undefined}>
-                  <BlurView intensity={blurIntensity} tint={blurTint} style={[styles.slots, { backgroundColor: cardBg, borderColor: OP.border }]}>
-                    <Text style={[styles.slotsText, { color: OP.sub }]}>{tr('discover.page.stayUpdated')}</Text>
-                    <Ionicons name="notifications-outline" size={16} color={OP.sub} />
-                  </BlurView>
+                {/* Their years, as on the profile. */}
+                {details?.yearsExperience && !detailsInOneRow(pageStyle) ? (
+                  <Text
+                    style={[
+                      styles.yearsExp,
+                      { color: detailsSub },
+                      detailsShadow && styles.textShadow,
+                      (detailsOnCard || detailsSideBySide(pageStyle)) && styles.ratingRowInline,
+                      pageStyle.hero === "glazeTop" && styles.glazeYears,
+                    ]}
+                  >
+                    {details.yearsExperience} {detailsOnCard ? "yrs" : "years"} experience
+                  </Text>
+                ) : null}
+                {/* The slots pill with its bell, and Instagram as its own
+                    round button beside it, as on the profile. */}
+                <View style={detailsOnCard ? DETAILS_OWN_LINE : undefined}>
+                  <View style={[styles.slotsRowOuter, (detailsInOneRow(pageStyle) || detailsSideBySide(pageStyle)) && styles.ratingRowInline]}>
+                    <BlurView intensity={blurIntensity} tint={blurTint} style={[styles.slots, { backgroundColor: cardBg, borderColor: OP.border }]}>
+                      <LinearGradient colors={highlight} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.slotsHighlight} />
+                      <Text style={[styles.slotsText, { color: OP.sub }]}>{details?.slotsText ?? tr('discover.page.stayUpdated')}</Text>
+                      <View style={styles.slotsBell}>
+                        <BellIcon size={16} color={OP.sub} />
+                      </View>
+                    </BlurView>
+                    {details?.instagram ? (
+                      <BlurView intensity={blurIntensity} tint={blurTint} style={[styles.instagramButton, { backgroundColor: cardBg, borderColor: OP.border }]}>
+                        <LinearGradient colors={highlight} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.slotsHighlight} />
+                        <Ionicons name="logo-instagram" size={20} color={OP.sub} />
+                      </BlurView>
+                    ) : null}
+                  </View>
                 </View>
               </>
             }
-            about={pageStyle.aboutInHero ? lines(withAlpha(heroText, 0.45), [100, 94, 70]) : null}
+            about={heroAbout}
           />, true)}
         </View>
 
@@ -1279,12 +1421,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 1.2,
     textAlign: "center",
-    marginBottom: 10,
+    flexShrink: 1,
   },
   textShadow: { textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
-  ratingRow: { flexDirection: "row", gap: 3, marginBottom: 8 },
+  ratingRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 3, marginBottom: 8 },
   ratingRowInline: { marginBottom: 0 },
-  ratingText: { fontSize: 13, fontWeight: "700", marginLeft: 4 },
+  ratingText: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 13, marginLeft: 4 },
   slots: {
     flexDirection: "row",
     alignItems: "center",
@@ -1294,8 +1436,18 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     paddingHorizontal: 16,
     paddingVertical: 10,
+    flexShrink: 1,
   },
-  slotsText: { fontFamily: "BakbakOne-Regular", fontSize: 11 },
+  slotsText: { fontFamily: "BakbakOne-Regular", fontSize: 11, textAlign: "center", zIndex: 2, flexShrink: 1 },
+  // The rest of the profile's details, as ProviderPageHero's.
+  slotsRowOuter: { flexDirection: "row", alignItems: "stretch", gap: 8, marginBottom: 4 },
+  slotsHighlight: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 20 },
+  slotsBell: { padding: 4, borderRadius: 12, backgroundColor: "rgba(255, 255, 255, 0.3)" },
+  instagramButton: { borderRadius: 20, borderWidth: 1, overflow: "hidden", paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  yearsExp: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 12, textAlign: "center", marginBottom: 10, opacity: 0.9, letterSpacing: 0.4 },
+  glazeYears: { fontFamily: GLAZE_REGULAR, fontWeight: "400", fontSize: 14, lineHeight: 21, letterSpacing: 0 },
+  metaRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  metaIcon: { marginTop: -1 },
   sheet: {
     paddingHorizontal: 20,
     paddingTop: 20,
@@ -1356,15 +1508,21 @@ const styles = StyleSheet.create({
   jumpBar: { flexDirection: "row", borderRadius: 100, marginBottom: 22, paddingHorizontal: 6 },
   jumpItem: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center" },
   jumpText: { fontFamily: "BakbakOne-Regular", fontSize: 10, letterSpacing: 1.6 },
-  aboutCard: { padding: 22, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", marginBottom: 20 },
-  tabs: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, marginBottom: 14 },
-  tab: { flex: 1, alignItems: "center", paddingVertical: 10 },
-  tabText: { fontFamily: "BakbakOne-Regular", fontSize: 14 },
+  // Classic's card, its shadow and its tabs, as ProviderPageSheet's.
+  aboutCard: { padding: 22, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  aboutCardShadow: { borderRadius: 26, marginBottom: 20, shadowColor: "#B87E92", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 3 },
+  tabs: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, marginBottom: 12, marginHorizontal: -4 },
+  tab: { flex: 1, alignItems: "center", paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: "transparent" },
+  tabText: { fontFamily: "BakbakOne-Regular", fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase" },
   lines: { gap: 8 },
   line: { height: 9, borderRadius: 5 },
   servicesTitle: { fontFamily: "BakbakOne-Regular", fontSize: 18, marginBottom: 15, paddingHorizontal: 20 },
   servicesRule: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 22 },
   pillRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
+  // The LASHES / BROWS switch, as ProviderPageServices' serviceTypeSwitch.
+  typeSwitch: { flexDirection: "row", marginBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  typeTab: { paddingTop: 4, paddingBottom: 12, marginRight: 24, borderBottomWidth: 2, borderBottomColor: "transparent" },
+  typeTabText: { fontFamily: "Jura-VariableFont_wght", fontSize: 15, letterSpacing: -0.1 },
   // As the profile's category row: room above and below for the press spring.
   pillScroll: { marginBottom: 12, maxHeight: 60, marginHorizontal: -20 },
   pillScrollContent: { gap: 12, paddingVertical: 8, paddingHorizontal: 20 },
@@ -1442,6 +1600,7 @@ const styles = StyleSheet.create({
   aboutText: { fontSize: 14, lineHeight: 21 },
   aboutMore: { fontFamily: "BakbakOne-Regular", fontSize: 12 },
   aboutMoreRow: { marginTop: 8, alignSelf: "flex-start" },
+  aboutMoreCentred: { alignSelf: "center" },
   categoryPillText: { width: undefined, paddingHorizontal: 16, maxWidth: 170 },
   categoryText: { fontSize: 13, fontWeight: "600" },
   bookPill: { height: 32, paddingHorizontal: 14, borderRadius: 100, justifyContent: "center" },

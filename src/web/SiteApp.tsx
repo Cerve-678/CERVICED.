@@ -9,6 +9,7 @@ import { VisitorDisplaySettingsProvider } from '../contexts/DisplaySettingsConte
 import { parseSitePath } from './sitePath';
 import { SiteMessagePage } from './SiteMessagePage';
 import { PageStylePreview } from './dev/PageStylePreview';
+import { BrandingPreviewComparison } from './dev/BrandingPreviewComparison';
 import { ProviderWebPage } from './ProviderWebPage';
 import { ManageBookingPage } from './ManageBookingPage';
 import { declareAppFontsForBrowser } from './webFonts';
@@ -37,6 +38,8 @@ function SitePage() {
       return <ManageBookingPage bookingId={page.bookingId} linkKey={page.key} openForm={page.openForm} />;
     case 'pageStylePreview':
       return <PageStylePreview styleKey={page.styleKey} />;
+    case 'brandingPreviewComparison':
+      return <BrandingPreviewComparison />;
     case 'notFound':
       return <SiteMessagePage title="Page not found" body="We couldn't find that page." />;
   }

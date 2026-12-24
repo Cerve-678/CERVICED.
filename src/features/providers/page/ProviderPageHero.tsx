@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import type { TextStyle, ViewInstance } from "react-native";
+import type { StyleProp, TextStyle, ViewInstance } from "react-native";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import type { LogoOrigin } from "../LogoZoomViewer";
@@ -907,3 +907,12 @@ const styles = StyleSheet.create({
 // page behind it. The screen hands this steady props for that reason (see
 // "Keeping the page still" in ProviderProfileScreen.tsx).
 export const ProviderPageHero = React.memo(ProviderPageHeroInner);
+
+/** How each top letters the About it carries, for Branding's Preview to
+ *  draw it the same way. `ink` is which of the top's inks it takes. */
+export const HERO_ABOUT_STYLES = {
+  inHero: { text: [styles.heroAboutText], ink: "text" },
+  mosaicAbout: { text: [styles.mosaicAboutText], ink: "text" },
+  bulletinTop: { text: [styles.bulletinAboutText, BULLETIN_SLANT], ink: "sub" },
+  cocoaTorn: { text: [styles.cocoaAboutText], ink: "sub" },
+} as const satisfies Record<string, { text: readonly StyleProp<TextStyle>[]; ink: "text" | "sub" }>;

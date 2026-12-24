@@ -17,8 +17,8 @@ import type { ScrollViewInstance } from 'react-native';
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
 import { SafeAreaView } from '../../components/SafeArea';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ProfileStylePreview, type PreviewContent } from '../../features/providers/ProfileStylePreview';
-import { heroLabelsFrom, previewContentFrom } from '../../features/providers/previewContent';
+import { ProfileStylePreview, type PreviewContent, type PreviewDetails } from '../../features/providers/ProfileStylePreview';
+import { heroLabelsFrom, previewContentFrom, previewDetailsFrom } from '../../features/providers/previewContent';
 import { policyImageEdges, policyImageUrls, type PolicyImageEdge } from '../../features/providers/policyImages';
 import type { LogoFraming } from '../../types/database';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -259,6 +259,7 @@ export default function BrandingScreen({ navigation }: any) {
   const [portfolioLoadState, setPortfolioLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   // Their About and categories, so Preview reads like their page (services stay outlines).
   const [previewContent, setPreviewContent]   = useState<PreviewContent | undefined>(undefined);
+  const [previewDetails, setPreviewDetails]   = useState<PreviewDetails | undefined>(undefined);
   const [previewPolicyPages, setPreviewPolicyPages] = useState<string[]>([]);
   const [previewPolicyEdges, setPreviewPolicyEdges] = useState<Record<string, PolicyImageEdge>>({});
   const [previewRating, setPreviewRating] = useState<string | undefined>(undefined);
@@ -304,6 +305,7 @@ export default function BrandingScreen({ navigation }: any) {
         }
         // Their own words, categories, policy pictures and rating for the preview.
         setPreviewContent(previewContentFrom(cached));
+        setPreviewDetails(previewDetailsFrom(cached, { linkOnly: cached.bookingMode === 'external' && !!cached.externalBookingUrl?.trim() }));
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
@@ -1364,6 +1366,7 @@ export default function BrandingScreen({ navigation }: any) {
               policyPages={previewPolicyPages}
               policyEdges={previewPolicyEdges}
               rating={previewRating}
+              details={previewDetails}
               sectionOrder={sectionOrder}
               sectionTitles={ownSectionNames}
               // Clears the Options bar along the preview's foot.
