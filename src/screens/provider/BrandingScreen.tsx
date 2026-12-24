@@ -981,7 +981,7 @@ export default function BrandingScreen({ navigation }: any) {
       />
     </View>
   ) : null;
-  // The photo spots further down this style (After Dark's About, Glaze's
+  // The photo spots further down this style (After Dark's and Linen's About, Glaze's
   // menu, every "Tag me" foot), each picked like the top's. In the
   // Preview's Options drawer only (owner, 2026-12-19).
   const photoSpots = pagePhotoSpots(getPageStyle(pageStyle, customChoices), selfies);
@@ -995,7 +995,7 @@ export default function BrandingScreen({ navigation }: any) {
         <View key={spot} style={styles.photoSpot}>
           <Text style={[styles.photoSpotTitle, { color: P.text }]}>{tr(PHOTO_SPOT_LABEL[spot])}</Text>
           <Text style={[styles.photoSpotHint, { color: P.sub }]}>
-            {`${tr(PHOTO_SPOT_HINT[spot])} ${count === 1 ? tr('providerProfile.pagePhotos.pickOne') : tr('providerProfile.pagePhotos.pickUpTo', { count })}`}
+            {`${tr(spot === 'about' && getPageStyle(pageStyle, customChoices).linenPage ? 'providerProfile.pagePhotos.aboutHintLinen' : PHOTO_SPOT_HINT[spot])} ${count === 1 ? tr('providerProfile.pagePhotos.pickOne') : tr('providerProfile.pagePhotos.pickUpTo', { count })}`}
           </Text>
           <HeroPhotoPicker
             items={portfolioItems}

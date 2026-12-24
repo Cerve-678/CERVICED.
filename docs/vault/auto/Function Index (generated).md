@@ -5,7 +5,7 @@
 
 #generated
 
-**6030 functions** across **903 files**.
+**6033 functions** across **903 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -447,7 +447,7 @@
 - `heroNameCase.ts` — **useHeroNameCase**
 - `heroWidth.ts` — **useHeroWidth**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
-- `LinenHero.tsx` — **LinenAboutPhotos** · **linenColours** · **LinenFolds** · **LinenFoot** · linenGloss · **LinenHero** · **linenNameHalves** · **LinenPill** · **LinenReviewCard** · **linenSmallCapsWidth** · **LinenSwipe** · **LinenTitle** · onLayout · RoundArrow · SidePhoto · SmallCapsLine · TiltedPhoto · turn
+- `LinenHero.tsx` — **linenAboutPair** · **LinenAboutPhotos** · **linenColours** · **LinenFolds** · **LinenFoot** · linenGloss · **LinenHero** · **linenNameHalves** · **LinenPill** · **LinenReviewCard** · **linenSmallCapsWidth** · **LinenTitle** · **LinenWheel** · **linenWheelPlace** · **linenWheelService** · onLayout · settle · SmallCapsLine · spin · WheelPhoto
 - `MaisonHero.tsx` — categoryCaps · inkOn · **MaisonBand** · **maisonBandWords** · **MaisonCategoryCards** · **maisonColours** · **maisonFace** · **maisonFacts** · **MaisonFacts** · **MaisonFoot** · **MaisonHero** · **maisonKicker** · **MaisonLooks** · **maisonOpenDays** · **MaisonTitle** · onRunLayout · run
 - `MonogramHero.tsx` — by · **defaultMonogramLetters** · **LetterheadHero** · **letterheadNameSize** · **MonogramBackdropHero** · **MonogramHero** · **monogramInitials** · MonogramMark · onLayout · **scaleMonogramLayout** · **signOffName**
 - `monogramLayout.ts` — arrange · bodyRight · bodyWidth · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · isLowercase · metricsFor · **monogramLayout** · placed · plainChar
@@ -498,7 +498,7 @@
 - `ProviderPageHero.tsx` — bandWords · glazeService · ProviderPageHeroInner · sayInApp · socialButton
 - `ProviderPageHoursContact.tsx` — **ProviderPageHoursContact**
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
-- `ProviderPageServices.tsx` — backdropRows · dotWindow · **foldedDescription** · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
+- `ProviderPageServices.tsx` — backdropRows · dotWindow · **foldedDescription** · linenWheelPhotos · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
 - `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · checkoutDeposit · facts · footer · glazeBandPhotos · glazeService · order · orderedPalette · ProviderPageSheetInner · signOffPalette · slots · spotSet · tonalLooks
 - `ProviderPageStyleAbout.tsx` — **drawsStyleAbout** · noCollapse · **ProviderPageStyleAbout**
 - `scrolledHeaderTitle.tsx` — **scrolledHeaderTitle**

@@ -1072,6 +1072,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.pagePhotos.tagMeHint': "Obok „Oznacz mnie” na dole Twojej strony.",
   'providerProfile.pagePhotos.about': "Obok sekcji O mnie",
   'providerProfile.pagePhotos.aboutHint': "Przyklejone obok sekcji O mnie.",
+  'providerProfile.pagePhotos.aboutHintLinen': "Nad sekcją O mnie. Pierwsze jest duże.",
   'providerProfile.pagePhotos.policies': "Za Twoimi zasadami",
   'providerProfile.pagePhotos.policiesHint': "Wtopione w tło za Twoimi zasadami.",
   'providerProfile.pagePhotos.menu': "Obok Twojego menu",

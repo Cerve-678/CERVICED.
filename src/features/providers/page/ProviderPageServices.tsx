@@ -10,7 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours } from "../heroes/ParlourHero";
-import { LINEN_PHOTO_RATIO, LINEN_SANS, LINEN_SANS_MEDIUM, LINEN_SERIF, LINEN_SIDE_ROOM, LinenSwipe, linenColours } from "../heroes/LinenHero";
+import { LINEN_PHOTO_RATIO, LINEN_SANS, LINEN_SANS_MEDIUM, LINEN_SERIF, LINEN_SIDE_ROOM, LinenWheel, linenColours } from "../heroes/LinenHero";
 import { BILLBOARD_PLAIN, BILLBOARD_SCRIPT, BillboardTabs, billboardCapsStep, billboardColours, billboardPosterTitle } from "../heroes/BillboardHero";
 import { PINSTRIPE_CAPS, PINSTRIPE_ITALIC, PINSTRIPE_MEDIUM } from "../heroes/PinstripeHero";
 import { TornPaper, ZINE_BODY, ZINE_HEAVY, ZINE_PAPER, zineColours } from "../heroes/ZineHero";
@@ -83,6 +83,9 @@ const SERVICE_CARD_PADDING = 15;
 /** The list's own side padding (styles.categoryServicesContainer). The list's
  *  measured width includes it, so the cards get that width less this twice. */
 const SERVICE_LIST_SIDE_PADDING = 20;
+/** The most Linen's wheel reaches past the list into the page's sides: to the
+ *  phone's edge, never across a wide web page. */
+const LINEN_WHEEL_MOST_BLEED = 48;
 /** Room for a card's own border (at most 1.5pt a side) so the photo never
  *  runs under the card's rounded, clipped edge. */
 const SERVICE_CARD_BORDER_ROOM = 4;
@@ -569,12 +572,19 @@ function ProviderPageServicesInner({
   const deckIndex = deckTurn.category === selectedCategory ? Math.min(deckTurn.index, Math.max(0, services.length - 1)) : 0;
   // The photos either side of the deck's top card, loaded before they're
   // turned to, so a card never arrives with its photo still blank.
+  // Linen's wheel shows two round each way, so it loads those too.
   const deckNeighbourPhotos = oneCardAtATime && services.length > 1
-    ? [services[(deckIndex + 1) % services.length], services[(deckIndex - 1 + services.length) % services.length]]
+    ? (serviceLinen ? [1, -1, 2, -2] : [1, -1])
+        .map(step => services[(((deckIndex + step) % services.length) + services.length) % services.length])
         .map(service => photoUri(service?.images?.[0] ?? service?.image))
         .filter((uri): uri is string => uri !== null)
         .join("\n")
     : "";
+  // Linen's wheel: each service's first photo, round the rim in the list's order.
+  const linenWheelPhotos = useMemo(
+    () => (serviceLinen ? services.map(service => ({ source: service.images?.[0] ?? service.image ?? null, name: service.name })) : []),
+    [serviceLinen, services],
+  );
   useEffect(() => {
     if (deckNeighbourPhotos) Image.prefetch(deckNeighbourPhotos.split("\n"), "memory-disk").catch(() => {});
   }, [deckNeighbourPhotos]);
@@ -912,7 +922,8 @@ function ProviderPageServicesInner({
                     </View>
                   );
                 })() : null}
-                {serviceNoPhoto ? null : (() => {
+                {/* Linen's photos turn on its wheel above the card (LinenWheel). */}
+                {serviceNoPhoto || serviceLinen ? null : (() => {
                   // The deck's card swipes as a whole, so it shows the first
                   // photo rather than a row of them to swipe, and a tap opens
                   // them all.
@@ -1778,20 +1789,23 @@ function ProviderPageServicesInner({
                 </View>
               ) : null}
               {serviceLinen && linen && services.length > 0 ? (
-                <LinenSwipe
+                <LinenWheel
                   key={`linen-${selectedCategory}`}
                   count={services.length}
                   index={deckIndex}
                   onTurn={index => setDeckTurn({ category: selectedCategory, index })}
-                  photoHeight={SERVICE_CARD_PADDING + serviceTopImage.height}
-                  neighbours={{
-                    before: services.length > 1 ? photoUri(services[(deckIndex - 1 + services.length) % services.length]?.images?.[0] ?? services[(deckIndex - 1 + services.length) % services.length]?.image) : null,
-                    after: services.length > 1 ? photoUri(services[(deckIndex + 1) % services.length]?.images?.[0] ?? services[(deckIndex + 1) % services.length]?.image) : null,
+                  photos={linenWheelPhotos}
+                  photoWidth={serviceTopImage.width}
+                  bleed={Math.max(0, Math.min(LINEN_WHEEL_MOST_BLEED, Math.floor((screenWidth - cardsWidth) / 2)))}
+                  onOpenPhotos={index => {
+                    const service = services[index];
+                    const images = service?.images?.length ? service.images : service?.image ? [service.image] : [];
+                    if (images.length > 0) onOpenImages(images, 0);
                   }}
                   colours={linen}
                 >
                   {renderServiceCard(services[deckIndex]!, deckIndex)}
-                </LinenSwipe>
+                </LinenWheel>
               ) : serviceDeck && services.length > 0 ? (
                 <ServiceDeck
                   // A new category deals a new deck, with nothing of the last still in flight.

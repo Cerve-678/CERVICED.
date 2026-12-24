@@ -24,7 +24,7 @@ import { ZebraAbout, zebraColours } from "../heroes/ZebraHero";
 import { BILLBOARD_PLAIN, BillboardAbout, billboardColours } from "../heroes/BillboardHero";
 import { AfterglowAbout, afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY } from "../heroes/ParlourHero";
-import { LINEN_SANS, LinenAboutPhotos, linenColours } from "../heroes/LinenHero";
+import { LINEN_SANS, LinenAboutPhotos, linenAboutPair, linenColours } from "../heroes/LinenHero";
 import { ZineAbout, zineColours } from "../heroes/ZineHero";
 import { ReelAbout, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
@@ -48,6 +48,8 @@ export interface ProviderPageStyleAboutProps {
   bodyFont: StyleProp<TextStyle>;
   /** After Dark's two taped photos. */
   aboutPhotos: React.ComponentProps<typeof AfterDarkAbout>["photos"];
+  /** Just the photos they picked for the About (Linen's: the big one, then the one over its corner). */
+  aboutPicks?: readonly string[];
   instagram: string;
   onMessage: () => void;
   onInstagram: (() => void) | undefined;
@@ -62,6 +64,7 @@ export interface ProviderPageStyleAboutProps {
 
 /** Nothing to do when the About folds back up. */
 const noCollapse = () => {};
+const NO_PICKS: readonly string[] = [];
 
 /** Whether the style draws its About in the sheet (rather than only in the top). */
 export function drawsStyleAbout(style: PageStyle): boolean {
@@ -85,6 +88,7 @@ export function ProviderPageStyleAbout({
   aboutPalette,
   bodyFont,
   aboutPhotos,
+  aboutPicks = NO_PICKS,
   instagram,
   onMessage,
   onInstagram,
@@ -362,12 +366,12 @@ export function ProviderPageStyleAbout({
       {pageStyle.signOff && hasAbout ? <AboutSignOff name={name} palette={aboutPalette} /> : null}
     </View>
   ) : pageStyle.linenPage ? (
-    // Linen: a big rounded photo of them with one of their picked photos over
-    // its corner, then the title and their words.
+    // Linen: a big rounded photo with a second over its corner, then the
+    // title and their words. Both can be picked (Preview → Options); unpicked,
+    // the big one is their own photo and the second their first work photo.
     <View ref={containerRef} collapsable={false}>
       <LinenAboutPhotos
-        portraitUri={portraitUri}
-        secondUri={aboutPhotos[0]}
+        {...linenAboutPair(aboutPicks, portraitUri, aboutPhotos)}
         name={name}
         colours={linenColours(accent, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg)}
       />

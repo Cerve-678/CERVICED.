@@ -1073,6 +1073,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.pagePhotos.tagMeHint': "À côté de « Identifie-moi », en bas de votre page.",
   'providerProfile.pagePhotos.about': "À côté de votre présentation",
   'providerProfile.pagePhotos.aboutHint': "Scotchées à côté de votre présentation.",
+  'providerProfile.pagePhotos.aboutHintLinen': "Au-dessus de votre présentation. La première est la grande.",
   'providerProfile.pagePhotos.policies': "Derrière vos conditions",
   'providerProfile.pagePhotos.policiesHint': "En fondu derrière vos conditions.",
   'providerProfile.pagePhotos.menu': "À côté de votre menu",

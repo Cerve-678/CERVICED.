@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **196 files**
 - … +166 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **345 files**
+Curated: [[Availability & Slots]] · **346 files**
 - `src/services/AvailabilityService.ts` _(317)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -71,7 +71,7 @@ Curated: [[Availability & Slots]] · **345 files**
 - `supabase/add_providers_availability_rpc.sql` _(31)_
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
-- … +315 more
+- … +316 more
 
 ## Payments
 Curated: [[Payments]] · **307 files**
