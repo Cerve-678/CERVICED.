@@ -28,6 +28,7 @@ DO $$
 DECLARE
   v_client uuid := tests.make_user('Nia');
   v_provider uuid := tests.make_provider();
+  v_b uuid;
 BEGIN
   INSERT INTO public.loyalty_cards (provider_id, visits_required, reward_type, reward_value)
   VALUES (v_provider, 4, 'percent', 20);
@@ -50,11 +51,17 @@ BEGIN
   PERFORM tests.is(tests.rewards(v_client, v_provider), 1, 'and fills into a reward');
   PERFORM tests.is(tests.stamps(v_client, v_provider), 0, 'which closes the round');
 
-  PERFORM tests.complete(tests.paid_booking(v_client, v_provider, tests.day(10)));
-  PERFORM tests.is(tests.stamps(v_client, v_provider), 0, 'a filled card doesn''t start another while the card is off');
   PERFORM tests.is(public.loyalty_check_in_line(v_provider, v_client, 'Amara'),
     'Your loyalty card with Amara is full: 20% off your next booking.',
-    'the reward is still owed');
+    'the reward is still owed with the card off');
+
+  -- The next booking takes the reward off, as it always has, and its visit
+  -- doesn't start a new card.
+  v_b := tests.paid_booking(v_client, v_provider, tests.day(10));
+  PERFORM tests.is((SELECT loyalty_reward_id IS NOT NULL FROM public.bookings WHERE id = v_b), true,
+    'the next booking takes the reward with the card off');
+  PERFORM tests.complete(v_b);
+  PERFORM tests.is(tests.stamps(v_client, v_provider), 0, 'a filled card doesn''t start another while the card is off');
 END $$;
 
 -- ── Not started: nothing begins while the card is off ───────────────────────
