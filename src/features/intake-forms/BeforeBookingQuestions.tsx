@@ -51,10 +51,12 @@ export function BeforeBookingQuestions({
       ))}
 
       {stop ? (
-        <View style={[styles.stopCard, { backgroundColor: P.card, borderColor: P.border }]} accessibilityLiveRegion="polite">
+        // Red, like a flagged service in the cart (owner, 2026-12-24): a
+        // tint over the sheet so the text keeps its own colour in both modes.
+        <View style={[styles.stopCard, { backgroundColor: STOP_RED + '1F', borderColor: STOP_RED }]} accessibilityLiveRegion="polite">
           <View style={styles.stopTitleRow}>
-            <Ionicons name="hand-left-outline" size={18} color={P.text} />
-            <Text style={[styles.stopTitle, { color: P.text }]}>{tr('clientBooking.askFirst.stopTitle')}</Text>
+            <Ionicons name="hand-left-outline" size={18} color={STOP_RED} />
+            <Text style={[styles.stopTitle, { color: P.text }]}>{tr('clientBooking.askFirst.stopTitle', { question: stop.label })}</Text>
           </View>
           {/* The provider's own reason, word for word; CERVICED's line only
               when they left it empty (owner, 2026-12-20). */}
@@ -91,13 +93,16 @@ export function BeforeBookingQuestions({
   );
 }
 
+/** The cart's own red for a service with a problem. */
+const STOP_RED = '#F44336';
+
 const styles = StyleSheet.create({
   intro: { fontSize: 14, lineHeight: 20, marginBottom: 14 },
   formTitle: { fontSize: 15, fontWeight: '700', marginBottom: 10 },
   followUp: { borderLeftWidth: 2, paddingLeft: 10, marginLeft: 6 },
   stopCard: { borderWidth: 1, borderRadius: 14, padding: 14, gap: 8, marginTop: 4 },
-  stopTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  stopTitle: { fontSize: 16, fontWeight: '700' },
+  stopTitleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  stopTitle: { flex: 1, fontSize: 16, lineHeight: 21, fontWeight: '700' },
   stopBody: { fontSize: 14, lineHeight: 20 },
   stopReason: { fontSize: 14, lineHeight: 20, fontStyle: 'italic' },
   privacyLink: { alignSelf: 'flex-start', marginTop: 6 },

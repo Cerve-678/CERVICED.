@@ -13,7 +13,7 @@ export const cart: AreaCatalog<typeof en> = {
   "cart.payment.priceChangedLoyaltyMissing": "Nagroda z karty lojalnościowej nie dotyczy tej rezerwacji. Zapłacisz {now}, a nie {was}.",
   "cart.issue.loyaltyCoversAll": "Nagroda lojalnościowa pokrywa całość, więc nie ma nic do zapłaty kartą. Poproś swoją stylistkę lub stylistę o dodanie rezerwacji.",
   "cart.issue.answerQuestions": "Ta osoba zadaje kilka pytań przed rezerwacją. Stuknij Edytuj, aby odpowiedzieć.",
-  "cart.issue.cantGoAhead": "Przy tych odpowiedziach ta rezerwacja nie może się odbyć. Jeśli wybrano złą odpowiedź, stuknij Edytuj, aby ją zmienić.",
+  "cart.issue.cantGoAhead": "Z powodu jednej z odpowiedzi nie możesz tego zarezerwować. Jeśli wybrano złą odpowiedź, stuknij Edytuj, aby ją zmienić.",
   "cart.checkout.nothingToPayTitle": "Nic do zapłaty kartą",
   "cart.depositDueNow": "Zaliczka do zapłaty teraz",
   "cart.bookAll": "Zarezerwuj wszystko • {amount}",

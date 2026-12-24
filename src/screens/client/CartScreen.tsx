@@ -2665,7 +2665,7 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
         setItemIssues(new Map([...questionProblems].map(([id, problem]) =>
           [id, problem === 'stop' ? CART_ISSUE.cantGoAhead : CART_ISSUE.answerQuestions] as const)));
         showAlert(
-          tr(anyStop ? 'clientBooking.askFirst.stopTitle' : 'clientBooking.askFirst.title'),
+          tr(anyStop ? 'clientBooking.askFirst.cantContinue' : 'clientBooking.askFirst.title'),
           anyStop ? CART_ISSUE.cantGoAhead : CART_ISSUE.answerQuestions,
         );
         return;
