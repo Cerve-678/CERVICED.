@@ -19,7 +19,7 @@ import Svg, { Path } from "react-native-svg";
 import { ChromeText } from "./ChromeText";
 import { neonHue } from "./ChromeHero";
 import { blend } from "../../../constants/providerThemes";
-import { pickedFamily, pickedMeasure } from "./pickedFace";
+import { pickedChromeBox, pickedFamily, pickedMeasure } from "./pickedFace";
 
 /** The accent as chrome, for the name and the section titles alike: mostly
  *  white with a soft tint of the accent's hue (made vivid, then washed pale),
@@ -106,8 +106,8 @@ export function DollHero({
         fontSize={script.length <= 6 ? 92 : 72}
         // Parisienne's real letter width, so a long name breaks onto two lines instead of running off the edges.
         advance={0.52}
-        lineRatio={1.55}
-        descent={PARISIENNE_DESCENT}
+        // A picked font whose letters reach higher or lower gets a box they fit.
+        {...pickedChromeBox(pickedFont, { lineRatio: 1.55, descent: PARISIENNE_DESCENT })}
         stops={dollStops(accent)}
         // A dark ink rim, as the section titles have on the page.
         outline="#1C1E22"

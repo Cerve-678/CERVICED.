@@ -16,7 +16,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { ChromeText } from "./ChromeText";
 import { scriptWidth } from "./ObjectHero";
-import { pickedFamily, pickedMeasure } from "./pickedFace";
+import { pickedChromeBox, pickedFamily, pickedMeasure } from "./pickedFace";
 
 /** The middle tone of the metal: the accent, lifted when it's too dark to shine. */
 function metalBase(accent: string): string {
@@ -139,7 +139,8 @@ export function VelvetHero({
             measure={pickedMeasure(pickedFont) ?? velvetLineWidth}
             stops={stops}
             depth={0}
-            lineRatio={1.7}
+            // A picked font whose letters reach higher or lower gets a box they fit.
+            {...pickedChromeBox(pickedFont, { lineRatio: 1.7, descent: 0.3 })}
             maxLines={2}
             bleed={NAME_BLEED}
           />

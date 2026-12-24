@@ -28,8 +28,12 @@
 // keeps its own tight line (Parlour's 1.02, Signpost's 1.12) cut the tops off
 // Classic, Bodoni or Shrikhand too, which need a line of 1.2. So any other
 // Business Name Font on a line shorter than its lineFloor (nameFontWidths)
-// gets the shortfall as room above, and nothing at the sides. Any other font
-// is left alone.
+// gets the shortfall as room above. Any other font is left alone.
+//
+// Owner, 2026-12-24 (Glaze in Bubbly: "some of the letter etc cuts of still
+// ... enure these thibgs dont happen to other fonts and templetes"): a name
+// font whose letters reach past their own width at all (Shrikhand's slant,
+// Italiana's tails) gets that much room at the sides too, as a script does.
 //
 // Owner, 2026-12-19 ("Aestheticsby N"): "too much gap between aesthetics and
 // n in some of the tops". The name fonts give a script a 1.7 line, from when
@@ -79,6 +83,23 @@ const SCRIPT_FAMILIES = new Set([
 /** The Business Name Fonts that aren't scripts: room above a tight line only. */
 const NAME_FAMILIES = new Set(PROVIDER_FONTS.map(font => font.fontFamily).filter(family => !SCRIPT_FAMILIES.has(family)));
 
+/** A reach under a tenth of the size is a sliver of one odd letter (Playfair's
+ *  f, Prata's j), lost in the room round the name; past it, a whole stroke. */
+const NAME_REACH_MIN = 0.1;
+
+/** How far past its own width any letter of a non-script name font reaches,
+ *  as a share of the size, where it reaches that far: Shrikhand's slant
+ *  (0.21), Righteous' and Fredoka's first strokes, Italiana's and Cormorant's
+ *  tails. A phone cuts that off at the Text's edge just as it does a script's
+ *  loops (owner, 2026-12-24: "ensure these things dont happen to other fonts"). */
+const NAME_REACH: ReadonlyMap<string, number> = new Map(
+  [...NAME_FAMILIES].flatMap(family => {
+    const metrics = NAME_FONT_METRICS[family];
+    const reach = metrics ? Math.max(0, ...metrics.lead, ...metrics.trail) / 1000 : 0;
+    return reach >= NAME_REACH_MIN ? [[family, reach] as const] : [];
+  }),
+);
+
 /** The least room either side of any script, as a share of its size. */
 const ACROSS = 0.35;
 const DOWN = 0.2;
@@ -97,9 +118,11 @@ export function scriptRoom(
 ): { across: number; down: number; up: number } | null {
   if (!fontFamily || !fontSize) return null;
   if (NAME_FAMILIES.has(fontFamily)) {
-    const floor = NAME_FONT_METRICS[fontFamily]?.lineFloor;
+    const metrics = NAME_FONT_METRICS[fontFamily];
+    const floor = metrics?.lineFloor;
     const short = floor && lineHeight ? Math.ceil(fontSize * floor - lineHeight) : 0;
-    return short > 0 ? { across: 0, down: 0, up: short } : null;
+    const across = Math.ceil(fontSize * (NAME_REACH.get(fontFamily) ?? 0));
+    return short > 0 || across > 0 ? { across, down: 0, up: Math.max(0, short) } : null;
   }
   if (!SCRIPT_FAMILIES.has(fontFamily)) return null;
   const metrics = SCRIPT_METRICS[fontFamily];
