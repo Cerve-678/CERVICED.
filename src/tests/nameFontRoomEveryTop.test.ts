@@ -50,7 +50,8 @@ describe('Billboard in a picked name font', () => {
         for (const lettered of [name, name.toUpperCase()]) {
           const own = billboardNameSize(lettered, width);
           const size = billboardPickedNameSize(lettered, width, own, font.fontFamily);
-          expect(size).toBeLessThanOrEqual(own);
+          // A thin script may stand at its own sizeScale over Billboard's size.
+          expect(size).toBeLessThanOrEqual(Math.round(own * (font.sizeScale ?? 1)));
           for (const word of lettered.split(/\s+/)) {
             const ink = (nameInkUnits(font.fontFamily, word) ?? 0) * size;
             expect({ font: font.key, word, fits: ink <= width }).toEqual({ font: font.key, word, fits: true });
