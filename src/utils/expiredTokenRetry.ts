@@ -14,7 +14,8 @@
 // Only PostgREST (/rest/v1/) is retried: a request it refuses for an expired
 // token never ran, so sending it again can't do anything twice. Auth, Storage
 // and Edge Functions pass straight through. A request is retried at most
-// once, and only when a different token is now available.
+// once, only when it carried a token, and only with a newer token for the
+// same person: if someone else has signed in since, it isn't sent as them.
 
 type Fetch = typeof fetch;
 
@@ -28,6 +29,19 @@ function requestUrl(input: RequestInfo | URL): string {
 function bearerToken(headers: Headers): string | null {
   const value = headers.get('Authorization');
   return value?.startsWith('Bearer ') ? value.slice('Bearer '.length) : null;
+}
+
+/** The user id (`sub`) inside a JWT, or null if it can't be read. */
+export function tokenSubject(token: string): string | null {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as { sub?: unknown };
+    return typeof claims.sub === 'string' ? claims.sub : null;
+  } catch {
+    return null;
+  }
 }
 
 async function isJwtExpired(response: Response): Promise<boolean> {
@@ -60,8 +74,11 @@ export function createExpiredTokenRetryFetch(
 
     const headers = new Headers(init?.headers);
     const sentToken = bearerToken(headers);
+    if (!sentToken) return response;
+    const sentBy = tokenSubject(sentToken);
+    if (!sentBy) return response;
     const freshToken = await getAccessToken();
-    if (!freshToken || freshToken === sentToken) return response;
+    if (!freshToken || freshToken === sentToken || tokenSubject(freshToken) !== sentBy) return response;
 
     headers.set('Authorization', `Bearer ${freshToken}`);
     return baseFetch(requestUrl(input), { ...init, headers });

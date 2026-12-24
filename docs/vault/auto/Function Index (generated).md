@@ -5,7 +5,7 @@
 
 #generated
 
-**6040 functions** across **904 files**.
+**6041 functions** across **904 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -794,7 +794,7 @@
 - `depositPolicy.ts` — **depositNoteForClients** · isDepositMode · **resolveDepositMode** · **resolveEditorDepositMode**
 - `displaySettings.ts` — **clampTextScale** · **displaySettingStorageKey** · **fontFamilyForChoice** · **isFontChoiceKey** · **isLanguageCode** · **isRegionCode** · **labelForTextScale** · **resolveStoredDisplaySettings** · **snapTextScaleToStep** · **textScaleFromStored** · **textSizeKeyForScale**
 - `distance.ts` — **formatDistance** · **formatMiles** · **getDistanceKm** · toRadians
-- `expiredTokenRetry.ts` — bearerToken · **createExpiredTokenRetryFetch** · isJwtExpired · requestUrl
+- `expiredTokenRetry.ts` — bearerToken · **createExpiredTokenRetryFetch** · isJwtExpired · requestUrl · **tokenSubject**
 - `exploreSeen.ts` — **exploreSeenNow** · **loadExploreSeen** · **markSeen** · **pruneSeen** · **recordExploreSeen** · **resetExploreSeen**
 - `exploreTabBarScroll.ts` — animateTo · **resetExplorePillTracking** · **settleExplorePillTracking** · **subscribeExploreScrollOffset** · trackScrollDirection
 - `FontManager.ts` — **createTextStyles** · getFontFamily · to
