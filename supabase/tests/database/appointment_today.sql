@@ -17,7 +17,7 @@ LANGUAGE plpgsql AS $$
 DECLARE v_booking uuid;
 BEGIN
   v_booking := tests.paid_booking(p_client, p_provider);
-  UPDATE public.bookings SET booking_date = p_day, booking_time = p_time, status = 'confirmed' WHERE id = v_booking;
+  UPDATE public.bookings SET booking_date = p_day, booking_time = p_time, end_time = p_time + interval '1 hour', status = 'confirmed' WHERE id = v_booking;
   RETURN v_booking;
 END $$;
 
@@ -57,7 +57,7 @@ DECLARE
   v_salon uuid := tests.make_provider();
   v_manual uuid := tests.make_provider();
   v_mobile uuid := tests.make_provider();
-  v_day date := current_date + 10;
+  v_day date := current_date + 3;
   v_noon timestamptz := (v_day + time '12:00') AT TIME ZONE 'Europe/London';
   v_at_salon uuid;
   v_at_manual uuid;
@@ -69,13 +69,16 @@ DECLARE
 BEGIN
   UPDATE public.providers SET auto_accept_bookings = true, business_type = 'salon', address_release_policy = 'on_confirmation' WHERE id = v_salon;
   UPDATE public.providers SET auto_accept_bookings = true, business_type = 'studio', address_release_policy = 'manual' WHERE id = v_manual;
-  UPDATE public.providers SET auto_accept_bookings = true, business_type = 'mobile' WHERE id = v_mobile;
+  UPDATE public.providers SET auto_accept_bookings = true WHERE id = v_mobile;
   UPDATE public.users SET reminder_enabled = true WHERE id = v_client;
 
   v_at_salon := tests.booked_at(v_client, v_salon, v_day, '13:30');
   v_at_manual := tests.booked_at(v_client, v_manual, v_day, '13:30');
   UPDATE public.bookings SET address_released_at = NULL WHERE id = v_at_manual;
   v_at_home := tests.booked_at(v_client, v_mobile, v_day, '13:30');
+  -- A home visit: the provider travels, to the address the client gave.
+  INSERT INTO public.booking_client_addresses (booking_id, address) VALUES (v_at_home, '4 Client Road, London');
+  UPDATE public.providers SET business_type = 'mobile' WHERE id = v_mobile;
   v_later := tests.booked_at(v_client, v_salon, v_day, '15:30');
 
   PERFORM public.process_client_day_of_reminders(v_noon);
