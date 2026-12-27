@@ -5636,6 +5636,10 @@ export type Database = {
           accessibility_notes: string | null
           allergies: string[] | null
           avatar_url: string | null
+          appointment_chat: string | null
+          appointment_drink: string[]
+          appointment_listening: string[]
+          appointment_snack: string[]
           beauty_era: string | null
           beauty_meaning: string[]
           birth_year: number | null
@@ -5730,6 +5734,10 @@ export type Database = {
           accessibility_notes?: string | null
           allergies?: string[] | null
           avatar_url?: string | null
+          appointment_chat?: string | null
+          appointment_drink?: string[]
+          appointment_listening?: string[]
+          appointment_snack?: string[]
           beauty_era?: string | null
           beauty_meaning?: string[]
           birth_year?: number | null
@@ -5823,6 +5831,10 @@ export type Database = {
           accessibility_notes?: string | null
           allergies?: string[] | null
           avatar_url?: string | null
+          appointment_chat?: string | null
+          appointment_drink?: string[]
+          appointment_listening?: string[]
+          appointment_snack?: string[]
           beauty_era?: string | null
           beauty_meaning?: string[]
           birth_year?: number | null

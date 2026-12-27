@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### APPLIED 2026-12-24 (Beauty Profile: your appointment, your way)
+
+20261224150000_beauty_profile_appointment_way.sql: four new `users` columns: `appointment_listening`, `appointment_drink` and `appointment_snack` (text[] not null default '{}', at most 12 each) and `appointment_chat` (text, at most 40 chars). Additive only; nothing redefined. Lock `(none)`; live max `20261224120000`; open PRs held only stale migrations. Applied 2026-12-24 on the owner's "yh" via the Supabase MCP `execute_sql` (the file's own transaction with its ledger row, so the version matches the file). Verified live: ledger at 20261224150000 (live max), all 4 columns present, no null arrays across 42 rows, authenticated can SELECT/UPDATE them, users RLS still own-row SELECT only. PR #1470.
+
 ### APPLIED 2026-12-24 (loyalty: a card that's off lets clients finish theirs)
 
 20261224120000_loyalty_finish_started_cards.sql: new `loyalty_card_open_for(uuid, uuid)` (sql, stable, definer, revoked from PUBLIC/anon/authenticated); `loyalty_add_stamp`, `loyalty_stamp_on_booking_completed`, `add_loyalty_stamp_by_hand`, `add_loyalty_stamp_for_booking`, `get_booking_loyalty`, `loyalty_check_in_line` redefined from live behind md5 guards read 2026-12-24. With the card off, a client with at least one stamp on the current round keeps getting stamps until it fills; nobody new starts and a filled round doesn't start another. Lock taken on the branch; live max `20261223120000`; open PRs held only stale migrations. Forced-rollback dry run on live first (guards matched, live unchanged). `supabase/tests/database/loyalty_finish_started_cards.sql` pins it in CI (green on PR #1444). Applied 2026-12-24 on the owner's "yh" via `supabase db query --linked -f` with its ledger row, in one transaction. Verified live: ledger at 20261224120000 (live max), helper present and not callable by authenticated, the stamp functions and check-in line on the new bodies, both live cards untouched. Lock released.

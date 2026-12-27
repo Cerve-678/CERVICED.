@@ -249,6 +249,18 @@ export const MUSIC_TASTES = [
   'Pop', 'R&B', 'Hip-hop', 'Afrobeats', 'Amapiano', 'Dancehall', 'House', 'Garage',
   'Rap & drill', 'Soul', 'Indie & rock', 'Gospel', 'Podcasts', 'A bit of everything',
 ];
+/** "Your appointment, your way" (owner, 2026-12-24): different things for
+ *  different people. Each "none" answer clears the rest when picked. */
+export const APPOINTMENT_LISTENING = [
+  'My playlist', 'A podcast', 'An audiobook', 'A show or film', "Whatever's on", 'Peace and quiet',
+];
+export const APPOINTMENT_LISTENING_NONE = 'Peace and quiet';
+export const APPOINTMENT_DRINKS = [
+  'Tea', 'Coffee', 'Water', 'Something cold', 'I bring my own', 'Nothing, thanks',
+];
+export const APPOINTMENT_SNACKS = ['Something sweet', 'Something savoury', 'Fruit', 'Nothing, thanks'];
+export const APPOINTMENT_NOTHING = 'Nothing, thanks';
+export const APPOINTMENT_CHAT = ['Love a chat', 'A bit of both', 'Quiet time'];
 /** The aesthetics that usually go with each vibe, shown first. */
 export const AESTHETICS_BY_VIBE: Record<string, readonly string[]> = {
   Natural: ['Clean girl', 'Minimalist', 'Boho'],
