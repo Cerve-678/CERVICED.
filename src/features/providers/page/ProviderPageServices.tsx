@@ -58,6 +58,7 @@ import type { ProviderPagePalette } from "./providerPagePalette";
 import { DECK_PHOTO_RATIO, DECK_SIDE_ROOM, ServiceDeck } from "./ServiceDeck";
 import { BOARD, LetterBoard } from "./LetterBoard";
 import { tr } from '../../../i18n';
+import { PreviouslyBookedTag } from './PreviouslyBookedTag';
 import { useTranslation } from '../../../i18n';
 
 /** Cocoa's round photo in its cream ring, and the photo inside the ring. */
@@ -362,6 +363,10 @@ export interface ProviderPageServicesProps {
   /** Opens the client's ticket for that waitlist place (Leave is on it). */
   onOpenWaitlistPlace: (place: MyWaitlistPlace) => void;
   onJoinWaitlist: (service: ServiceData) => void;
+  /** service.dbId of each treatment the client had at their last visit here
+   *  (lastVisitServiceIds): those cards carry "Previously booked". Left out on
+   *  the website and the provider's own previews. */
+  previouslyBookedServiceIds?: ReadonlySet<string> | undefined;
 }
 
 /**
@@ -404,6 +409,7 @@ function ProviderPageServicesInner({
   onOpenHeldPlace,
   onOpenWaitlistPlace,
   onJoinWaitlist,
+  previouslyBookedServiceIds,
 }: ProviderPageServicesProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -1087,6 +1093,9 @@ function ProviderPageServicesInner({
                     {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark || serviceZebra || servicePinstripe || serviceZine ? service.name.toUpperCase() : serviceAfterglow ? afterglowLower(service.name) : service.name}
                   </Text>
                   )}
+                  {previouslyBookedServiceIds?.has(service.dbId) ? (
+                    <PreviouslyBookedTag ink={TV.text} />
+                  ) : null}
                   {service.serviceType === "consultation" &&
                     provider.onlineConsultationsAvailable && (
                       <Text

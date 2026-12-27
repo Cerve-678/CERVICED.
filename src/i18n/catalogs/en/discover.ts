@@ -632,6 +632,7 @@ export const discover = {
   'discover.page.thankYouForChoosing': 'Thank you for choosing',
   'discover.page.loveSignOff': 'Love, {name} xx',
   'discover.page.book': 'Book',
+  'discover.page.previouslyBooked': 'PREVIOUSLY BOOKED',
   'discover.page.tableService': 'Service',
   'discover.page.tableTime': 'Time',
   'discover.page.tablePrice': 'Price',

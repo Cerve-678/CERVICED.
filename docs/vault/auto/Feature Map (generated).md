@@ -127,8 +127,8 @@ Curated: [[Booking Flow]] · **606 files**
 - `src/services/database/edgeFunctions.ts` _(179)_
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(155)_
 - `src/services/becca/engine.ts` _(155)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(153)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(142)_
 - `supabase/waitlist_holds.sql` _(134)_
