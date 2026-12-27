@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  chore/apply-day-of-reminders (Claude, 2026-12-27) — 20261227120000_appointment_today_and_balance_line, applying
 ```
 
 ### APPLIED 2026-12-24 (loyalty: a card that's off lets clients finish theirs)
