@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  chore/apply-day-of-reminders (Claude, 2026-12-27) — 20261227120000_appointment_today_and_balance_line, applying
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-27 (money left in the day-before reminder, and an on-the-day message)
+
+20261227120000_appointment_today_and_balance_line.sql: `process_client_appointment_reminders` redefined from live behind an md5 guard read 2026-12-27 (`c65ba137…`, now `59a2652a…`); the 24h reminder adds "£X to pay {provider} at your appointment." when `remaining_balance` > 0 and the booking wasn't refunded. New `process_client_day_of_reminders(timestamptz)` (definer, revoked from PUBLIC/anon/authenticated) and cron `client-day-of-reminders` every 15 minutes: an "Appointment today" `booking_reminder` (`reminder_timing` `day_of`, `action` `directions`/`booking`) about 2 hours before, never before 7am London, once per booking since its last reschedule. Lock taken on chore/apply-day-of-reminders; live max `20261224150000`; open PRs held only `20261224160000` (held) and stale November migrations. Forced-rollback dry run on live first (guard matched, live unchanged). `supabase/tests/database/appointment_today.sql` pins it in CI (green on PR #1472). Applied 2026-12-27 on the owner's "yh" via `supabase db query --linked -f` with its ledger row, in one transaction. Verified live: ledger at 20261227120000 (live max), the balance line in the 24h body, the cron job active, anon and authenticated can't run the new function. `send-push-notification` redeployed (v47) so a tap on the push opens Maps. Lock released.
 
 ### APPLIED 2026-12-24 (loyalty: a card that's off lets clients finish theirs)
 
