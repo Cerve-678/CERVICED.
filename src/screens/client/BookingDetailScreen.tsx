@@ -48,6 +48,7 @@ import {
   type ProviderBookingDetailMetadata,
   ProviderAddressPolicy,
   getInfoPacksByBooking, markInfoPackViewed, BookingInfoPack,
+  getPatchTestFacts,
   ProviderReschedulePolicy,
   getRebookableService,
   startBookingTipPayment,
@@ -77,6 +78,7 @@ import { A4_PRINT_SIZE, buildClientReceiptHTML } from '../../features/bookings/r
 import { formatBookingDisplayDate } from '../../features/bookings/datePresentation';
 import { formatBookingRef } from '../../features/bookings/presentation';
 import { logger } from '../../utils/logger';
+import { patchTestNeeded } from '../../features/bookings/patchTestNeed';
 import { buildPaymentSheetAppearance } from '../../features/payments/paymentSheetAppearance';
 import { isTipWindowOpen } from '../../features/bookings/tipWindow';
 import { buildRebookCartItem } from '../../features/bookings/rebook';
@@ -171,6 +173,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
   const [todoLoaded, setTodoLoaded] = useState(false);
   const [todoLoadError, setTodoLoadError] = useState(false);
   const [todoRetryNonce, setTodoRetryNonce] = useState(0);
+  // "Patch test needed" in To do: the booking id it was worked out for, so a
+  // slow answer for another booking never shows here.
+  const [patchTestBookingId, setPatchTestBookingId] = useState<string | null>(null);
+  const [patchTestLoadError, setPatchTestLoadError] = useState(false);
   const todoBookingIdRef = useRef<string | null>(null);
   const [reschedulePolicy, setReschedulePolicy] = useState<ProviderReschedulePolicy | null>(null);
   // The reschedule gate below is only as good as this metadata. Holding the
@@ -293,6 +299,26 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
 
     return () => { active = false; };
   }, [bookingId, todoRetryNonce]));
+
+  const patchServiceId = booking?.serviceId;
+  const patchProviderId = booking?.providerId;
+  const patchBookingDate = booking?.bookingDate;
+  useEffect(() => {
+    void todoRetryNonce;
+    setPatchTestLoadError(false);
+    if (!bookingId || !patchServiceId || !patchProviderId || !patchBookingDate) {
+      setPatchTestBookingId(null);
+      return undefined;
+    }
+    let active = true;
+    getPatchTestFacts({ serviceId: patchServiceId, providerId: patchProviderId, bookingDate: patchBookingDate })
+      .then((facts) => { if (active) setPatchTestBookingId(patchTestNeeded(facts) ? bookingId : null); })
+      .catch((error: unknown) => {
+        logger.error('[BookingDetail] patch test facts failed:', error);
+        if (active) setPatchTestLoadError(true);
+      });
+    return () => { active = false; };
+  }, [bookingId, patchServiceId, patchProviderId, patchBookingDate, todoRetryNonce]);
 
   useFocusEffect(useCallback(() => {
     void refundRequestsNonce;
@@ -1069,7 +1095,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
               badge) instead of disappearing — it used to only render while
               status === 'pending', so once submitted there was no way back
               into ClientIntakeFormScreen to see the answers you'd just filled in. */}
-          {!isPast && todoLoaded && todoLoadError && (
+          {!isPast && todoLoaded && (todoLoadError || patchTestLoadError) && (
             <View style={st.section}>
               <View style={[st.card, { backgroundColor: C.card, borderColor: C.border, padding: 14, flexDirection: 'row', alignItems: 'center' }]}>
                 <View style={{ flex: 1 }}>
@@ -1086,7 +1112,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
               </View>
             </View>
           )}
-          {!isPast && todoLoaded && (bookingIntakeForms.length > 0 || bookingInfoPacks.length > 0) && (
+          {!isPast && todoLoaded && (bookingIntakeForms.length > 0 || bookingInfoPacks.length > 0 || patchTestBookingId === booking.id) && (
             <View style={st.section}>
               <Text style={[st.sectionTitle, { color: C.sub }]}>{tr('clientBooking.detail.todo.title')}</Text>
               {/* Every form, not just the newest. A provider can send two (Terms
@@ -1130,6 +1156,17 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   {!pack.viewedAt && <View style={[st.todoBadge, { backgroundColor: '#34C759' }]}><Text style={st.todoBadgeText}>{tr('common.new')}</Text></View>}
                 </TouchableOpacity>
               ))}
+              {patchTestBookingId === booking.id && (
+                <TouchableOpacity style={[st.todoCard, { backgroundColor: C.card, borderColor: C.border }]} activeOpacity={0.8}
+                  accessibilityRole="button"
+                  onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); openProviderChat(booking).catch(error => logger.error('[BookingDetail] open chat for patch test failed:', error)); }}>
+                  <Text style={{ fontSize: 20 }}>🧪</Text>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <Text style={[{ fontSize: 14, fontWeight: '700', color: C.text }]}>{tr('clientBooking.detail.todo.patchTestTitle')}</Text>
+                    <Text style={[{ fontSize: 12, color: C.sub, marginTop: 2 }]}>{tr('clientBooking.detail.todo.patchTestBody', { provider: booking.providerName })}</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
             </View>
           )}
 

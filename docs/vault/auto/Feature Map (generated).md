@@ -21,10 +21,10 @@ Curated: [[Address Release]] · **196 files**
 - `src/types/database.ts` _(39)_
 - `src/screens/client/BookingsScreen.tsx` _(38)_
 - `src/services/database/edgeFunctions.ts` _(37)_
+- `src/services/database/bookings.ts` _(35)_
 - `src/types/booking.ts` _(35)_
 - `supabase/restrict_provider_full_address.sql` _(35)_
 - `src/i18n/catalogs/en/discover.ts` _(34)_
-- `src/services/database/bookings.ts` _(34)_
 - `src/screens/provider/BusinessInfoScreen.tsx` _(33)_
 - `supabase/address_release_notification.sql` _(33)_
 - `supabase/require_provider_address.sql` _(32)_
@@ -108,19 +108,19 @@ Curated: [[Payments]] · **308 files**
 - … +278 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **606 files**
+Curated: [[Booking Flow]] · **607 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(634)_
 - `src/screens/client/CartScreen.tsx` _(587)_
+- `src/screens/client/BookingDetailScreen.tsx` _(555)_
 - `src/contexts/BookingContext.tsx` _(541)_
-- `src/screens/client/BookingDetailScreen.tsx` _(538)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
 - `src/types/supabase.ts` _(317)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
 - `src/services/becca/capabilities/provider.ts` _(261)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
-- `src/services/database/bookings.ts` _(234)_
+- `src/services/database/bookings.ts` _(239)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(197)_
 - `src/screens/client/RescheduleScreen.tsx` _(190)_
 - `supabase/import_beauty_providers_sheet.sql` _(181)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **606 files**
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +576 more
+- … +577 more
 
 ## Notifications
 Curated: [[Notifications]] · **279 files**
@@ -201,11 +201,11 @@ Curated: [[Provider Onboarding & Go-Live]] · **140 files**
 - `src/services/database/portfolio.ts` _(11)_
 - `src/features/providers/FullMemberConversion.tsx` _(10)_
 - `supabase/provider_schedule_gating.sql` _(10)_
+- `src/services/database/bookings.ts` _(8)_
 - `src/services/databaseService.ts` _(8)_
 - `supabase/dev_reset_provider.sql` _(8)_
 - `src/features/provider-registration/signupAnswers.ts` _(7)_
 - `src/services/becca/capabilities/client.ts` _(7)_
-- `src/services/database/bookings.ts` _(7)_
 - `src/services/database/notifications.ts` _(6)_
 - … +110 more
 

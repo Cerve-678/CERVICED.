@@ -254,6 +254,7 @@ export {
   getMyLatestCompletedBooking,
   getMyBookingsWithProvider,
   getMyBookingsWithClient,
+  getPatchTestFacts,
   getProviderIdByDisplayName,
   isSlotTaken,
   getProviderBookings,

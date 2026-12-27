@@ -288,6 +288,8 @@ export const clientBooking = {
   'clientBooking.detail.todo.errorBody': 'Retry to make sure you don’t miss a required form or provider information.',
   'clientBooking.detail.todo.formSubmitted': 'Submitted — tap to review your answers',
   'clientBooking.detail.todo.infoPack': 'Prep & aftercare info from your provider',
+  'clientBooking.detail.todo.patchTestTitle': 'Patch test needed',
+  'clientBooking.detail.todo.patchTestBody': '{provider} asks for a patch test before this treatment. Message {provider} to arrange one if you haven’t had it.',
   'clientBooking.detail.section.payment': 'PAYMENT STATUS',
   'clientBooking.detail.hideReceipt': 'Hide',
   'clientBooking.detail.hideReceiptA11y': 'Hide receipt',
