@@ -12,6 +12,7 @@ import { STORAGE_KEYS } from '../utils/storageKeys';
 import { markNotificationRead, getProviderBasicById } from './databaseService';
 import { logger } from '../utils/logger';
 import { REVIEW_PROMPT_TYPES } from '../features/notifications/notificationPresentation';
+import { opensDirections } from '../features/notifications/dayOfDirections';
 
 export interface NotificationTapData {
   type?: string;
@@ -193,6 +194,8 @@ export async function handleNotificationTap(data: NotificationTapData): Promise<
         // not on the booking with the rating control left to be found.
         openReview: REVIEW_PROMPT_TYPES.has(type),
         highlightBookingId: booking_id,
+        // "Today at … Tap for directions." opens Maps once the booking loads.
+        openDirections: opensDirections(data),
       });
     }
     return;

@@ -97,7 +97,7 @@ const useStripe: typeof import('@stripe/stripe-react-native').useStripe =
 // ── Types ──────────────────────────────────────────────────────────────────────
 type Props = {
   navigation: any;
-  route: { params: { bookingId: string } };
+  route: { params: { bookingId: string; openDirections?: boolean | undefined } };
 };
 
 /**
@@ -461,6 +461,19 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
       }));
     } catch (err) { logger.error('[BookingDetail] open maps failed:', err); Alert.alert(tr('clientBooking.detail.mapsFailedTitle'), tr('clientBooking.detail.tryAgainMoment')); }
   }, []);
+
+  // "Today at 1:30pm with Ria Nails. Tap for directions." The tap lands here
+  // and goes straight on to Maps, once, as soon as the booking (and its gated
+  // address) has loaded. If the address isn't out, the booking just shows.
+  const openDirectionsDoneRef = useRef(false);
+  const wantsDirections = route.params?.openDirections === true;
+  useEffect(() => {
+    if (!wantsDirections || openDirectionsDoneRef.current || !booking) return;
+    if (!hasDirectionsDestination(booking)) return;
+    openDirectionsDoneRef.current = true;
+    openInMaps(booking).catch((error: unknown) => logger.error('[BookingDetail] open directions from reminder failed:', error));
+    navigation.setParams({ openDirections: undefined });
+  }, [wantsDirections, booking, openInMaps, navigation]);
 
   const openContactSheet = useCallback(async (b: ConfirmedBooking) => {
     setContactSheetInfo(null);

@@ -47,9 +47,11 @@ export type HomeStackParamList = {
         openReview?: boolean;
         highlightBookingId?: string;
         initialTab?: "all" | "past";
+        /** The on-the-day reminder: open Maps once the booking is open. */
+        openDirections?: boolean;
       }
     | undefined;
-  BookingDetail: { bookingId: string };
+  BookingDetail: { bookingId: string; openDirections?: boolean | undefined };
   /** The client's Activity Centre page (Bookings' tray button, Settings → For you). */
   ActivityCentre: undefined;
   ExternalBookingDetail: { externalBookingId: string };
@@ -95,9 +97,11 @@ export type BeccaStackParamList = {
         openReview?: boolean;
         highlightBookingId?: string;
         initialTab?: "all" | "past";
+        /** The on-the-day reminder: open Maps once the booking is open. */
+        openDirections?: boolean;
       }
     | undefined;
-  BookingDetail: { bookingId: string };
+  BookingDetail: { bookingId: string; openDirections?: boolean | undefined };
   /** The client's Activity Centre page (Bookings' tray button, Settings → For you). */
   ActivityCentre: undefined;
   ExternalBookingDetail: { externalBookingId: string };
@@ -168,9 +172,11 @@ export type CartStackParamList = {
         openReview?: boolean;
         highlightBookingId?: string;
         initialTab?: "all" | "past";
+        /** The on-the-day reminder: open Maps once the booking is open. */
+        openDirections?: boolean;
       }
     | undefined;
-  BookingDetail: { bookingId: string };
+  BookingDetail: { bookingId: string; openDirections?: boolean | undefined };
   /** The client's Activity Centre page (Bookings' tray button, Settings → For you). */
   ActivityCentre: undefined;
   ExternalBookingDetail: { externalBookingId: string };
@@ -234,9 +240,11 @@ export type ProfileStackParamList = {
         openReview?: boolean;
         highlightBookingId?: string;
         initialTab?: "all" | "past";
+        /** The on-the-day reminder: open Maps once the booking is open. */
+        openDirections?: boolean;
       }
     | undefined;
-  BookingDetail: { bookingId: string };
+  BookingDetail: { bookingId: string; openDirections?: boolean | undefined };
   /** The client's Activity Centre page (Bookings' tray button, Settings → For you). */
   ActivityCentre: undefined;
   ExternalBookingDetail: { externalBookingId: string };

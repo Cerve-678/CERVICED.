@@ -52,6 +52,7 @@ import { CommonActions } from '@react-navigation/native';
 import * as Notifications from 'expo-notifications';
 import * as Haptics from 'expo-haptics';
 import { dimensions, fonts, spacing } from '../../constants/PlatformDimensions';
+import { opensDirections } from '../../features/notifications/dayOfDirections';
 import { logger, reportError } from '../../utils/logger';
 import { toUserMessage } from '../../utils/userFacingError';
 import { dateToYMD } from '../../utils/dateUtils';
@@ -102,6 +103,8 @@ interface Notification {
   providerId?: string | undefined; // For new_provider notifications
   /** Beauty Maintenance: which item a maintenance_due row is about. */
   maintenanceItemId?: string | undefined;
+  /** metadata.action: 'directions' on the on-the-day reminder whose address is out. */
+  action?: string | undefined;
   /** A whole month fully booked, the only kind that earns a certificate. */
   certificate: boolean;
   scheduleAutoClosed?: boolean;
@@ -369,6 +372,10 @@ export default function NotificationsScreen({ navigation }: HomeScreenProps<'Not
     actionable: db.is_actionable,
     bookingId: db.booking_id ?? undefined,
     maintenanceItemId: maintenanceItemIdOf(db.metadata),
+    action: db.metadata && typeof db.metadata === 'object' && !Array.isArray(db.metadata)
+      && typeof (db.metadata as Record<string, unknown>)['action'] === 'string'
+      ? (db.metadata as Record<string, unknown>)['action'] as string
+      : undefined,
     certificate: isCertificateNotification(db.type, db.metadata),
     scheduleAutoClosed: isScheduleAutoClosedNotification(db.type, db.metadata),
     providerId: db.provider_id ?? undefined,
@@ -759,7 +766,7 @@ export default function NotificationsScreen({ navigation }: HomeScreenProps<'Not
           // Notifications happened to be opened from — open it from Cart and
           // the client's bookings appeared inside the Cart stack.
           const bookingsParams = notification.bookingId
-            ? { openBookingId: notification.bookingId, openReschedule, openReview, highlightBookingId: notification.bookingId }
+            ? { openBookingId: notification.bookingId, openReschedule, openReview, highlightBookingId: notification.bookingId, openDirections: opensDirections(notification) }
             : {};
           logger.log('Client — navigating to Bookings:', bookingsParams);
           dismissThenNavigate(() => navigateNested('Home', 'Bookings', bookingsParams));

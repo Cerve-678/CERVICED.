@@ -1218,12 +1218,12 @@ const BookingsScreen: React.FC<Props> = ({ navigation, route }) => {
             setShowRatingModal(true);
           } else if (route.params?.openBookingId) {
             logger.log('Navigating to BookingDetail screen');
-            navigation.navigate('BookingDetail', { bookingId: booking.id });
+            navigation.navigate('BookingDetail', { bookingId: booking.id, openDirections: route.params?.openDirections || undefined });
           }
         }, 500);
 
         // Clear params after handling
-        navigation.setParams({ openBookingId: undefined, openReschedule: undefined, openReview: undefined, highlightBookingId: undefined, initialTab: undefined } as any);
+        navigation.setParams({ openBookingId: undefined, openReschedule: undefined, openReview: undefined, highlightBookingId: undefined, initialTab: undefined, openDirections: undefined } as any);
         if (notifBookingGiveUpRef.current) {
           clearTimeout(notifBookingGiveUpRef.current.timer);
           notifBookingGiveUpRef.current = null;
@@ -1236,7 +1236,7 @@ const BookingsScreen: React.FC<Props> = ({ navigation, route }) => {
         // hold has already ended was deleted, and is recognised by the
         // waitlist entry that was offered it.
         const handledFromWaitlist = () => {
-          navigation.setParams({ openBookingId: undefined, openReschedule: undefined, openReview: undefined, highlightBookingId: undefined, initialTab: undefined } as any);
+          navigation.setParams({ openBookingId: undefined, openReschedule: undefined, openReview: undefined, highlightBookingId: undefined, initialTab: undefined, openDirections: undefined } as any);
           if (notifBookingGiveUpRef.current) {
             clearTimeout(notifBookingGiveUpRef.current.timer);
             notifBookingGiveUpRef.current = null;
@@ -1273,7 +1273,7 @@ const BookingsScreen: React.FC<Props> = ({ navigation, route }) => {
           notifBookingGiveUpRef.current = {
             id: bookingId!,
             timer: setTimeout(() => {
-              navigation.setParams({ openBookingId: undefined, openReschedule: undefined, openReview: undefined, highlightBookingId: undefined, initialTab: undefined } as any);
+              navigation.setParams({ openBookingId: undefined, openReschedule: undefined, openReview: undefined, highlightBookingId: undefined, initialTab: undefined, openDirections: undefined } as any);
               notifBookingGiveUpRef.current = null;
             }, 8000),
           };

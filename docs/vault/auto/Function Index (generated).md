@@ -5,7 +5,7 @@
 
 #generated
 
-**6079 functions** across **911 files**.
+**6080 functions** across **912 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -271,7 +271,8 @@
 - `useLatestMessageAboveKeyboard.ts` — **useLatestMessageAboveKeyboard**
 - `useMessageHeart.ts` — **mergeMessageUpdate** · pressHandlers · setHearted · toggle · **useMessageHeart**
 
-### `src/features/notifications/` (3)
+### `src/features/notifications/` (4)
+- `dayOfDirections.ts` — **opensDirections**
 - `NotificationPreferencesView.tsx` — BuildingRow · load · NotificationPreferencesView · persist · retrySave · StaticRow · toggle · ToggleRow
 - `notificationPresentation.ts` — **isCertificateNotification** · **isScheduleAutoClosedNotification** · **notificationAmount** · **notificationDayHeadings** · **notificationDayLabel** · **notificationKindLabel** · startOfDay
 - `useUnreadNotificationCount.ts` — refresh · scheduleRefresh · **useUnreadNotificationCount**
