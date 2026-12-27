@@ -69,6 +69,8 @@ import {
 } from "../../components/IconLibrary";
 import { useCart } from "../../contexts/CartContext";
 import { useAuth } from "../../contexts/AuthContext";
+import { useBooking } from "../../contexts/BookingContext";
+import { lastVisitServiceIds } from "../../features/bookings/previouslyBooked";
 
 // Navigation types
 import { HomeStackParamList } from "../../navigation/types";
@@ -1075,6 +1077,16 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const canBookNow = canBookProvider && onlineBookingOpen;
   const showBookButtons =
     (canBookProvider && onlineBookingOpen) || (asOwnPreview && viewerChecked && providerDbId !== null);
+
+  // "Previously booked" on the treatments from the client's last visit here.
+  // Never on the provider's own page or preview, and only when signed in.
+  const { pastBookings } = useBooking();
+  const previouslyBookedServiceIds = useMemo(
+    () => (providerDbId && session && !isOwnProvider && !asOwnPreview
+      ? lastVisitServiceIds(pastBookings, providerDbId)
+      : undefined),
+    [providerDbId, session, isOwnProvider, asOwnPreview, pastBookings],
+  );
 
   // A provider-only account reaches this screen by scanning someone's QR code.
   // It sees what clients see, but Bookings, Cart and Chat don't exist in the
@@ -3551,6 +3563,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     onOpenHeldPlace: openWaitlistTicket,
     onOpenWaitlistPlace: openWaitlistTicket,
     onJoinWaitlist: openWaitlistJoin,
+    previouslyBookedServiceIds,
   });
   const showAllFor = (onShowAll: (() => void) | null): ProviderPageServicesProps["showAll"] =>
     onShowAll && selectedCategoryServices.length > SERVICES_COLLAPSED_LIMIT

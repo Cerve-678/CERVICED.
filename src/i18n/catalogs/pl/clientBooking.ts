@@ -257,6 +257,8 @@ export const clientBooking: AreaCatalog<typeof en> = {
   "clientBooking.detail.todo.errorBody": "Spróbuj ponownie, żeby nie przegapić wymaganego formularza ani informacji od specjalisty.",
   "clientBooking.detail.todo.formSubmitted": "Wysłano — dotknij, aby przejrzeć odpowiedzi",
   "clientBooking.detail.todo.infoPack": "Informacje o przygotowaniu i pielęgnacji od specjalisty",
+  "clientBooking.detail.todo.patchTestTitle": "Potrzebny test płatkowy",
+  "clientBooking.detail.todo.patchTestBody": "{provider} prosi o test płatkowy przed tym zabiegiem. Napisz do {provider}, aby go umówić, jeśli jeszcze go nie było.",
   "clientBooking.detail.section.payment": "STATUS PŁATNOŚCI",
   'clientBooking.detail.hideReceipt': 'Ukryj',
   'clientBooking.detail.hideReceiptA11y': 'Ukryj potwierdzenie',

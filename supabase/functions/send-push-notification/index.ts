@@ -494,6 +494,11 @@ serveWithReporting('send-push-notification', async (req) => {
             typeof payload.record.metadata?.['maintenance_item_id'] === 'string'
               ? payload.record.metadata['maintenance_item_id']
               : undefined,
+          // The on-the-day reminder's tap goes straight on to Maps.
+          action:
+            typeof payload.record.metadata?.['action'] === 'string'
+              ? payload.record.metadata['action']
+              : undefined,
         },
       }),
     });

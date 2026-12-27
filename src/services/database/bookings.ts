@@ -8,6 +8,7 @@ import { getSessionUser } from "./account";
 import { DEFAULT_LIFETIME_BOOKINGS_QUERY_LIMIT, DEFAULT_PROVIDER_QUERY_LIMIT, getMyProviderProfile } from "./providers";
 import { UUID_RE } from "./social";
 import { getProviderReleasedWaitlistSlots } from "./waitlist";
+import type { PatchTestFacts } from "../../features/bookings/patchTestNeed";
 
 // ─────────────────────────────────────────────────────────
 // BOOKINGS — Consumer side
@@ -293,6 +294,48 @@ export async function getMyBookingsWithClient(clientUserId: string): Promise<Cha
       patch_test_required: service?.patch_test_required ?? null,
     };
   });
+}
+
+/**
+ * What the client's booking needs to decide "Patch test needed" in its To do
+ * (patchTestNeeded): the treatment's own flag, the provider's general rule,
+ * and whether the client has finished a visit with them before this one.
+ */
+export async function getPatchTestFacts(args: {
+  serviceId: string;
+  providerId: string;
+  bookingDate: string;
+}): Promise<PatchTestFacts> {
+  const {
+    data: { user },
+  } = await getSessionUser();
+  if (!user) throw new Error("getPatchTestFacts: not signed in");
+
+  const [service, provider, earlier] = await Promise.all([
+    supabase.from("services").select("patch_test_required").eq("id", args.serviceId).maybeSingle(),
+    supabase
+      .from("providers")
+      .select("patch_test_policy")
+      .eq("id", args.providerId)
+      .eq("has_gone_live", true)
+      .maybeSingle(),
+    supabase
+      .from("client_bookings") // gated view, client-side only — see getMyBookings
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("provider_id", args.providerId)
+      .eq("status", "completed")
+      .lt("booking_date", args.bookingDate),
+  ]);
+  if (service.error) throw service.error;
+  if (provider.error) throw provider.error;
+  if (earlier.error) throw earlier.error;
+
+  return {
+    serviceRequiresPatchTest: service.data?.patch_test_required === true,
+    providerPolicy: (provider.data?.patch_test_policy as PatchTestFacts["providerPolicy"] | undefined) ?? null,
+    hasEarlierCompletedVisit: (earlier.count ?? 0) > 0,
+  };
 }
 
 /**

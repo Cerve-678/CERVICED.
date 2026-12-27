@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **196 files**
+Curated: [[Address Release]] · **197 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -21,23 +21,23 @@ Curated: [[Address Release]] · **196 files**
 - `src/types/database.ts` _(39)_
 - `src/screens/client/BookingsScreen.tsx` _(38)_
 - `src/services/database/edgeFunctions.ts` _(37)_
+- `src/services/database/bookings.ts` _(35)_
 - `src/types/booking.ts` _(35)_
 - `supabase/restrict_provider_full_address.sql` _(35)_
 - `src/i18n/catalogs/en/discover.ts` _(34)_
-- `src/services/database/bookings.ts` _(34)_
 - `src/screens/provider/BusinessInfoScreen.tsx` _(33)_
 - `supabase/address_release_notification.sql` _(33)_
 - `supabase/require_provider_address.sql` _(32)_
 - `src/features/business-details/options.ts` _(31)_
+- `src/screens/client/BookingDetailScreen.tsx` _(30)_
 - `src/features/messaging/useAddressShare.ts` _(28)_
-- `src/screens/client/BookingDetailScreen.tsx` _(28)_
 - `src/services/bookingService.ts` _(27)_
 - `supabase/address_release_enforcement.sql` _(27)_
 - `src/contexts/BookingContext.tsx` _(26)_
 - `supabase/stamp_booking_address_snapshot_fallback_location_text.sql` _(26)_
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
-- … +166 more
+- … +167 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **346 files**
@@ -108,27 +108,27 @@ Curated: [[Payments]] · **308 files**
 - … +278 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **605 files**
+Curated: [[Booking Flow]] · **608 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(634)_
 - `src/screens/client/CartScreen.tsx` _(587)_
+- `src/screens/client/BookingDetailScreen.tsx` _(562)_
 - `src/contexts/BookingContext.tsx` _(541)_
-- `src/screens/client/BookingDetailScreen.tsx` _(538)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
 - `src/types/supabase.ts` _(317)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
 - `src/services/becca/capabilities/provider.ts` _(261)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
-- `src/services/database/bookings.ts` _(234)_
+- `src/services/database/bookings.ts` _(239)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(197)_
 - `src/screens/client/RescheduleScreen.tsx` _(190)_
 - `supabase/import_beauty_providers_sheet.sql` _(181)_
 - `src/services/database/edgeFunctions.ts` _(179)_
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(155)_
 - `src/services/becca/engine.ts` _(155)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(153)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(142)_
 - `supabase/waitlist_holds.sql` _(134)_
@@ -139,12 +139,12 @@ Curated: [[Booking Flow]] · **605 files**
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +575 more
+- … +578 more
 
 ## Notifications
-Curated: [[Notifications]] · **279 files**
+Curated: [[Notifications]] · **280 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
-- `src/screens/shared/NotificationsScreen.tsx` _(424)_
+- `src/screens/shared/NotificationsScreen.tsx` _(427)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
 - `src/services/database/notifications.ts` _(119)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(108)_
@@ -157,7 +157,7 @@ Curated: [[Notifications]] · **279 files**
 - `src/i18n/catalogs/fr/shared.ts` _(61)_
 - `supabase/fix_reschedule_flow_completion.sql` _(61)_
 - `supabase/client_automation_jobs.sql` _(56)_
-- `src/services/notificationTapHandler.ts` _(54)_
+- `src/services/notificationTapHandler.ts` _(55)_
 - `src/services/pushNotificationService.ts` _(54)_
 - `supabase/automation_jobs.sql` _(51)_
 - `src/i18n/catalogs/de/shared.ts` _(47)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **279 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +249 more
+- … +250 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **140 files**
@@ -201,11 +201,11 @@ Curated: [[Provider Onboarding & Go-Live]] · **140 files**
 - `src/services/database/portfolio.ts` _(11)_
 - `src/features/providers/FullMemberConversion.tsx` _(10)_
 - `supabase/provider_schedule_gating.sql` _(10)_
+- `src/services/database/bookings.ts` _(8)_
 - `src/services/databaseService.ts` _(8)_
 - `supabase/dev_reset_provider.sql` _(8)_
 - `src/features/provider-registration/signupAnswers.ts` _(7)_
 - `src/services/becca/capabilities/client.ts` _(7)_
-- `src/services/database/bookings.ts` _(7)_
 - `src/services/database/notifications.ts` _(6)_
 - … +110 more
 
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **137 files**
 - … +107 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **336 files**
+Curated: [[Booking Flow]] · **337 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(394)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **336 files**
 - `src/services/bookingService.ts` _(60)_
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
-- … +306 more
+- … +307 more
 
 ## Auth
 Curated: [[Contexts]] · **303 files**

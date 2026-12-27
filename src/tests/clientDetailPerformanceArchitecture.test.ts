@@ -38,7 +38,7 @@ describe('client detail screen performance and safety contracts', () => {
 
     expect(source).not.toContain('{!isPast && !todoLoaded && (');
     expect(source).not.toContain('Loading appointment tasks');
-    expect(source).toContain('{!isPast && todoLoaded && (bookingIntakeForms.length > 0 || bookingInfoPacks.length > 0) && (');
+    expect(source).toContain('{!isPast && todoLoaded && (bookingIntakeForms.length > 0 || bookingInfoPacks.length > 0 || patchTestBookingId === booking.id) && (');
   });
 
   it('opens the receipt without a position animation', () => {

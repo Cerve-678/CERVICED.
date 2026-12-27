@@ -624,6 +624,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.thankYouForChoosing': "Merci d'avoir choisi",
   'discover.page.loveSignOff': 'Avec amour, {name} xx',
   'discover.page.book': 'Réserver',
+  'discover.page.previouslyBooked': 'DÉJÀ RÉSERVÉ',
   'discover.page.tableService': 'Prestation',
   'discover.page.tableTime': 'Durée',
   'discover.page.tablePrice': 'Prix',

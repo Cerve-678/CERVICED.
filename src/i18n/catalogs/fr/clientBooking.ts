@@ -243,6 +243,8 @@ export const clientBooking: AreaCatalog<typeof en> = {
   "clientBooking.detail.todo.errorBody": "Réessayez pour ne manquer aucun formulaire obligatoire ni aucune information du professionnel.",
   "clientBooking.detail.todo.formSubmitted": "Envoyé — touchez pour revoir vos réponses",
   "clientBooking.detail.todo.infoPack": "Infos de préparation et de soins de votre professionnel",
+  "clientBooking.detail.todo.patchTestTitle": "Patch test nécessaire",
+  "clientBooking.detail.todo.patchTestBody": "{provider} demande un patch test avant ce soin. Écris à {provider} pour en prévoir un si tu ne l’as pas encore fait.",
   "clientBooking.detail.section.payment": "STATUT DU PAIEMENT",
   'clientBooking.detail.hideReceipt': 'Masquer',
   'clientBooking.detail.hideReceiptA11y': 'Masquer le reçu',
