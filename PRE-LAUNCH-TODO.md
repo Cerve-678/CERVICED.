@@ -1647,3 +1647,36 @@ Close the ones that have been overtaken rather than leaving them open.
 | #767 | 2026-11-25 | feat(becca): understand the everyday ways people ask for everything she can already do |
 | #779 | 2026-11-25 | refactor(search): hide the bottom nav on Search the same way every other single screen does |
 | #855 | 2026-11-30 | fix(booking): deposit button shows the booking's price when the deposit is bigger |
+
+## 37. Weekly audit findings - client profile, follows and Activity Centre (2026-12-28)
+
+Area picked: ISO week 53, 53 mod 8 = 5 (client profile, Beauty Profile,
+Activity Centre, follows, collections). The live follow, circle, recommend and
+Beauty Profile functions were read and match the app. One real problem found.
+
+### 37.1 The Activity Centre calls a late-cancellation fee a "no-show fee"
+
+A client who cancelled late and is asked to pay the late-cancellation fee is
+told, in the Activity Centre, that they owe a "no-show fee". They didn't miss
+the appointment, so the wording is wrong and could start a dispute.
+
+- Where: `src/features/bookings/activityCentre.ts:180` and `:182` (the "Pay
+  your ... fee" tile and its status-pill line) and `:379` (the struck-through
+  "done" tile). Each one picks "late" or else "no-show", so any other kind falls
+  into "no-show".
+- Why it's reachable: the database allows three fee kinds (`late`, `no_show`,
+  `late_cancel`, check constraint on `booking_fee_charges.kind`), and
+  `supabase/functions/booking-fee/index.ts:423` returns `awaiting_client` for
+  any kind, including `late_cancel`. The app's own `feeKindLabel`
+  (`src/features/bookings/bookingFeeRules.ts:23`) already handles all three;
+  the Activity Centre doesn't use it.
+- Scenario: a client cancels inside the notice window, the provider presses
+  "Charge late-cancel fee", the saved card fails. The tile reads "Pay your
+  no-show fee · £30.00" and the pill says "No-show fee of £30.00 to pay". The
+  booking page says late cancellation.
+- Affects: clients. Not yet seen in live data (no fee is currently awaiting a
+  client), so it hasn't hurt anyone yet.
+- Suggested fix: build the three strings from `feeKindLabel(fee.kind)` instead
+  of the two-way choice, and add a test for `late_cancel`. This is wording
+  about a money charge, so the exact words are the owner's decision.
+- Sure: high (code and live constraint both read).
