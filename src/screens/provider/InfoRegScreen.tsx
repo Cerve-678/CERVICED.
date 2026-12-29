@@ -610,9 +610,9 @@ const SUBCATEGORY_SCOPE: Record<string, SubcategoryScope> = {
   'Cuts & Styling':        { templates: ['Cut & Blow Dry', 'Dry Cut'] },
   'Colour':                { templates: ['Root Tint', 'Toner / Gloss', 'Half Head Highlights'], techniques: ['colour', 'ombre'] },
   'Balayage & Highlights':  { templates: ['Full Head Highlights', 'Balayage', 'Half Head Highlights'], techniques: ['balayage', 'highlights'] },
-  'Braids & Locs':          { templates: ['Knotless Braids', 'Cornrows'], techniques: ['braids', 'locs', 'twists'] },
-  'Extensions & Wigs':      { templates: ['Wig Install'], techniques: ['extensions'] },
-  'Treatments':             { templates: ['Keratin Treatment', 'Silk Press', 'Deep Conditioning Treatment'], techniques: ['keratin', 'relaxer'] },
+  'Braids & Locs':          { templates: ['Knotless Braids', 'Box Braids', 'Boho Knotless Braids', 'Goddess Braids', 'French Curl Braids', 'Fulani Braids', 'Stitch Braids', 'Feed-in Braids', 'Lemonade Braids', 'Micro Braids', 'Cornrows', 'Braided Ponytail', 'Crochet Braids', 'Two-Strand Twists', 'Passion Twists', 'Senegalese Twists', 'Marley Twists', 'Spring Twists', 'Island Twists', 'Mini Twists', 'Flat Twists', 'Starter Locs', 'Loc Retwist', 'Interlocking', 'Microlocs', 'Instant Locs', 'Loc Repair', 'Loc Detox', 'Loc Styling', 'Barrel Twists', 'Faux Locs', 'Soft Locs', 'Butterfly Locs', 'Goddess Locs', 'Braid Takedown'], techniques: ['braids', 'locs', 'twists'] },
+  'Extensions & Wigs':      { templates: ['Wig Install', 'Frontal Wig Install', 'Closure Wig Install', 'Glueless Wig Install', 'Wig Customisation', 'Wig Revamp', 'Weave Install', 'Quick Weave', 'Tape-In Extensions', 'Micro Ring Extensions', 'Nano Ring Extensions', 'Keratin Bond Extensions', 'Clip-In Fitting', 'Sleek Ponytail'], techniques: ['extensions'] },
+  'Treatments':             { templates: ['Keratin Treatment', 'Silk Press', 'Deep Conditioning Treatment', 'Relaxer Retouch', 'Wash & Go', 'Twist-Out'], techniques: ['keratin', 'relaxer'] },
   'Blow Dry Bar':           { templates: ['Blow Dry'] },
   "Men's Hair":             { templates: ['Cut & Blow Dry', "Men's Haircut", 'Beard Trim'] },
   // NAILS
@@ -1592,7 +1592,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
                     accessibilityLabel={tr('providerProfile.ui.useSuggestionA11y', { idea: idea })}
                   >
                     <Ionicons name="sparkles-outline" size={14} color={accentColor} />
-                    <Text style={[styles.chipText, styles.serviceSheetSuggestionText]} numberOfLines={2}>{tr('providerSetup.ui.useIdea', { idea })}</Text>
+                    <Text style={[styles.chipText, styles.serviceSheetSuggestionText]} numberOfLines={4}>{tr('providerSetup.ui.useIdea', { idea })}</Text>
                   </TouchableOpacity>
                 ))}
                 {descriptionTopics.length > 0 ? (

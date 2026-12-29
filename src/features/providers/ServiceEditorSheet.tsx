@@ -550,7 +550,7 @@ export default function ServiceEditorSheet({
                 accessibilityLabel={tr('providerProfile.ui.useSuggestionA11y', { idea })}
               >
                 <Ionicons name="sparkles-outline" size={14} color={pageAccent} />
-                <Text style={[styles.suggestText, { color: pageInk.text }]} numberOfLines={2}>
+                <Text style={[styles.suggestText, { color: pageInk.text }]} numberOfLines={4}>
                   {tr('providerProfile.ui.useSuggestion', { idea })}
                 </Text>
               </TouchableOpacity>
