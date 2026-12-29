@@ -1,9 +1,7 @@
 // Info Reg's preview shows the photo of you, the cut-out and the photos
 // picked in Preview → Options, as the page and Branding's Preview do
 // (owner, 2026-12-24: "fix" to "it doesn't get your photo or your picks").
-
-import { readFileSync } from 'fs';
-import { join } from 'path';
+// The Preview passing them on is in infoRegPagePreview.test.tsx.
 
 jest.mock('../services/databaseService', () => ({}));
 
@@ -31,12 +29,5 @@ describe('Info Reg reads the photos the Preview draws', () => {
     expect(data.portraitUrl).toBeNull();
     expect(data.cutoutUrl).toBeNull();
     expect(data.pagePhotoPicks).toBeNull();
-  });
-
-  it('gives them to its preview', () => {
-    const src = readFileSync(join(__dirname, '../screens/provider/InfoRegScreen.tsx'), 'utf8');
-    expect(src).toContain('portraitUri={providerData.portraitUrl ?? null}');
-    expect(src).toContain('cutoutUri={providerData.cutoutUrl ?? null}');
-    expect(src).toContain('photoPicks={providerData.pagePhotoPicks ?? null}');
   });
 });

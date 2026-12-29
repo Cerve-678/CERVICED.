@@ -35,22 +35,13 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { SafeAreaView, WindowControlsInsetProvider } from '../../components/SafeArea';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
 import { StackScreenProps } from '@react-navigation/stack';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
 import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
 // Icon imports
-import { BellIcon } from '../../components/IconLibrary';
-import CategoryTabPill from '../../features/providers/CategoryTabPill';
-import { ProfileStylePreview } from '../../features/providers/ProfileStylePreview';
-import { heroLabelsFrom, previewContentFrom, previewDetailsFrom } from '../../features/providers/previewContent';
-import { policyImageEdges, policyImageUrls } from '../../features/providers/policyImages';
-import { heroPhotosForPage } from '../../features/providers/heroPhotos';
-import { getPageStyle, heroPhotoPickLimit } from '../../constants/pageStyles';
-import { heroPhotoFramesOf } from '../../features/providers/HeroPhoto';
-import { DEFAULT_PROVIDER_FONT } from '../../constants/providerFonts';
+import { InfoRegPagePreview } from '../../features/provider-registration/InfoRegPagePreview';
 import AddressPicker from '../../components/AddressPicker';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -75,7 +66,6 @@ import { useAppDialog } from '../../components/AppDialog';
 import { saveProviderToSupabase, saveOneServiceToSupabase, loadProviderFromSupabase, getCachedProviderData, saveProviderPolicies, loadProviderPolicies, uploadToStorage, ServiceDescriptionVerificationError } from '../../services/providerRegistrationService';
 import type { ProviderRegistrationData, ServiceImageDraft } from '../../services/providerRegistrationService';
 import { normalizeExternalBookingUrl } from '../../features/providers/externalBookingLink';
-import { ExpandableAboutText, revealIfScrolledPast } from '../../features/providers/ExpandableAboutText';
 import { transferFromAcuity } from '../../services/acuityTransferService';
 import { loadListingClaim, isClaimGuardError, displayHandle, type ProviderClaim } from '../../services/providerClaimService';
 import { getProviderPortfolio, addPortfolioItem, deletePortfolioItem, getProviderIdForUserId, getUserSignupPrefillInfo, getUserBusinessInfo, replaceMyProviderSpecialties, getProviderSpecialties, removePortfolioStorageObject, getMyProviderTermsText, saveMyProviderTermsText, getServiceDescriptionHistory, saveServiceDescriptionDraft, getMyProviderRelease } from '../../services/databaseService';
@@ -84,15 +74,12 @@ import { splitPortfolioByKind, VENUE_PORTFOLIO_CATEGORY } from '../../features/p
 import type { DbPortfolioItem, LogoCardFrame, LogoCardSlot } from '../../types/database';
 import { FramedLogo, LogoCircle } from '../../components/FramedLogo';
 import { LogoCardFramer } from '../../features/provider-registration/LogoCardFramer';
-import { slotsPillText } from '../../utils/slotsRowText';
 import { DEFAULT_RELEASE_TIME, releaseTimeLabel } from '../../utils/bookingHorizon';
 import { ReleaseDayPicker, RELEASE_DAY_EXPLAINER } from '../../features/business-details/ReleaseDayPicker';
 import { LOGO_CARD_SIZES } from '../../utils/logoFraming';
 
 import {
   DEFAULT_PROVIDER_THEME,
-  parseThemeKey,
-  resolveProviderTheme,
   themeBrandingColours,
   withAlpha,
   isDarkColor,
@@ -108,7 +95,6 @@ import { reorderCategoriesWithinType } from '../../utils/reorderCategories';
 import { formatLongDate } from '../../utils/dateUtils';
 import { ServiceImageCarousel } from '../../features/provider-registration/ServiceImageCarousel';
 import { useVerticalDragReorder } from '../../features/provider-registration/useVerticalDragReorder';
-import { ProviderSpecialitiesSection } from '../../features/providers/ProviderProfileSections';
 import { DurationPicker } from '../../features/provider-registration/DurationPicker';
 import { BufferPicker, bufferOptionLabel } from '../../features/provider-registration/BufferPicker';
 import { SERVICE_BUFFER_BEFORE_OPTS, SERVICE_BUFFER_AFTER_OPTS } from '../../features/business-details/options';
@@ -2290,661 +2276,51 @@ const EditCategoryModalInner: React.FC<EditCategoryModalProps> = ({
   );
 };
 
-// Preview Modal — mirrors the live ProviderProfileScreen: same theme resolution,
-// typography, and section set (including Portfolio), so what a provider sees
-// here is what a client actually sees. Rebuilt whenever that screen changes.
-//
-// `portfolio` is the WORK gallery only. Venue shots arrive separately and
-// render in their own block below it, because that is where a client meets
-// them on the real profile (inside Additional Information) — feeding the
-// masonry the raw portfolio_items list would show the provider a Portfolio
-// grid no client ever sees.
+// Preview: the page clients see (features/provider-registration/InfoRegPagePreview).
 interface PreviewModalProps {
   visible: boolean;
   onClose: () => void;
   providerData: ProviderRegistrationData;
-  accentColor: string;
+  /** The WORK gallery only; venue shots and top-only photos come separately,
+   *  as the page draws them in their own places. */
   portfolio: DbPortfolioItem[];
   /** Photos added for the top of their page only, which the top shows when picked. */
   topOnlyPhotos: DbPortfolioItem[];
   venuePhotos: DbPortfolioItem[];
-  /** A link-only provider's clients see a different profile — Book on their
-   *  own page, specialities instead of a price list, no ratings or reviews —
-   *  so the preview shows that one. */
+  /** A link-only provider's clients see a different page: Book on their own
+   *  site, specialities instead of a price list, no ratings or reviews. */
   isLinkOnly: boolean;
   specialities: readonly string[];
 }
 
+// The provider's real page, from what's on the form right now.
 const PreviewModalInner: React.FC<PreviewModalProps> = ({
   visible,
   onClose,
   providerData,
-  accentColor,
   portfolio,
   topOnlyPhotos,
   venuePhotos,
   isLinkOnly,
   specialities,
-}) => {
-  // Re-render when the language changes (the text below uses tr()).
-  useTranslation();
-  const styles = useScreenStyles();
-  const chrome = useChrome();
-  const insets = useSafeAreaInsets();
-  const { width: previewScreenWidth } = useWindowDimensions();
-  // SafeAreaView top inset is unreliable inside an RN Modal, so pad the header
-  // by the real window inset directly to keep the PREVIEW badge clear of the
-  // translucent status bar rather than riding up into it.
-  const previewTopPad = insets.top > 0 ? insets.top : Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 44;
-  const categoryNames = Object.keys(providerData.categories);
-  const [selectedPreviewCategory, setSelectedPreviewCategory] = useState<string>(
-    categoryNames[0] || ''
-  );
-  // Collapsing a long About from its bottom brings the card back into view
-  // rather than leaving the provider below it — same as the live profile.
-  const previewScrollRef = useRef<ScrollViewInstance>(null);
-  const previewAboutCardRef = useRef<ViewInstance>(null);
-  const previewScrollYRef = useRef(0);
-  const handlePreviewScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    previewScrollYRef.current = e.nativeEvent.contentOffset.y;
-  }, []);
-  const handlePreviewAboutCollapse = useCallback(() => {
-    revealIfScrolledPast({
-      scroll: previewScrollRef.current,
-      target: previewAboutCardRef.current,
-      scrollY: previewScrollYRef.current,
-      // The PREVIEW header sits above this ScrollView, not over it, so only a
-      // little breathing room is needed.
-      topInset: 12,
-    });
-  }, []);
-
-  // Update selected category when categories change
-  React.useEffect(() => {
-    if (categoryNames.length > 0 && !categoryNames.includes(selectedPreviewCategory)) {
-      setSelectedPreviewCategory(categoryNames[0] || '');
-    }
-  }, [categoryNames, selectedPreviewCategory]);
-
-  // Their real rating (providers.rating), exactly as the profile prints it —
-  // a made-up 5.0 here showed a new provider stars they don't have yet. The
-  // Reviews card below still always renders (matching ProviderProfileScreen)
-  // but shows no review data.
-  const previewRating = Number(providerData.rating) || 0;
-  const PP = resolveProviderTheme(providerData.profileTheme);
-  const cardBg = withAlpha(PP.card, PP.isDark ? 0.5 : 0.9);
-  const cardBlurTint = PP.isDark ? ('dark' as const) : ('light' as const);
-  const cardBlurIntensity = PP.isDark ? 35 : 25;
-  const cardHighlightColors = (
-    PP.isDark
-      ? ['rgba(255,255,255,0.08)', 'transparent']
-      : ['rgba(255,255,255,0.3)', 'transparent']
-  ) as [string, string];
-  // Mirror ProviderProfileScreen's hero logic EXACTLY for visual parity — see
-  // ProviderMyProfileScreen.tsx for the same derivation with more detail.
-  const heroBgColor = providerData.hasCustomGradient ? providerData.gradient[0] : PP.hero;
-  const heroIsDark = !!providerData.backgroundImage || isDarkColor(heroBgColor ?? PP.hero);
-  const heroText = heroIsDark ? '#fff' : '#26201E';
-  const heroSub = heroIsDark ? 'rgba(255,255,255,0.96)' : 'rgba(38,32,30,0.78)';
-
-  // Pinterest-style two-column masonry — same "deal into whichever column is
-  // shorter" layout as ProviderProfileScreen's portfolio grid.
-  const PREVIEW_PORTFOLIO_COL_W = (previewScreenWidth - 40 - 12) / 2;
-  const portfolioColumns = useMemo(() => {
-    const cols: (DbPortfolioItem & { tileHeight: number })[][] = [[], []];
-    const colHeights = [0, 0];
-    portfolio.forEach(item => {
-      const ratio = item.aspect_ratio && item.aspect_ratio > 0 ? item.aspect_ratio : 1;
-      const tileHeight = Math.min(Math.max(PREVIEW_PORTFOLIO_COL_W / ratio, 140), 300);
-      const target = colHeights[0]! <= colHeights[1]! ? 0 : 1;
-      cols[target]!.push({ ...item, tileHeight });
-      colHeights[target]! += tileHeight + 12;
-    });
-    return cols;
-  }, [portfolio, PREVIEW_PORTFOLIO_COL_W]);
-
-  // Contact, Portfolio and Venue. The link-only preview draws all three; the
-  // styled preview draws its portfolio itself, in the page style's own photo
-  // layout, so it takes Contact before it and Venue after.
-  const contactSection = (
-    <>
-              {/* Contact Section */}
-              <BlurView
-                intensity={cardBlurIntensity}
-                tint={cardBlurTint}
-                style={[styles.previewCard, { backgroundColor: cardBg, borderColor: PP.border }]}
-              >
-                <LinearGradient
-                  colors={cardHighlightColors}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={styles.previewCardHighlight}
-                />
-                <Text style={[styles.previewSectionTitle, { color: PP.text }]}>{tr('providerSetup.section.contact.title')}</Text>
-                {/* Mirrors get_public_provider_address: a salon/studio on
-                    "Always visible" shows its full address to anyone signed in, so the
-                    preview does too. Everyone else shows the area. */}
-                {(() => {
-                  const publicAddress =
-                    providerData.addressReleasePolicy === 'always'
-                    && (providerData.businessType === 'salon' || providerData.businessType === 'studio')
-                      ? providerData.fullAddress.trim()
-                      : '';
-                  const shown = publicAddress || providerData.location;
-                  return shown ? (
-                    <View style={[styles.previewContactRow, { borderBottomColor: PP.sep }]}>
-                      <Text style={[styles.previewContactLabel, { color: PP.sub }]}>{tr('providerSetup.preview.location')}</Text>
-                      <Text style={[styles.previewContactValue, { color: PP.text }]} numberOfLines={publicAddress ? 2 : 1}>{publicAddress ? `${shown} ›` : shown}</Text>
-                    </View>
-                  ) : null;
-                })()}
-                {providerData.phone ? (
-                  <View style={[styles.previewContactRow, { borderBottomColor: PP.sep }]}>
-                    <Text style={[styles.previewContactLabel, { color: PP.sub }]}>{tr('providerSetup.preview.phone')}</Text>
-                    <Text style={[styles.previewContactAction, { color: PP.text }]}>{tr('providerSetup.preview.message')}</Text>
-                  </View>
-                ) : null}
-                {providerData.whatsapp ? (
-                  <View style={[styles.previewContactRow, { borderBottomColor: PP.sep }]}>
-                    <Text style={[styles.previewContactLabel, { color: PP.sub }]}>WhatsApp</Text>
-                    <Text style={[styles.previewContactAction, { color: PP.text }]}>{tr('providerSetup.preview.open')}</Text>
-                  </View>
-                ) : null}
-                {providerData.email ? (
-                  <View style={[styles.previewContactRow, { borderBottomColor: PP.sep }]}>
-                    <Text style={[styles.previewContactLabel, { color: PP.sub }]}>{tr('providerSetup.preview.email')}</Text>
-                    <Text style={[styles.previewContactAction, { color: PP.text }]}>{tr('providerSetup.preview.send')}</Text>
-                  </View>
-                ) : null}
-                {providerData.instagram ? (
-                  <View style={[styles.previewContactRow, { borderBottomColor: PP.sep }]}>
-                    <Text style={[styles.previewContactLabel, { color: PP.sub }]}>{tr('providerProfile.dashboard.strength.instagram.done')}</Text>
-                    <Text style={[styles.previewContactValue, { color: PP.text }]} numberOfLines={1}>@{providerData.instagram} ›</Text>
-                  </View>
-                ) : null}
-                {providerData.website ? (
-                  <View style={[styles.previewContactRow, { borderBottomColor: PP.sep }]}>
-                    <Text style={[styles.previewContactLabel, { color: PP.sub }]}>{tr('providerProfile.info.website')}</Text>
-                    <Text style={[styles.previewContactAction, { color: PP.text }]}>{tr('providerSetup.preview.visit')}</Text>
-                  </View>
-                ) : null}
-                {providerData.tiktok ? (
-                  <View style={[styles.previewContactRow, { borderBottomColor: PP.sep }]}>
-                    <Text style={[styles.previewContactLabel, { color: PP.sub }]}>TikTok</Text>
-                    <Text style={[styles.previewContactValue, { color: PP.text }]} numberOfLines={1}>@{providerData.tiktok} ›</Text>
-                  </View>
-                ) : null}
-                {providerData.externalBookingUrl ? (
-                  <View style={styles.previewContactRow}>
-                    <Text style={[styles.previewContactLabel, { color: PP.sub }]}>{tr('providerProfile.info.link.label')}</Text>
-                    <Text style={[styles.previewContactValue, { color: PP.text }]} numberOfLines={1}>{providerData.externalBookingUrl}</Text>
-                  </View>
-                ) : null}
-                <TouchableOpacity
-                  style={[styles.previewContactButton, { backgroundColor: accentColor }]}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.previewContactButtonText}>{tr('providerSetup.preview.getInTouch')}</Text>
-                </TouchableOpacity>
-              </BlurView>
-    </>
-  );
-  const portfolioMasonry = (
-    <>
-              {/* Portfolio Section — Pinterest-style two-column masonry, matching ProviderProfileScreen */}
-              {portfolio.length > 0 && (
-                <View style={styles.previewPortfolioSection}>
-                  <Text style={[styles.previewSectionTitleNoCard, { color: PP.text, paddingHorizontal: 0 }]}>{tr('providerProfile.portfolio.title')}</Text>
-                  <View style={styles.previewPortfolioColumns}>
-                    {portfolioColumns.map((column, colIdx) => (
-                      <View key={`preview-pcol-${colIdx}`} style={styles.previewPortfolioColumn}>
-                        {column.map(item => (
-                          <View key={item.id} style={styles.previewPortfolioTile}>
-                            <Image
-                              source={{ uri: item.image_url }}
-                              style={{ width: '100%', height: item.tileHeight }}
-                              resizeMode="cover"
-                              fadeDuration={0}
-                            />
-                            {item.caption ? (
-                              <View style={styles.previewPortfolioCaptionWrap}>
-                                <Text style={styles.previewPortfolioCaption} numberOfLines={1}>{item.caption}</Text>
-                              </View>
-                            ) : null}
-                          </View>
-                        ))}
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              )}
-    </>
-  );
-  const venueSection = (
-    <>
-              {/* Venue — a horizontal strip under its own label, matching
-                  ProviderAdditionalInfoSection's "Venue" block on the real
-                  profile. Kept out of the masonry above so the preview shows
-                  the provider where these photos actually land. */}
-              {venuePhotos.length > 0 && (
-                <View style={styles.previewPortfolioSection}>
-                  <Text style={[styles.previewSectionTitleNoCard, { color: PP.text, paddingHorizontal: 0 }]}>{tr('providerSetup.preview.venue')}</Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.previewVenueStrip}
-                  >
-                    {venuePhotos.map(item => (
-                      <View key={item.id} style={styles.previewVenueTile}>
-                        <Image
-                          source={{ uri: item.image_url }}
-                          style={styles.previewVenueImage}
-                          resizeMode="cover"
-                          fadeDuration={0}
-                        />
-                      </View>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
-    </>
-  );
-
-  // Everyone but a link-only provider (whose page is different) sees their
-  // profile in the page style Branding picked, with everything they've filled
-  // in — the same pieces the profile itself is drawn from.
-  if (!isLinkOnly) {
-    const pageStyleKey = parseThemeKey(providerData.profileTheme).pageStyle;
-    const pickLimit = heroPhotoPickLimit(getPageStyle(pageStyleKey));
-    const heroItems = heroPhotosForPage([...topOnlyPhotos, ...portfolio], pickLimit);
-    const heroUris = heroItems.map(item => item.image_url);
-    // A full-screen preview drawn once per open, so not memoized (this sits below an early return).
-    const heroFrames = heroPhotoFramesOf(heroItems);
-    const labels = heroLabelsFrom(providerData);
-    return (
-      <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
-        <SafeAreaProvider>
-        <WindowControlsInsetProvider>
-        <FocusAwareStatusBar barStyle={heroIsDark ? 'light-content' : 'dark-content'} />
-        <View style={{ flex: 1, backgroundColor: PP.bg }}>
-          <ProfileStylePreview
-            full
-            themeKey={providerData.profileTheme}
-            gradient={providerData.hasCustomGradient ? providerData.gradient : [PP.hero, PP.bg]}
-            accent={accentColor}
-            backgroundImage={providerData.backgroundImage}
-            brandFont={providerData.brandFont ?? DEFAULT_PROVIDER_FONT}
-            name={providerData.providerName || 'Your business'}
-            logoUri={providerData.logo || null}
-            logoFraming={providerData.logoFraming ?? null}
-            portraitUri={providerData.portraitUrl ?? null}
-            cutoutUri={providerData.cutoutUrl ?? null}
-            metaLabels={labels.metaLabels}
-            pillLabels={labels.pillLabels}
-            kicker={labels.kicker}
-            location={labels.location}
-            photoUris={heroUris}
-            photoFrames={heroFrames}
-            content={previewContentFrom(providerData)}
-            policyPages={policyImageUrls(providerData.bookingPolicies)}
-            policyEdges={policyImageEdges(providerData.bookingPolicies)}
-            rating={String(previewRating)}
-            details={previewDetailsFrom(providerData, { linkOnly: providerData.bookingMode === 'external' && !!providerData.externalBookingUrl?.trim() })}
-            portfolio={portfolio}
-            photoPicks={providerData.pagePhotoPicks ?? null}
-            afterPortfolio={venueSection}
-          >
-            {contactSection}
-          </ProfileStylePreview>
-          <View style={[styles.previewHeader, styles.previewHeaderFloating, { paddingTop: previewTopPad + 8 }]} pointerEvents="box-none">
-            <TouchableOpacity style={styles.previewBackButton} onPress={() => { tapLight(); onClose(); }}>
-              <Text style={styles.previewBackText}>←</Text>
-            </TouchableOpacity>
-            <View style={styles.previewBadge}>
-              <Text style={styles.previewBadgeText}>{tr('providerSetup.preview.badge')}</Text>
-            </View>
-          </View>
-        </View>
-        </WindowControlsInsetProvider>
-        </SafeAreaProvider>
-      </Modal>
-    );
-  }
-
-  return (
-    <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
-      {/* Own provider: a Modal is its own native surface, so the app root's provider can't measure it and SafeAreaView in here would get zero insets. */}
-      <SafeAreaProvider>
+}) => (
+  <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
+    {/* Own provider: a Modal is its own native surface, so the app root's provider can't measure it. */}
+    <SafeAreaProvider>
       <WindowControlsInsetProvider>
-      {/* The clock sits on the hero, which is pale for light presets with no
-          cover photo — white there was unreadable. */}
-      <FocusAwareStatusBar barStyle={heroIsDark ? 'light-content' : 'dark-content'} />
-      <View style={[styles.previewContainer, { backgroundColor: PP.bg }]}>
-        {/* Hero photo/gradient backdrop — mirror ProviderProfileScreen: a real
-            cover photo (with a dark gradient overlay for legible text) when
-            set via Branding, else the full custom gradient or the resolved
-            theme's [hero → bg] for preset themes. */}
-        {providerData.backgroundImage ? (
-          <>
-            <Image
-              source={{ uri: providerData.backgroundImage }}
-              style={[styles.previewHeroImage, { opacity: 0.88 }]}
-              resizeMode="cover"
-              fadeDuration={0}
-            />
-            <LinearGradient
-              colors={['rgba(0,0,0,0.38)', 'rgba(0,0,0,0.18)', 'transparent']}
-              locations={[0, 0.35, 0.62]}
-              style={styles.previewHeroImage}
-            />
-          </>
-        ) : (
-          <ProfileHeroBackdrop
-            colors={providerData.hasCustomGradient ? providerData.gradient : [PP.hero, PP.bg]}
-            finish={parseThemeKey(providerData.profileTheme).finish}
-            motion={parseThemeKey(providerData.profileTheme).motion}
-            contentArea={PP.bg}
-            style={styles.previewHeroImage}
-          />
-        )}
-        <SafeAreaView style={styles.previewSafeArea} edges={['bottom']}>
-          {/* Preview Header with back button */}
-          <View style={[styles.previewHeader, { paddingTop: previewTopPad + 8 }]}>
-            <TouchableOpacity style={styles.previewBackButton} onPress={() => { tapLight(); onClose(); }}>
-              <Text style={styles.previewBackText}>←</Text>
-            </TouchableOpacity>
-            <View style={styles.previewBadge}>
-              <Text style={styles.previewBadgeText}>{tr('providerSetup.preview.badge')}</Text>
-            </View>
-          </View>
-
-          <ScrollView
-            ref={previewScrollRef}
-            style={styles.previewScrollContent}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.previewScrollContentContainer}
-            onScroll={handlePreviewScroll}
-            scrollEventThrottle={32}
-          >
-            {/* Logo + profile info — floats directly over the hero photo/gradient */}
-            <View style={styles.previewLogoContainer}>
-              <View style={styles.previewLogoWrapper}>
-                {providerData.logo ? (
-                  <LogoCircle uri={providerData.logo} framing={providerData.logoFraming} style={styles.previewProviderLogo} />
-                ) : (
-                  <View style={[styles.previewProviderLogo, { backgroundColor: accentColor, alignItems: 'center', justifyContent: 'center' }]}>
-                    <Text style={{ color: '#fff', fontSize: 28, fontWeight: '800' }}>
-                      {(providerData.providerName || 'Y B')
-                        .split(' ')
-                        .map(w => w[0])
-                        .slice(0, 2)
-                        .join('')
-                        .toUpperCase()}
-                    </Text>
-                  </View>
-                )}
-                <LinearGradient
-                  colors={[chrome.surf(0.3), 'transparent']}
-                  style={styles.previewLogoGloss}
-                />
-              </View>
-            </View>
-
-            {/* Provider Info - Centered like ProviderProfileScreen */}
-            <View style={styles.previewProviderInfoCenter}>
-              <View style={styles.previewProviderNameRow}>
-                <Text style={[styles.previewProviderNameLarge, { color: heroText }, heroIsDark && styles.previewHeroTextShadow]}>
-                  {providerData.providerName || 'Your Business Name'}
-                </Text>
-                {providerData.isVerified && (
-                  <Ionicons name="checkmark-circle" size={18} color={heroIsDark ? '#FFFFFF' : '#007AFF'} />
-                )}
-              </View>
-
-              <Text style={[styles.previewMetaText, { color: heroSub }, heroIsDark && styles.previewHeroTextShadow]}>
-                {(providerData.providerService === 'OTHER'
-                  ? providerData.customServiceType || 'SERVICE'
-                  : providerData.providerService
-                ).toUpperCase()}
-                {providerData.location ? ` · ${providerData.location.toUpperCase()}` : ''}
-              </Text>
-
-              {/* Rating — not for link-only: clients book them elsewhere, so
-                  there are no CERVICED reviews to rate them from. */}
-              {!isLinkOnly && (
-              <View style={styles.previewRatingContainer}>
-                <View style={styles.previewStars}>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Text key={star} style={styles.previewStar}>★</Text>
-                  ))}
-                </View>
-                <Text style={[styles.previewRatingText, { color: heroText }, heroIsDark && styles.previewHeroTextShadow]}>{previewRating}</Text>
-              </View>
-              )}
-
-              {providerData.yearsExperience ? (
-                <Text style={[styles.previewYearsText, { color: heroSub }, heroIsDark && styles.previewHeroTextShadow]}>{providerData.yearsExperience} {tr('providerSetup.ui.yearsExperience')}</Text>
-              ) : null}
-
-              {/* Link-only: Book (their own page) with socials and messaging
-                  beside it, exactly as clients see it in place of the
-                  availability pill. Decorative here. */}
-              {isLinkOnly ? (
-                <View style={styles.previewLinkOnlyBookBlock}>
-                  <View style={styles.previewLinkOnlyBookRow}>
-                    <View style={[styles.previewLinkOnlyBookButton, { backgroundColor: PP.card, borderColor: PP.border }]}>
-                      <Text style={[styles.previewLinkOnlyBookText, { color: PP.text }]}>BOOK</Text>
-                      <Ionicons name="open-outline" size={15} color={PP.text} />
-                    </View>
-                    {providerData.instagram ? (
-                      <View style={[styles.previewLinkOnlySocialButton, { backgroundColor: accentColor }]}>
-                        <Ionicons name="logo-instagram" size={20} color={isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740'} />
-                      </View>
-                    ) : null}
-                    {providerData.tiktok ? (
-                      <View style={[styles.previewLinkOnlySocialButton, { backgroundColor: accentColor }]}>
-                        <Ionicons name="logo-tiktok" size={20} color={isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740'} />
-                      </View>
-                    ) : null}
-                    <View style={[styles.previewLinkOnlySocialButton, { backgroundColor: accentColor }]}>
-                      <Ionicons name="chatbubble-outline" size={20} color={isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740'} />
-                    </View>
-                  </View>
-                  <Text style={[styles.previewLinkOnlyCaption, { color: heroSub }, heroIsDark && styles.previewHeroTextShadow]}>
-                    {tr('providerSetup.ui.booksOnTheirOwnPageOpens')}
-                  </Text>
-                </View>
-              ) : (
-              <BlurView
-                intensity={cardBlurIntensity}
-                tint={cardBlurTint}
-                style={[styles.previewSlotsPill, { backgroundColor: cardBg, borderColor: PP.border }]}
-              >
-                <LinearGradient
-                  colors={cardHighlightColors}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={styles.previewSlotsCardHighlight}
-                />
-                {/* Mirrors the pill on the real client-facing profile: same
-                    helper, same scheduleReleaseDay source, so the preview
-                    never shows text the live screen wouldn't. The day itself
-                    is set in Scheduling & Availability. */}
-                <Text style={[styles.previewSlotsText, { color: PP.sub }]}>
-                  {slotsPillText(providerData.scheduleReleaseDay, providerData.scheduleReleaseTime)}
-                </Text>
-                <View style={styles.previewBellButtonInline}>
-                  <BellIcon size={16} color={PP.sub} />
-                </View>
-              </BlurView>
-              )}
-            </View>
-
-            {/* The content sheet rises over the hero photo with its own large
-                top corners — same floating-card-over-photo composition as
-                ProviderProfileScreen. */}
-            <View style={[styles.previewContentSheet, { backgroundColor: PP.bg }]}>
-            <View style={[styles.previewContentSheetClip, { backgroundColor: PP.bg }]}>
-              {/* About card — the Policy tab that used to live here moved out
-                  to Business Profile → Policies along with editing, so this
-                  preview no longer shows or depends on any policy state.
-                  The unstyled wrapper is only there to be measured — see
-                  handlePreviewAboutCollapse. */}
-              <View ref={previewAboutCardRef}>
-                <BlurView
-                  intensity={cardBlurIntensity}
-                  tint={cardBlurTint}
-                  style={[styles.previewCard, { backgroundColor: cardBg, borderColor: PP.border }]}
-                >
-                  <LinearGradient
-                    colors={cardHighlightColors}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 0, y: 1 }}
-                    style={styles.previewCardHighlight}
-                  />
-                  <Text style={[styles.previewSectionTitle, { color: PP.text }]}>{tr('providerProfile.dashboard.strength.about.done')}</Text>
-                  <ExpandableAboutText
-                    text={providerData.aboutText || 'A short summary of your business will appear here.'}
-                    textStyle={[styles.previewAboutText, { color: PP.sub }]}
-                    linkStyle={styles.previewMoreButton}
-                    linkTextStyle={[styles.previewMoreButtonText, { color: PP.text }]}
-                    onCollapse={handlePreviewAboutCollapse}
-                  />
-                </BlurView>
-              </View>
-
-              {/* Link-only clients see specialities where the price list
-                  would be; their prices live on their own booking page. */}
-              {isLinkOnly && (
-                <ProviderSpecialitiesSection specialities={specialities} textColor={PP.text} accent={accentColor} />
-              )}
-
-              {/* Services Section */}
-              {!isLinkOnly && categoryNames.length > 0 && (
-                <View style={styles.previewServicesSection}>
-                  <Text style={[styles.previewSectionTitleNoCard, { color: PP.text }]}>{tr('providerSetup.section.services.title')}</Text>
-
-                  {/* Category Tabs — shared frosted-glass pill, same as clients see */}
-                  <FlatList
-                    data={categoryNames}
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={styles.previewCategoryTabs}
-                    keyExtractor={(item, index) => `preview-cat-${item}-${index}`}
-                    renderItem={({ item }) => (
-                      <CategoryTabPill
-                        category={item}
-                        isSelected={selectedPreviewCategory === item}
-                        onPress={() => { tapSelect(); setSelectedPreviewCategory(item); }}
-                        cardBg={selectedPreviewCategory === item ? accentColor : cardBg}
-                        blurIntensity={cardBlurIntensity}
-                        blurTint={cardBlurTint}
-                        borderColor={selectedPreviewCategory === item ? 'transparent' : PP.border}
-                        textColor={selectedPreviewCategory === item ? '#fff' : PP.text}
-                      />
-                    )}
-                    contentContainerStyle={styles.previewCategoryTabsContent}
-                  />
-
-                  {/* Selected category's client-facing description */}
-                  {providerData.categoryDescriptions?.[selectedPreviewCategory] ? (
-                    <Text style={[styles.previewSelectedCategoryDescription, { color: PP.sub }]}>
-                      {providerData.categoryDescriptions[selectedPreviewCategory]}
-                    </Text>
-                  ) : null}
-
-                  {/* Services List */}
-                  <View style={styles.previewCategoryServicesContainer}>
-                    {providerData.categories[selectedPreviewCategory]?.map((service) => (
-                      <BlurView
-                        key={service.id}
-                        intensity={cardBlurIntensity}
-                        tint={cardBlurTint}
-                        style={[styles.previewServiceItemCard, { backgroundColor: cardBg, borderColor: PP.border }]}
-                      >
-                        <LinearGradient
-                          colors={cardHighlightColors}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 0, y: 1 }}
-                          style={styles.previewCardHighlight}
-                        />
-                        <View style={styles.previewServiceItemRow}>
-                          {/* Service Image — accent-tinted initial when no photo, so
-                              description text starts at the same x on every card */}
-                          {service.images && service.images.length > 0 ? (
-                            <Image
-                              source={{ uri: service.images[0]?.uri }}
-                              style={styles.previewServiceImage}
-                              resizeMode="cover"
-                              fadeDuration={0}
-                            />
-                          ) : (
-                            <View style={[styles.previewServiceImagePlaceholder, { backgroundColor: accentColor + '1C' }]}>
-                              <Text style={[styles.previewServiceImagePlaceholderText, { color: accentColor }]}>
-                                {(service.name || '?').charAt(0).toUpperCase()}
-                              </Text>
-                            </View>
-                          )}
-
-                          <View style={styles.previewServiceItemInfo}>
-                            <Text style={[styles.previewServiceItemName, { color: PP.text }]}>{service.name}</Text>
-                            <Text style={[styles.previewServiceItemDesc, { color: PP.sub }]} numberOfLines={2}>
-                              {service.description}
-                            </Text>
-                            <View style={styles.previewServiceItemDetails}>
-                              <Text style={[styles.previewServiceItemDuration, { color: PP.sub }]}>{service.duration}</Text>
-                              <Text style={[styles.previewServiceItemPrice, { color: PP.text }]}>
-                                £{service.price}
-                              </Text>
-                            </View>
-                          </View>
-
-                          {/* Book Button — decorative here (this is a preview of
-                              the client view, not an editable live control) */}
-                          <View style={[styles.previewBookButton, { backgroundColor: accentColor }]}>
-                            <Text style={styles.previewBookButtonText}>{tr('beautyProfile.hello.book')}</Text>
-                          </View>
-                        </View>
-
-                      </BlurView>
-                    ))}
-                  </View>
-                </View>
-              )}
-
-              {/* Reviews — this is a template/showcase view, not a live reflection
-                  of real reviews, so the card always shows (matching
-                  ProviderProfileScreen) but deliberately stays empty. Never
-                  for link-only, whose clients see no reviews section. */}
-              {!isLinkOnly && (
-              <BlurView
-                intensity={cardBlurIntensity}
-                tint={cardBlurTint}
-                style={[styles.previewCard, { backgroundColor: cardBg, borderColor: PP.border }]}
-              >
-                <LinearGradient
-                  colors={cardHighlightColors}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={styles.previewCardHighlight}
-                />
-                <Text style={[styles.previewSectionTitle, { color: PP.text }]}>{tr('providerSetup.preview.reviews')}</Text>
-              </BlurView>
-              )}
-
-              {contactSection}
-              {portfolioMasonry}
-              {venueSection}
-            </View>
-            </View>
-          </ScrollView>
-        </SafeAreaView>
-      </View>
+        <InfoRegPagePreview
+          providerData={providerData}
+          isLinkOnly={isLinkOnly}
+          specialities={specialities}
+          portfolio={portfolio}
+          topOnlyPhotos={topOnlyPhotos}
+          venuePhotos={venuePhotos}
+          onClose={onClose}
+        />
       </WindowControlsInsetProvider>
-      </SafeAreaProvider>
-    </Modal>
-  );
-};
+    </SafeAreaProvider>
+  </Modal>
+);
 
 // Main Component
 // The editors and the page preview stay mounted (their Modal animates in and
@@ -3728,12 +3104,13 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   const [showEditCategoryModal, setShowEditCategoryModal] = useState(false);
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
-  // A link-only preview shows specialities, which this screen doesn't hold
-  // once the provider exists, so they're read when the preview opens. Before
-  // the first save they're still the ones picked at sign-up.
+  // The page shows their specialities (link-only, in place of a price list),
+  // which this screen doesn't hold once the provider exists, so they're read
+  // when the preview opens. Before the first save they're still the ones
+  // picked at sign-up.
   const [previewSpecialities, setPreviewSpecialities] = useState<string[]>([]);
   useEffect(() => {
-    if (!showPreviewModal || !isLinkOnly) return;
+    if (!showPreviewModal) return;
     if (!providerDbId) {
       setPreviewSpecialities(signupSpecialties);
       return;
@@ -3743,7 +3120,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
       .then(list => { if (!cancelled) setPreviewSpecialities(list); })
       .catch(error => logger.error('InfoReg: loading specialities for the preview failed', error));
     return () => { cancelled = true; };
-  }, [showPreviewModal, isLinkOnly, providerDbId, signupSpecialties]);
+  }, [showPreviewModal, providerDbId, signupSpecialties]);
   const [currentCategory, setCurrentCategory] = useState('');
   const [editingCategory, setEditingCategory] = useState<string>('');
   const [editingService, setEditingService] = useState<ServiceData | null>(null);
@@ -4881,7 +4258,6 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
           visible={showPreviewModal}
           onClose={() => setShowPreviewModal(false)}
           providerData={providerData}
-          accentColor={adaptiveAccentColor}
           portfolio={workPhotos}
           topOnlyPhotos={topOnlyPhotos}
           venuePhotos={venuePhotos}
@@ -8496,514 +7872,7 @@ const makeStyles = (P: InfoRegChromeTheme, screenWidth: number, screenHeight: nu
     textAlign: 'center',
   },
 
-  // Preview Modal - Matches ProviderProfileScreen exactly
-  previewContainer: {
-    flex: 1,
-  },
-  previewSafeArea: {
-    flex: 1,
-  },
-  // Full-bleed, exactly like ProviderProfileScreen/ProviderMyProfileScreen's
-  // heroImage. A fixed height (this was 340) cut the backdrop off partway
-  // through the hero block — the logo, name, rating and years-experience
-  // stack runs past 340pt once the status inset and header are counted — so
-  // the bare PP.bg showed through behind the lower hero text while the
-  // content sheet still floated over it. The sheet below is opaque, so
-  // extending to the bottom changes nothing except covering that gap.
-  previewHeroImage: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  previewHeaderFloating: { position: 'absolute', top: 0, left: 0, right: 0 },
-  previewHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 8,
-  },
-  previewBackButton: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: surf(0.25),
-    borderRadius: 20,
-  },
-  previewBackText: {
-    fontSize: 24,
-    fontFamily: 'BakbakOne-Regular',
-    color: '#fff',
-  },
-  previewBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: 'rgba(0,0,0,0.3)',
-    borderRadius: 15,
-  },
-  previewBadgeText: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 11,
-    color: '#fff',
-    letterSpacing: 1,
-  },
-  previewScrollContent: {
-    flex: 1,
-  },
-  previewScrollContentContainer: {
-    paddingBottom: 40,
-  },
-  previewHeroTextShadow: {
-    textShadowColor: fg(0.55),
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 8,
-  },
-  // The content sheet rises over the hero photo with its own large top
-  // corners — same floating-card-over-photo composition as
-  // ProviderProfileScreen's contentSheet.
-  previewContentSheet: {
-    borderTopLeftRadius: PREVIEW_SHEET_LIP_RADIUS,
-    borderTopRightRadius: PREVIEW_SHEET_LIP_RADIUS,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  // Radius + overflow live on this INNER view, separate from
-  // previewContentSheet's shadow — iOS silently drops a view's shadow when
-  // overflow:'hidden' is set on that same view, so clip and shadow must be on
-  // different layers. Without the clip the opaque PP.bg painted as a hard
-  // square over the hero backdrop (the rounded top corners never actually cut),
-  // which read as the sheet chopping the hero off. Mirrors
-  // ProviderMyProfileScreen's contentSheet/contentSheetClip pair exactly.
-  previewContentSheetClip: {
-    minHeight: screenHeight,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    borderTopLeftRadius: PREVIEW_SHEET_LIP_RADIUS,
-    borderTopRightRadius: PREVIEW_SHEET_LIP_RADIUS,
-    overflow: 'hidden',
-  },
-  // Logo — same 148x148 dimensions as ProviderProfileScreen
-  previewLogoContainer: {
-    alignItems: 'center',
-    marginBottom: 20,
-    paddingHorizontal: 20,
-  },
-  previewLogoWrapper: {
-    position: 'relative',
-    width: 148,
-    height: 148,
-  },
-  previewProviderLogo: {
-    width: 148,
-    height: 148,
-    borderRadius: 74,
-    borderWidth: 4,
-    borderColor: 'rgba(255, 253, 251, 0.9)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    elevation: 10,
-  },
-  previewLogoGloss: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 148,
-    height: 148,
-    borderRadius: 74,
-  },
-  // Provider Info - Centered
-  previewProviderInfoCenter: {
-    alignItems: 'center',
-    marginBottom: 30,
-    paddingHorizontal: 20,
-  },
-  previewProviderNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
-  },
-  previewProviderNameLarge: {
-    fontFamily: 'Prata-Regular',
-    fontSize: 30,
-    lineHeight: 40,
-    textAlign: 'center',
-  },
-  previewMetaText: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '800',
-    fontSize: 12,
-    letterSpacing: 1.2,
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  // Rating
-  previewRatingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-    marginBottom: 8,
-  },
-  previewStars: {
-    flexDirection: 'row',
-    gap: 3,
-  },
-  previewStar: {
-    fontSize: 12,
-    color: '#FFD700',
-  },
-  previewRatingText: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '800',
-    fontSize: 13,
-    marginLeft: 4,
-  },
-  previewYearsText: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '800',
-    fontSize: 12,
-    textAlign: 'center',
-    marginBottom: 10,
-    opacity: 0.9,
-    letterSpacing: 0.4,
-  },
-  // Slots with Bell
-  // Mirrors ProviderProfileScreen's linkOnlyBook* styles.
-  previewLinkOnlyBookBlock: {
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 4,
-  },
-  previewLinkOnlyBookRow: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  previewLinkOnlyBookButton: {
-    height: 46,
-    flex: 1,
-    borderRadius: 23,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  previewLinkOnlyBookText: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 15,
-    letterSpacing: 1,
-  },
-  previewLinkOnlySocialButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  previewLinkOnlyCaption: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  previewSlotsPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    overflow: 'hidden',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    marginBottom: 4,
-  },
-  previewSlotsCardHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 20,
-  },
-  previewSlotsText: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 11,
-    zIndex: 2,
-  },
-  previewBellButtonInline: {
-    padding: 4,
-    borderRadius: 12,
-    backgroundColor: surf(0.3),
-    zIndex: 2,
-  },
-  // Generic frosted card — About / Reviews / Contact
-  previewCard: {
-    padding: 22,
-    borderRadius: 26,
-    marginBottom: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-    shadowColor: '#B87E92',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    // elevation: 0 (Android only) — overflow:'hidden' + borderRadius + a
-    // non-zero elevation clips Android's shadow to the rounded outline
-    // instead of letting it fade outward, showing as a dark ring. iOS keeps
-    // its shadow via shadow* above.
-    elevation: 0,
-  },
-  previewCardHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 40,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-  },
-  previewSectionTitle: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 18,
-    marginBottom: 15,
-  },
-  previewSectionTitleNoCard: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 18,
-    marginBottom: 15,
-  },
-  previewAboutText: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '600',
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 10,
-  },
-  previewMoreButton: {
-    alignSelf: 'flex-start',
-  },
-  previewMoreButtonText: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
 
-  // Services Section
-  previewServicesSection: {
-    marginBottom: 20,
-  },
-  previewCategoryTabs: {
-    marginBottom: 15,
-    maxHeight: 60,
-  },
-  previewCategoryTabsContent: {
-    gap: 12,
-    paddingVertical: 8,
-  },
-  previewSelectedCategoryDescription: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '600',
-    fontSize: 13,
-    lineHeight: 18,
-    marginBottom: 14,
-    marginTop: -6,
-  },
-  previewCategoryServicesContainer: {
-    gap: 12,
-  },
-  previewServiceItemCard: {
-    borderRadius: 26,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-    padding: 15,
-    marginBottom: 12,
-    shadowColor: '#B87E92',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    // elevation: 0 (Android only) — overflow:'hidden' + borderRadius + a
-    // non-zero elevation clips Android's shadow to the rounded outline
-    // instead of letting it fade outward, showing as a dark ring. iOS keeps
-    // its shadow via shadow* above.
-    elevation: 0,
-  },
-  previewServiceItemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  previewServiceImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    marginRight: 12,
-  },
-  previewServiceImagePlaceholder: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  previewServiceImagePlaceholderText: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 22,
-  },
-  previewServiceItemInfo: {
-    flex: 1,
-    marginRight: 10,
-  },
-  previewServiceItemName: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  previewServiceItemDesc: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '600',
-    fontSize: 12,
-    marginBottom: 6,
-  },
-  previewServiceItemDetails: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  previewServiceItemDuration: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '600',
-    fontSize: 11,
-  },
-  previewServiceItemPrice: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  // Book Button
-  previewBookButton: {
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  previewBookButtonText: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#fff',
-  },
-  // Contact rows — matches ProviderProfileScreen's contactRow layout
-  previewContactRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    marginTop: 4,
-  },
-  previewContactLabel: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  previewContactValue: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontSize: 13,
-    fontWeight: '700',
-    flex: 1,
-    textAlign: 'right',
-    paddingLeft: 16,
-  },
-  previewContactAction: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  previewContactButton: {
-    paddingVertical: 16,
-    borderRadius: 28,
-    alignItems: 'center',
-    marginTop: 16,
-    shadowColor: '#B87E92',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 5,
-  },
-  previewContactButtonText: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 13,
-    letterSpacing: 0.6,
-    color: '#fff',
-  },
-  // Portfolio — Pinterest-style two-column masonry, matching ProviderProfileScreen
-  previewPortfolioSection: {
-    marginTop: 20,
-    marginBottom: 20,
-  },
-  previewPortfolioColumns: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  previewPortfolioColumn: {
-    flex: 1,
-    gap: 12,
-  },
-  previewPortfolioTile: {
-    borderRadius: 18,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    // elevation: 0 (Android only) — overflow:'hidden' + borderRadius + a
-    // non-zero elevation clips Android's shadow to the rounded outline
-    // instead of letting it fade outward, showing as a dark ring. iOS keeps
-    // its shadow via shadow* above.
-    elevation: 0,
-  },
-  // Venue strip — same tile size as the client profile's Venue block in
-  // ProviderAdditionalInfoSection (150x105), not a masonry tile.
-  previewVenueStrip: {
-    gap: 10,
-    paddingRight: 8,
-  },
-  previewVenueTile: {
-    width: 150,
-    height: 105,
-    borderRadius: 14,
-    overflow: 'hidden',
-  },
-  previewVenueImage: {
-    width: '100%',
-    height: '100%',
-  },
-  previewPortfolioCaptionWrap: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 10,
-    paddingTop: 14,
-    paddingBottom: 8,
-    backgroundColor: 'rgba(0,0,0,0.32)',
-  },
-  previewPortfolioCaption: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '700',
-    fontSize: 11,
-    color: '#fff',
-  },
 
   // Accent Color Preview
   accentColorPreview: {
