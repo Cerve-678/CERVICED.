@@ -1,6 +1,5 @@
-// The provider's own words and menu, shaped for ProfileStylePreview — shared by
-// Branding's outline preview and Info Reg's full one, so both read a provider's
-// categories and services the same way.
+// The provider's own words and menu, shaped for Branding's outline preview
+// (ProfileStylePreview), read as the profile reads them.
 
 import { serviceDurationToMinutes } from '../../services/providerRegistrationService';
 import type { BusinessType } from '../../types/database';
@@ -14,24 +13,11 @@ interface DraftService {
   price: number;
   duration: string;
   images?: readonly { uri?: string | null }[] | null;
-  /** The add-ons ticked on this service (keys into addOnLibrary). */
-  addOnKeys?: readonly string[] | null;
-}
-
-interface DraftAddOn {
-  key: string;
-  name: string;
-  price: number;
-  extraMinutes: number;
-  /** false = paused, so clients can't pick it. */
-  isActive: boolean;
 }
 
 export interface DraftMenu {
   aboutText?: string | null;
   categories?: Readonly<Record<string, readonly DraftService[]>> | null;
-  categoryDescriptions?: Readonly<Record<string, string>> | null;
-  addOnLibrary?: readonly DraftAddOn[] | null;
   /** Every type they offer, in their order (LASHES, BROWS…). */
   serviceCategories?: readonly string[] | null;
   /** Their headline type: the type of a category categoryServiceTypes leaves out. */
@@ -43,7 +29,6 @@ export interface DraftMenu {
 /** Categories with at least one named service (an empty one isn't shown on
  *  the profile), each with its services in order. */
 export function previewContentFrom(menu: DraftMenu): PreviewContent {
-  const activeAddOns = (menu.addOnLibrary ?? []).filter(addOn => addOn.isActive);
   const servicesByCategory: Record<string, PreviewService[]> = {};
   for (const [category, list] of Object.entries(menu.categories ?? {})) {
     const services = (list ?? [])
@@ -53,10 +38,6 @@ export function previewContentFrom(menu: DraftMenu): PreviewContent {
         minutes: serviceDurationToMinutes(service.duration),
         price: service.price,
         imageUri: service.images?.find(image => !!image?.uri)?.uri ?? null,
-        // The add-ons ticked on it that clients can pick (paused ones hidden).
-        addOns: activeAddOns
-          .filter(addOn => service.addOnKeys?.includes(addOn.key))
-          .map(addOn => ({ key: addOn.key, name: addOn.name, price: addOn.price, extraMinutes: addOn.extraMinutes })),
       }));
     if (services.length > 0) servicesByCategory[category] = services;
   }
@@ -74,7 +55,6 @@ export function previewContentFrom(menu: DraftMenu): PreviewContent {
     categories,
     services: categories[0] ? servicesByCategory[categories[0]]!.slice(0, 2) : [],
     servicesByCategory,
-    categoryDescriptions: { ...(menu.categoryDescriptions ?? {}) },
     serviceTypes,
     categoryTypes,
   };

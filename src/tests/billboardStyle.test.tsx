@@ -250,11 +250,9 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(billboardCapsStep('TWELVE CHARS')).toEqual({ marginLeft: 44, marginRight: 0, textAlign: 'left' });
     // The nudge gives back what it takes, so the line is as wide as before.
     expect(billboardCapsStep('VOLUME FULL SET')).toEqual({ marginLeft: 10, marginRight: -10, textAlign: 'left' });
-    // The page and Branding's Preview both step them this way.
-    for (const file of ['page/ProviderPageServices.tsx', 'ProfileStylePreview.tsx']) {
-      const source = readFileSync(join(__dirname, '../features/providers', file), 'utf8');
-      expect(source).toContain('billboardCapsStep(title.caps)');
-    }
+    // The page steps them this way (Branding's Preview draws the title as bars).
+    const source = readFileSync(join(__dirname, '../features/providers/page/ProviderPageServices.tsx'), 'utf8');
+    expect(source).toContain('billboardCapsStep(title.caps)');
   });
 
   it('titles a service poster with its first word in a script over the rest in capitals', () => {

@@ -50,7 +50,6 @@ function drawnColours(key: PageStyleKey, c: Record<ColourPart, string>): string[
         categories: ['Lashes', 'Brows'],
         services: [{ name: 'Classic set', minutes: 90, price: 45 }, { name: 'Infill', minutes: 45, price: 30 }],
       }}
-      full
     />,
   );
   const found = JSON.stringify(page.toJSON()).match(/#[0-9a-fA-F]{6}\b|rgba?\([^)]*\)/g) ?? [];
