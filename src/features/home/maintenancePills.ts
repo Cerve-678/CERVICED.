@@ -20,6 +20,9 @@ export interface MaintenancePillCard {
   when: string;
   /** Needs the client now (overdue, today or within the week): drawn solid. */
   urgent: boolean;
+  /** How far through its gap it is, 0–100, for Home's Due soon bar; null
+   *  when there's no gap to measure (an event, or no date). */
+  progressPercent: number | null;
 }
 
 function whenText(p: PresentedItem): string {
@@ -41,5 +44,6 @@ export function maintenancePillCards(upNext: readonly PresentedItem[]): Maintena
     initials: initialsFor(p.item.providerName ?? p.item.title),
     when: whenText(p),
     urgent: needsAttention(p.view.state),
+    progressPercent: p.view.progressPercent,
   }));
 }

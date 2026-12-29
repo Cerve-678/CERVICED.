@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { BUSINESS_TYPE_OPTS } from '../../features/business-details/options';
-import type { BusinessType, LogoCardSlot, LogoFraming } from '../../types/database';
+import type { BusinessType, LogoFraming } from '../../types/database';
 import {
   View,
   Text,
@@ -32,10 +32,17 @@ import userLearningService from '../../services/userLearningService';
 import { HairTypeSelector } from '../../features/home/HairTypeSelector';
 import { ProviderCard } from '../../features/home/ProviderCard';
 import { ListingTile } from '../../features/home/ListingTile';
-import { WideProviderCard } from '../../features/home/WideProviderCard';
 import { listingPlaceLine } from '../../features/providers/listing-page/listingPage';
 import { LogoCircle } from '../../components/FramedLogo';
-import { ServiceButton } from '../../features/home/ServiceButton';
+import { ServiceButton, SERVICE_LABEL_KEYS } from '../../features/home/ServiceButton';
+import { LogoRail, PictureCardRail, PillRow, SectionHead, TwoRowLogoRail } from '../../features/home/MixParts';
+import { AvailableList, BookAgainList, BrowseGrid, TopRatedPager, ratingLine, type FreeWindow } from '../../features/home/MixLists';
+import { MIX_PAGE_INSET, MIX_SECTION_GAP, mixCardShadow, mixText } from '../../features/home/mixStyles';
+import { homeDateLine, homeGreeting } from '../../features/home/homeGreeting';
+import { bookAgainRows } from '../../features/home/bookAgain';
+import { HomeCollections } from '../../features/home/HomeCollections';
+import { useCollectionsStore } from '../../stores/useCollectionsStore';
+import type { ExploreCollection } from '../../types/collections';
 import { SkeletonSection } from '../../features/home/SkeletonSection';
 import { useRevealTogether } from '../../features/home/useRevealTogether';
 import { useUnreadNotificationCount } from '../../features/notifications/useUnreadNotificationCount';
@@ -64,12 +71,12 @@ import { NextAppointmentCard } from '../../features/home/NextAppointmentCard';
 import { ProfileUpkeepPair } from '../../features/home/ProfileUpkeepPair';
 import { ServiceTileGrid } from '../../features/home/ServiceTileGrid';
 import { KidsServicesPanel, MaleServicesList, type AudienceItem } from '../../features/home/AudienceSections';
-import { MIX_AREA_PREFIX, MIX_KIDS, MIX_MALE, MIX_PROFILE, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
+import { MIX_KIDS, MIX_MALE, MIX_PROFILE, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
 import { computeBeautyProfileStats, type BeautyProfileStats } from '../../utils/beautyProfileStats';
 import { beautyDataFromRow } from '../../features/beauty-profile/profileRow';
 import { maintenancePillCards } from '../../features/home/maintenancePills';
 import { useMaintenanceSummary } from '../../features/maintenance/useMaintenanceSummary';
-import { navigateNested } from '../../navigation/rootNavigate';
+import { navigateNested, navigateTabRoot } from '../../navigation/rootNavigate';
 import { bookingsCountBadge, comingUpCards, type ComingUpCard } from '../../features/home/comingUp';
 import { WhereIGoIntroSheet } from '../../features/social/WhereIGoIntroSheet';
 import { semanticColors } from '../../features/maintenance/ui';
@@ -181,71 +188,36 @@ type HomeRevealPart = typeof HOME_REVEAL_PARTS[number];
 const HOME_REVEAL_MAX_WAIT_MS = 1500;
 const HOME_REMAINING_PROVIDER_LIMIT = 160;
 
-const ProviderRail = React.memo(function ProviderRail({
-  providers,
-  keyPrefix,
-  onProviderPress,
-  cardStyle,
-  blurStyle,
-  logoSlot,
-}: {
-  providers: Provider[];
-  keyPrefix: string;
-  onProviderPress: (provider: Provider) => void;
-  cardStyle: any;
-  blurStyle: any;
-  /** Which of the provider's framed card shapes these cards are. */
-  logoSlot: LogoCardSlot;
-}) {
-  return (
-    <FlatList
-      horizontal
-      data={providers}
-      keyExtractor={provider => `${keyPrefix}-${provider.id}`}
-      renderItem={({ item }) => (
-        <ProviderCard
-          provider={item}
-          onPress={() => onProviderPress(item)}
-          style={cardStyle}
-          blurStyle={blurStyle}
-          logoSlot={logoSlot}
-          subLine={item.isListing ? tr('discover.notOnCerviced') : undefined}
-          wholeLogo={item.isListing}
-        />
-      )}
-      showsHorizontalScrollIndicator={false}
-      style={styles.categoryScroll}
-      initialNumToRender={4}
-      maxToRenderPerBatch={4}
-      windowSize={5}
-      removeClippedSubviews={Platform.OS === 'android'}
-    />
-  );
-});
-
 const DEFAULT_NEARBY_RADIUS_MILES = 10;
-/** Near you's providers: three screens of its two-row rail (six at a time). */
+/** Near you's providers: a few screens of its two-row rail. */
 const NEAR_YOU_SIZE = 18;
-/** Home's page padding either side (styles.scrollContent), which Near you's columns fit inside. */
-const NEAR_YOU_PAGE_PADDING = 32;
+/** Home's page padding, both sides together: Top rated's card fills what's left. */
+const PAGE_PADDING_BOTH = MIX_PAGE_INSET * 2;
+/** Near you's line under each circle: how far away they are. */
+const nearDistance = (provider: { distanceKm?: number }): string | null =>
+  provider.distanceKm != null ? formatMiles(provider.distanceKm) : null;
+/** No line under the name (Recently viewed: live providers only). */
+const noSub = (): null => null;
+/** Only a listing gets a line under its name (Your providers holds bookmarked listings). */
+const listingNote = (provider: { isListing?: boolean }): string | null =>
+  provider.isListing ? tr('discover.notOnCerviced') : null;
 
 // Longest Recommended waits for its personalised order before showing the
 // plain one. Ranking is a local read, normally done well inside this.
 const RECOMMENDED_RANK_WAIT_MS = 400;
 
-/** Home's treatment rows, in the order they show (owner's picks, 2026-12-21).
- *  Natural hair, Acrylics and Microblading use the small rectangle cards, the rest the round ones. */
-const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parameters<typeof tr>[0]; card: 'round' | 'rectangle' }[] = [
-  { treatment: 'frontalsAndWigs', titleKey: 'discover.home.frontalsAndWigs', card: 'round' },
-  { treatment: 'braids', titleKey: 'discover.home.braids', card: 'round' },
-  { treatment: 'naturalHair', titleKey: 'discover.home.naturalHair', card: 'rectangle' },
-  { treatment: 'lipFillers', titleKey: 'discover.home.lipFillers', card: 'round' },
-  { treatment: 'acrylics', titleKey: 'discover.home.acrylics', card: 'rectangle' },
-  { treatment: 'lashExtensions', titleKey: 'discover.home.lashExtensions', card: 'round' },
-  { treatment: 'microblading', titleKey: 'discover.home.microblading', card: 'rectangle' },
+/** Popular treatments' buttons, in the order they show (owner's picks,
+ *  2026-12-21; one section with a button each since 2026-12-29). */
+const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parameters<typeof tr>[0] }[] = [
+  { treatment: 'frontalsAndWigs', titleKey: 'discover.home.frontalsAndWigs' },
+  { treatment: 'braids', titleKey: 'discover.home.braids' },
+  { treatment: 'naturalHair', titleKey: 'discover.home.naturalHair' },
+  { treatment: 'lipFillers', titleKey: 'discover.home.lipFillers' },
+  { treatment: 'acrylics', titleKey: 'discover.home.acrylics' },
+  { treatment: 'lashExtensions', titleKey: 'discover.home.lashExtensions' },
+  { treatment: 'microblading', titleKey: 'discover.home.microblading' },
 ];
-/** The London rows everyone sees (owner, 2026-12-22), placed by the mix
- *  (features/home/homeMix.ts) like every other section. */
+/** The London areas everyone sees in Around London (owner, 2026-12-22). */
 const LONDON_ROW_KEYS: readonly string[] = ['east-london', 'south-london', 'north-london', 'west-london'];
 /** Every treatment Home reads: the rows above, plus the listings that fill
  *  Male services (loc maintenance) and Kids services. */
@@ -254,8 +226,8 @@ const EMPTY_TREATMENT_ROWS = Object.fromEntries(HOME_TREATMENTS.map(t => [t, [] 
 /** Cards one treatment row shows, picked at random from what it read. */
 const TREATMENT_ROW_SIZE = 15;
 
-/** A card's fact line: the business's area and how far it is from the
- *  client, whichever are known. Area tiles and Top rated's wide cards. */
+/** An area tile's fact line: the business's area and how far it is from
+ *  the client, whichever are known. */
 function listingTileFact(provider: Provider, from: { latitude: number; longitude: number } | null): string | null {
   const distance = from && provider.latitude != null && provider.longitude != null
     ? formatMiles(getDistanceKm(from.latitude, from.longitude, provider.latitude, provider.longitude))
@@ -264,7 +236,7 @@ function listingTileFact(provider: Provider, from: { latitude: number; longitude
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-/** An area row's listings as option D tiles, swiped sideways. */
+/** Around London's listings for the picked area as option D tiles, swiped sideways. */
 const AreaTileRail = React.memo(function AreaTileRail({
   providers,
   keyPrefix,
@@ -282,7 +254,7 @@ const AreaTileRail = React.memo(function AreaTileRail({
       data={providers}
       keyExtractor={provider => `${keyPrefix}-${provider.id}`}
       showsHorizontalScrollIndicator={false}
-      style={styles.categoryScroll}
+      style={styles.bleed}
       contentContainerStyle={styles.tileRail}
       initialNumToRender={4}
       maxToRenderPerBatch={4}
@@ -300,174 +272,6 @@ const AreaTileRail = React.memo(function AreaTileRail({
   );
 });
 
-/** Top rated as wide cards with the name, rating and area under the logo,
- *  swiped sideways (owner, 2026-12-22). */
-const WideProviderRail = React.memo(function WideProviderRail({
-  providers,
-  keyPrefix,
-  onProviderPress,
-  from,
-}: {
-  providers: Provider[];
-  keyPrefix: string;
-  onProviderPress: (provider: Provider) => void;
-  from: { latitude: number; longitude: number } | null;
-}) {
-  return (
-    <FlatList
-      horizontal
-      data={providers}
-      keyExtractor={provider => `${keyPrefix}-${provider.id}`}
-      showsHorizontalScrollIndicator={false}
-      style={styles.categoryScroll}
-      contentContainerStyle={styles.wideRail}
-      initialNumToRender={3}
-      maxToRenderPerBatch={3}
-      windowSize={5}
-      removeClippedSubviews={Platform.OS === 'android'}
-      renderItem={({ item }) => (
-        <WideProviderCard provider={item} fact={listingTileFact(item, from)} onPress={() => onProviderPress(item)} />
-      )}
-    />
-  );
-});
-
-const RoundProviderRail = React.memo(function RoundProviderRail({
-  providers,
-  keyPrefix,
-  onProviderPress,
-  surface,
-  border,
-  text,
-  sub,
-}: {
-  providers: Provider[];
-  keyPrefix: string;
-  onProviderPress: (provider: Provider) => void;
-  surface: string;
-  border: string;
-  text: string;
-  /** Pass to show each provider's distance under their name. */
-  sub?: string;
-}) {
-  return (
-    <FlatList
-      horizontal
-      data={providers}
-      keyExtractor={provider => `${keyPrefix}-${provider.id}`}
-      showsHorizontalScrollIndicator={false}
-      style={styles.categoryScroll}
-      initialNumToRender={5}
-      maxToRenderPerBatch={5}
-      windowSize={5}
-      removeClippedSubviews={Platform.OS === 'android'}
-      renderItem={({ item }) => (
-        <RoundCard provider={item} onPress={onProviderPress} surface={surface} border={border} text={text} sub={sub} />
-      )}
-    />
-  );
-});
-
-interface RoundCardColours {
-  surface: string;
-  border: string;
-  text: string;
-  /** Pass to show each provider's distance under their name. */
-  sub?: string | undefined;
-}
-
-/** One round logo with its name under it, as the round rails draw it. */
-function RoundCard({
-  provider,
-  onPress,
-  surface,
-  border,
-  text,
-  sub,
-  size,
-}: RoundCardColours & {
-  provider: Provider;
-  onPress: (provider: Provider) => void;
-  /** Circle size; the rails' own 100 when left out. */
-  size?: number;
-}) {
-  const sized = size != null ? { width: size, height: size, borderRadius: size / 2 } : null;
-  return (
-    <TouchableOpacity style={[styles.roundCard, size != null && { width: size }]} onPress={() => onPress(provider)} activeOpacity={0.7}>
-      <View style={[styles.roundCardBlur, sized, { backgroundColor: surface, borderColor: border, borderWidth: StyleSheet.hairlineWidth }]}>
-        {provider.logo?.uri ? <LogoCircle uri={provider.logo.uri} framing={provider.logoFraming} style={[styles.roundCardImage, sized && { borderRadius: sized.borderRadius }]} /> : null}
-      </View>
-      <Text style={[styles.roundCardName, { color: text }]} numberOfLines={1}>{provider.name}</Text>
-      {provider.isListing && sub ? (
-        <Text style={[styles.roundCardDistance, { color: sub }]} numberOfLines={1}>{tr('discover.notOnCerviced')}</Text>
-      ) : null}
-      {sub && !provider.isListing && provider.distanceKm != null ? (
-        <Text style={[styles.roundCardDistance, { color: sub }]} numberOfLines={1}>{formatMiles(provider.distanceKm)}</Text>
-      ) : null}
-    </TouchableOpacity>
-  );
-}
-
-/** Gap between round-card columns, as the one-row rails space them. */
-const ROUND_COLUMN_GAP = 15;
-/** Share of a Near you column its circle takes. */
-const NEAR_YOU_CIRCLE_SHARE = 0.85;
-/** How much of the fourth column shows at the edge, so the row reads as one to swipe. */
-const ROUND_COLUMN_PEEK = 28;
-
-/**
- * Near you as two rows of round logos, swiped sideways a column at a time:
- * three columns, so six providers, fit the page at once, with the next
- * column showing at the edge (owner, 2026-12-22). The circles size to the
- * screen so the three columns always fit, at 85% of the column (owner:
- * "a bit smaller"), the rest left as space between them.
- */
-const TwoRowRoundRail = React.memo(function TwoRowRoundRail({
-  providers,
-  keyPrefix,
-  onProviderPress,
-  width,
-  surface,
-  border,
-  text,
-  sub,
-}: RoundCardColours & {
-  providers: Provider[];
-  keyPrefix: string;
-  onProviderPress: (provider: Provider) => void;
-  /** The page's content width, which three columns and the peek share. */
-  width: number;
-}) {
-  const columnWidth = (width - ROUND_COLUMN_PEEK) / 3;
-  const size = Math.floor((columnWidth - ROUND_COLUMN_GAP) * NEAR_YOU_CIRCLE_SHARE);
-  const columns = useMemo(() => {
-    const out: Provider[][] = [];
-    for (let i = 0; i < providers.length; i += 2) out.push(providers.slice(i, i + 2));
-    return out;
-  }, [providers]);
-  return (
-    <FlatList
-      horizontal
-      data={columns}
-      // A column is keyed by its top provider, never by its place in the row.
-      keyExtractor={column => `${keyPrefix}-${column[0]!.id}`}
-      showsHorizontalScrollIndicator={false}
-      style={styles.categoryScroll}
-      initialNumToRender={4}
-      maxToRenderPerBatch={4}
-      windowSize={5}
-      removeClippedSubviews={Platform.OS === 'android'}
-      renderItem={({ item: column }) => (
-        <View style={[styles.roundColumn, { marginRight: columnWidth - size }]}>
-          {column.map(provider => (
-            <RoundCard key={provider.id} provider={provider} onPress={onProviderPress} size={size} surface={surface} border={border} text={text} sub={sub} />
-          ))}
-        </View>
-      )}
-    />
-  );
-});
-
 export default function HomeScreen() {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -477,7 +281,7 @@ export default function HomeScreen() {
   // spotlights the floating tab bar by absolute coordinates, so a stale screen
   // size puts the highlight in the wrong place.
   const { width: screenW, height: screenH } = useWindowDimensions();
-  const { bookings, upcomingBookings } = useBooking();
+  const { bookings, upcomingBookings, pastBookings } = useBooking();
   const { user } = useAuth();
   const { bookmarkedIds, loadBookmarks } = useBookmarkStore();
   const insets = useSafeAreaInsets();
@@ -624,8 +428,6 @@ export default function HomeScreen() {
 
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [selectedHairType, setSelectedHairType] = useState<any>(null);
-  const [viewAllRecommended, setViewAllRecommended] = useState(false);
-  const [viewAllProviders, setViewAllProviders] = useState(false);
   // The mix's order for this visit (features/home/homeMix.ts): a new seed
   // each time Home is covered, so the client comes back to a new order.
   const [mixSeed, setMixSeed] = useState(newMixSeed);
@@ -1251,55 +1053,6 @@ export default function HomeScreen() {
     }
   }, [accountArea]);
 
-  const allCategorizedProviders = useMemo(() => {
-    if (!viewAllProviders) return {};
-
-    return {
-      'HAIR STYLISTS': providersData.hairProviders,
-      'NAIL TECHS': providersData.nailProviders,
-      'LASH TECHS': providersData.lashProviders,
-      'MAKEUP ARTISTS': providersData.muaProviders,
-      'BROW SPECIALISTS': providersData.browProviders,
-      'AESTHETIC PRACTITIONERS': providersData.aestheticsProviders,
-    };
-  }, [viewAllProviders, providersData]);
-
-  // Memoize recommended providers list to prevent unnecessary rerenders
-  const recommendedProvidersList = useMemo(() => {
-    // Bookmarked providers already have their own "Your Providers" section —
-    // exclude them here too, in both collapsed and expanded views. Without this,
-    // View All (which draws from the raw per-category buckets) re-included
-    // bookmarked providers that the collapsed row deliberately hid, which showed
-    // up as a provider "duplicated" from Your Providers, and — in the extreme
-    // case where every live provider is bookmarked — left the collapsed row
-    // empty while View All still had (bookmarked) providers to show.
-    const bookmarkedIds = new Set(providersData.yourProviders.map(p => p.id));
-
-    if (viewAllRecommended) {
-      // When expanded, show 10 providers from all categories (deduped — recommended
-      // overlaps with the category buckets it was drawn from)
-      const combined = providersData.recommended
-        .concat(providersData.hairProviders)
-        .concat(providersData.nailProviders)
-        .concat(providersData.lashProviders)
-        .concat(providersData.muaProviders)
-        .concat(providersData.browProviders)
-        .concat(providersData.aestheticsProviders);
-      const seen = new Set<string>();
-      const deduped = combined.filter(p => {
-        if (bookmarkedIds.has(p.id)) return false;
-        if (seen.has(p.id)) return false;
-        seen.add(p.id);
-        return true;
-      });
-      return deduped.slice(0, 15);
-    } else {
-      // When collapsed, show up to 15 providers (providersData.recommended
-      // already excludes bookmarked providers upstream)
-      return providersData.recommended.slice(0, 15);
-    }
-  }, [viewAllRecommended, providersData]);
-
   // Memoize male providers display list to prevent unnecessary rerenders —
   // every row across the home screen caps at 15, so collapsed vs "View All"
   // is purely a layout difference (horizontal row vs grid) now, not a count one.
@@ -1346,38 +1099,6 @@ export default function HomeScreen() {
       if (homeMountedRef.current) markHomePart('areas');
     });
   }, [areasToRead, locationResolved, markHomePart]);
-  // Each area row shows its listings as option D tiles, titled "EAST LONDON
-  // PROVIDERS" (owner, 2026-12-22), and See more opens Search filtered to the
-  // same area, so the client sees everyone there, not just these listings.
-  const renderAreaRow = (area: HomeArea) => {
-    const cards = areaListings[area.key] ?? [];
-    if (cards.length === 0) return null;
-    return (
-      <View key={`area-${area.key}`} style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.areaProviders', { area: area.title })}</Text>
-          <TouchableOpacity
-            onPress={() => {
-              Haptics.selectionAsync().catch(() => {});
-              navigation.navigate('Search', { area: area.key });
-            }}
-            style={styles.viewAllButton}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.viewAll, { color: P.sub }]}>{tr('discover.home.seeMore')}</Text>
-          </TouchableOpacity>
-        </View>
-        <AreaTileRail
-          providers={cards}
-          keyPrefix={area.key}
-          onProviderPress={navigateToProvider}
-          from={userCoords}
-        />
-      </View>
-    );
-  };
-
   // Artists on CERVICED first, then listings offering kids' services.
   const kidsProvidersDisplay = useMemo(() => {
     return [...providersData.kidsProviders, ...treatmentRows.kids].slice(0, 15);
@@ -1557,7 +1278,11 @@ export default function HomeScreen() {
 
   // "Coming up" row + the count on the Bookings button: both from the same
   // upcomingBookings the Bookings tab lists, so they always agree.
-  const comingUp = useMemo(() => comingUpCards(upcomingBookings, new Date()), [upcomingBookings]);
+  // WHERE on the card: the area the provider shows publicly, never the address.
+  const comingUp = useMemo(() => {
+    const placeById = new Map(liveProviders.map(p => [p.id, p.place ?? null]));
+    return comingUpCards(upcomingBookings, new Date(), id => (id ? placeById.get(id) ?? null : null));
+  }, [upcomingBookings, liveProviders]);
   const upcomingCount = upcomingBookings.length;
   const bookingsCount = bookingsCountBadge(upcomingCount);
   const openComingUpBooking = useCallback((bookingId: string) => {
@@ -1614,7 +1339,6 @@ export default function HomeScreen() {
   }, [maintenanceSummary.loaded, markHomePart]);
   const openMaintenance = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    // Back from Maintenance comes home, where the client opened it from.
     navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, returnToTab: 'Home' });
   }, []);
   const openMaintenanceItem = useCallback((itemId: string) => {
@@ -1627,16 +1351,6 @@ export default function HomeScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     navigation.navigate('BookmarkedProviders'); // This will work now
   }, [navigation]);
-
-  const toggleViewAllRecommended = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setViewAllRecommended(prev => !prev);
-  }, []);
-
-  const toggleViewAllProviders = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setViewAllProviders(prev => !prev);
-  }, []);
 
   const handleViewAllOffers = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -1661,6 +1375,136 @@ export default function HomeScreen() {
       availability: 'any',
     });
   }, []);
+
+  // ── The mix, drawn to the mockup (owner, 2026-12-29) ──────────────────
+  // Read once when Home mounts, so the date line and greeting don't rebuild every render.
+  const today = useMemo(() => new Date(), []);
+  // Where each section sits in the page, for the jump buttons under the greeting.
+  const sectionYRef = useRef<Record<string, number>>({});
+  const noteSectionY = useCallback((key: string, y: number) => {
+    sectionYRef.current[key] = y;
+  }, []);
+  const jumpTo = useCallback((key: string) => {
+    const y = sectionYRef.current[key];
+    if (y == null) return;
+    Haptics.selectionAsync().catch(() => {});
+    scrollViewRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
+  }, []);
+  // "Hair · ★ 4.8" on a provider's card, "Not on CERVICED yet" on a listing's.
+  const categoryOf = useCallback((provider: Provider): string | null => {
+    const key = SERVICE_LABEL_KEYS[provider.service?.toUpperCase?.() ?? ''];
+    return key ? tr(key) : null;
+  }, []);
+  const cardMeta = useCallback((provider: Provider): string | null => {
+    if (provider.isListing) return tr('discover.notOnCerviced');
+    return [categoryOf(provider), ratingLine(provider.rating, provider.reviewCount)].filter(Boolean).join(' · ') || null;
+  }, [categoryOf]);
+  // Under a round logo: what they do, and a listing always says it isn't on CERVICED.
+  const categoryOrListing = useCallback((provider: Provider): string | null => (
+    provider.isListing ? tr('discover.notOnCerviced') : categoryOf(provider)
+  ), [categoryOf]);
+  const categoryAndDistance = useCallback((provider: Provider): string | null => {
+    const distance = userCoords && provider.latitude != null && provider.longitude != null
+      ? formatMiles(getDistanceKm(userCoords.latitude, userCoords.longitude, provider.latitude, provider.longitude))
+      : null;
+    return [categoryOf(provider), distance].filter(Boolean).join(' · ') || null;
+  }, [categoryOf, userCoords]);
+  const topRatedLine = useCallback((provider: Provider) => ({
+    fact: [categoryOf(provider), provider.place?.trim() || null].filter(Boolean).join(' · ') || null,
+    rating: ratingLine(provider.rating, provider.reviewCount),
+  }), [categoryOf]);
+  const bookWithProvider = useCallback((provider: Provider) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (provider.isListing) {
+      navigation.navigate('ProviderProfile', { providerId: provider.id, source: 'home' });
+      return;
+    }
+    prefetchProviderBySlug(provider.slug);
+    navigation.navigate('ProviderProfile', { providerId: provider.slug, source: 'home', bookIntent: true });
+  }, [navigation]);
+
+  // Available this week, switched between today, tomorrow and the week.
+  const availableByWindow = useMemo<Record<FreeWindow, Provider[]>>(() => {
+    const flag = (provider: Provider) => availabilityBySlug.get(provider.slug);
+    return {
+      today: availableThisWeekProviders.filter(provider => flag(provider)?.availableToday),
+      tomorrow: availableThisWeekProviders.filter(provider => flag(provider)?.availableTomorrow),
+      week: availableThisWeekProviders,
+    };
+  }, [availableThisWeekProviders, availabilityBySlug]);
+  const freeLabels = useMemo<Record<FreeWindow, string>>(() => ({
+    today: tr('discover.home.free.today'),
+    tomorrow: tr('discover.home.free.tomorrow'),
+    week: tr('discover.home.free.week'),
+  }), []);
+
+  // Popular treatments and Around London: one section each, switched by buttons.
+  const [popularTreatment, setPopularTreatment] = useState<HomeTreatment>(HOME_TREATMENT_ROWS[0]!.treatment);
+  const treatmentOptions = useMemo(
+    () => HOME_TREATMENT_ROWS
+      .filter(row => treatmentRows[row.treatment].length > 0)
+      .map(row => ({ key: row.treatment, label: tr(row.titleKey) })),
+    [treatmentRows],
+  );
+  const [londonArea, setLondonArea] = useState<string | null>(null);
+  const areaOptions = useMemo(
+    () => areasToRead
+      .filter(area => (areaListings[area.key] ?? []).length > 0)
+      .map(area => ({ key: area.key, label: area.name })),
+    [areasToRead, areaListings],
+  );
+
+  // Book again: who the client has been to, most recent first.
+  const bookAgain = useMemo(() => bookAgainRows(previouslyBookedProviders, pastBookings), [previouslyBookedProviders, pastBookings]);
+
+  // Collections: the client's folders of saved looks, opened in Explore.
+  const collections = useCollectionsStore(state => state.collections);
+  const loadCollections = useCollectionsStore(state => state.load);
+  useEffect(() => {
+    void loadCollections(user?.id ?? null);
+  }, [loadCollections, user?.id]);
+  const openCollection = useCallback((collection: ExploreCollection) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    navigateTabRoot('Explore', 'ExploreMain', { openCollectionId: collection.id });
+  }, []);
+
+  // Recently viewed → Clear forgets them on this phone.
+  const clearRecentlyViewed = useCallback(() => {
+    Haptics.selectionAsync().catch(() => {});
+    setRecentlyViewed([]);
+    userLearningService.clearRecentViews().catch(error => logger.warn('[Home] Recently viewed could not be cleared', error));
+  }, []);
+
+  // Browse by provider: words only, each opening that kind of artist in Search.
+  const browseKinds = useMemo(() => [
+    { key: 'HAIR', label: tr('discover.home.browse.hair') },
+    { key: 'NAILS', label: tr('discover.home.browse.nails') },
+    { key: 'LASHES', label: tr('discover.home.browse.lashes') },
+    { key: 'BROWS', label: tr('discover.home.browse.brows') },
+    { key: 'MUA', label: tr('discover.home.browse.mua') },
+    { key: 'AESTHETICS', label: tr('discover.home.browse.aesthetics') },
+  ], []);
+  const openBrowseKind = useCallback((key: string) => { void handleServicePress(key); }, [handleServicePress]);
+
+  const openLocationModal = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setShowLocationModal(true);
+  }, []);
+  // "Leytonstone · Change", "Approximate · Change", or "Set area".
+  const nearYouLink = !userCoords
+    ? tr('discover.home.setArea')
+    : manualLocationLabel
+      ? `${manualLocationLabel.split(',')[0]} · ${tr('discover.home.change')}`
+      : locationIsCoarse
+        ? `${tr('discover.home.approximate')} · ${tr('discover.home.change')}`
+        : tr('discover.home.change');
+  // The jump buttons, for the sections that are on the page.
+  const hasFreeThisWeek = homeReady && availableThisWeekProviders.length > 0;
+  const jumps = useMemo(() => [
+    { key: 'services', label: tr('discover.home.jump.services') },
+    ...(hasFreeThisWeek ? [{ key: 'available', label: tr('discover.home.jump.free') }] : []),
+    { key: 'nearYou', label: tr('discover.home.jump.near') },
+  ], [hasFreeThisWeek]);
 
   // Rendered at one of two JSX positions depending on maleSectionRelevant /
   // kidsSectionRelevant (see above) — the normal early slot, or pushed down
@@ -1687,14 +1531,12 @@ export default function HomeScreen() {
     <View style={styles.section}>
       <MaleServicesList
         title={tr('discover.home.maleServices')}
-        viewAllLabel={tr('discover.home.viewAll')}
-        viewLessLabel={tr('discover.home.viewLess')}
+        seeAllLabel={tr('discover.home.viewAll')}
+        showLessLabel={tr('discover.home.viewLess')}
         items={maleItems}
         onItemPress={openAudienceItem}
         P={P}
         isDark={isDarkMode}
-        titleStyle={styles.sectionTitle}
-        viewAllStyle={styles.viewAll}
       />
 
       {/* Actual matching service listings (services.audiences holding
@@ -1735,14 +1577,12 @@ export default function HomeScreen() {
     <View style={styles.section}>
       <KidsServicesPanel
         title={tr('discover.home.kidsServices')}
-        viewAllLabel={tr('discover.home.viewAll')}
-        viewLessLabel={tr('discover.home.viewLess')}
+        seeAllLabel={tr('discover.home.viewAll')}
+        showLessLabel={tr('discover.home.viewLess')}
         items={kidsItems}
         onItemPress={openAudienceItem}
         P={P}
         isDark={isDarkMode}
-        titleStyle={styles.sectionTitle}
-        viewAllStyle={styles.viewAll}
       />
 
       {/* Actual matching service listings (services.audiences holding
@@ -1790,11 +1630,10 @@ export default function HomeScreen() {
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled={true}
       >
-        {/* Header */}
-        <View style={[styles.header, { borderBottomColor: P.border, paddingTop: insets.top + 8 }]}>
+        {/* Header: CERVICED, search, notifications and Bookings. */}
+        <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.brandText, { color: P.text }]}>CERVICED</Text>
-            <Text style={[styles.welcomeText, { color: P.sub }]}>{tr('discover.home.welcome')}</Text>
           </View>
           <View style={styles.headerIcons}>
             <TouchableOpacity
@@ -1842,6 +1681,30 @@ export default function HomeScreen() {
           </View>
         </View>
 
+
+        {/* Today's date and a greeting, then buttons that jump down the page (the mix mockup). */}
+        {!selectedService && (
+          <View style={styles.greeting}>
+            <Text style={[styles.dateLine, { color: P.sub }]}>{homeDateLine(today)}</Text>
+            <Text style={[styles.greetingText, { color: P.text }]} accessibilityRole="header">{homeGreeting(today, user?.name)}</Text>
+            {jumps.length > 0 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.jumpScroll} contentContainerStyle={styles.jumpRow}>
+                {jumps.map(jump => (
+                  <TouchableOpacity
+                    key={jump.key}
+                    style={[styles.jumpChip, { borderColor: P.border }]}
+                    onPress={() => jumpTo(jump.key)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                  >
+                    <Text style={[styles.jumpText, { color: P.text }]}>{jump.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+        )}
+
         {/* After a recent visit that wasn't rated: ask to Recommend (circleMoments.ts). */}
         {!selectedService && circleMoment.moment?.kind === 'recommend' && (
           <RecommendHomeCard
@@ -1858,21 +1721,15 @@ export default function HomeScreen() {
           />
         )}
 
-        {/* Coming up: the soonest booking as the formal card; VIEW ALL opens the rest (features/home/comingUp.ts). */}
+        {/* Coming up: the soonest booking as the formal card (features/home/comingUp.ts). */}
         {!selectedService && homeReady && comingUp.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.comingUp')}</Text>
-              <TouchableOpacity onPress={navigateToBookings} activeOpacity={0.7}>
-                <Text style={[styles.viewAll, { color: P.sub }]}>{tr('discover.home.viewAll')}</Text>
-              </TouchableOpacity>
-            </View>
-            <NextAppointmentCard card={comingUp[0]!} onMessage={messageComingUp} onChange={changeComingUp} onDetails={openComingUpDetails} P={P} />
+          <View style={styles.comingUp}>
+            <NextAppointmentCard card={comingUp[0]!} onMessage={messageComingUp} onChange={changeComingUp} onDetails={openComingUpDetails} P={P} isDark={isDarkMode} />
           </View>
         )}
 
         {/* Choose Service Section */}
-        <View style={[styles.section, { marginBottom: 8, paddingBottom: 8 }]}>
+        <View style={styles.chooseSection} onLayout={event => noteSectionY('services', event.nativeEvent.layout.y)}>
           <View style={styles.sectionHeader}>
             <View style={styles.titleRow}>
               {selectedService ? (
@@ -1886,7 +1743,7 @@ export default function HomeScreen() {
                   </View>
                 </TouchableOpacity>
               ) : null}
-              <Text style={[styles.sectionTitle, { color: P.text }]}>
+              <Text style={[mixText.title, { color: P.text }]} accessibilityRole="header">
                 {tr('discover.home.chooseService')}
               </Text>
             </View>
@@ -2228,7 +2085,7 @@ export default function HomeScreen() {
               // client's own order loads.
               <SkeletonSection cardWidth={104} cardHeight={52} borderRadius={14} count={3} />
             ) : (
-              <ServiceTileGrid services={services} onServicePress={handleServicePress} P={P} />
+              <ServiceTileGrid services={services} onServicePress={handleServicePress} P={P} isDark={isDarkMode} />
             )}
           </View>
         </View>
@@ -2264,283 +2121,120 @@ export default function HomeScreen() {
         ) : (
           <>
             {/* The mix (owner, 2026-12-29): every section below Choose a service,
-                in a new order each time Home opens, under homeMix.ts's rules. Each
-                entry is only there when it has something to show. */}
+                in a new order each time Home opens, under homeMix.ts's rules, and
+                drawn to the mockup's sections (features/home/MixParts.tsx,
+                MixLists.tsx). Each entry is only there when it has something to show. */}
             {(() => {
               const sections: Record<string, React.ReactNode> = {};
-              if (homeReady && providersData.yourProviders.length > 0) sections['yourProviders'] = (
+              if (homeReady && availableByWindow.week.length > 0) sections['available'] = (
                 <View style={styles.section}>
-                  <View style={styles.sectionHeader}>
-                    <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.saved.title')}</Text>
-                    <TouchableOpacity onPress={navigateToBookmarks}>
-                      <Text style={[styles.viewAll, { color: P.sub }]}>VIEW ALL {'>'}</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <ProviderRail providers={providersData.yourProviders.slice(0, 15)} keyPrefix="your" onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
+                  <SectionHead title={tr('discover.home.availableThisWeek')} P={P} />
+                  <AvailableList byWindow={availableByWindow} labels={freeLabels} metaOf={categoryAndDistance} onPress={navigateToProvider} P={P} isDark={isDarkMode} />
                 </View>
               );
-              if (!homeReady || recommendedPending || providersData.recommended.length > 0) sections['recommended'] = (
-<View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.recommended')}</Text>
-                <TouchableOpacity
-                  onPress={toggleViewAllRecommended}
-                  style={styles.viewAllButton}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[styles.viewAll, { color: P.sub }]}>
-                    {viewAllRecommended ? tr('discover.home.viewLess') : tr('discover.home.viewAll')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {!homeReady || recommendedPending ? (
-                <SkeletonSection cardWidth={176} cardHeight={64} borderRadius={16} />
-              ) : viewAllRecommended ? (
-                <View style={styles.expandedGrid}>
-                  {recommendedProvidersList.map((provider) => (
-                    <View key={`recommended-expanded-${provider.id}`} style={styles.gridItem}>
-                      <ProviderCard
-                        provider={provider}
-                        onPress={() => navigateToProvider(provider)}
-                        style={styles.gridCard}
-                        blurStyle={styles.gridCardBlur}
-                      />
+              sections['nearYou'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.nearYou')} link={nearYouLink} onLink={openLocationModal} P={P} />
+                  {providersLoading ? (
+                    <SkeletonSection cardWidth={78} cardHeight={78} borderRadius={39} count={4} />
+                  ) : !userCoords || nearbyProviders.length === 0 ? (
+                    <TouchableOpacity
+                      style={[styles.nearYouPrompt, mixCardShadow(isDarkMode), { backgroundColor: P.card }]}
+                      accessibilityRole="button"
+                      onPress={openLocationModal}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={[styles.nearYouPromptText, { color: P.sub }]}>
+                        {!userCoords
+                          ? tr('discover.home.nearYouPrompt')
+                          : manualLocationLabel
+                            ? tr('discover.home.noneWithinOf', { distance: trp('discover.location.miles', locationRadius), place: manualLocationLabel.split(',')[0] ?? '' })
+                            : tr('discover.home.noneWithin', { distance: trp('discover.location.miles', locationRadius) })}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <TwoRowLogoRail items={nearbyProviders.slice(0, NEAR_YOU_SIZE)} keyPrefix="near" subOf={nearDistance} onPress={navigateToProvider} P={P} />
+                  )}
+                </View>
+              );
+              // Picked for you, Trending this week and New on CERVICED, one after another.
+              const rails = [
+                { key: 'recommended', title: tr('discover.home.recommended'), items: recommendedPending ? [] : providersData.recommended.slice(0, 15) },
+                { key: 'trending', title: tr('discover.home.trending'), items: trending },
+                { key: 'newOn', title: tr('discover.home.newOn'), items: newProviders },
+              ].filter(rail => rail.items.length > 0);
+              if (homeReady && rails.length > 0) sections['rails'] = (
+                <View>
+                  {rails.map(rail => (
+                    <View key={rail.key} style={styles.section}>
+                      <SectionHead title={rail.title} P={P} />
+                      <PictureCardRail items={rail.items} keyPrefix={rail.key} metaOf={cardMeta} onPress={navigateToProvider} P={P} isDark={isDarkMode} />
                     </View>
                   ))}
                 </View>
-              ) : (
-                <ProviderRail providers={recommendedProvidersList} keyPrefix="recommended" onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
-              )}
-            </View>
               );
-              if (homeReady && artistsToKnow.length > 0) sections['artists'] = (
-<View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.artistsToKnow')}</Text>
-                </View>
-                <RoundProviderRail providers={artistsToKnow} keyPrefix="artists" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
-              </View>
-              );
-              if (homeReady && trending.length > 0) sections['trending'] = (
-<View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.trending')}</Text>
-                </View>
-                <ProviderRail providers={trending} keyPrefix="trending" onProviderPress={navigateToProvider} cardStyle={styles.providerCard} blurStyle={styles.providerBlur} logoSlot="large" />
-              </View>
-              );
-              if (homeReady && newProviders.length > 0) sections['newOn'] = (
-<View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.newOn')}</Text>
-                </View>
-                <RoundProviderRail providers={newProviders} keyPrefix="new" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} />
-              </View>
-              );
-              if (homeReady && topRated.length > 0) sections['topRated'] = (
-<View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.topRated')}</Text>
-                </View>
-                <WideProviderRail providers={topRated} keyPrefix="toprated" onProviderPress={navigateToProvider} from={userCoords} />
-              </View>
-              );
-              if (homeReady && recentlyViewed.length > 0) sections['recentlyViewed'] = (
-<View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.recentlyViewed')}</Text>
-                </View>
-                <RoundProviderRail providers={recentlyViewed} keyPrefix="recent" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} />
-              </View>
-              );
-              if (homeReady && availableThisWeekProviders.length > 0) sections['available'] = (
-<View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>AVAILABLE THIS WEEK</Text>
-                </View>
-                <ProviderRail providers={availableThisWeekProviders.slice(0, 15)} keyPrefix="available" onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
-              </View>
-              );
-              if (homeReady) HOME_TREATMENT_ROWS.forEach(row => {
-                if (treatmentRows[row.treatment].length === 0) return;
-                sections[`treatment:${row.treatment}`] = (
+              if (homeReady && treatmentOptions.length > 0) {
+                const picked = treatmentOptions.some(option => option.key === popularTreatment) ? popularTreatment : treatmentOptions[0]!.key;
+                const pickedLabel = treatmentOptions.find(option => option.key === picked)?.label ?? '';
+                sections['popular'] = (
                   <View style={styles.section}>
-                    <View style={styles.sectionHeader}>
-                      <Text style={[styles.sectionTitle, { color: P.text }]}>{tr(row.titleKey)}</Text>
+                    <SectionHead
+                      title={tr('discover.home.popularTreatments')}
+                      link={tr('discover.home.viewAll')}
+                      onLink={() => navigation.navigate('Search', { initialQuery: pickedLabel })}
+                      P={P}
+                    />
+                    <PillRow options={treatmentOptions} selected={picked} onSelect={setPopularTreatment} P={P} isDark={isDarkMode} />
+                    <View style={styles.underPills}>
+                      <PictureCardRail items={treatmentRows[picked]} keyPrefix={`popular-${picked}`} metaOf={cardMeta} onPress={navigateToProvider} P={P} isDark={isDarkMode} />
                     </View>
-                    {row.card === 'rectangle' ? (
-                      <ProviderRail providers={treatmentRows[row.treatment]} keyPrefix={row.treatment} onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
-                    ) : (
-                      <RoundProviderRail providers={treatmentRows[row.treatment]} keyPrefix={row.treatment} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
-                    )}
                   </View>
                 );
-              });
-              // The client's own area and the four London rows, each its own section.
-              if (homeReady) areasToRead.forEach(area => {
-                const row = renderAreaRow(area);
-                if (row) sections[`${MIX_AREA_PREFIX}${area.key}`] = row;
-              });
-              sections['browse'] = (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.browseByProvider')}</Text>
-                <TouchableOpacity
-                  onPress={toggleViewAllProviders}
-                  style={styles.viewAllButton}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[styles.viewAll, { color: P.sub }]}>
-                    {viewAllProviders ? tr('discover.home.viewLess') : tr('discover.home.viewAll')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {!homeReady || providersLoading ? (
-                <SkeletonSection cardWidth={282} cardHeight={147} borderRadius={20} count={3} />
-              ) : viewAllProviders ? (
-                <View>
-                  {Object.entries(allCategorizedProviders).map(([category, providers]) => {
-                    if (!providers || providers.length === 0) return null;
-
-                    return (
-                      <View key={category} style={styles.categorySection}>
-                        <Text style={[styles.categoryLabel, { color: P.text }]}>{category}</Text>
-                        <ScrollView
-                          horizontal
-                          showsHorizontalScrollIndicator={false}
-                          style={styles.categoryScroll}
-                          nestedScrollEnabled={true}
-                        >
-                          {providers.slice(0, 15).map((provider: Provider) => (
-                            <ProviderCard
-                              key={`${category}-${provider.id}`}
-                              provider={provider}
-                              onPress={() => navigateToProvider(provider)}
-                              style={styles.providerCard}
-                              blurStyle={styles.providerBlur} logoSlot="large"
-                            />
-                          ))}
-                        </ScrollView>
-                      </View>
-                    );
-                  })}
+              }
+              if (homeReady && artistsToKnow.length > 0) sections['artists'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.artistsToKnow')} P={P} />
+                  <LogoRail items={artistsToKnow} keyPrefix="artists" size={88} shape="circle" gap={18} subOf={categoryOrListing} onPress={navigateToProvider} P={P} />
                 </View>
-              ) : (
-                <View>
-                  {providersData.hairProviders.length > 0 && (
-                    <View>
-                      <Text style={[styles.categoryLabel, { color: P.text }]}>{tr('discover.home.providers.hair')}</Text>
-                      <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        style={styles.categoryScroll}
-                        nestedScrollEnabled={true}
-                      >
-                        {providersData.hairProviders.slice(0, 15).map(provider => (
-                          <ProviderCard
-                            key={`hair-${provider.id}`}
-                            provider={provider}
-                            onPress={() => navigateToProvider(provider)}
-                            style={styles.providerCard}
-                            blurStyle={styles.providerBlur} logoSlot="large"
-                          />
-                        ))}
-                      </ScrollView>
-                    </View>
-                  )}
-
-                  {providersData.nailProviders.length > 0 && (
-                    <View>
-                      <Text style={[styles.categoryLabel, { color: P.text }]}>{tr('discover.home.providers.nails')}</Text>
-                      <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        style={styles.categoryScroll}
-                        nestedScrollEnabled={true}
-                      >
-                        {providersData.nailProviders.slice(0, 15).map(provider => (
-                          <ProviderCard
-                            key={`nail-${provider.id}`}
-                            provider={provider}
-                            onPress={() => navigateToProvider(provider)}
-                            style={styles.providerCard}
-                            blurStyle={styles.providerBlur} logoSlot="large"
-                          />
-                        ))}
-                      </ScrollView>
-                    </View>
-                  )}
+              );
+              if (homeReady && topRated.length > 0) sections['topRated'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.topRated')} P={P} />
+                  <TopRatedPager
+                    items={topRated}
+                    width={screenW - PAGE_PADDING_BOTH}
+                    lineOf={topRatedLine}
+                    bookLabel={tr('discover.home.book')}
+                    onOpen={navigateToProvider}
+                    onBook={bookWithProvider}
+                    P={P}
+                    isDark={isDarkMode}
+                  />
                 </View>
-              )}
-            </View>
               );
-              sections['nearYou'] = (
-            <View style={styles.section}>
-              <TouchableOpacity
-                style={styles.sectionHeader}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setShowLocationModal(true);
-                }}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.sectionTitle, { color: P.text }]}>
-                  {tr('discover.home.nearYou')}{manualLocationLabel
-                    ? ` · ${manualLocationLabel.split(',')[0]!.toUpperCase()}`
-                    : locationIsCoarse ? ' · APPROXIMATE' : ''}
-                </Text>
-                <Text style={[styles.viewAll, { color: P.sub }]}>
-                  {userCoords ? tr('discover.home.change') : tr('discover.home.setArea')}
-                </Text>
-              </TouchableOpacity>
-
-              {providersLoading ? (
-                <SkeletonSection cardWidth={100} cardHeight={100} borderRadius={50} count={5} />
-              ) : !userCoords ? (
-                <TouchableOpacity
-                  style={[styles.nearYouPrompt, { backgroundColor: P.surface, borderColor: P.border }]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setShowLocationModal(true);
-                  }}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[styles.nearYouPromptText, { color: P.sub }]}>
-                    {tr('discover.home.nearYouPrompt')}
-                  </Text>
-                </TouchableOpacity>
-              ) : nearbyProviders.length === 0 ? (
-                <TouchableOpacity
-                  style={[styles.nearYouPrompt, { backgroundColor: P.surface, borderColor: P.border }]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setShowLocationModal(true);
-                  }}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[styles.nearYouPromptText, { color: P.sub }]}>
-                    {manualLocationLabel
-                      ? tr('discover.home.noneWithinOf', { distance: trp('discover.location.miles', locationRadius), place: manualLocationLabel.split(',')[0] ?? '' })
-                      : tr('discover.home.noneWithin', { distance: trp('discover.location.miles', locationRadius) })}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <TwoRowRoundRail providers={nearbyProviders.slice(0, NEAR_YOU_SIZE)} keyPrefix="near" onProviderPress={navigateToProvider} width={screenW - NEAR_YOU_PAGE_PADDING} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
-              )}
-            </View>
-              );
-              if (homeReady && hasMaleSectionData) sections[MIX_MALE] = renderMaleSection();
-              if (homeReady && hasKidsSectionData) sections[MIX_KIDS] = renderKidsSection();
+              if (homeReady && areaOptions.length > 0) {
+                const picked = areaOptions.some(option => option.key === londonArea) ? londonArea! : areaOptions[0]!.key;
+                sections['london'] = (
+                  <View style={styles.section}>
+                    <SectionHead
+                      title={tr('discover.home.aroundLondon')}
+                      link={tr('discover.home.seeMore')}
+                      onLink={() => {
+                        Haptics.selectionAsync().catch(() => {});
+                        navigation.navigate('Search', { area: picked });
+                      }}
+                      P={P}
+                    />
+                    <PillRow options={areaOptions} selected={picked} onSelect={setLondonArea} P={P} isDark={isDarkMode} />
+                    <View style={styles.underPills}>
+                      <AreaTileRail providers={areaListings[picked] ?? []} keyPrefix={picked} onProviderPress={navigateToProvider} from={userCoords} />
+                    </View>
+                  </View>
+                );
+              }
               if (OFFERS_ENABLED && currentOffers.length > 0) sections['offers'] = (
 <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.currentOffers')}</Text>
-                <TouchableOpacity onPress={handleViewAllOffers}>
-                  <Text style={[styles.viewAll, { color: P.sub }]}>VIEW ALL {'>'}</Text>
-                </TouchableOpacity>
-              </View>
+              <SectionHead title={tr('discover.home.currentOffers')} link={tr('discover.home.viewAll')} onLink={handleViewAllOffers} P={P} />
 
               <ScrollView
                 horizontal
@@ -2581,41 +2275,65 @@ export default function HomeScreen() {
               </ScrollView>
             </View>
               );
-              if (homeReady && previouslyBookedProviders.length > 0) sections['bookAgain'] = (
-<View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.bookAgain')}</Text>
+              if (homeReady && bookAgain.length > 0) sections['bookAgain'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.bookAgain')} link={tr('discover.home.viewAll')} onLink={navigateToBookings} P={P} />
+                  <BookAgainList rows={bookAgain} buttonLabel={tr('discover.home.bookAgain')} onOpen={navigateToProvider} onBook={bookWithProvider} P={P} isDark={isDarkMode} />
                 </View>
-
-                <RoundProviderRail providers={previouslyBookedProviders.slice(0, 15)} keyPrefix="booked" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} />
-              </View>
+              );
+              if (homeReady && providersData.yourProviders.length > 0) sections['yourProviders'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.yourProviders')} link={tr('discover.home.viewAll')} onLink={navigateToBookmarks} P={P} />
+                  <LogoRail items={providersData.yourProviders.slice(0, 15)} keyPrefix="your" size={64} shape="circle" gap={16} width={68} ring={false} nameWeight="400" subOf={listingNote} onPress={navigateToProvider} P={P} />
+                </View>
+              );
+              if (homeReady && collections.length > 0) sections['collections'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.collections')} P={P} />
+                  <HomeCollections collections={collections} onOpen={openCollection} />
+                </View>
               );
               if (homeReady && (profileStats || maintenancePills.length > 0)) sections[MIX_PROFILE] = (
                 <View style={styles.section}>
-                  <View style={styles.sectionHeader}>
-                    <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.profileAndUpkeep')}</Text>
-                    <TouchableOpacity onPress={openMaintenance} activeOpacity={0.7}>
-                      <Text style={[styles.viewAll, { color: P.sub }]}>{tr('discover.home.viewAll')}</Text>
-                    </TouchableOpacity>
-                  </View>
+                  <SectionHead title={tr('discover.home.profileAndUpkeep')} P={P} />
                   <ProfileUpkeepPair
                     stats={profileStats}
                     upkeep={maintenancePills}
                     onOpenProfile={openBeautyProfile}
                     onOpenItem={openMaintenanceItem}
+                    onOpenMaintenance={openMaintenance}
                     P={P}
                     urgentColour={semanticColors(isDarkMode).bad}
                     ringColour={isDarkMode ? '#CDBCE7' : '#7A4A6C'}
+                    isDark={isDarkMode}
                   />
                 </View>
               );
+              if (homeReady && recentlyViewed.length > 0) sections['recentlyViewed'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.recentlyViewed')} link={tr('discover.home.clear')} onLink={clearRecentlyViewed} P={P} />
+                  <LogoRail items={recentlyViewed} keyPrefix="recent" size={64} shape="square" gap={14} nameWeight="400" subOf={noSub} onPress={navigateToProvider} P={P} />
+                </View>
+              );
+              sections['browse'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.browseByProvider')} P={P} />
+                  <BrowseGrid kinds={browseKinds} onPress={openBrowseKind} P={P} isDark={isDarkMode} />
+                </View>
+              );
+              if (homeReady && hasMaleSectionData) sections[MIX_MALE] = renderMaleSection();
+              if (homeReady && hasKidsSectionData) sections[MIX_KIDS] = renderKidsSection();
               const keys = Object.keys(sections);
               const rules = `${maleSectionRelevant}|${kidsSectionRelevant}`;
               const fresh = orderHomeMix({ keys, maleRelevant: maleSectionRelevant, kidsRelevant: kidsSectionRelevant, seed: mixSeed });
               const previous = mixOrderRef.current;
               const order = previous && previous.seed === mixSeed && previous.rules === rules ? keepMixOrder(previous.order, fresh) : fresh;
               mixOrderRef.current = { seed: mixSeed, rules, order };
-              return order.map(key => <React.Fragment key={key}>{sections[key]}</React.Fragment>);
+              return order.map(key => (
+                <View key={key} onLayout={event => noteSectionY(key, event.nativeEvent.layout.y)}>
+                  {sections[key]}
+                </View>
+              ));
             })()}
 
             <LocationModal
@@ -2671,17 +2389,50 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    // The same space every section leaves under its line (section.marginBottom),
-    // so the first title isn't pressed against the header.
-    marginBottom: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  welcomeText: {
+  // Today's date and the greeting, under the header (the mix mockup).
+  greeting: {
+    paddingTop: 16,
+  },
+  dateLine: {
     fontSize: 13,
-    fontWeight: '400',
+    fontWeight: '600',
+    letterSpacing: 0.4,
+  },
+  greetingText: {
+    fontSize: 34,
+    lineHeight: 41,
+    fontWeight: '700',
     marginTop: 2,
+  },
+  jumpScroll: {
+    marginHorizontal: -MIX_PAGE_INSET,
+    marginTop: 12,
+  },
+  jumpRow: {
+    gap: 8,
+    paddingHorizontal: MIX_PAGE_INSET,
+  },
+  jumpChip: {
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
+  jumpText: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  comingUp: {
+    marginTop: 16,
+  },
+  chooseSection: {
+    marginTop: MIX_SECTION_GAP,
+  },
+  // The space between a section's switch buttons and its cards.
+  underPills: {
+    marginTop: 11,
   },
   // Heavier than the section titles (owner, 2026-12-29: "bolder, thicker").
   brandText: {
@@ -2695,9 +2446,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2746,17 +2497,15 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
+  // The mockup's spacing: 30pt above each section, no rule between them.
   section: {
-    marginBottom: 16,
-    paddingBottom: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(126,102,103,0.10)',
+    marginTop: MIX_SECTION_GAP,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16, // 8px × 2
+    marginBottom: 12,
   },
   titleRow: {
     flexDirection: 'row',
@@ -2791,43 +2540,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontFamily: 'BakbakOne-Regular',
   },
-  sectionTitle: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 16,
-    letterSpacing: 1,
-  },
   viewAll: {
     fontFamily: 'Jura-VariableFont_wght',
     fontSize: 12,
     letterSpacing: 0.5,
     fontWeight: '700',
   },
-  viewAllButton: {
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-  },
-  expandedGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginVertical: 10,
-  },
-  gridItem: {
-    width: '48%',
-    marginBottom: 15,
-  },
-  gridCard: {
-    width: '100%',
-  },
-  tileRail: { gap: 12 },
-  // Room under the wide cards for their shadow, which the rail would clip.
-  wideRail: { gap: 15, paddingTop: 2, paddingBottom: 10 },
-  gridCardBlur: {
-    borderRadius: 14,
-    height: 120,
-    overflow: 'hidden',
-  },
+  tileRail: { gap: 12, paddingHorizontal: MIX_PAGE_INSET },
+  // A rail that runs to the screen's edges and starts in line with the page.
+  bleed: { marginHorizontal: -MIX_PAGE_INSET },
   serviceContainer: {
     minHeight: 50,
   },
@@ -2858,38 +2579,8 @@ const styles = StyleSheet.create({
     marginTop: 10,
     minHeight: 500,
   },
-  brandCard: {
-    marginRight: 12,
-    width: 160,
-  },
-  brandCardBlur: {
-    borderRadius: 12,
-    width: 160,
-    height: 70,
-    overflow: 'hidden',
-  },
-  categoryLabel: {
-    fontFamily: 'BakbakOne-Regular',
-    fontSize: 16,
-    marginBottom: 10,
-    marginTop: 10,
-    textTransform: 'uppercase',
-  },
-  categorySection: {
-    marginBottom: 15,
-  },
   categoryScroll: {
     marginBottom: 10,
-  },
-  providerCard: {
-    width: 282,
-    marginRight: 15,
-  },
-  providerBlur: {
-    borderRadius: 16,
-    width: 282,
-    height: 147,
-    overflow: 'hidden',
   },
   bottomPadding: {
     height: 50,
@@ -2976,36 +2667,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     fontWeight: '700',
-  },
-  // Round card styles for "Book Again" section
-  roundCard: {
-    alignItems: 'center',
-    marginRight: 15,
-    width: 100,
-  },
-  // Near you's column of two round cards.
-  roundColumn: { gap: 14 },
-  roundCardBlur: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    overflow: 'hidden',
-  },
-  roundCardImage: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 50,
-  },
-  roundCardName: {
-    fontSize: 12,
-    marginTop: 8,
-    textAlign: 'center',
-    fontWeight: '600',
-  },
-  roundCardDistance: {
-    fontSize: 11,
-    marginTop: 2,
-    textAlign: 'center',
   },
   nearYouPrompt: {
     borderRadius: 16,

@@ -8,6 +8,8 @@
 
 import React, { memo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SectionHead } from './MixParts';
+import { mixCardShadow } from './mixStyles';
 import type { AppTheme } from '../../constants/theme';
 import { LogoCircle } from '../../components/FramedLogo';
 import type { LogoFraming } from '../../types/database';
@@ -33,31 +35,27 @@ const KIDS_BUBBLE_INK = ['#6E2B45', '#275A3B', '#24456F', '#5C4033'] as const;
 
 interface SectionProps<T extends AudienceItem> {
   title: string;
-  viewAllLabel: string;
-  viewLessLabel: string;
+  seeAllLabel: string;
+  showLessLabel: string;
   items: readonly T[];
   onItemPress: (item: T) => void;
   P: AppTheme;
   isDark: boolean;
-  titleStyle: object;
-  viewAllStyle: object;
 }
 
-function MaleServicesListInner<T extends AudienceItem>({ title, viewAllLabel, viewLessLabel, items, onItemPress, P, isDark, titleStyle, viewAllStyle }: SectionProps<T>) {
+function MaleServicesListInner<T extends AudienceItem>({ title, seeAllLabel, showLessLabel, items, onItemPress, P, isDark }: SectionProps<T>) {
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? items : items.slice(0, MALE_LIST_ROWS);
   const slate = isDark ? SLATE.dark : SLATE.light;
   return (
     <View>
-      <View style={styles.header}>
-        <Text style={[titleStyle, { color: P.text }]}>{title}</Text>
-        {items.length > MALE_LIST_ROWS ? (
-          <TouchableOpacity onPress={() => setExpanded(value => !value)} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={[viewAllStyle, { color: P.sub }]}>{expanded ? viewLessLabel : viewAllLabel}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
-      <View style={[styles.list, { backgroundColor: P.card, borderColor: P.border, borderLeftColor: slate }]}>
+      <SectionHead
+        title={title}
+        link={items.length > MALE_LIST_ROWS ? (expanded ? showLessLabel : seeAllLabel) : undefined}
+        onLink={() => setExpanded(value => !value)}
+        P={P}
+      />
+      <View style={[styles.list, mixCardShadow(isDark), { backgroundColor: P.card, borderLeftColor: slate }]}>
         {shown.map((item, i) => (
           <TouchableOpacity
             key={item.id}
@@ -86,11 +84,17 @@ function MaleServicesListInner<T extends AudienceItem>({ title, viewAllLabel, vi
 }
 export const MaleServicesList = memo(MaleServicesListInner) as typeof MaleServicesListInner;
 
-function KidsServicesPanelInner<T extends AudienceItem>({ title, viewAllLabel, viewLessLabel, items, onItemPress, P, isDark, titleStyle, viewAllStyle }: SectionProps<T>) {
+function KidsServicesPanelInner<T extends AudienceItem>({ title, seeAllLabel, showLessLabel, items, onItemPress, P, isDark }: SectionProps<T>) {
   const [expanded, setExpanded] = useState(false);
+  // See all lays the bubbles out in as many even columns as the panel fits.
+  // A fixed bubble width with gaps used to leave the last column empty down
+  // the right-hand side when a fourth one didn't quite fit.
+  const [gridWidth, setGridWidth] = useState(0);
+  const columns = Math.max(1, Math.floor((gridWidth + BUBBLE_GAP) / (BUBBLE + BUBBLE_GAP)));
+  const cellWidth = gridWidth > 0 ? gridWidth / columns : BUBBLE;
   const ink = isDark ? KIDS_INK.dark : KIDS_INK.light;
   const bubbles = items.map((item, i) => (
-    <TouchableOpacity key={item.id} style={styles.bubbleItem} onPress={() => onItemPress(item)} activeOpacity={0.7} accessibilityRole="button">
+    <TouchableOpacity key={item.id} style={[styles.bubbleItem, expanded && { width: cellWidth }]} onPress={() => onItemPress(item)} activeOpacity={0.7} accessibilityRole="button">
       <View style={[styles.bubble, { backgroundColor: KIDS_BUBBLES[i % KIDS_BUBBLES.length] }]}>
         {item.logoUri ? (
           <LogoCircle uri={item.logoUri} framing={item.logoFraming} style={styles.bubbleImage} />
@@ -104,14 +108,21 @@ function KidsServicesPanelInner<T extends AudienceItem>({ title, viewAllLabel, v
   ));
   return (
     <View style={[styles.panel, { backgroundColor: isDark ? KIDS_PANEL.dark : KIDS_PANEL.light }]}>
-      <View style={[styles.header, styles.panelHeader]}>
-        <Text style={[titleStyle, { color: ink }]}>{title}</Text>
-        <TouchableOpacity onPress={() => setExpanded(value => !value)} activeOpacity={0.7} accessibilityRole="button">
-          <Text style={[viewAllStyle, { color: ink }]}>{expanded ? viewLessLabel : viewAllLabel}</Text>
-        </TouchableOpacity>
+      <View style={styles.panelInset}>
+        <SectionHead
+          title={title}
+          link={expanded ? showLessLabel : seeAllLabel}
+          onLink={() => setExpanded(value => !value)}
+          P={P}
+          titleColour={ink}
+          linkColour={ink}
+          titleFont="BakbakOne-Regular"
+        />
       </View>
       {expanded ? (
-        <View style={[styles.bubbleGrid, styles.panelInset]}>{bubbles}</View>
+        <View style={styles.panelInset}>
+          <View style={styles.bubbleGrid} onLayout={event => setGridWidth(event.nativeEvent.layout.width)}>{bubbles}</View>
+        </View>
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.bubbleRail, styles.panelInset]} nestedScrollEnabled>
           {bubbles}
@@ -123,20 +134,13 @@ function KidsServicesPanelInner<T extends AudienceItem>({ title, viewAllLabel, v
 export const KidsServicesPanel = memo(KidsServicesPanelInner) as typeof KidsServicesPanelInner;
 
 const BUBBLE = 84;
+const BUBBLE_GAP = 14;
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
   list: {
     borderRadius: 20,
     borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
     borderLeftWidth: 4,
-    overflow: 'hidden',
   },
   row: {
     height: 76,
@@ -182,21 +186,18 @@ const styles = StyleSheet.create({
   panel: {
     borderRadius: 28,
     borderCurve: 'continuous',
-    paddingVertical: 18,
-  },
-  panelHeader: {
-    paddingHorizontal: 18,
+    paddingVertical: 20,
   },
   panelInset: {
     paddingHorizontal: 18,
   },
   bubbleRail: {
-    gap: 14,
+    gap: BUBBLE_GAP,
   },
   bubbleGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
+    rowGap: BUBBLE_GAP,
   },
   bubbleItem: {
     width: BUBBLE,

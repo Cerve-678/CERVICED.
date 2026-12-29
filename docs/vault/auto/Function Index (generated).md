@@ -5,7 +5,7 @@
 
 #generated
 
-**6117 functions** across **917 files**.
+**6149 functions** across **922 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -202,23 +202,28 @@
 ### `src/features/help/` (1)
 - `helpTopics.ts` — **helpAudienceFor** · **helpSectionsFor**
 
-### `src/features/home/` (16)
+### `src/features/home/` (21)
 - `AudienceSections.tsx` — KidsServicesPanelInner · MaleServicesListInner
+- `bookAgain.ts` — **bookAgainRows** · dayMonth · **lastVisitLine**
 - `comingUp.ts` — **bookingsCountBadge** · **comingUpCards** · **comingUpSoonLabel** · logoUriOf · startOfDay · **toComingUpCard**
 - `HairTypeSelector.tsx` — **HairTypeSelector**
 - `homeAreas.ts` — **areaFor** · **homeAreaByKey** · **isInArea** · **milesBetween**
-- `homeMix.ts` — allowedSpots · areasTouch · farEnough · fill · **keepMixOrder** · **newMixSeed** · **orderHomeMix** · pick · **seededRandom** · shuffled
+- `HomeCollections.tsx` — **HomeCollections** · HomeFolder · open
+- `homeGreeting.ts` — **dayPartOf** · **greetingName** · **homeDateLine** · **homeGreeting**
+- `homeMix.ts` — allowedSpots · farEnough · **keepMixOrder** · **newMixSeed** · **orderHomeMix** · pick · **seededRandom** · shuffled
 - `homeSnapshot.ts` — **homeSnapshotKey** · isRowRecord · **readHomeSnapshot** · **usableHomeSnapshot** · **writeHomeSnapshot**
 - `ListingTile.tsx` — **ListingTile**
 - `LocationModal.tsx` — LocationModal · matches
 - `maintenancePills.ts` — **maintenancePillCards** · whenText
+- `MixLists.tsx` — **AvailableList** · **BookAgainList** · **BrowseGrid** · onScrollEnd · **ratingLine** · renderCard · RoundLogo · shown · **TopRatedPager**
+- `MixParts.tsx` — **LogoRail** · **LogoTile** · **PictureCard** · **PictureCardRail** · **PillRow** · **SectionHead** · **TwoRowLogoRail**
+- `mixStyles.ts` — **mixCardShadow**
 - `NextAppointmentCard.tsx` — **NextAppointmentCard**
 - `ProfileUpkeepPair.tsx` — **ProfileUpkeepPair** · Ring
 - `ServiceTileGrid.tsx` — **ServiceTileGrid**
 - `SkeletonSection.tsx` — **SkeletonSection**
 - `useReshuffleWhenHidden.ts` — **createReshuffleWhenHidden** · **useReshuffleWhenHidden**
 - `useRevealTogether.ts` — **allPartsDone** · markDone · **useRevealTogether**
-- `WideProviderCard.tsx` — **ratingLine** · **WideProviderCard**
 
 ### `src/features/info-packs/` (5)
 - `infoPackLogic.ts` — **clientPreviewNames** · **countClients** · **formsNotYetSent** · **hasPlaceholder** · **hasSection** · **insertSection** · **isHeadingLine** · **isUpcomingOpenBooking** · **packCoversService** · **packHasContent** · **packServiceLabel** · **packsNotYetSent** · **splitUpcomingForPack** · **summarizeDeliveries**
@@ -565,7 +570,7 @@
 - `closeWithinTab.ts` — **closeWithinTab**
 - `modeController.ts` — **registerModeSetter** · **requestMode** · **resolveModeChange**
 - `openProviderProfileLink.ts` — **openProviderProfileLink**
-- `rootNavigate.ts` — hasRoute · **navigateAfterDismiss** · **navigateNested** · **navigateTab** · **openProviderBookingOnCalendar** · stop · whenTabMounted
+- `rootNavigate.ts` — hasRoute · **navigateAfterDismiss** · **navigateNested** · **navigateTab** · **navigateTabRoot** · **openProviderBookingOnCalendar** · stop · whenTabMounted
 - `RootNavigation.tsx` — receive · RootNavigation
 - `tabBarVisibility.ts` — **stackHidesTabBar** · **tabStackRouteNames** · **useStackHidesTabBar**
 - `useAppReviewPrompt.ts` — loadStoreReview · maybeAsk · schedule · **useAppReviewPrompt**
@@ -619,7 +624,7 @@
 - `ClientIntakeFormScreen.tsx` — ClientIntakeFormScreen · handleSubmit · setAnswer
 - `ExploreScreen.tsx` — backToTopOpacity · backToTopTranslateY · columnWidth · dedupeByImageUri · editingCollection · exploreSeenKey · filters · filterTabs · finishTour · getItemHeight · handleBackToTop · handleBookNow · handleCloseCollection · handleCloseDetail · handleCloseEditor · handleCollectionDeleted · handleDiscoverScrollSettled · handleEditCollection · handleFavouritesScrollSettled · handleFlightDone · handleImagePress · handleNewCollection · handleOpenCollection · handleOpenSearch · handleRefreshDiscover · handleSelectSimilarItem · handleViewProfile · interleaveDiscoverFeed · isNearGridEnd · load · loadDiscoverFeed · loadDiscoverTotal · loadNextDiscoverPage · mapDbPortfolioItem · mapDbServiceToCards · markCardEntered · measuredUris · mixExploreCards · openCollection · prepareDetailItem · renderPortfolioCard · shownFavouriteItems · SkeletonMasonryGrid · tourCardId · updateBackToTop · visibleFavouriteItems · visiblePortfolioItems · visibleTourSteps
 - `ExternalBookingDetailScreen.tsx` — createStyles · ExternalBookingDetailScreen · handleAddToCalendar · handleMessage · handleOpenPage · handleRemove · load · retry
-- `HomeScreen.tsx` — allCategorizedProviders · AreaTileRail · availableThisWeekProviders · changeComingUp · columns · comingUp · currentOffers · finishTour · handleBackPress · handleRadiusChange · handleSelectPlace · handleServicePress · handleViewAllOffers · homeArea · HomeScreen · kidsItems · kidsProvidersDisplay · kidsSectionRelevant · listingTileFact · loadSecondaryRails · maintenancePills · maleItems · maleProvidersDisplay · maleSectionRelevant · mapListingToCard · messageComingUp · navigateToAudienceService · navigateToBookings · navigateToBookmarks · navigateToNotifications · navigateToProvider · navigateToSearch · nearbyProviders · openAudienceItem · openBeautyProfile · openComingUpBooking · openComingUpDetails · openMaintenance · openMaintenanceItem · openRecommendProvider · previouslyBookedProviders · ProviderRail · recommendationCandidates · recommendedProvidersList · renderAreaRow · renderKidsSection · renderMaleSection · resetFilters · reshuffleBrowseRails · RoundCard · RoundProviderRail · serviceProviders · settleRail · toggleFilters · toggleViewAllProviders · toggleViewAllRecommended · TwoRowRoundRail · updateFilter · updateProviderData · visibleTourSteps · WideProviderRail
+- `HomeScreen.tsx` — areaOptions · AreaTileRail · availableThisWeekProviders · bookAgain · bookWithProvider · browseKinds · cardMeta · categoryAndDistance · categoryOf · categoryOrListing · changeComingUp · clearRecentlyViewed · comingUp · currentOffers · finishTour · flag · handleBackPress · handleRadiusChange · handleSelectPlace · handleServicePress · handleViewAllOffers · homeArea · HomeScreen · jumps · jumpTo · kidsItems · kidsProvidersDisplay · kidsSectionRelevant · listingTileFact · loadSecondaryRails · maintenancePills · maleItems · maleProvidersDisplay · maleSectionRelevant · mapListingToCard · messageComingUp · navigateToAudienceService · navigateToBookings · navigateToBookmarks · navigateToNotifications · navigateToProvider · navigateToSearch · nearbyProviders · noteSectionY · openAudienceItem · openBeautyProfile · openBrowseKind · openCollection · openComingUpBooking · openComingUpDetails · openLocationModal · openMaintenance · openMaintenanceItem · openRecommendProvider · previouslyBookedProviders · recommendationCandidates · renderKidsSection · renderMaleSection · resetFilters · reshuffleBrowseRails · serviceProviders · settleRail · today · toggleFilters · topRatedLine · treatmentOptions · updateFilter · updateProviderData · visibleTourSteps
 - `MessagesScreen.tsx` — fetchConversations · initials · MessagesScreen · onRefresh · openChat · renderItem · timeAgo
 - `NotificationsSettingsScreen.tsx` — NotificationsSettingsScreen
 - `OffersScreen.tsx` — allOffers · expDate · filteredOffers · goToProvider · handleRefresh · load · mapPromotion · OffersScreen

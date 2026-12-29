@@ -1,6 +1,6 @@
 // Home's "Coming up" card (owner's pick, 2026-12-29: the formal design's
-// next-appointment card in "the mix"). The soonest booking, with its date and
-// time set out in two columns and three actions under them. Every action goes
+// next-appointment card in "the mix"). The soonest booking, with its date,
+// time and area set out in columns and three actions under them. Every action goes
 // through the booking's own screens, so the reschedule window and chat rules
 // stay in one place.
 
@@ -10,6 +10,7 @@ import type { AppTheme } from '../../constants/theme';
 import { tr } from '../../i18n/translate';
 import { ProviderLogoCircle } from '../providers/ProviderLogoCircle';
 import type { ComingUpCard } from './comingUp';
+import { mixCardShadow } from './mixStyles';
 
 interface Props {
   card: ComingUpCard;
@@ -17,22 +18,23 @@ interface Props {
   onChange: (card: ComingUpCard) => void;
   onDetails: (card: ComingUpCard) => void;
   P: AppTheme;
+  isDark: boolean;
 }
 
-export const NextAppointmentCard = memo(function NextAppointmentCard({ card, onMessage, onChange, onDetails, P }: Props) {
+export const NextAppointmentCard = memo(function NextAppointmentCard({ card, onMessage, onChange, onDetails, P, isDark }: Props) {
   const actions = [
     { key: 'message', label: tr('discover.home.next.message'), onPress: () => onMessage(card) },
     { key: 'change', label: tr('discover.home.next.change'), onPress: () => onChange(card) },
     { key: 'details', label: tr('discover.home.next.details'), onPress: () => onDetails(card) },
   ];
   return (
-    <View style={[styles.card, { backgroundColor: P.card, borderColor: P.border }]}>
+    <View style={[styles.card, mixCardShadow(isDark), { backgroundColor: P.card }]}>
       <TouchableOpacity
         style={styles.top}
         onPress={() => onDetails(card)}
         activeOpacity={0.7}
         accessibilityRole="button"
-        accessibilityLabel={[card.providerName, card.serviceName, card.when, card.soon].filter(Boolean).join(', ')}
+        accessibilityLabel={[card.providerName, card.serviceName, card.when, card.where, card.soon].filter(Boolean).join(', ')}
       >
         {card.logoUri ? (
           <ProviderLogoCircle providerId={card.providerId} uri={card.logoUri} style={styles.logo} />
@@ -63,6 +65,12 @@ export const NextAppointmentCard = memo(function NextAppointmentCard({ card, onM
             <Text style={[styles.factValue, styles.tabular, { color: P.text }]} numberOfLines={1}>{card.time}</Text>
           </View>
         ) : null}
+        {card.where ? (
+          <View style={[styles.fact, styles.factDivided, { borderLeftColor: P.border }]}>
+            <Text style={[styles.factLabel, { color: P.sub }]}>{tr('discover.home.next.where')}</Text>
+            <Text style={[styles.factValue, { color: P.text }]} numberOfLines={1}>{card.where}</Text>
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.actions}>
@@ -84,10 +92,8 @@ export const NextAppointmentCard = memo(function NextAppointmentCard({ card, onM
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 20,
     borderCurve: 'continuous',
-    overflow: 'hidden',
   },
   top: {
     flexDirection: 'row',

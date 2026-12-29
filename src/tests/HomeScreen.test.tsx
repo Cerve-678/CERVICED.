@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import HomeScreen from '../screens/client/HomeScreen';
 import { HOME_SNAPSHOT_VERSION, writeHomeSnapshot } from '../features/home/homeSnapshot';
+import { homeDateLine, homeGreeting } from '../features/home/homeGreeting';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -42,7 +43,7 @@ jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser }
 // No upcoming bookings unless a test sets some.
 let mockUpcoming: unknown[] = [];
 jest.mock('../contexts/BookingContext', () => ({
-  useBooking: () => ({ bookings: [], upcomingBookings: mockUpcoming }),
+  useBooking: () => ({ bookings: [], upcomingBookings: mockUpcoming, pastBookings: [] }),
 }));
 jest.mock('../stores/useBookmarkStore', () => {
   const value = { bookmarkedIds: [], loadBookmarks: jest.fn(() => new Promise(() => {})) };
@@ -85,7 +86,11 @@ describe('HomeScreen', () => {
     render(<HomeScreen />);
 
     expect(screen.getByText('CERVICED')).toBeTruthy();
-    expect(screen.getByText('CHOOSE YOUR SERVICE')).toBeTruthy();
+    expect(screen.getByText('Choose a service')).toBeTruthy();
+    // The date and a greeting under the header, then the jump buttons.
+    expect(screen.getByText(homeDateLine(new Date()))).toBeTruthy();
+    expect(screen.getByText(homeGreeting(new Date(), null))).toBeTruthy();
+    expect(screen.getByText('Services')).toBeTruthy();
     // Personalisation stays pending; the provider rails must still populate,
     // once Home stops holding them (HOME_REVEAL_MAX_WAIT_MS).
     await waitFor(() => expect(screen.getAllByText('Test Salon').length).toBeGreaterThan(0), { timeout: 4000 });
@@ -99,12 +104,12 @@ describe('HomeScreen', () => {
     }]);
     render(<HomeScreen />);
 
-    await waitFor(() => expect(screen.getByText('ARTISTS TO KNOW')).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByText('Artists to know')).toBeTruthy(), { timeout: 4000 });
     expect(screen.getByText('Listed Lashes')).toBeTruthy();
     expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
   });
 
-  it('shows a row for each treatment that has listings, and hides the rest', async () => {
+  it('shows Popular treatments with a button for each treatment that has listings, and hides the rest', async () => {
     const { getTreatmentListings } = jest.requireMock('../services/databaseService');
     getTreatmentListings.mockImplementation(async (treatment: string) => treatment === 'frontalsAndWigs' ? [{
       id: 'listing-2', display_name: 'Frontal Studio', service_category: 'HAIR', location_text: 'Peckham',
@@ -112,11 +117,12 @@ describe('HomeScreen', () => {
     }] : []);
     render(<HomeScreen />);
 
-    await waitFor(() => expect(screen.getByText('FRONTALS & WIG INSTALLS')).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByText('Popular treatments')).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText('Frontals & wigs')).toBeTruthy();
     expect(screen.getByText('Frontal Studio')).toBeTruthy();
     expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
-    expect(screen.queryByText('LIP FILLERS')).toBeNull();
-    expect(screen.queryByText('ACRYLICS')).toBeNull();
+    expect(screen.queryByText('Lip fillers')).toBeNull();
+    expect(screen.queryByText('Acrylics')).toBeNull();
     expect(getTreatmentListings.mock.calls.map((call: unknown[]) => call[0])).toEqual(
       expect.arrayContaining(['frontalsAndWigs', 'lipFillers', 'acrylics']),
     );
@@ -132,7 +138,7 @@ describe('HomeScreen', () => {
     render(<HomeScreen />);
 
     await waitFor(() => expect(screen.getByText('Retwist Room')).toBeTruthy(), { timeout: 4000 });
-    expect(screen.getByText('MALE SERVICES')).toBeTruthy();
+    expect(screen.getByText("Men's services")).toBeTruthy();
     expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
     getTreatmentListings.mockImplementation(async () => []);
   });
@@ -146,11 +152,11 @@ describe('HomeScreen', () => {
     render(<HomeScreen />);
 
     await waitFor(() => expect(screen.getByText('Little Braids')).toBeTruthy(), { timeout: 4000 });
-    expect(screen.getByText('KIDS SERVICES')).toBeTruthy();
+    expect(screen.getByText("Kids' services")).toBeTruthy();
     getTreatmentListings.mockImplementation(async () => []);
   });
 
-  it('shows the London area rows to everyone, with listings on the map inside each', async () => {
+  it('shows Around London to everyone, with a button for each area that has listings on the map inside it', async () => {
     const { getListingsNear } = jest.requireMock('../services/databaseService');
     getListingsNear.mockImplementation(async (latitude: number) => latitude < 51.5 ? [{
       id: 'listing-5', display_name: 'Peckham Plaits', service_category: 'HAIR', location_text: 'Peckham',
@@ -158,12 +164,13 @@ describe('HomeScreen', () => {
     }] : []);
     render(<HomeScreen />);
 
-    await waitFor(() => expect(screen.getByText('SOUTH LONDON PROVIDERS')).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByText('Around London')).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText('South London')).toBeTruthy();
     expect(screen.getByText('Peckham Plaits')).toBeTruthy();
-    // Areas with nothing inside them don't show.
-    expect(screen.queryByText('NORTH LONDON PROVIDERS')).toBeNull();
-    // See more opens Search on the same area, not a grid on Home.
-    fireEvent.press(screen.getByText('SEE MORE >'));
+    // Areas with nothing inside them get no button.
+    expect(screen.queryByText('North London')).toBeNull();
+    // See more opens Search on the picked area, not a grid on Home.
+    fireEvent.press(screen.getByText('See more'));
     expect(mockNavigate).toHaveBeenCalledWith('Search', { area: 'south-london' });
     getListingsNear.mockImplementation(async () => []);
   });
@@ -201,7 +208,7 @@ describe('HomeScreen', () => {
 
     it('shows nothing and no count when nothing is booked', () => {
       render(<HomeScreen />);
-      expect(screen.queryByText('COMING UP')).toBeNull();
+      expect(screen.queryByText('DATE')).toBeNull();
       expect(screen.getByLabelText('Bookings')).toBeTruthy();
     });
 
@@ -213,11 +220,10 @@ describe('HomeScreen', () => {
       render(<HomeScreen />);
       // The count is in the header, which never moves, so it shows at once.
       expect(screen.getByLabelText('Bookings, 2 coming up')).toBeTruthy();
-      // The cards wait for the rest of Home rather than pushing it down.
-      expect(screen.queryByText('COMING UP')).toBeNull();
-      await waitFor(() => expect(screen.getByText('COMING UP')).toBeTruthy(), { timeout: 4000 });
-      // The soonest one as the Coming up card; VIEW ALL opens the rest.
-      expect(screen.getByText('Amara Lashes')).toBeTruthy();
+      // The card waits for the rest of Home rather than pushing it down.
+      expect(screen.queryByText('Amara Lashes')).toBeNull();
+      await waitFor(() => expect(screen.getByText('Amara Lashes')).toBeTruthy(), { timeout: 4000 });
+      // The soonest one as the Coming up card; the Bookings button opens the rest.
       expect(screen.queryByText('Nails by Sian')).toBeNull();
       expect(screen.getByText('DATE')).toBeTruthy();
       expect(screen.getByText('11:00am')).toBeTruthy();
@@ -300,7 +306,7 @@ describe('HomeScreen', () => {
 
       render(<HomeScreen />);
 
-      await waitFor(() => expect(screen.getByText('ARTISTS TO KNOW')).toBeTruthy(), { timeout: 4000 });
+      await waitFor(() => expect(screen.getByText('Artists to know')).toBeTruthy(), { timeout: 4000 });
       expect(screen.getByText('Saved Listing')).toBeTruthy();
     });
   });

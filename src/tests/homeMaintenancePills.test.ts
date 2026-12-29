@@ -49,9 +49,16 @@ describe('maintenancePillCards', () => {
   };
 
   it('says the date, with the artist, and marks it as needing the client within the week', () => {
-    expect(card({})).toEqual({
+    const it = card({});
+    expect(it).toEqual({
       id: 'x', title: 'Lash infill', providerName: 'Lash by Amara', initials: 'LA', when: 'Sat 26 Dec', urgent: true,
+      progressPercent: it.progressPercent,
     });
+  });
+
+  it('carries how far through its gap it is, for the Due soon bar', () => {
+    const it = item({});
+    expect(card({}).progressPercent).toBe(presentMaintenanceItem(it, TODAY).progressPercent);
   });
 
   it('counts days over and says Today in the countdown words Maintenance uses', () => {

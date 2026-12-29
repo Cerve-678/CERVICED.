@@ -724,6 +724,13 @@ class UserLearningService {
       .reverse();
   }
 
+  /** Forget which providers the client has looked at (Home's Recently
+   *  viewed → Clear). Searches, filters and bookings are kept. */
+  async clearRecentViews(): Promise<void> {
+    this.interactions = this.interactions.filter(i => i.type !== 'view');
+    await this.save();
+  }
+
   async clearData(): Promise<void> {
     this.interactions = [];
     this.userProfile = null;
