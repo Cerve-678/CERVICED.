@@ -16,8 +16,13 @@ describe('Edit Profile status bar colour', () => {
     expect(src).toContain('<FocusAwareStatusBar barStyle={statusBarStyle} />');
   });
 
-  it('follows the hero in the preview', () => {
-    expect(src).toContain("<FocusAwareStatusBar barStyle={heroIsDark ? 'light-content' : 'dark-content'} />");
+  it('follows the hero in the preview, and the page once scrolled', () => {
+    const preview = fs.readFileSync(
+      path.join(__dirname, '..', 'features', 'provider-registration', 'InfoRegPagePreview.tsx'),
+      'utf8',
+    );
+    expect(preview).toContain('const chromeDark = scrolled ? isDarkColor(OP.bg) : heroIsDark;');
+    expect(preview).toContain("<FocusAwareStatusBar barStyle={chromeDark ? 'light-content' : 'dark-content'} />");
   });
 
   it('is never pinned to one colour', () => {
