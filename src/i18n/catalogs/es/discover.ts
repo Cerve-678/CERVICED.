@@ -194,6 +194,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.search.pill.availability": "Disponibilidad",
   "discover.search.audience.women": "Mujeres",
   "discover.search.audience.men": "Hombres",
+  "discover.search.audience.theyThem": "No binario",
   "discover.search.audience.kids": "Niños",
   "discover.search.slotsAvailable": "Huecos disponibles",
   "discover.search.slotsLimited": "Pocos huecos",

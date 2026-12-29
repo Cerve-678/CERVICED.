@@ -159,9 +159,9 @@ function latestStartChoices(current: string): string[] {
 }
 
 const AUDIENCE_OPTIONS: { value: ServiceAudienceKey; label: string }[] = [
-  { value: 'everyone', get label() { return tr('providerProfile.ui.everyone'); } },
   { value: 'women', get label() { return tr('providerProfile.opt.women'); } },
   { value: 'men', get label() { return tr('providerProfile.opt.men'); } },
+  { value: 'they_them', get label() { return tr('providerProfile.ui.theyThem'); } },
   { value: 'kids', get label() { return tr('providerProfile.ui.kids'); } },
 ];
 

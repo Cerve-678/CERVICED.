@@ -371,22 +371,27 @@ export const SERVICE_TEMPLATES_BY_CATEGORY: Record<CategoryKind, ServiceTemplate
 // only removes the wrong ones), who it's for, and the nearest template's
 // description. It only ever suggests; the editors show everything it returns.
 
-/** One of the choices under "Who's it for?". A service can be for several
- *  (services.audiences): any mix of women, men and kids, or everyone alone. */
-export type ServiceAudienceKey = 'women' | 'men' | 'kids' | 'everyone';
+/** One of the choices under "Who's it for?". A service is for one or more
+ *  (services.audiences), and a provider has to pick at least one. */
+export type ServiceAudienceKey = 'women' | 'men' | 'they_them' | 'kids';
 
 /** The order the choices are shown and stored in. */
-export const SERVICE_AUDIENCE_KEYS: readonly ServiceAudienceKey[] = ['everyone', 'women', 'men', 'kids'];
+export const SERVICE_AUDIENCE_KEYS: readonly ServiceAudienceKey[] = ['women', 'men', 'they_them', 'kids'];
+
+/** What a service saved as "everyone" now reads as. Everyone was a choice
+ *  until 2026-12-29 (owner: removed, every service saved with it gets all
+ *  four); an older build on a phone can still send it, and the
+ *  services_sync_audiences trigger turns it into the same list. */
+const LEGACY_EVERYONE = 'everyone';
 
 function isServiceAudienceKey(value: unknown): value is ServiceAudienceKey {
   return typeof value === 'string' && (SERVICE_AUDIENCE_KEYS as readonly string[]).includes(value);
 }
 
-/** A list in the shown order, without repeats or unknown values, and with
- *  Everyone standing alone (the services_audiences_check constraint). */
+/** A list in the shown order, without repeats or unknown values. */
 export function normalizeAudiences(values: readonly unknown[] | null | undefined): ServiceAudienceKey[] {
+  if ((values ?? []).includes(LEGACY_EVERYONE)) return [...SERVICE_AUDIENCE_KEYS];
   const known = new Set((values ?? []).filter(isServiceAudienceKey));
-  if (known.has('everyone')) return ['everyone'];
   return SERVICE_AUDIENCE_KEYS.filter(key => known.has(key));
 }
 
@@ -397,12 +402,10 @@ export function audiencesOfRow(row: { audiences?: readonly string[] | null; audi
   return normalizeAudiences(row.audience ? [row.audience] : []);
 }
 
-/** Tapping a "Who's it for?" chip. Everyone clears the others, and picking
- *  one of the others clears Everyone; tapping a picked chip unpicks it. */
+/** Tapping a "Who's it for?" chip: picks it, or unpicks it if it was picked. */
 export function toggleAudience(current: readonly ServiceAudienceKey[], tapped: ServiceAudienceKey): ServiceAudienceKey[] {
   if (current.includes(tapped)) return current.filter(key => key !== tapped);
-  if (tapped === 'everyone') return ['everyone'];
-  return normalizeAudiences([...current.filter(key => key !== 'everyone'), tapped]);
+  return normalizeAudiences([...current, tapped]);
 }
 
 export interface ServiceTagGroups {
@@ -504,10 +507,11 @@ const TAG_HINTS: { words: RegExp; kind: CategoryKind; group: keyof ServiceTagGro
   { words: /\b(massage|massages)\b/, kind: 'OTHER', group: 'techniqueTags', tag: 'massage' },
 ];
 
-const AUDIENCE_PATTERNS: { audience: Exclude<ServiceAudienceKey, 'everyone'>; words: RegExp }[] = [
+const AUDIENCE_PATTERNS: { audience: ServiceAudienceKey; words: RegExp }[] = [
   { audience: 'men', words: /\b(men|mens|male|gents?|gentlemen|barber|beard|boys? cut)\b/ },
   { audience: 'kids', words: /\b(kids?|children|childrens|child|toddler|junior|teens?)\b/ },
   { audience: 'women', words: /\b(women|womens|ladies|female)\b/ },
+  { audience: 'they_them', words: /\b(non ?binary|enby|they ?them|gender ?neutral|genderless)\b/ },
 ];
 
 function words(text: string): string[] {

@@ -24,7 +24,7 @@ export interface FilterableService {
   price: number | null;
   /** Top of a "from £x to £y" price; null for a fixed price. */
   priceMax: number | null;
-  /** Any of 'women' | 'men' | 'kids' | 'everyone'; empty when untagged. */
+  /** Any of 'women' | 'men' | 'they_them' | 'kids'; empty when untagged. */
   audiences: readonly string[];
   skinTones: readonly string[];
 }

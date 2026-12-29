@@ -606,13 +606,13 @@ export interface DbService {
   // Curly, Coily, 4A, 4B, 4C). NULL/empty = suits all hair types.
   hair_types_suitable: string[] | null;
   skin_tones_suitable?: string[] | null;
-  // Who this specific service is for: any mix of women, men and kids, or
-  // everyone alone (services_audiences_check). NULL = not stated, read as
-  // "everyone" — same convention as hair_types_suitable's "suits all" case.
+  // Who this specific service is for: one or more of women, men, they_them
+  // and kids (services_audiences_check). "everyone" was removed on
+  // 2026-12-29; rows that had it hold all four. NULL = not stated.
   // The older single-answer `audience` column is still there for app builds
   // already on phones, kept in step by the services_sync_audiences trigger;
   // nothing here reads or writes it.
-  audiences: ("women" | "men" | "kids" | "everyone")[] | null;
+  audiences: ("women" | "men" | "they_them" | "kids")[] | null;
   // Context
   aftercare_notes: string | null;
   // Limited by services_service_type_check; the list is in constants/serviceTypes.

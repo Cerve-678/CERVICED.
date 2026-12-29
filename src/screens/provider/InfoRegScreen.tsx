@@ -369,8 +369,8 @@ interface ServiceData {
   // Hair types this service suits (HAIR_TYPES vocabulary). Empty = suits all.
   hairTypesSuitable: string[];
   skinTonesSuitable?: string[];
-  // Who this specific service is for: any mix of women, men and kids, or
-  // everyone alone. Empty = not stated, read as "everyone".
+  // Who this specific service is for: one or more of women, men, they/them
+  // and kids. Empty = not stated yet; the editor asks for at least one.
   audiences: ServiceAudienceKey[];
   /** Put back for the provider after it was lost; still needs a price and
    *  time. Hidden from clients until they save it. */
@@ -1438,9 +1438,9 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
   const serviceTypeOptions = useMemo(() => serviceTypeOptionsFor(catKey, serviceType), [catKey, serviceType]);
 
   const SERVICE_AUDIENCE_OPTS: { value: ServiceAudienceKey; label: string }[] = [
-    { value: 'everyone', label: tr('providerProfile.ui.everyone') },
-    { value: 'women',    label: tr('providerProfile.opt.women') },
-    { value: 'men',      label: tr('providerProfile.opt.men') },
+    { value: 'women',     label: tr('providerProfile.opt.women') },
+    { value: 'men',       label: tr('providerProfile.opt.men') },
+    { value: 'they_them', label: tr('providerProfile.ui.theyThem') },
     { value: 'kids',     label: tr('providerProfile.ui.kids') },
   ];
 

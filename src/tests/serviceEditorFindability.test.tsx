@@ -103,27 +103,27 @@ describe('ServiceEditorSheet findability', () => {
     fireEvent.press(screen.getByText('Add service'));
     expect(screen.getByText('Choose who this service is for.')).toBeTruthy();
 
-    fireEvent.press(screen.getByText('Everyone'));
+    fireEvent.press(screen.getByText('They/them'));
     fireEvent.press(screen.getByText('Add service'));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
       name: 'Slick French',
-      audiences: ['everyone'],
+      audiences: ['they_them'],
       tags: expect.objectContaining({ techniqueTags: ['french'] }),
     }));
   });
 
-  it('takes several answers for who it’s for, with Everyone standing alone', () => {
+  it('takes several answers for who it’s for, and no Everyone', () => {
     const onSave = open();
     fireEvent.changeText(screen.getByPlaceholderText('e.g. Gel Overlay'), 'Slick French');
     fireEvent.changeText(screen.getByPlaceholderText('35'), '30');
     fireEvent.changeText(screen.getByLabelText('Minutes'), '45');
     fireEvent.changeText(screen.getByPlaceholderText("What's included, what to expect"), 'Glossy gel with a crisp French edge.');
-    fireEvent.press(screen.getByText('Everyone'));
+    expect(screen.queryByText('Everyone')).toBeNull();
     fireEvent.press(screen.getByText('Kids'));
+    fireEvent.press(screen.getByText('They/them'));
     fireEvent.press(screen.getByText('Women'));
-    expect(screen.getByRole('checkbox', { name: 'Everyone' }).props['accessibilityState']).toEqual({ checked: false });
     fireEvent.press(screen.getByText('Add service'));
-    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ audiences: ['women', 'kids'] }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ audiences: ['women', 'they_them', 'kids'] }));
   });
 
   it('lets the provider untick a suggestion, and keeps it unticked as they type', () => {
