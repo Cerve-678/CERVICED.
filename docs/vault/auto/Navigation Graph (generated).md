@@ -5,7 +5,7 @@
 
 #generated
 
-**172 edges** across **51 screens**. Node-graph version: [[Screen Flow (generated)]].
+**173 edges** across **51 screens**. Node-graph version: [[Screen Flow (generated)]].
 
 ## Diagram
 > Dense is normal — pan/zoom, or read the list below.
@@ -66,6 +66,7 @@ graph LR
   HomeScreen --> BookmarkedProvidersScreen
   HomeScreen --> NotificationsScreen
   HomeScreen --> OffersScreen
+  HomeScreen --> ProviderChatScreen
   HomeScreen --> ProviderProfileScreen
   HomeScreen --> SearchScreen
   LinkOnlyHomeScreen --> BeccaStack
@@ -207,7 +208,7 @@ graph LR
 - `client/CartScreen` → `client/BookingsScreen`, `client/ProviderProfileScreen`, `Home`, `Profile`
 - `client/ExploreScreen` → `client/BookmarkedProvidersScreen`, `client/ProviderProfileScreen`, `client/SearchScreen`
 - `client/ExternalBookingDetailScreen` → `client/ProviderChatScreen`
-- `client/HomeScreen` → `client/BookingsScreen`, `client/BookmarkedProvidersScreen`, `client/OffersScreen`, `client/ProviderProfileScreen`, `client/SearchScreen`, `shared/NotificationsScreen`
+- `client/HomeScreen` → `client/BookingsScreen`, `client/BookmarkedProvidersScreen`, `client/OffersScreen`, `client/ProviderChatScreen`, `client/ProviderProfileScreen`, `client/SearchScreen`, `shared/NotificationsScreen`
 - `client/MessagesScreen` → `client/ProviderChatScreen`
 - `client/OffersScreen` → `client/ProviderProfileScreen`
 - `client/ProviderChatScreen` → `client/ProviderProfileScreen`, `provider/ProviderBookingDetailScreen`

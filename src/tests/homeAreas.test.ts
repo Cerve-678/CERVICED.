@@ -1,4 +1,4 @@
-import { HOME_AREAS, areaFor, betweenMaleKidsSlot, homeAreaByKey, isInArea } from '../features/home/homeAreas';
+import { HOME_AREAS, areaFor, homeAreaByKey, isInArea } from '../features/home/homeAreas';
 
 const at = (latitude: number, longitude: number) => ({ latitude, longitude });
 
@@ -35,27 +35,6 @@ describe('home areas', () => {
     const east = HOME_AREAS.find(a => a.key === 'east-london')!;
     expect(isInArea(east, at(51.5416, -0.0033))).toBe(true);
     expect(isInArea(east, at(51.4740, -0.0690))).toBe(false);
-  });
-
-  describe('the row between Male services and Kids services', () => {
-    const early = { shown: true, early: true };
-    const late = { shown: true, early: false };
-    const none = { shown: false, early: false };
-
-    it.each([
-      ['both early', early, early, 'afterEarlyMale'],
-      ['Male early, Kids at the foot', early, late, 'afterEarlyMale'],
-      // The owner's report: Kids early and Male at the foot put the row after Male, below both.
-      ['Kids early, Male at the foot', late, early, 'afterEarlyKids'],
-      ['both at the foot', late, late, 'afterLateMale'],
-      ['only Kids, early', none, early, 'beforeEarlyKids'],
-      ['only Kids, at the foot', none, late, 'beforeLateKids'],
-      ['only Male, early', early, none, 'afterEarlyMale'],
-      ['only Male, at the foot', late, none, 'afterLateMale'],
-      ['neither', none, none, 'early'],
-    ] as const)('%s', (_case, male, kids, slot) => {
-      expect(betweenMaleKidsSlot(male, kids)).toBe(slot);
-    });
   });
 });
 

@@ -4,7 +4,7 @@
 // tab's Upcoming view shows — so the number on Home and the list it opens
 // can never disagree.
 
-import type { ConfirmedBooking } from '../../types/booking';
+import { BookingStatus, type ConfirmedBooking } from '../../types/booking';
 import { formatShortDayDate, formatTime12Safe, toLocalDate } from '../../utils/dateUtils';
 import { tr, trp } from '../../i18n/translate';
 import { initialsFor } from '../social/presentation';
@@ -23,6 +23,11 @@ export interface ComingUpCard {
   initials: string;
   /** "Sat 19 Dec, 11:00am" */
   when: string;
+  /** The two halves of `when`, for the next-booking card: "Sat 19 Dec" and "11:00am". */
+  day: string;
+  time: string | null;
+  /** A request the provider hasn't accepted yet: its chat opens as an enquiry. */
+  pending: boolean;
   /** "Today", "Tomorrow", "In 4 days", "In 3 weeks", or null once it has passed. */
   soon: string | null;
 }
@@ -63,6 +68,9 @@ export function toComingUpCard(booking: ConfirmedBooking, now: Date): ComingUpCa
     logoUri: logoUriOf(booking.providerImage),
     initials: initialsFor(booking.providerName ?? ''),
     when: time ? `${day}, ${time}` : day,
+    day,
+    time: time || null,
+    pending: booking.status === BookingStatus.PENDING,
     soon: comingUpSoonLabel(booking.bookingDate, now),
   };
 }

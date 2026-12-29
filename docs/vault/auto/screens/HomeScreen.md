@@ -11,6 +11,7 @@ tags: [screen, client]
 - [[SearchScreen\|Search]]
 - [[NotificationsScreen\|Notifications]]
 - [[BookingsScreen\|Bookings]]
+- [[ProviderChatScreen\|ProviderChat]]
 - [[BookmarkedProvidersScreen\|BookmarkedProviders]]
 - [[OffersScreen\|Offers]]
 
