@@ -459,3 +459,18 @@ FROM jsonb_to_recordset('[{"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a"
 WHERE EXISTS (SELECT 1 FROM public.listing_menus lm WHERE lm.provider_id = s.provider_id)
 ON CONFLICT (provider_id, position) DO NOTHING;
 COMMIT;
+
+-- 11. Instagram logo batch 4 (137 requested, 2026-12-29): 2 clean logos came back and were filled, BySHAN UK (order 1) and Versari Beauty Paisley (order 38); artwork matched each business, no swap or clean-up. The other 135 produced no clean logo and stay blank (checked on live: 135 of the 137 still blank).
+-- 2026-12-29: Instagram logo batch 4 (137 requested): 2 clean logos came back; the other 135 produced no clean logo and stay blank. Fills blanks only; claimed untouched.
+DO $$
+DECLARE n int;
+BEGIN
+  WITH v(id, url) AS (VALUES
+  ('61b5120a-bd31-538a-b0ff-237cf57f4e6a'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/61b5120a-bd31-538a-b0ff-237cf57f4e6a/directory/20261229-c5ac43fc1ed0.jpeg'),
+  ('646a1339-2fea-4775-aeaa-ea7574b1d7f5'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/646a1339-2fea-4775-aeaa-ea7574b1d7f5/directory/20261229-f840338b76f2.jpeg')
+  )
+  UPDATE public.providers p SET logo_url = v.url
+  FROM v WHERE p.id = v.id AND p.is_claimed = false AND p.is_active = true AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 2 THEN RAISE EXCEPTION 'expected 2 logos filled, got %', n; END IF;
+END $$;
