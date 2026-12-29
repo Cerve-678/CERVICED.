@@ -530,7 +530,7 @@ export function ProfileStylePreview({
   // Billboard: no thumbnail, its square tabs, and a poster under each
   // service with a photo, as on the page (page/ProviderPageServices).
   const billboardRows = pageStyle.serviceLayout === "billboardList";
-  const billboard = pageStyle.billboardPage && isSolidHex(accent) && isSolidHex(OP.bg) ? billboardColours(accent, OP.bg) : null;
+  const billboard = (pageStyle.billboardPage || billboardRows) && isSolidHex(accent) && isSolidHex(OP.bg) ? billboardColours(accent, OP.bg) : null;
   const reelBook = pageStyle.buttonShape === "reelPill";
   const reel = reelRows || reelBook ? reelColours(isSolidHex(accent) ? accent : "#D6247F", isSolidHex(OP.bg) ? OP.bg : "#FFFFFF") : null;
   const glamRows = pageStyle.serviceLayout === "glamRows";

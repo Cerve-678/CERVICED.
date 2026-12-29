@@ -5,7 +5,7 @@
 
 #generated
 
-**6092 functions** across **915 files**.
+**6095 functions** across **915 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -404,7 +404,7 @@
 - `ServiceBookingCharts.tsx` — MostBookedCard · onLayout · ServiceBookingCharts · ticks · TrendCard · xFor · yFor
 - `serviceBookingSummary.ts` — busiestFirst · **chartTicks** · **summariseServiceBookings**
 - `ServiceEditorSheet.tsx` — addOwnTags · descriptionHint · **editorDurationMinutes** · findabilityProblem · handleSave · latestStartChoices · push · readyDraft · saveAndOpen · ServiceEditorSheet · **splitDuration** · suggestion · tags · toDraft · **toEditorValue** · toggleChip · validateServiceValue
-- `serviceTags.ts` — add · **audiencesOfRow** · descriptionIdeasFor · **descriptionProblem** · **emptyTagGroups** · has · **hasNoTags** · hasWord · isKeyboardMash · isServiceAudienceKey · **mergeTagGroups** · nearestTemplate · **normalizeAudiences** · **normalizeTag** · optionsFor · **parseTypedTags** · readWords · sameWord · **suggestServiceDetails** · **tagLabel** · **toggleAudience** · words
+- `serviceTags.ts` — add · **audiencesOfRow** · descriptionIdeasFor · **descriptionProblem** · **emptyTagGroups** · has · **hasNoTags** · hasWord · isKeyboardMash · isServiceAudienceKey · **matchTypedTag** · **mergeTagGroups** · nearestTemplate · **normalizeAudiences** · **normalizeTag** · optionsFor · **parseTypedTags** · **placeTypedTag** · readWords · sameWord · **suggestedFirst** · **suggestServiceDetails** · **tagLabel** · **toggleAudience** · words
 - `setupChecklist.ts` — **buildSetupChecklist** · **buildSetupHeadline** · **deriveSetupExtras** · extrasRows · **fetchSetupChecklist** · filled · **firstMissingLine** · missingHint · rank · **setupLeftWords**
 - `todaySchedule.ts` — **bookingCardsLead** · **buildTodaySchedule** · dayRows · lengthOf · **minutesOfDay** · needsPatchTest · **shortClientName** · todosFrom
 - `TodayScheduleCards.tsx` — handleScrollEnd · money · plural · shortDayLabel · slotTag · tap · timeOf · **TodayBookingCards** · **TodaySummaryCard** · todoLine · todoText

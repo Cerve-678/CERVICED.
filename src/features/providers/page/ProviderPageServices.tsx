@@ -546,7 +546,9 @@ function ProviderPageServicesInner({
   // its length and price, an arrow at the end.
   const serviceZebra = pageStyle.serviceLayout === "zebraRows";
   // Billboard: the menu's categories as ink pills two across.
-  const billboard = pageStyle.billboardPage ? billboardColours(accentFill, OP.bg) : null;
+  // Billboard's ink tabs and poster grounds: on its page, and wherever its
+  // services go (Custom's Posters).
+  const billboard = pageStyle.billboardPage || serviceBillboard ? billboardColours(accentFill, OP.bg) : null;
   const zebraArrowButtons = pageStyle.buttonShape === "zebraArrow";
   const afterDarkLineButtons = pageStyle.buttonShape === "afterDarkLine";
   // Blur: rows over a fine rule, the name heavy with its price on the right.
