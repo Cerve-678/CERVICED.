@@ -9,8 +9,6 @@ const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useFocusEffect: jest.fn(),
-  // addListener/getParent: Home listens for the stack's transitionEnd to
-  // reshuffle its browse rails only once it's hidden (useReshuffleWhenHidden).
   useNavigation: () => ({
     navigate: mockNavigate,
     addListener: jest.fn(() => () => {}),
