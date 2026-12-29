@@ -72,6 +72,21 @@ export const PROVIDER_FONTS: ProviderFontOption[] = [
   // 2026-12-20, the owner's picks for a script with big looping capitals.
   { key: 'ballet',           name: 'Ballet',           fontFamily: 'Ballet-Regular',          collection: 'signature', sizeScale: 1.15, nameLineRatio: 1.9 },
   { key: 'mea-culpa',        name: 'Mea Culpa',        fontFamily: 'MeaCulpa-Regular',        collection: 'signature', sizeScale: 1.3, nameLineRatio: 1.7 },
+  // 2026-12-29, the owner's picks from a round of fonts unlike the rest:
+  // curled ironwork, a fat glossy serif and an ultra-wide display (all OFL;
+  // Moirai One cut to its Latin letters, Kalnia a static Bold instance).
+  // Asset runs nearly twice as wide as Bungee, so it's drawn at 0.55.
+  { key: 'moirai-one',       name: 'Moirai One',       fontFamily: 'MoiraiOne-Regular',       collection: 'statement' },
+  { key: 'kalnia',           name: 'Kalnia',           fontFamily: 'Kalnia-Bold',             collection: 'editorial' },
+  { key: 'asset',            name: 'Asset',            fontFamily: 'Asset-Regular',           collection: 'statement', sizeScale: 0.55 },
+  // 2026-12-29, the owner's second set from the same rounds (all OFL; Splash
+  // and Hurricane cut to their Latin letters, Codystar as published).
+  { key: 'gajraj-one',       name: 'Gajraj One',       fontFamily: 'GajrajOne-Regular',       collection: 'statement' },
+  { key: 'bruno-ace-sc',     name: 'Bruno Ace',        fontFamily: 'BrunoAceSC-Regular',      collection: 'modern', sizeScale: 0.95 },
+  { key: 'codystar',         name: 'Codystar',         fontFamily: 'Codystar-Regular',        collection: 'statement' },
+  { key: 'hurricane',        name: 'Hurricane',        fontFamily: 'Hurricane-Regular',       collection: 'signature', sizeScale: 1.25, nameLineRatio: 1.7 },
+  { key: 'splash',           name: 'Splash',           fontFamily: 'Splash-Regular',          collection: 'signature', nameLineRatio: 1.7 },
+  { key: 'lavishly-yours',   name: 'Lavishly Yours',   fontFamily: 'LavishlyYours-Regular',   collection: 'signature', sizeScale: 1.25, nameLineRatio: 1.7 },
   { key: 'default', name: 'Classic', fontFamily: 'Prata-Regular', collection: 'classics' },
   { key: 'lobster', name: 'Rounded Script', fontFamily: 'Lobster_400Regular', collection: 'classics', nameLineRatio: 1.55 },
   { key: 'dancing-script', name: 'Elegant Script', fontFamily: 'DancingScript_700Bold', collection: 'classics', nameLineRatio: 1.55 },
