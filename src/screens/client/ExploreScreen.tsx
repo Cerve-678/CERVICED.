@@ -18,7 +18,7 @@ import type { ViewInstance } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from '../../components/SafeArea';
 import * as Haptics from 'expo-haptics';
-import { useNavigation, useFocusEffect, useIsFocused, NavigationProp } from '@react-navigation/native';
+import { useNavigation, useFocusEffect, useIsFocused, useRoute, NavigationProp, type RouteProp } from '@react-navigation/native';
 import { useExploreFocusStore } from '../../stores/useExploreFocusStore';
 import { exploreScrollHandler, exploreScrollY, explorePillVisible, resetExplorePillTracking, settleExplorePillTracking, subscribeExploreScrollOffset } from '../../utils/exploreTabBarScroll';
 import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/IslandPillTabBar';
@@ -478,6 +478,16 @@ const ExploreScreen = memo(() => {
   const handleCollectionDeleted = useCallback((collectionId: string) => {
     setOpenCollectionId(current => (current === collectionId ? null : current));
   }, []);
+  // Home's Collections opens one folder here, in Favourites. The param is
+  // cleared once read, so coming back to Explore later doesn't reopen it.
+  const route = useRoute<RouteProp<ExploreStackParamList, 'ExploreMain'>>();
+  const collectionToOpen = route.params?.openCollectionId;
+  useEffect(() => {
+    if (!collectionToOpen) return;
+    setActiveTab('favourites');
+    setOpenCollectionId(collectionToOpen);
+    navigation.setParams({ openCollectionId: undefined });
+  }, [collectionToOpen, navigation]);
 
   const [showTour, setShowTour] = useState(false);
   // Explore is a tab screen — it stays mounted after you tap a card through to

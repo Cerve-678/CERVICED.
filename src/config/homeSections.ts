@@ -67,8 +67,8 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     id: 'top-rated',
     title: 'TOP RATED',
     dataKey: 'topRated',
-    // Wide cards: logo on top, name, rating and area under it (owner,
-    // 2026-12-22). See src/features/home/WideProviderCard.tsx.
+    // One card at a time, with dots under it (the mix, owner 2026-12-29).
+    // See TopRatedPager in src/features/home/MixLists.tsx.
     cardStyle: 'wide',
     showWhen: (_u, data) => (data.topRated?.length ?? 0) > 0,
   },

@@ -106,6 +106,18 @@ export function navigateTab(tab: string): void {
 }
 
 /**
+ * Switch to a tab and show its root screen with these params, e.g. Explore
+ * opened on one collection from Home. Unlike navigateNested, nothing is
+ * pushed: the tab's own first screen takes the params.
+ */
+export function navigateTabRoot(tab: string, rootScreen: string, params: Record<string, unknown>): void {
+  if (!navigationRef.isReady()) return;
+  whenTabMounted(tab, () => {
+    (navigationRef as any).navigate(tab, { screen: rootScreen, params });
+  });
+}
+
+/**
  * Open one of the provider's bookings the way tapping it on the Home calendar
  * does: the calendar on that booking's day underneath, its detail page on top
  * (with the reschedule sheet up, when asked). Back lands on the calendar.

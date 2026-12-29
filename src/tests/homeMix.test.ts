@@ -9,10 +9,10 @@ import {
   orderHomeMix,
 } from '../features/home/homeMix';
 
+// The mockup's sections, less Male, Kids and the Beauty Profile.
 const BASE = [
-  'recommended', 'artists', 'trending', 'new', 'topRated', 'braids', 'frontals', 'acrylics',
-  'recentlyViewed', 'available', 'browse', 'nearYou', 'offers', 'bookAgain', 'yourProviders',
-  'area:east-london', 'area:south-london', 'area:north-london', 'area:west-london',
+  'available', 'nearYou', 'rails', 'popular', 'artists', 'topRated', 'london',
+  'bookAgain', 'yourProviders', 'collections', 'recentlyViewed', 'browse',
 ];
 const ALL = [...BASE, MIX_MALE, MIX_KIDS, MIX_PROFILE];
 
@@ -54,15 +54,6 @@ describe('orderHomeMix', () => {
   it('never opens with the Beauty Profile', () => {
     for (let seed = 0; seed < 300; seed++) {
       expect(run(seed).indexOf(MIX_PROFILE)).toBeGreaterThanOrEqual(MIX_PROFILE_NOT_BEFORE);
-    }
-  });
-
-  it('keeps area rows apart', () => {
-    for (let seed = 0; seed < 300; seed++) {
-      const order = run(seed);
-      order.forEach((key, i) => {
-        if (i > 0 && key.startsWith('area:')) expect(order[i - 1]!.startsWith('area:')).toBe(false);
-      });
     }
   });
 

@@ -66,7 +66,8 @@ export type HomeStackParamList = {
 
 // Explore Stack
 export type ExploreStackParamList = {
-  ExploreMain: { category?: string };
+  /** openCollectionId: open that collection in Favourites (Home's Collections). */
+  ExploreMain: { category?: string; openCollectionId?: string | undefined };
   ProviderProfile: { providerId: string; source?: string; openServiceId?: string; bookIntent?: boolean; openWaitlistHoldId?: string };
   ProviderChat: {
     providerId: string;

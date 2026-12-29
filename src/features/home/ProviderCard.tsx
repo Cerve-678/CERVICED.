@@ -40,11 +40,8 @@ ProviderCard.displayName = 'ProviderCard';
 
 /** A Home card's picture: the provider's logo in the framing they set for
  *  this card shape, with the faces of people you follow who've been there.
- *  Shared by ProviderCard and Top rated's WideProviderCard. */
-export const ProviderLogoField = memo<Pick<ProviderCardProps, 'provider' | 'blurStyle' | 'logoSlot' | 'wholeLogo'> & {
-  /** Square corners on the logo, for a field that sits on top of a card body. */
-  square?: boolean;
-}>(({ provider, blurStyle, logoSlot, wholeLogo, square }) => {
+ *  Used by ProviderCard. */
+export const ProviderLogoField = memo<Pick<ProviderCardProps, 'provider' | 'blurStyle' | 'logoSlot' | 'wholeLogo'>>(({ provider, blurStyle, logoSlot, wholeLogo }) => {
   const { palette: P } = useTheme();
   // The framing a provider set for this card shape in Info Reg. Without it
   // the logo fills the card, exactly as before framing existed.
@@ -56,7 +53,7 @@ export const ProviderLogoField = memo<Pick<ProviderCardProps, 'provider' | 'blur
           uri={provider.logo.uri}
           framing={provider.logoFraming}
           slot={logoSlot}
-          style={{ borderRadius: square ? 0 : LOGO_CARD_SIZES[logoSlot].radius }}
+          style={{ borderRadius: LOGO_CARD_SIZES[logoSlot].radius }}
         />
       ) : provider.logo && wholeLogo ? (
         <>

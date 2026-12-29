@@ -143,11 +143,16 @@ describe('client screen performance contracts', () => {
 
   it('virtualizes Home provider rails instead of mounting every image card', () => {
     const source = readScreen('HomeScreen');
+    // The mix's rails (features/home/MixParts.tsx): each a FlatList that mounts
+    // a few cards first, with memoised cards inside.
+    const rails = fs.readFileSync(path.join(__dirname, '..', 'features', 'home', 'MixParts.tsx'), 'utf8');
 
-    expect(source).toContain('const ProviderRail = React.memo');
-    expect(source).toContain('const RoundProviderRail = React.memo');
-    expect(source).toContain('initialNumToRender={4}');
-    expect(source).toContain("removeClippedSubviews={Platform.OS === 'android'}");
+    expect(rails).toContain('export const PictureCard = memo(');
+    expect(rails).toContain('export const LogoTile = memo(');
+    expect(rails.match(/initialNumToRender=\{\d\}/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(rails.match(/removeClippedSubviews=\{Platform\.OS === 'android'\}/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(source).toContain('<PictureCardRail');
+    expect(source).toContain('<LogoRail');
     expect(source).not.toContain('{trending.map(provider => (');
     expect(source).not.toContain('{recentlyViewed.map(provider => (');
     expect(source).not.toContain('{nearbyProviders.slice(0, 15).map(provider => (');

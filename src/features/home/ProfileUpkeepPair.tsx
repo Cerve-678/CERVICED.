@@ -3,6 +3,8 @@
 // the top of Home). The profile card shows how complete it is, overall and
 // per section; the maintenance card the next few things due, an overdue one
 // in red. Either card fills the row on its own when the other has nothing.
+// Drawn to the "the mix" mockup: the section rings in one row, and Due soon
+// with a bar under each thing showing how far through its gap it is.
 
 import React, { memo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -11,6 +13,7 @@ import type { AppTheme } from '../../constants/theme';
 import { tr } from '../../i18n/translate';
 import { CATEGORY_ORDER, type BeautyProfileStats } from '../../utils/beautyProfileStats';
 import type { MaintenancePillCard } from './maintenancePills';
+import { mixCardShadow } from './mixStyles';
 
 /** Things the maintenance card lists at most. */
 export const UPKEEP_ROWS = 3;
@@ -20,11 +23,14 @@ interface Props {
   upkeep: readonly MaintenancePillCard[];
   onOpenProfile: () => void;
   onOpenItem: (itemId: string) => void;
+  /** The card's title opens Maintenance as a whole. */
+  onOpenMaintenance: () => void;
   P: AppTheme;
   /** Overdue / today, in the app's own "needs you" red. */
   urgentColour: string;
   /** The ring's colour on the track. */
   ringColour: string;
+  isDark: boolean;
 }
 
 function Ring({ size, stroke, percent, track, colour }: { size: number; stroke: number; percent: number; track: string; colour: string }) {
@@ -51,13 +57,13 @@ function Ring({ size, stroke, percent, track, colour }: { size: number; stroke: 
   );
 }
 
-export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep, onOpenProfile, onOpenItem, P, urgentColour, ringColour }: Props) {
+export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep, onOpenProfile, onOpenItem, onOpenMaintenance, P, urgentColour, ringColour, isDark }: Props) {
   const rows = upkeep.slice(0, UPKEEP_ROWS);
   return (
     <View style={styles.row}>
       {stats ? (
         <TouchableOpacity
-          style={[styles.card, { backgroundColor: P.card, borderColor: P.border }]}
+          style={[styles.card, mixCardShadow(isDark), { backgroundColor: P.card }]}
           onPress={onOpenProfile}
           activeOpacity={0.7}
           accessibilityRole="button"
@@ -79,15 +85,17 @@ export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep
           </View>
           <View style={styles.miniRings}>
             {CATEGORY_ORDER.map(key => (
-              <Ring key={key} size={20} stroke={3} percent={stats.byCategory[key].percent} track={P.sep} colour={stats.byCategory[key].complete ? P.accent : ringColour} />
+              <Ring key={key} size={MINI_RING} stroke={3} percent={stats.byCategory[key].percent} track={P.sep} colour={stats.byCategory[key].complete ? P.accent : ringColour} />
             ))}
           </View>
         </TouchableOpacity>
       ) : null}
 
       {rows.length > 0 ? (
-        <View style={[styles.card, { backgroundColor: P.card, borderColor: P.border }]}>
-          <Text style={[styles.cardTitle, { color: P.text }]} numberOfLines={1}>{tr('maintenance.title')}</Text>
+        <View style={[styles.card, mixCardShadow(isDark), { backgroundColor: P.card }]}>
+          <TouchableOpacity onPress={onOpenMaintenance} activeOpacity={0.7} accessibilityRole="button" hitSlop={8}>
+            <Text style={[styles.cardTitle, { color: P.text }]} numberOfLines={1}>{tr('discover.home.dueSoon')}</Text>
+          </TouchableOpacity>
           {rows.map(item => (
             <TouchableOpacity
               key={item.id}
@@ -97,8 +105,15 @@ export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep
               accessibilityRole="button"
               accessibilityLabel={`${item.title}, ${item.when}`}
             >
-              <Text style={[styles.upkeepName, { color: P.text }]} numberOfLines={1}>{item.title}</Text>
-              <Text style={[styles.upkeepWhen, { color: item.urgent ? urgentColour : P.sub }]} numberOfLines={1}>{item.when}</Text>
+              <View style={styles.upkeepLine}>
+                <Text style={[styles.upkeepName, { color: P.text }]} numberOfLines={1}>{item.title}</Text>
+                <Text style={[styles.upkeepWhen, { color: item.urgent ? urgentColour : P.text }]} numberOfLines={1}>{item.when}</Text>
+              </View>
+              {item.progressPercent != null ? (
+                <View style={[styles.bar, { backgroundColor: P.sep }]}>
+                  <View style={[styles.bar, { width: `${Math.max(0, Math.min(100, item.progressPercent))}%`, backgroundColor: item.urgent ? urgentColour : ringColour }]} />
+                </View>
+              ) : null}
             </TouchableOpacity>
           ))}
         </View>
@@ -106,6 +121,9 @@ export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep
     </View>
   );
 });
+
+/** Small enough that every section's ring fits on one line of a half-width card. */
+const MINI_RING = 16;
 
 const styles = StyleSheet.create({
   row: {
@@ -117,7 +135,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     borderRadius: 20,
     borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
     padding: 16,
     gap: 12,
   },
@@ -153,14 +170,23 @@ const styles = StyleSheet.create({
   },
   miniRings: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
+    justifyContent: 'space-between',
   },
   upkeepRow: {
-    gap: 1,
+    gap: 6,
+  },
+  upkeepLine: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 6,
   },
   upkeepName: {
+    flex: 1,
     fontSize: 13,
+  },
+  bar: {
+    height: 5,
+    borderRadius: 3,
   },
   upkeepWhen: {
     fontSize: 13,

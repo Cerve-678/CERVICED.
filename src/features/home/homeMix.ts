@@ -6,7 +6,10 @@
 // - A section aimed at this client (Male for a man, Kids for a parent) comes
 //   in the first third; one that isn't comes near the foot, never hidden.
 // - The Beauty Profile pair is never among the first MIX_PROFILE_NOT_BEFORE.
-// - Two area rows (East London, South London...) never sit side by side.
+//
+// The treatments and the London areas are one section each (Popular
+// treatments, Around London), switched with a row of buttons (owner,
+// 2026-12-29), so no two rows of the same kind can meet.
 //
 // Pure and seeded, so the same seed and sections always give the same order:
 // Home keeps one seed per visit and draws a new one when it's covered.
@@ -19,8 +22,6 @@ export const MIX_LATE_WINDOW = 5;
 export const MIX_MALE = 'male';
 export const MIX_KIDS = 'kids';
 export const MIX_PROFILE = 'profile';
-/** Area rows are keyed `area:<key>`. */
-export const MIX_AREA_PREFIX = 'area:';
 
 export interface HomeMixInput {
   /** Every section with something to show, in any order. */
@@ -54,12 +55,6 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 
 function pick(options: readonly number[], random: () => number): number | undefined {
   return options.length === 0 ? undefined : options[Math.floor(random() * options.length)];
-}
-
-const isArea = (key: string | undefined): boolean => Boolean(key?.startsWith(MIX_AREA_PREFIX));
-
-function areasTouch(order: readonly string[]): boolean {
-  return order.some((key, i) => i > 0 && isArea(key) && isArea(order[i - 1]));
 }
 
 /** Where an audience section may go: early, late, or anywhere. */
@@ -121,16 +116,12 @@ export function orderHomeMix({ keys, maleRelevant, kidsRelevant, seed }: HomeMix
     taken.add(pos);
   }
 
-  // Then everything else, reshuffled a few times if two area rows touch.
-  const fill = (order: readonly string[]) => {
-    const out = slots.slice();
-    let next = 0;
-    for (let i = 0; i < n; i++) if (out[i] === undefined) out[i] = order[next++];
-    return out as string[];
-  };
-  let best = fill(shuffled(free, random));
-  for (let attempt = 0; attempt < 30 && areasTouch(best); attempt++) best = fill(shuffled(free, random));
-  return best;
+  // Then everything else, in a shuffled order.
+  const rest = shuffled(free, random);
+  const out = slots.slice();
+  let next = 0;
+  for (let i = 0; i < n; i++) if (out[i] === undefined) out[i] = rest[next++];
+  return out as string[];
 }
 
 /** A fresh seed for a new visit. */

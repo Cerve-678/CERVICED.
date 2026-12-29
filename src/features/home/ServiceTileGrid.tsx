@@ -7,14 +7,16 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { AppTheme } from '../../constants/theme';
 import { useTranslation } from '../../i18n';
 import { SERVICE_LABEL_KEYS } from './ServiceButton';
+import { mixCardShadow } from './mixStyles';
 
 interface Props {
   services: readonly string[];
   onServicePress: (service: string) => void;
   P: AppTheme;
+  isDark: boolean;
 }
 
-export const ServiceTileGrid = memo(function ServiceTileGrid({ services, onServicePress, P }: Props) {
+export const ServiceTileGrid = memo(function ServiceTileGrid({ services, onServicePress, P, isDark }: Props) {
   const { t } = useTranslation();
   return (
     <View style={styles.grid}>
@@ -23,7 +25,7 @@ export const ServiceTileGrid = memo(function ServiceTileGrid({ services, onServi
         return (
           <TouchableOpacity
             key={service}
-            style={[styles.tile, { backgroundColor: P.card, borderColor: P.border }]}
+            style={[styles.tile, mixCardShadow(isDark), { backgroundColor: P.card }]}
             onPress={() => onServicePress(service)}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -49,7 +51,6 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 14,
     borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,

@@ -63,6 +63,23 @@ describe('toComingUpCard', () => {
   });
 });
 
+describe('the WHERE column', () => {
+  it('names the area the provider works in', () => {
+    const card = toComingUpCard(booking({}), NOW, id => (id === 'p1' ? ' Hackney ' : null));
+    expect(card.where).toBe('Hackney');
+  });
+
+  it('is left empty when the area is not known', () => {
+    expect(toComingUpCard(booking({}), NOW).where).toBeNull();
+    expect(toComingUpCard(booking({}), NOW, () => '  ').where).toBeNull();
+  });
+
+  it('is left empty for a mobile artist, who comes to the client', () => {
+    const mobile = booking({ providerBusinessType: 'mobile' } as Partial<ConfirmedBooking>);
+    expect(toComingUpCard(mobile, NOW, () => 'Hackney').where).toBeNull();
+  });
+});
+
 describe('comingUpCards', () => {
   it(`shows at most ${COMING_UP_MAX_CARDS}, in the order given`, () => {
     const many = Array.from({ length: 14 }, (_, i) => booking({ id: `b${i}` }));

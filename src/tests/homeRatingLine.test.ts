@@ -1,4 +1,4 @@
-import { ratingLine } from '../features/home/WideProviderCard';
+import { ratingLine } from '../features/home/MixLists';
 import { HOME_SECTIONS } from '../config/homeSections';
 
 describe('Top rated wide card', () => {
