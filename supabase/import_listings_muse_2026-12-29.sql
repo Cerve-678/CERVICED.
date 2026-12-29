@@ -381,3 +381,14 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 27 THEN RAISE EXCEPTION 'expected 27 logos filled, got %', n; END IF;
 END $$;
+
+-- 8. Instagram logo batch 2 (200 requested, 2026-12-29): 1 clean logo came back, Wigs by Shariat (order 184, @wigsbyshariat); the other 199 produced no clean logo and stay blank.
+-- 2026-12-29: Instagram logo batch 2 (200 requested): 1 clean logo came back, Wigs by Shariat (order 184). The other 199 produced no clean logo and stay blank. Fills blanks only; claimed untouched.
+DO $$
+DECLARE n int;
+BEGIN
+  UPDATE public.providers p SET logo_url = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/a47bdff8-cfaf-50e3-b9af-e10f978aecd2/directory/20261229-09d283c5344e.jpeg'
+  WHERE p.id = 'a47bdff8-cfaf-50e3-b9af-e10f978aecd2'::uuid AND p.is_claimed = false AND p.is_active = true AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'expected 1 logo filled, got %', n; END IF;
+END $$;
