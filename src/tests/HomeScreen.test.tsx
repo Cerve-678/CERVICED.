@@ -216,10 +216,20 @@ describe('HomeScreen', () => {
       // The cards wait for the rest of Home rather than pushing it down.
       expect(screen.queryByText('COMING UP')).toBeNull();
       await waitFor(() => expect(screen.getByText('COMING UP')).toBeTruthy(), { timeout: 4000 });
+      // The soonest one as the Coming up card; VIEW ALL opens the rest.
       expect(screen.getByText('Amara Lashes')).toBeTruthy();
-      expect(screen.getByText('Nails by Sian')).toBeTruthy();
+      expect(screen.queryByText('Nails by Sian')).toBeNull();
+      expect(screen.getByText('DATE')).toBeTruthy();
+      expect(screen.getByText('11:00am')).toBeTruthy();
       expect(screen.getByText('2')).toBeTruthy();
       expect(screen.getByLabelText('Bookings, 2 coming up')).toBeTruthy();
+      // Its actions go through the booking's own screens.
+      fireEvent.press(screen.getByText('Change'));
+      expect(mockNavigate).toHaveBeenCalledWith('Bookings', { openBookingId: 'b1', openReschedule: true });
+      fireEvent.press(screen.getByText('Details'));
+      expect(mockNavigate).toHaveBeenCalledWith('Bookings', { openBookingId: 'b1' });
+      fireEvent.press(screen.getByText('Message'));
+      expect(mockNavigate).toHaveBeenCalledWith('ProviderChat', { providerId: 'p1', providerDbId: 'p1', providerName: 'Amara Lashes', promptMode: 'conversation' });
     });
   });
 

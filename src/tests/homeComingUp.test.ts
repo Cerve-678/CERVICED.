@@ -45,6 +45,14 @@ describe('toComingUpCard', () => {
     expect(card.logoUri).toBeUndefined();
   });
 
+  it('splits the day and time for the Coming up card', () => {
+    const card = toComingUpCard(booking({}), NOW);
+    expect(card.day).toBe('Sat 19 Dec');
+    expect(card.time).toBe('11:00am');
+    expect(card.pending).toBe(false);
+    expect(toComingUpCard(booking({ status: BookingStatus.PENDING }), NOW).pending).toBe(true);
+  });
+
   it('takes the logo from a URL or an image source', () => {
     expect(toComingUpCard(booking({ providerImage: 'https://x/logo.png' }), NOW).logoUri).toBe('https://x/logo.png');
     expect(toComingUpCard(booking({ providerImage: { uri: 'https://x/l.png' } }), NOW).logoUri).toBe('https://x/l.png');
