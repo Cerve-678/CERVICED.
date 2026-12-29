@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **197 files**
 - … +167 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **346 files**
+Curated: [[Availability & Slots]] · **347 files**
 - `src/services/AvailabilityService.ts` _(317)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -71,10 +71,10 @@ Curated: [[Availability & Slots]] · **346 files**
 - `supabase/add_providers_availability_rpc.sql` _(31)_
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
-- … +316 more
+- … +317 more
 
 ## Payments
-Curated: [[Payments]] · **308 files**
+Curated: [[Payments]] · **309 files**
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -105,7 +105,7 @@ Curated: [[Payments]] · **308 files**
 - `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
 - `src/utils/policyDisplay.ts` _(54)_
-- … +278 more
+- … +279 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **609 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **137 files**
 - … +107 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **337 files**
+Curated: [[Booking Flow]] · **338 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(394)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **337 files**
 - `src/services/bookingService.ts` _(60)_
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
-- … +307 more
+- … +308 more
 
 ## Auth
 Curated: [[Contexts]] · **303 files**

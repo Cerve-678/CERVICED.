@@ -392,3 +392,70 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'expected 1 logo filled, got %', n; END IF;
 END $$;
+
+-- 9. Instagram logo batch 3 (200 requested, 2026-12-29): 7 clean logos came back and were filled; the other 193 produced no clean logo and stay blank. Linas Lashbar's and Rina's Luxe Aesthetics' files were swapped in the zip: each logo went to the business its artwork names. Wavi London's phone status bar was painted white.
+-- 2026-12-29: Instagram logo batch 3 (200 requested): 7 clean logos came back; the other 193 produced no clean logo and stay blank. Fills blanks only; claimed untouched.
+DO $$
+DECLARE n int;
+BEGIN
+  WITH v(id, url) AS (VALUES
+  ('7909a653-2ca6-483b-a17d-fe2de69f81d4'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/7909a653-2ca6-483b-a17d-fe2de69f81d4/directory/20261229-421f1c3f7312.jpeg'),
+  ('da491b71-40f4-4165-a188-26ee4a43979b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/da491b71-40f4-4165-a188-26ee4a43979b/directory/20261229-673ae32a86a9.jpeg'),
+  ('73588b6f-ca04-4166-ae8c-96a7e5fe0a21'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/73588b6f-ca04-4166-ae8c-96a7e5fe0a21/directory/20261229-68b7bfbc1bd0.jpeg'),
+  ('a5bab4be-b94a-4c6f-bbf6-927d026a5f1c'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/a5bab4be-b94a-4c6f-bbf6-927d026a5f1c/directory/20261229-667a2735f2b8.jpeg'),
+  ('245a1bde-d603-402a-85a7-772dcca38abb'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/245a1bde-d603-402a-85a7-772dcca38abb/directory/20261229-9be132fee38b.jpeg'),
+  ('8b0b9d4b-010c-4d42-852c-4dd584e6f2eb'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8b0b9d4b-010c-4d42-852c-4dd584e6f2eb/directory/20261229-5a6cfb04c64b.jpeg'),
+  ('5f7f7faa-591a-4ed8-a7ec-70adcba83a1b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/5f7f7faa-591a-4ed8-a7ec-70adcba83a1b/directory/20261229-cc7f14dd1a09.jpeg')
+  )
+  UPDATE public.providers p SET logo_url = v.url
+  FROM v WHERE p.id = v.id AND p.is_claimed = false AND p.is_active = true AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 7 THEN RAISE EXCEPTION 'expected 7 logos filled, got %', n; END IF;
+END $$;
+
+-- 10. New listing BySHAN UK (2026-12-29, owner's request): booking page byshanuk.as.me read (live, GB, GBP, 14 services); not already listed. Planner trial clean, then this import:
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '90s';
+
+-- 3. new listings; skips any whose id, slug, Instagram or link is already here
+INSERT INTO public.providers
+  (id, slug, display_name, service_category, service_categories, custom_service_type, location_text, business_type,
+   instagram, website, external_booking_url, booking_mode, source_url, source, source_site, logo_url,
+   is_active, is_claimed, scraped_at, scraped_fields)
+SELECT v.id::uuid, v.slug, v.name, v.category, v.categories, v.label, v.location, v.business_type,
+       v.instagram, v.link, v.link, 'external', v.link, 'scraped', 'beautyproviderssheet', v.logo_url,
+       TRUE, FALSE, NOW(), v.scraped_fields
+FROM (VALUES
+('61b5120a-bd31-538a-b0ff-237cf57f4e6a','byshan-uk-hair','BySHAN UK','HAIR',ARRAY['HAIR'],'Hair: wig installs & customisation (frontal and closure units), sew-ins, wig maintenance & styling','East London, RM8',NULL,'byshanuk','https://byshanuk.as.me/schedule/f845314d',NULL,ARRAY['display_name','service_category','location_text','instagram','website'])
+) AS v(id, slug, name, category, categories, label, location, business_type, instagram, link, logo_url, scraped_fields)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.providers p
+  WHERE p.id = v.id::uuid OR p.slug = v.slug OR p.website = v.link OR p.external_booking_url = v.link
+     OR lower(p.instagram) = v.instagram);
+
+-- 4. stop, and undo all of it, if any logo hasn't been uploaded
+DO $$
+DECLARE missing int;
+BEGIN
+  SELECT count(*) INTO missing FROM public.providers p
+  WHERE p.logo_url LIKE 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/%/directory/20261229-%'
+    AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'provider-logos' AND o.name = substr(p.logo_url, 82));
+  IF missing > 0 THEN RAISE EXCEPTION '% logos are not uploaded yet', missing; END IF;
+END $$;
+
+COMMIT;
+
+-- 2026-12-29: menu for BySHAN UK, read from its Acuity page (14 services, 21 add-ons); no training/class lines.
+BEGIN;
+INSERT INTO public.listing_menus (provider_id, source_system, source_url, read_at, about, opening_hours, add_ons, currency, service_count, price_min, price_max)
+SELECT m.provider_id, m.source_system, m.source_url, m.read_at, m.about, m.opening_hours, m.add_ons, m.currency, m.service_count, m.price_min, m.price_max
+FROM jsonb_to_recordset('[{"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "source_system": "acuity", "source_url": "https://byshanuk.as.me/schedule/f845314d", "read_at": "2026-12-29T19:46:00Z", "about": null, "opening_hours": [], "add_ons": [{"name": "Beach Waves", "price": 15.0, "duration_min": 35}, {"name": "Bob Cut", "price": 10.0, "duration_min": 15}, {"name": "Crimps", "price": 25.0, "duration_min": 45}, {"name": "Curling", "price": 15.0, "duration_min": 30}, {"name": "Curling (KEEPING THE PINS IN HAIR)", "price": 20.0, "duration_min": 30}, {"name": "Curls + Layers", "price": 25.0, "duration_min": 40}, {"name": "Curls + Layers (KEEPING THE PINS IN HAIR)", "price": 30.0, "duration_min": 40}, {"name": "Dye to Jet Black", "price": 35.0, "duration_min": 0}, {"name": "Dye to red/burgundy", "price": 35.0, "duration_min": 0}, {"name": "Emergency Appointment", "price": 20.0, "duration_min": 0}, {"name": "Extra Bundle", "price": 15.0, "duration_min": 25}, {"name": "Half up half down", "price": 10.0, "duration_min": 15}, {"name": "Holiday slot (Dec 23rd, 24th, 26th, 31st, 1st)", "price": 15.0, "duration_min": 0}, {"name": "Layers", "price": 10.0, "duration_min": 15}, {"name": "Out of hours (before 11am / after 6pm)", "price": 15.0, "duration_min": 0}, {"name": "Same day appointment (customisation)", "price": 35.0, "duration_min": 45}, {"name": "Silent Appointment", "price": 0.0, "duration_min": 0}, {"name": "Sunday Appointment", "price": 15.0, "duration_min": 0}, {"name": "Wig Cornrows", "price": 15.0, "duration_min": 45}, {"name": "Wig touch up within 12 days of install (not reinstall!)", "price": 10.0, "duration_min": 20}, {"name": "Wig wash", "price": 15.0, "duration_min": 0}], "currency": "GBP", "service_count": 14, "price_min": 35.0, "price_max": 90.0}]'::jsonb) AS m(provider_id uuid, source_system text, source_url text, read_at timestamptz, about text, opening_hours text[], add_ons jsonb, currency text, service_count int, price_min numeric, price_max numeric)
+JOIN public.providers p ON p.id = m.provider_id AND p.is_claimed = false AND p.is_active = true
+ON CONFLICT (provider_id) DO NOTHING;
+INSERT INTO public.listing_services (provider_id, position, section, name, description, price, price_from, price_text, deposit, duration_min)
+SELECT s.provider_id, s.position, s.section, s.name, s.description, s.price, s.price_from, s.price_text, s.deposit, s.duration_min
+FROM jsonb_to_recordset('[{"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 0, "section": "Contactless Services", "name": "Frontal Customisation Unit", "description": "NOTE: Select booking for the day of collection. Drop-off must be made a minimum of 4 days before the selected pickup\nThis service includes:\n- Bleaching the knots\n- Basic Styling\n- Plucking\nNOTE: THIS DOES NOT INCLUDE THE INSTALL", "price": 50.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 1, "section": "Contactless Services", "name": "Closure Customisation Unit", "description": "NOTE: Select booking for the day of collection. Drop-off must be made a minimum of 4 days before the selected pickup\nThis service includes:\n- Bleaching the knots\n- Basic Styling\n- Plucking\nNOTE: THIS DOES NOT INCLUDE THE INSTALL", "price": 50.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 2, "section": "OUR COLLECTION DEAL", "name": "OUR COLLECTION DEAL", "description": "- Perfect for those who prefer a more convenient experience—no need to drop off your units. - Simply arrive at your appointment worry-free, knowing everything is taken care of.\n- This deal is strictly for units from our collection (@theebundlehaven) that have been purchased from us.\nPurchase must be made at least 7 working days before your desired appointment date. \nNOTE: If you have booked this appointment and you have not purchased hair from us, your appointment may be at risk of cancellation", "price": 50.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 180}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 3, "section": "Sew-Ins", "name": "Middle part sew-in", "description": "This service includes:\n- Braid down\n- Protective net (optional)\n- Basic styling\n- 3 Bundles required", "price": 75.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 270}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 4, "section": "Sew-Ins", "name": "Side part sew-in", "description": "This service includes:\n- Braid down\n- Protective net (optional)\n- Basic styling\n- 3 Bundles required", "price": 75.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 270}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 5, "section": "Sew-Ins", "name": "Closure sew-in", "description": "This service includes:\n- Customisation of closure\n- Braid down\n- Protective net (optional)\n- Basic styling\n- 3 Bundles required", "price": 80.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 270}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 6, "section": "Wig Installs", "name": "Custom Made Lace Frontal Unit", "description": "This service includes:\n- construction of wig\n- bleaching the knots\n- plucking\n- installation\n- Straightening", "price": 90.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 180}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 7, "section": "Wig Installs", "name": "Custom Made Closure Unit", "description": "This service includes:\n- construction of wig\n- bleaching the knots\n- plucking\n- installation\n- Straightening", "price": 85.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 150}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 8, "section": "Wig Installs", "name": "Premade Frontal Unit", "description": "This service includes:\n- Bleaching the knots\n- Plucking\n- Installation\n- Straightening \nNOTE: THIS ONLY APPLIES FOR FACTORY READY MADE WIGS NOT HANDMADE", "price": 75.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 180}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 9, "section": "Wig Installs", "name": "Pre Made Closure Unit", "description": "(4x4) (5x5) (6x6) etc. \nThis service includes:\n- Bleaching the knots\n- Plucking\n- Installation\n- Straightening \nNOTE: THIS ONLY APPLIES FOR FACTORY READY MADE WIGS NOT HANDMADE", "price": 70.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 150}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 10, "section": "Wig Maintenance", "name": "Frontal / Closure replacement + Installation", "description": "This service includes:\n- bleaching knots\n- plucking\n- installation\n- Sewing in new frontal onto wig\n- sewing loose tracks\n- Straightening", "price": 75.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 180}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 11, "section": "Wig Maintenance", "name": "Reinstall (not initially done by me)", "description": "This service includes:\n- Frontal being glued down\n- basic styling\nNOTE: Lace must be clean from any glue and wig must be washed from previous products in order to book this service", "price": 65.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 150}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 12, "section": "Wig Maintenance", "name": "Reinstall on unit customised by me", "description": "This service includes:\n- Frontal being glued down\n- basic styling\nNOTE: Lace must be clean from any glue and wig must be washed from previous products in order to book this service", "price": 60.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 150}, {"provider_id": "61b5120a-bd31-538a-b0ff-237cf57f4e6a", "position": 13, "section": "Wig Maintenance", "name": "STYLING", "description": "Looking to refresh your look? This service is specifically for clients who need styling for an already installed wig or sew in.\nIt doesn’t matter whether your unit or install was done by me or another stylist — everyone is welcome to book for a styling appointment!\nPlease ensure your wig or sew-in is already installed and ready to be styled before booking.", "price": 35.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 45}]'::jsonb) AS s(provider_id uuid, position int, section text, name text, description text, price numeric, price_from boolean, price_text text, deposit numeric, duration_min int)
+WHERE EXISTS (SELECT 1 FROM public.listing_menus lm WHERE lm.provider_id = s.provider_id)
+ON CONFLICT (provider_id, position) DO NOTHING;
+COMMIT;
