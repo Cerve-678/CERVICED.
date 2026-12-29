@@ -79,7 +79,6 @@ function draw(key: PageStyleKey, c: Record<Part, string>): Place[] {
         categories: ['Lashes', 'Brows'],
         services: [{ name: 'Classic set', minutes: 90, price: 45 }, { name: 'Infill', minutes: 45, price: 30 }],
       }}
-      full
     />,
   );
   const out: Place[] = [];

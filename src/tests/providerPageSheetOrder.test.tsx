@@ -142,7 +142,6 @@ describe('the Branding preview in the provider\'s order', () => {
       kicker="LASHES"
       location="Peckham"
       rating="5.0"
-      full
       sectionOrder={sectionOrder}
     />,
   );
