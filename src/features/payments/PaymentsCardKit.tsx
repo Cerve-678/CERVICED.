@@ -9,14 +9,16 @@ import * as Haptics from 'expo-haptics';
 import { useBusinessPalette } from '../business-details/BusinessDetailsKit';
 import { PROCESSING_EXPLAINED } from './bookingPaymentTimeline';
 
-/** One section of the card. The first one in a tab has no line above it. */
-export function PaySection({ title, sub, first = false, children }: {
-  title?: string; sub?: string; first?: boolean; children?: React.ReactNode;
+/** One section of the card. The first one in a tab has no line above it.
+ *  `centred` sets its title and line under it in the middle. */
+export function PaySection({ title, sub, first = false, centred = false, children }: {
+  title?: string; sub?: string; first?: boolean; centred?: boolean; children?: React.ReactNode;
 }) {
   const C = useBusinessPalette();
+  const align = centred ? kit.centred : null;
   return <View style={[kit.section, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border }]}>
-    {!!title && <Text accessibilityRole="header" style={[kit.title, { color: C.text }]}>{title}</Text>}
-    {!!sub && <Text style={[kit.sub, { color: C.sub }]}>{sub}</Text>}
+    {!!title && <Text accessibilityRole="header" style={[kit.title, align, { color: C.text }]}>{title}</Text>}
+    {!!sub && <Text style={[kit.sub, align, { color: C.sub }]}>{sub}</Text>}
     {children}
   </View>;
 }
@@ -71,6 +73,7 @@ const kit = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 14, marginTop: 14, gap: 4 },
   title: { fontFamily: 'BakbakOne-Regular', fontSize: 16 },
   sub: { fontFamily: 'Jura-VariableFont_wght', fontSize: 13, lineHeight: 19, marginBottom: 8 },
+  centred: { textAlign: 'center' },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   infoLabel: { fontFamily: 'Jura-VariableFont_wght', fontSize: 12 },
   infoDot: { width: 18, height: 18, borderRadius: 9, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

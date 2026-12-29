@@ -80,7 +80,7 @@ Curated: [[Payments]] · **308 files**
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
 - `src/types/supabase.ts` _(175)_
-- `src/features/payments/ProviderStripePayments.tsx` _(128)_
+- `src/features/payments/ProviderStripePayments.tsx` _(129)_
 - `src/features/bookings/BookingSheet.tsx` _(119)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(110)_
