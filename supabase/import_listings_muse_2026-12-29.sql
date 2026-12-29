@@ -167,3 +167,30 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 75 THEN RAISE EXCEPTION 'expected 75 logos filled, got %', n; END IF;
 END $$;
+
+-- 3. Muse's Instagram logo batch 1 (2026-12-29): 15 sent, 14 applied, Pink Perfection held (Hello Kitty character).
+-- 2026-12-29: Instagram logos from Muse's batch 1, checked by eye. Fills blanks only; claimed untouched.
+DO $$
+DECLARE n int;
+BEGIN
+  WITH v(id, url) AS (VALUES
+  ('cd0daadd-f1ab-4707-a1d2-5d6cc1e8ead7'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/cd0daadd-f1ab-4707-a1d2-5d6cc1e8ead7/directory/20261229-7a938ab75255.jpeg'),
+  ('bba6acf1-4892-4fb9-9cdb-dd49ed876364'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/bba6acf1-4892-4fb9-9cdb-dd49ed876364/directory/20261229-f02ec0981c9b.jpeg'),
+  ('bdf8ca0d-b98a-5d29-8d4d-d76699174d23'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/bdf8ca0d-b98a-5d29-8d4d-d76699174d23/directory/20261229-0ed6cc05bf8e.jpeg'),
+  ('76b3040b-462f-4727-98d6-c28f8f343467'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/76b3040b-462f-4727-98d6-c28f8f343467/directory/20261229-10b9d6ca03b7.jpeg'),
+  ('ac3dfc28-c510-4d2b-97d4-29610483f09e'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/ac3dfc28-c510-4d2b-97d4-29610483f09e/directory/20261229-478e9c76ab6c.jpeg'),
+  ('f1452957-a2af-44d4-8d74-d5a76e079a16'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f1452957-a2af-44d4-8d74-d5a76e079a16/directory/20261229-370d2f8a6751.jpeg'),
+  ('613a92bb-c1ad-47d1-8c44-927614a0c952'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/613a92bb-c1ad-47d1-8c44-927614a0c952/directory/20261229-884de852dc98.jpeg'),
+  ('3ea452c8-6038-402c-9a17-a5f560ff589e'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/3ea452c8-6038-402c-9a17-a5f560ff589e/directory/20261229-e6e114087a73.jpeg'),
+  ('708af84b-5e1f-4d5a-a808-f5316f323064'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/708af84b-5e1f-4d5a-a808-f5316f323064/directory/20261229-1aa094ef06d4.jpeg'),
+  ('91acc7f5-8468-4645-ab22-725acc0ac465'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/91acc7f5-8468-4645-ab22-725acc0ac465/directory/20261229-d9efcd2cbf1f.jpeg'),
+  ('5afec81d-78cb-4d82-9e5e-265934c93594'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/5afec81d-78cb-4d82-9e5e-265934c93594/directory/20261229-5a87df3b313d.jpeg'),
+  ('dfb8257b-8e26-4bb2-9870-dd007707d42f'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/dfb8257b-8e26-4bb2-9870-dd007707d42f/directory/20261229-87829ef95504.jpeg'),
+  ('65c81b74-137b-4292-9a4f-490f94c33b3f'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/65c81b74-137b-4292-9a4f-490f94c33b3f/directory/20261229-16f20782aab4.jpeg'),
+  ('d9d9024c-cb50-49c0-a4a1-013fc1bfb146'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d9d9024c-cb50-49c0-a4a1-013fc1bfb146/directory/20261229-70d610ab4ca4.jpeg')
+  )
+  UPDATE public.providers p SET logo_url = v.url
+  FROM v WHERE p.id = v.id AND p.is_claimed = false AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 14 THEN RAISE EXCEPTION 'expected 14 logos filled, got %', n; END IF;
+END $$;
