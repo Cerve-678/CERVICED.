@@ -164,6 +164,8 @@ import {
   type ServiceAudienceKey,
   type ServiceTagGroups,
   type ServiceTemplate,
+  matchTypedTag,
+  suggestedFirst,
 } from '../../features/providers/serviceTags';
 import {
   INFO_REG_SECTIONS as EDITOR_SECTIONS,
@@ -696,8 +698,8 @@ const TagSelectWithOther: React.FC<TagSelectWithOtherProps> = ({ options, select
   const [otherValue, setOtherValue] = useState('');
 
   const submitOther = () => {
-    const typed = parseTypedTags(otherValue);
-    if (typed.length) onAddOther(typed);
+    const typed = parseTypedTags(otherValue).map(tag => matchTypedTag(tag, options));
+    if (typed.length) onAddOther([...new Set(typed)]);
     setOtherValue('');
   };
 
@@ -1249,10 +1251,12 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
     const who = !audienceTouched && audiencesOfDraft(service).length === 0;
     if (tags || who) applySuggestions(text, openedTags, tags, who);
   };
-  // A suggestion outside a narrowed subcategory's list stays a chip after
-  // it's unticked, so the provider can change their mind.
-  const withSuggested = (opts: string[], suggested: string[]) =>
-    offerSuggestions ? [...opts, ...suggested.filter(t => !opts.includes(t))] : opts;
+  // What the name suggested comes first, ticked, then what usually goes with
+  // it, unticked, then every other option. A suggestion outside a narrowed
+  // subcategory's list stays a chip after it's unticked, so the provider can
+  // change their mind.
+  const withSuggested = (opts: string[], group: keyof ServiceTagGroups) =>
+    offerSuggestions ? suggestedFirst(opts, [...suggestion[group], ...suggestion.alsoConsider[group]]) : opts;
   const suggestedCount = offerSuggestions && !tagsTouched
     ? TAG_GROUP_KEYS.reduce((n, group) => n + suggestion[group].filter(t => !openedTags[group].includes(t)).length, 0)
     : 0;
@@ -1725,7 +1729,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
                 <View style={styles.serviceSheetSectionRule} />
                 <Text style={styles.serviceSheetSection}>{tr('providerSetup.service.style')}</Text>
                 <Text style={styles.serviceSheetHint}>{tr('providerSetup.service.styleHint')}</Text>
-                <TagSelectWithOther options={withSuggested(styleOptions, suggestion.styleTags)} selected={selectedTags} onToggle={toggleTag(selectedTags, setSelectedTags)} onAddOther={addOtherTag(selectedTags, setSelectedTags)} accentColor={accentColor} styles={styles} />
+                <TagSelectWithOther options={withSuggested(styleOptions, 'styleTags')} selected={selectedTags} onToggle={toggleTag(selectedTags, setSelectedTags)} onAddOther={addOtherTag(selectedTags, setSelectedTags)} accentColor={accentColor} styles={styles} />
               </View>
 
               {/* ── Occasion Tags ────────────────────────────────────── */}
@@ -1733,7 +1737,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
                 <View style={styles.serviceSheetSectionRule} />
                 <Text style={styles.serviceSheetSection}>{tr('providerSetup.service.occasion')}</Text>
                 <Text style={styles.serviceSheetHint}>{tr('providerSetup.service.occasionHint')}</Text>
-                <TagSelectWithOther options={withSuggested(occasionOptions, suggestion.occasionTags)} selected={selectedOccasions} onToggle={toggleTag(selectedOccasions, setSelectedOccasions)} onAddOther={addOtherTag(selectedOccasions, setSelectedOccasions)} accentColor={accentColor} styles={styles} />
+                <TagSelectWithOther options={withSuggested(occasionOptions, 'occasionTags')} selected={selectedOccasions} onToggle={toggleTag(selectedOccasions, setSelectedOccasions)} onAddOther={addOtherTag(selectedOccasions, setSelectedOccasions)} accentColor={accentColor} styles={styles} />
               </View>
 
               {/* ── Technique Tags ───────────────────────────────────── */}
@@ -1742,7 +1746,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
                   <View style={styles.serviceSheetSectionRule} />
                   <Text style={styles.serviceSheetSection}>{tr('providerSetup.service.techniques')}</Text>
                   <Text style={styles.serviceSheetHint}>{tr('providerSetup.service.techniquesHint')}</Text>
-                  <TagSelectWithOther options={withSuggested(techniquOptions, suggestion.techniqueTags)} selected={selectedTechniques} onToggle={toggleTag(selectedTechniques, setSelectedTechniques)} onAddOther={addOtherTag(selectedTechniques, setSelectedTechniques)} accentColor={accentColor} styles={styles} />
+                  <TagSelectWithOther options={withSuggested(techniquOptions, 'techniqueTags')} selected={selectedTechniques} onToggle={toggleTag(selectedTechniques, setSelectedTechniques)} onAddOther={addOtherTag(selectedTechniques, setSelectedTechniques)} accentColor={accentColor} styles={styles} />
                 </View>
               )}
 
@@ -1752,7 +1756,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
                   <View style={styles.serviceSheetSectionRule} />
                   <Text style={styles.serviceSheetSection}>{tr('providerSetup.service.outcomes')}</Text>
                   <Text style={styles.serviceSheetHint}>{tr('providerSetup.service.outcomesHint')}</Text>
-                  <TagSelectWithOther options={withSuggested(outcomeOptions, suggestion.outcomeTags)} selected={selectedOutcomes} onToggle={toggleTag(selectedOutcomes, setSelectedOutcomes)} onAddOther={addOtherTag(selectedOutcomes, setSelectedOutcomes)} accentColor={accentColor} styles={styles} />
+                  <TagSelectWithOther options={withSuggested(outcomeOptions, 'outcomeTags')} selected={selectedOutcomes} onToggle={toggleTag(selectedOutcomes, setSelectedOutcomes)} onAddOther={addOtherTag(selectedOutcomes, setSelectedOutcomes)} accentColor={accentColor} styles={styles} />
                 </View>
               )}
 

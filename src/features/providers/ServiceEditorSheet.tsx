@@ -52,6 +52,8 @@ import {
   toggleAudience,
   type ServiceAudienceKey,
   type ServiceTagGroups,
+  matchTypedTag,
+  placeTypedTag,
 } from './serviceTags';
 import { formatLatestStart, latestStartToEditor } from '../../utils/latestStart';
 import { PackFormHint, type PackFormKind } from '../info-packs/PackFormHint';
@@ -331,14 +333,16 @@ export default function ServiceEditorSheet({
     setTagsTouched(true);
     setValue(v => {
       const next: ServiceTagGroups = { ...tags };
-      for (const tag of typed) {
-        const existing = chips.find(c => c.tag === tag);
-        const group = existing ? existing.group : 'styleTags';
+      for (const raw of typed) {
+        // A chip already showing keeps its section; otherwise the section
+        // whose chips hold it, spelt the way the chip is ("box braid").
+        const showing = chips.find(c => c.tag === matchTypedTag(raw, [c.tag]));
+        const { group, tag } = showing ?? placeTypedTag(raw, suggestion.kind);
         if (!next[group].includes(tag)) next[group] = [...next[group], tag];
       }
       return { ...v, tags: next };
     });
-  }, [ownTag, tags, chips]);
+  }, [ownTag, tags, chips, suggestion.kind]);
 
   const descriptionTopics = useDescriptionTopics(value.name, value.description);
 

@@ -507,6 +507,106 @@ const TAG_HINTS: { words: RegExp; kind: CategoryKind; group: keyof ServiceTagGro
   { words: /\b(massage|massages)\b/, kind: 'OTHER', group: 'techniqueTags', tag: 'massage' },
 ];
 
+// Tags that usually go with a technique, offered unticked when the name or
+// heading gives that technique: knotless braids are a protective, low-tension
+// style; a lash lift means no mascara. Only ever offered (alsoConsider), so a
+// provider ticks what's true for them instead of unticking what isn't.
+type RelatedGroups = Partial<Record<'styleTags' | 'outcomeTags' | 'occasionTags', string[]>>;
+export const RELATED_TAGS_BY_CATEGORY: Partial<Record<CategoryKind, Record<string, RelatedGroups>>> = {
+  HAIR: {
+    'braids':             { styleTags: ['protective'], outcomeTags: ['protection'] },
+    'knotless':           { styleTags: ['protective'], outcomeTags: ['low-tension', 'edges'] },
+    'box-braids':         { styleTags: ['protective'], outcomeTags: ['protection', 'length'] },
+    'cornrows':           { styleTags: ['protective', 'sleek-back'], outcomeTags: ['protection'] },
+    'feed-in-braids':     { styleTags: ['protective', 'sleek-back'], outcomeTags: ['low-tension'] },
+    'locs':               { styleTags: ['natural-hair', 'protective'], outcomeTags: ['growth'] },
+    'faux-locs':          { styleTags: ['protective', 'boho'], outcomeTags: ['protection', 'length'] },
+    'retwist':            { styleTags: ['natural-hair'], outcomeTags: ['definition', 'healthy-hair'] },
+    'interlocking':       { styleTags: ['natural-hair', 'low-maintenance'], outcomeTags: ['definition'] },
+    'twists':             { styleTags: ['protective'], outcomeTags: ['protection', 'definition'] },
+    'passion-twists':     { styleTags: ['boho', 'protective'], outcomeTags: ['texture'] },
+    'wig-install':        { styleTags: ['protective', 'glam'], outcomeTags: ['volume', 'edges'] },
+    'frontal':            { styleTags: ['glam'], outcomeTags: ['definition'] },
+    'sew-in':             { styleTags: ['protective'], outcomeTags: ['length', 'volume'] },
+    'weave':              { styleTags: ['protective'], outcomeTags: ['length', 'volume'] },
+    'extensions':         { outcomeTags: ['length', 'volume'] },
+    'silk-press':         { styleTags: ['sleek', 'polished'], outcomeTags: ['shine', 'smoothness'] },
+    'blow-dry':           { styleTags: ['polished', 'glam'], outcomeTags: ['volume', 'bounce'] },
+    'balayage':           { styleTags: ['lived-in', 'low-maintenance'], outcomeTags: ['colour-vibrancy', 'shine'] },
+    'highlights':         { styleTags: ['lived-in'], outcomeTags: ['colour-vibrancy', 'shine'] },
+    'colour':             { outcomeTags: ['colour-vibrancy', 'grey-coverage'] },
+    'keratin':            { styleTags: ['sleek', 'low-maintenance'], outcomeTags: ['frizz-free', 'smoothness'] },
+    'wash-and-go':        { styleTags: ['curly', 'natural-hair'], outcomeTags: ['definition', 'hydration'] },
+    'deep-conditioning':  { outcomeTags: ['hydration', 'healthy-hair', 'repair'] },
+    'bond-repair':        { outcomeTags: ['repair', 'healthy-hair'] },
+    'haircut':            { outcomeTags: ['definition', 'healthy-hair'] },
+    'updo':               { styleTags: ['romantic', 'polished'], occasionTags: ['bridal', 'wedding-guest', 'prom'] },
+  },
+  NAILS: {
+    'gel-polish':         { outcomeTags: ['chip-free', 'shine'] },
+    'gel':                { outcomeTags: ['chip-free', 'shine'] },
+    'biab':               { styleTags: ['natural', 'clean-girl'], outcomeTags: ['strength', 'growth'] },
+    'builder-gel':        { styleTags: ['natural', 'clean-girl'], outcomeTags: ['strength', 'growth'] },
+    'acrylic':            { outcomeTags: ['length', 'durability'] },
+    'french':             { styleTags: ['french-inspired', 'minimalist'] },
+    'french-tip':         { styleTags: ['french-inspired', 'minimalist'] },
+    'chrome':             { styleTags: ['chrome'], outcomeTags: ['shine'] },
+    'nail-art':           { styleTags: ['abstract', 'bold'], outcomeTags: ['art'] },
+    'pedicure':           { outcomeTags: ['soft-feet'] },
+    'russian-manicure':   { styleTags: ['clean-girl', 'quiet-luxury'], outcomeTags: ['precision'] },
+  },
+  LASHES: {
+    'classic':            { styleTags: ['natural', 'everyday'], outcomeTags: ['natural-look', 'length'] },
+    'hybrid':             { styleTags: ['textured', 'soft-glam'], outcomeTags: ['volume', 'definition'] },
+    'volume':             { styleTags: ['fluffy', 'glam'], outcomeTags: ['volume', 'dramatic'] },
+    'mega-volume':        { styleTags: ['dramatic', 'baddie'], outcomeTags: ['volume', 'dramatic'] },
+    'wispy':              { styleTags: ['wispy', 'textured'], outcomeTags: ['definition'] },
+    'lash-lift':          { styleTags: ['natural', 'open-eye'], outcomeTags: ['lift', 'curl', 'mascara-free'] },
+    'lash-tint':          { outcomeTags: ['definition', 'mascara-free'] },
+    'infill':             { outcomeTags: ['longevity'] },
+  },
+  BROWS: {
+    'lamination':         { styleTags: ['fluffy', 'brushed-up'], outcomeTags: ['fullness', 'shape'] },
+    'microblading':       { styleTags: ['natural', 'feathered'], outcomeTags: ['fills-gaps', 'longevity'] },
+    'nano-brows':         { styleTags: ['natural', 'feathered'], outcomeTags: ['fills-gaps', 'precision'] },
+    'powder-brow':        { styleTags: ['defined', 'bold'], outcomeTags: ['definition', 'longevity'] },
+    'combo-brow':         { styleTags: ['defined'], outcomeTags: ['fills-gaps', 'definition'] },
+    'threading':          { styleTags: ['defined', 'classic'], outcomeTags: ['precision', 'shape'] },
+    'waxing':             { styleTags: ['defined'], outcomeTags: ['shape'] },
+    'tinting':            { outcomeTags: ['definition', 'fullness'] },
+    'hd-brows':           { styleTags: ['defined', 'sculpted'], outcomeTags: ['definition', 'shape'] },
+  },
+  MUA: {
+    'bridal':             { styleTags: ['bridal'], outcomeTags: ['longevity', 'camera-ready', 'tear-proof'], occasionTags: ['bridal', 'engagement'] },
+    'asian-bridal':       { outcomeTags: ['longevity', 'camera-ready'], occasionTags: ['nikah', 'mehndi', 'walima'] },
+    'african-bridal':     { outcomeTags: ['longevity', 'camera-ready'], occasionTags: ['traditional-wedding', 'engagement'] },
+    'gele-tying':         { occasionTags: ['traditional-wedding', 'party'] },
+    'full-glam':          { styleTags: ['glam', 'full-glam'], outcomeTags: ['coverage', 'camera-ready'], occasionTags: ['party', 'birthday', 'prom'] },
+    'soft-glam':          { styleTags: ['soft-glam'], outcomeTags: ['glow', 'skin-like'], occasionTags: ['date-night', 'wedding-guest'] },
+    'natural':            { styleTags: ['natural', 'no-makeup'], outcomeTags: ['skin-like', 'natural-look'], occasionTags: ['everyday', 'headshots'] },
+    'editorial':          { styleTags: ['editorial'], outcomeTags: ['camera-ready'], occasionTags: ['photoshoot', 'content-shoot'] },
+    'airbrush':           { outcomeTags: ['flawless-finish', 'sweat-proof', 'longevity'] },
+    'prom-makeup':        { occasionTags: ['prom', 'graduation'] },
+  },
+  AESTHETICS: {
+    'botox':              { styleTags: ['subtle', 'preventative'], outcomeTags: ['fewer-lines', 'smoothness'] },
+    'anti-wrinkle':       { styleTags: ['subtle', 'preventative'], outcomeTags: ['fewer-lines', 'smoothness'] },
+    'filler':             { styleTags: ['subtle', 'natural-enhancement'], outcomeTags: ['volume', 'contour'] },
+    'lip-filler':         { styleTags: ['subtle', 'natural-enhancement'], outcomeTags: ['volume', 'hydration'] },
+    'hydrafacial':        { styleTags: ['glow-up'], outcomeTags: ['glow', 'hydration', 'clear-skin'], occasionTags: ['event-prep'] },
+    'chemical-peel':      { styleTags: ['rejuvenating'], outcomeTags: ['even-tone', 'clear-skin'] },
+    'peel':               { styleTags: ['rejuvenating'], outcomeTags: ['even-tone', 'clear-skin'] },
+    'microneedling':      { styleTags: ['rejuvenating'], outcomeTags: ['collagen-boost', 'smoothness'] },
+    'skin-booster':       { styleTags: ['glow-up'], outcomeTags: ['hydration', 'glow'] },
+    'profhilo':           { styleTags: ['glow-up'], outcomeTags: ['hydration', 'glow'] },
+    'dermaplaning':       { outcomeTags: ['smoothness', 'glow'], occasionTags: ['event-prep'] },
+    'acne-treatment':     { outcomeTags: ['clear-skin', 'pore-refinement'] },
+  },
+};
+
+/** At most this many related tags offered per group. */
+const MAX_RELATED_PER_GROUP = 4;
+
 const AUDIENCE_PATTERNS: { audience: ServiceAudienceKey; words: RegExp }[] = [
   { audience: 'men', words: /\b(men|mens|male|gents?|gentlemen|barber|beard|boys? cut)\b/ },
   { audience: 'kids', words: /\b(kids?|children|childrens|child|toddler|junior|teens?)\b/ },
@@ -657,6 +757,17 @@ export function suggestServiceDetails(input: {
   if (nameSaidSomething) target = alsoConsider;
   readWords(headingWords, normalizeTerm(input.categoryName));
 
+  // 4. What usually goes with the techniques found, offered unticked.
+  const related = RELATED_TAGS_BY_CATEGORY[kind] ?? {};
+  for (const technique of [...groups.techniqueTags, ...alsoConsider.techniqueTags]) {
+    for (const [group, list] of Object.entries(related[technique] ?? {}) as [keyof RelatedGroups, string[]][]) {
+      for (const tag of list) {
+        if (TAG_GROUP_KEYS.some(g => groups[g].includes(tag) || alsoConsider[g].includes(tag))) continue;
+        if (alsoConsider[group].length < MAX_RELATED_PER_GROUP) alsoConsider[group].push(tag);
+      }
+    }
+  }
+
   const audiences = normalizeAudiences(AUDIENCE_PATTERNS.filter(a => a.words.test(plain)).map(a => a.audience));
 
   return {
@@ -717,6 +828,67 @@ export function parseTypedTags(raw: string): string[] {
     if (tag && !out.includes(tag)) out.push(tag);
   }
   return out;
+}
+
+// What providers type for a chip that's spelt another way.
+const TYPED_TAG_SYNONYMS: Record<string, string> = {
+  'bohemian': 'boho',
+  'protective-style': 'protective',
+  'protective-styles': 'protective',
+  'slicked-back': 'sleek-back',
+  'slick-back': 'sleek-back',
+  'slick': 'sleek',
+  'no-make-up': 'no-makeup',
+  'natural-makeup': 'natural',
+  'color': 'colour',
+  'color-correction': 'colour-correction',
+  'coloured-lashes': 'colored-lashes',
+  'wedding': 'bridal',
+  'bride': 'bridal',
+  'brides': 'bridal',
+  'wig-installation': 'wig-install',
+  'sew-in-weave': 'sew-in',
+  'retwists': 'retwist',
+  're-twist': 'retwist',
+  'loc-retwist': 'retwist',
+  'shellac': 'gel-polish',
+  'builder': 'builder-gel',
+  'anti-wrinkle-injections': 'anti-wrinkle',
+  'baby-botox': 'botox',
+  'lip-fillers': 'lip-filler',
+};
+
+/** A typed tag as the chip it means, when one of `options` is that tag spelt
+ *  differently ("box braid", "bohemian", "Slicked back"); otherwise as typed. */
+export function matchTypedTag(tag: string, options: readonly string[]): string {
+  if (options.includes(tag)) return tag;
+  const synonym = TYPED_TAG_SYNONYMS[tag];
+  if (synonym && options.includes(synonym)) return synonym;
+  const typedWords = tag.split('-').filter(Boolean);
+  const same = options.find(option => {
+    const optionWords = option.split('-').filter(Boolean);
+    return optionWords.length === typedWords.length && optionWords.every((w, i) => sameWord(w, typedWords[i]!));
+  });
+  return same ?? tag;
+}
+
+/** The chips a section shows, with what the name suggested first and every
+ *  other option after in its usual order. Suggested tags that aren't one of
+ *  the options (a template's tag under a narrowed heading) are kept. */
+export function suggestedFirst(options: readonly string[], suggested: readonly string[]): string[] {
+  const first = [...new Set(suggested)];
+  return [...first, ...options.filter(option => !first.includes(option))];
+}
+
+/** Which section a typed tag belongs in for this kind of service: the group
+ *  whose chips include it (after matching its spelling), or Style. */
+export function placeTypedTag(raw: string, kind: CategoryKind): { group: keyof ServiceTagGroups; tag: string } {
+  const options = optionsFor(kind);
+  for (const group of ['techniqueTags', 'styleTags', 'outcomeTags', 'occasionTags', 'trendNames'] as const) {
+    const tag = matchTypedTag(raw, options[group]);
+    if (options[group].includes(tag)) return { group, tag };
+  }
+  return { group: 'styleTags', tag: raw };
 }
 
 /** Every tag in `extra` not already in `base`, group by group. */
