@@ -674,7 +674,7 @@ export const providerProfile = {
   'providerProfile.ui.electricCobaltWithARaspberryPink':
     'Electric cobalt with a raspberry-pink accent',
   'providerProfile.ui.electricVioletWithAFreshLime': 'Electric violet with a fresh lime accent',
-  'providerProfile.ui.everyone': 'Everyone',
+  'providerProfile.ui.theyThem': 'They/them',
   'providerProfile.ui.glossyCherryWithADarkCocoa': 'Glossy cherry with a dark cocoa accent',
   'providerProfile.ui.goldsFromWhiteAndGoldTo': 'Golds, from white and gold to black and gold',
   'providerProfile.ui.greyedSageIntoSoftOlive': 'Greyed sage into soft olive',

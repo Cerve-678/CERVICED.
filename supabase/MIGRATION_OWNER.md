@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/service-audience-they-them (20261229120000_service_audience_they_them.sql), taken 2026-12-29
 ```
 
 ### APPLIED 2026-12-27 (money left in the day-before reminder, and an on-the-day message)

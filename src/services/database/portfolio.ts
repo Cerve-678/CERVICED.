@@ -397,7 +397,7 @@ export async function searchPortfolio(
  * services with no photo.
  *
  * `audience` keeps services whose services.audiences list holds it ('women' |
- * 'men' | 'kids' | 'everyone') — distinct from `category`, which filters on
+ * 'men' | 'they_them' | 'kids') — distinct from `category`, which filters on
  * the provider's whole-business service_category. Powers HomeScreen's Male/
  * Kids Services sections, which need the actual matching service listings
  * (not just providers whose entire business is registered as MALE/KIDS).
@@ -405,7 +405,7 @@ export async function searchPortfolio(
 export async function getDiscoverServices(
   category?: string,
   limit: number | null = 40,
-  audience?: "women" | "men" | "kids" | "everyone",
+  audience?: "women" | "men" | "they_them" | "kids",
   options?: { excludeOwnProvider?: boolean },
   offset = 0,
 ): Promise<DiscoverServiceWithProvider[]> {
@@ -495,7 +495,7 @@ export async function getDiscoverFeedTotal(category?: string): Promise<number> {
  * elsewhere), just scoped to services.audiences.
  */
 export async function getProviderIdsByServiceAudience(
-  audience: "women" | "men" | "kids" | "everyone",
+  audience: "women" | "men" | "they_them" | "kids",
   limit = 200,
 ): Promise<string[]> {
   const { data, error } = await supabase

@@ -203,10 +203,9 @@ describe('inferCategoryKind', () => {
 });
 
 describe('who a service is for, as a list', () => {
-  it('lets Everyone stand alone and clears it when another is picked', () => {
-    expect(toggleAudience(['women', 'kids'], 'everyone')).toEqual(['everyone']);
-    expect(toggleAudience(['everyone'], 'men')).toEqual(['men']);
+  it('picks and unpicks, keeping the shown order', () => {
     expect(toggleAudience(['kids'], 'women')).toEqual(['women', 'kids']);
+    expect(toggleAudience(['women', 'kids'], 'they_them')).toEqual(['women', 'they_them', 'kids']);
     expect(toggleAudience(['women', 'kids'], 'women')).toEqual(['kids']);
   });
 
@@ -214,10 +213,16 @@ describe('who a service is for, as a list', () => {
     expect(audiencesOfRow({ audiences: ['kids', 'women'] })).toEqual(['women', 'kids']);
     expect(audiencesOfRow({ audiences: null, audience: 'men' })).toEqual(['men']);
     expect(audiencesOfRow({})).toEqual([]);
-    expect(normalizeAudiences(['men', 'everyone', 'nobody'])).toEqual(['everyone']);
+    expect(normalizeAudiences(['men', 'nobody'])).toEqual(['men']);
+  });
+
+  it('reads a service saved as Everyone as all four', () => {
+    expect(audiencesOfRow({ audiences: ['everyone'] })).toEqual(['women', 'men', 'they_them', 'kids']);
+    expect(audiencesOfRow({ audiences: null, audience: 'everyone' })).toEqual(['women', 'men', 'they_them', 'kids']);
   });
 
   it('suggests every audience the name names', () => {
     expect(suggest("Women's and kids braids", 'Braids', 'HAIR').audiences).toEqual(['women', 'kids']);
+    expect(suggest('Non-binary cut', 'Cuts & Styling').audiences).toEqual(['they_them']);
   });
 });

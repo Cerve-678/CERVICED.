@@ -1,3 +1,4 @@
+import type { ServiceAudienceKey } from './serviceTags';
 import { hairTypeFamily } from '../../constants/hairTypes';
 
 /**
@@ -27,6 +28,11 @@ const KIDS_PHRASES: string[][] = [
   ['kids'], ['child'], ['toddler'], ['boys'],
 ];
 
+// A listing counts for They/them only when its own menu says so.
+const THEY_THEM_PHRASES: string[][] = [
+  ['non', 'binary'], ['nonbinary'], ['gender', 'neutral'], ['genderless'],
+];
+
 /**
  * By hair type family. A bare "curl" is left out: it's mostly lash lift and
  * curl. "Natural hair" and "afro" count for curly and coily both, as most
@@ -44,9 +50,10 @@ const HAIR_FAMILY_PHRASES: Readonly<Record<string, string[][]>> = {
  * null when the choice doesn't narrow listings at all: nearly every listing's
  * menu is for women, so Women keeps them all.
  */
-export function listingAudiencePhrases(audience: 'women' | 'men' | 'kids' | undefined): string[][] | null {
+export function listingAudiencePhrases(audience: ServiceAudienceKey | undefined): string[][] | null {
   if (audience === 'men') return MEN_PHRASES;
   if (audience === 'kids') return KIDS_PHRASES;
+  if (audience === 'they_them') return THEY_THEM_PHRASES;
   return null;
 }
 

@@ -60,6 +60,7 @@ import { ListingLogo } from '../../components/ListingLogo';
 import { highlightSearchTerms, scatterServicesBetweenProviders, type SearchResultRow } from '../../features/providers/searchResultsLayout';
 import { logger } from '../../utils/logger';
 import { listingAudiencePhrases, listingHairTypePhrases } from '../../features/providers/listingMenuFacets';
+import type { ServiceAudienceKey } from '../../features/providers/serviceTags';
 import { useListingMenuMatch } from '../../features/providers/useListingMenuMatch';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { cityFilterKeys, matchesCityFilter } from '../../utils/providerCity';
@@ -187,9 +188,8 @@ interface FilterOptions {
   // trip of its own) — a provider qualifies if ANY of
   // their active services is tagged for this audience, same "provider
   // qualifies via any matching service" rule HomeScreen's Male/Kids sections
-  // use. 'everyone' is deliberately not offered as a filter value here — it
-  // isn't a narrowing choice, it's what an untagged service already means.
-  audience?: 'women' | 'men' | 'kids';
+  // use.
+  audience?: ServiceAudienceKey;
   // The specific specialities a client wants (e.g. "Dominican blowout"),
   // multi-select with OR semantics — a provider matches if they offer ANY
   // chosen one. Matched fuzzily (src/utils/fuzzyMatch.ts) against the union of
@@ -330,9 +330,10 @@ const FILTER_PILL_LABEL: Record<FilterKey, string> = {
   specialty: 'Speciality',
 };
 
-const AUDIENCE_OPTIONS: { label: string; value: 'women' | 'men' | 'kids' }[] = [
+const AUDIENCE_OPTIONS: { label: string; value: ServiceAudienceKey }[] = [
   { get label() { return tr('discover.search.audience.women'); }, value: 'women' },
   { get label() { return tr('discover.search.audience.men'); }, value: 'men' },
+  { get label() { return tr('discover.search.audience.theyThem'); }, value: 'they_them' },
   { get label() { return tr('discover.search.audience.kids'); }, value: 'kids' },
 ];
 

@@ -208,6 +208,7 @@ export const discover = {
   "discover.search.pill.availability": "Availability",
   "discover.search.audience.women": "Women",
   "discover.search.audience.men": "Men",
+  "discover.search.audience.theyThem": "They/them",
   "discover.search.audience.kids": "Kids",
   "discover.search.slotsAvailable": "Slots Available",
   "discover.search.slotsLimited": "Slots Limited",

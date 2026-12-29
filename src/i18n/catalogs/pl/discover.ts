@@ -200,6 +200,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.search.pill.availability": "Dostępność",
   "discover.search.audience.women": "Kobiety",
   "discover.search.audience.men": "Mężczyźni",
+  "discover.search.audience.theyThem": "Osoby niebinarne",
   "discover.search.audience.kids": "Dzieci",
   "discover.search.slotsAvailable": "Wolne terminy",
   "discover.search.slotsLimited": "Mało terminów",

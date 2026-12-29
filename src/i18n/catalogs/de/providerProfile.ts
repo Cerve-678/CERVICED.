@@ -671,7 +671,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Elektrisches Kobalt mit himbeerrosa Akzent',
   'providerProfile.ui.electricVioletWithAFreshLime':
     'Elektrisches Violett mit frischem Limettenakzent',
-  'providerProfile.ui.everyone': 'Alle',
+  'providerProfile.ui.theyThem': 'Nicht-binär',
   'providerProfile.ui.glossyCherryWithADarkCocoa': 'Glänzende Kirsche mit dunklem Kakaoakzent',
   'providerProfile.ui.goldsFromWhiteAndGoldTo': 'Goldtöne, von Weiß-Gold bis Schwarz-Gold',
   'providerProfile.ui.greyedSageIntoSoftOlive': 'Gräulicher Salbei in sanftes Oliv',

@@ -672,7 +672,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.electricCobaltWithARaspberryPink':
     'Cobalto eléctrico con acento rosa frambuesa',
   'providerProfile.ui.electricVioletWithAFreshLime': 'Violeta eléctrico con acento lima fresco',
-  'providerProfile.ui.everyone': 'Todo el mundo',
+  'providerProfile.ui.theyThem': 'No binario',
   'providerProfile.ui.glossyCherryWithADarkCocoa': 'Cereza brillante con acento cacao oscuro',
   'providerProfile.ui.goldsFromWhiteAndGoldTo': 'Dorados, del blanco y oro al negro y oro',
   'providerProfile.ui.greyedSageIntoSoftOlive': 'Salvia grisácea hacia oliva suave',
