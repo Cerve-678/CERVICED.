@@ -5,7 +5,7 @@
 
 #generated
 
-**6143 functions** across **921 files**.
+**6147 functions** across **921 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -214,7 +214,7 @@
 - `ListingTile.tsx` — **ListingTile**
 - `LocationModal.tsx` — LocationModal · matches
 - `maintenancePills.ts` — **maintenancePillCards** · whenText
-- `MixLists.tsx` — **AvailableList** · **BookAgainList** · onScrollEnd · **ratingLine** · renderCard · RoundLogo · shown · **TopRatedPager**
+- `MixLists.tsx` — **AvailableList** · **BookAgainList** · onScrollEnd · pick · **ratingLine** · renderCard · renderPage · RoundLogo · settle · shown · tabs · **TopRatedPager**
 - `MixParts.tsx` — **LogoRail** · **LogoTile** · **PictureCard** · **PictureCardRail** · **PillRow** · **SectionHead** · **TwoRowLogoRail**
 - `mixStyles.ts` — **mixCardShadow**
 - `NextAppointmentCard.tsx` — **NextAppointmentCard**

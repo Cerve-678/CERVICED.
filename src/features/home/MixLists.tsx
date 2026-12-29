@@ -1,15 +1,16 @@
 // Home's list-shaped sections, drawn to the "the mix" mockup (owner,
-// 2026-12-29): Available this week (a Today / Tomorrow / This week switch
-// over a card of artists), Book again (a card of rows, each with its own
-// button) and Top rated (one card at a time, with dots).
+// 2026-12-29): Available this week (a sliding Today / Tomorrow / This week
+// switch over cards that also swipe sideways), Book again (a card of rows,
+// each with its own button) and Top rated (one card at a time, with dots).
 
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Image } from 'expo-image';
 import type { AppTheme } from '../../constants/theme';
 import { LogoCircle } from '../../components/FramedLogo';
 import { initialsFor } from '../social/presentation';
 import { mixCardShadow } from './mixStyles';
+import SlidingTabs from '../../components/SlidingTabs';
 import type { MixProvider } from './MixParts';
 
 function RoundLogo({ item, size, P }: { item: MixProvider; size: number; P: AppTheme }) {
@@ -31,9 +32,12 @@ export type FreeWindow = 'today' | 'tomorrow' | 'week';
 /** Artists the card lists at most; See all opens the rest in Search. */
 export const FREE_ROWS = 3;
 
+const FREE_WINDOWS: readonly FreeWindow[] = ['today', 'tomorrow', 'week'];
+
 export function AvailableList<T extends MixProvider>({
   byWindow,
   labels,
+  noneLabels,
   metaOf,
   onPress,
   P,
@@ -41,52 +45,93 @@ export function AvailableList<T extends MixProvider>({
 }: {
   byWindow: Record<FreeWindow, readonly T[]>;
   labels: Record<FreeWindow, string>;
+  /** "None today": what a day with nobody free says, instead of an empty card. */
+  noneLabels: Record<FreeWindow, string>;
   metaOf: (item: T) => string | null;
   onPress: (item: T) => void;
   P: AppTheme;
   isDark: boolean;
 }) {
   const [window, setWindow] = useState<FreeWindow>('week');
-  const rows = byWindow[window].slice(0, FREE_ROWS);
-  return (
-    <View>
-      <View style={[styles.segments, { backgroundColor: P.iconBg }]}>
-        {(['today', 'tomorrow', 'week'] as const).map(key => {
-          const on = key === window;
-          // A day with nobody free can't be picked, rather than showing an empty card.
-          const empty = byWindow[key].length === 0;
-          return (
+  const [pageWidth, setPageWidth] = useState(0);
+  const pagerRef = useRef<FlatList<FreeWindow>>(null);
+  const tabs = useMemo(() => FREE_WINDOWS.map(key => ({ key, label: labels[key] })), [labels]);
+
+  // The switch and the swipe move together: a tap slides the cards, a
+  // swipe moves the switch.
+  const pick = useCallback((key: FreeWindow) => {
+    setWindow(key);
+    pagerRef.current?.scrollToIndex({ index: FREE_WINDOWS.indexOf(key), animated: true });
+  }, []);
+  const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (pageWidth <= 0) return;
+    const index = Math.round(event.nativeEvent.contentOffset.x / pageWidth);
+    const key = FREE_WINDOWS[Math.max(0, Math.min(FREE_WINDOWS.length - 1, index))];
+    if (key) setWindow(key);
+  }, [pageWidth]);
+
+  const renderPage = useCallback(({ item: key }: { item: FreeWindow }) => {
+    const rows = byWindow[key].slice(0, FREE_ROWS);
+    return (
+      <View style={[styles.freePage, { width: pageWidth }]}>
+        <View style={[styles.listCard, mixCardShadow(isDark), { backgroundColor: P.card }]}>
+          {rows.length === 0 ? (
+            <View style={styles.freeNone}>
+              <Text style={[styles.freeNoneText, { color: P.sub }]}>{noneLabels[key]}</Text>
+            </View>
+          ) : rows.map((item, i) => (
             <TouchableOpacity
-              key={key}
-              style={[styles.segment, on && [{ backgroundColor: P.card }, styles.segmentOn], empty && styles.segmentEmpty]}
-              onPress={() => setWindow(key)}
-              disabled={empty}
+              key={item.id}
+              style={[styles.freeRow, i < rows.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: P.border }]}
+              onPress={() => onPress(item)}
               activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityState={{ selected: on, disabled: empty }}
             >
-              <Text style={[styles.segmentText, { color: P.text }]}>{labels[key]}</Text>
+              <RoundLogo item={item} size={44} P={P} />
+              <View style={styles.rowText}>
+                <Text style={[styles.rowName, { color: P.text }]} numberOfLines={1}>{item.name}</Text>
+                {metaOf(item) ? <Text style={[styles.rowMeta, { color: P.sub }]} numberOfLines={1}>{metaOf(item)}</Text> : null}
+              </View>
             </TouchableOpacity>
-          );
-        })}
+          ))}
+        </View>
       </View>
-      <View style={[styles.listCard, mixCardShadow(isDark), { backgroundColor: P.card }]}>
-        {rows.map((item, i) => (
-          <TouchableOpacity
-            key={item.id}
-            style={[styles.freeRow, i < rows.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: P.border }]}
-            onPress={() => onPress(item)}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-          >
-            <RoundLogo item={item} size={44} P={P} />
-            <View style={styles.rowText}>
-              <Text style={[styles.rowName, { color: P.text }]} numberOfLines={1}>{item.name}</Text>
-              {metaOf(item) ? <Text style={[styles.rowMeta, { color: P.sub }]} numberOfLines={1}>{metaOf(item)}</Text> : null}
-            </View>
-          </TouchableOpacity>
-        ))}
-      </View>
+    );
+  }, [byWindow, isDark, metaOf, noneLabels, onPress, P, pageWidth]);
+
+  return (
+    <View onLayout={event => setPageWidth(event.nativeEvent.layout.width)}>
+      <SlidingTabs
+        tabs={tabs}
+        activeKey={window}
+        onPress={pick}
+        accentColor={P.accent}
+        activeTextColor={P.onAccent}
+        inactiveTextColor={P.text}
+        inactiveBackgroundColor={P.iconBg}
+        scrollable={false}
+        height={34}
+        gap={8}
+        containerStyle={styles.freeSwitch}
+      />
+      {pageWidth > 0 && (
+        <FlatList
+          ref={pagerRef}
+          horizontal
+          pagingEnabled
+          data={FREE_WINDOWS}
+          keyExtractor={key => key}
+          renderItem={renderPage}
+          extraData={pageWidth}
+          initialScrollIndex={FREE_WINDOWS.indexOf(window)}
+          getItemLayout={(_, index) => ({ length: pageWidth, offset: pageWidth * index, index })}
+          onMomentumScrollEnd={settle}
+          showsHorizontalScrollIndicator={false}
+          // Room for the cards' shadow, which the pager would clip.
+          style={styles.freePager}
+          nestedScrollEnabled
+        />
+      )}
     </View>
   );
 }
@@ -259,32 +304,23 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
-  segments: {
-    flexDirection: 'row',
-    padding: 2,
-    borderRadius: 10,
+  freeSwitch: {
     marginBottom: 12,
   },
-  segment: {
-    flex: 1,
-    height: 32,
-    borderRadius: 8,
+  freePager: {
+    marginVertical: -10,
+  },
+  freePage: {
+    paddingVertical: 10,
+  },
+  freeNone: {
+    height: 72,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentOn: {
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  segmentEmpty: {
-    opacity: 0.4,
-  },
-  segmentText: {
-    fontSize: 13,
-    fontWeight: '600',
+  freeNoneText: {
+    fontSize: 15,
+    fontWeight: '500',
   },
   listCard: {
     borderRadius: 20,
