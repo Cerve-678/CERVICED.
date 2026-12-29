@@ -1,15 +1,11 @@
-// Home's Male services and Kids services, drawn unlike each other and unlike
-// the rails around them (owner, 2026-12-29: "a visual difference between men
-// and kids"):
-//
-// - Male services: a plain list card with a slate edge down its left side,
-//   one row per artist.
-// - Kids services: a soft panel of round, bright bubbles, swiped sideways.
+// Home's Kids services: a soft panel of round, bright bubbles, swiped
+// sideways, so it never looks like Male services (owner, 2026-12-29: "a
+// visual difference between men and kids"). Male services is the small
+// rectangle rail in HomeScreen (features/home/ProviderRail.tsx).
 
 import React, { memo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SectionHead } from './MixParts';
-import { mixCardShadow } from './mixStyles';
 import type { AppTheme } from '../../constants/theme';
 import { LogoCircle } from '../../components/FramedLogo';
 import type { LogoFraming } from '../../types/database';
@@ -24,10 +20,6 @@ export interface AudienceItem {
   note: string | null;
 }
 
-/** Rows the Male list shows before View all. */
-export const MALE_LIST_ROWS = 4;
-
-const SLATE = { light: '#3B4658', dark: '#9FB3CF' } as const;
 const KIDS_PANEL = { light: '#FBE3EC', dark: '#2A2233' } as const;
 const KIDS_INK = { light: '#6E2B45', dark: '#F3BECF' } as const;
 const KIDS_BUBBLES = ['#F3BECF', '#C0E2CA', '#BAD3EF', '#F6E3A8'] as const;
@@ -42,47 +34,6 @@ interface SectionProps<T extends AudienceItem> {
   P: AppTheme;
   isDark: boolean;
 }
-
-function MaleServicesListInner<T extends AudienceItem>({ title, seeAllLabel, showLessLabel, items, onItemPress, P, isDark }: SectionProps<T>) {
-  const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? items : items.slice(0, MALE_LIST_ROWS);
-  const slate = isDark ? SLATE.dark : SLATE.light;
-  return (
-    <View>
-      <SectionHead
-        title={title}
-        link={items.length > MALE_LIST_ROWS ? (expanded ? showLessLabel : seeAllLabel) : undefined}
-        onLink={() => setExpanded(value => !value)}
-        P={P}
-      />
-      <View style={[styles.list, mixCardShadow(isDark), { backgroundColor: P.card, borderLeftColor: slate }]}>
-        {shown.map((item, i) => (
-          <TouchableOpacity
-            key={item.id}
-            style={[styles.row, i < shown.length - 1 && { borderBottomColor: P.border, borderBottomWidth: StyleSheet.hairlineWidth }]}
-            onPress={() => onItemPress(item)}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-          >
-            <View style={[styles.square, { backgroundColor: P.surface }]}>
-              {item.logoUri ? (
-                <LogoCircle uri={item.logoUri} framing={item.logoFraming} style={styles.squareImage} />
-              ) : (
-                <Text style={[styles.squareInitials, { color: slate }]}>{initialsFor(item.name)}</Text>
-              )}
-            </View>
-            <View style={styles.rowText}>
-              <Text style={[styles.rowName, { color: P.text }]} numberOfLines={1}>{item.name}</Text>
-              {item.note ? <Text style={[styles.rowNote, { color: P.sub }]} numberOfLines={1}>{item.note}</Text> : null}
-            </View>
-            <Text style={[styles.chevron, { color: P.sub }]}>›</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-    </View>
-  );
-}
-export const MaleServicesList = memo(MaleServicesListInner) as typeof MaleServicesListInner;
 
 function KidsServicesPanelInner<T extends AudienceItem>({ title, seeAllLabel, showLessLabel, items, onItemPress, P, isDark }: SectionProps<T>) {
   const [expanded, setExpanded] = useState(false);
@@ -137,52 +88,6 @@ const BUBBLE = 84;
 const BUBBLE_GAP = 14;
 
 const styles = StyleSheet.create({
-  list: {
-    borderRadius: 20,
-    borderCurve: 'continuous',
-    borderLeftWidth: 4,
-  },
-  row: {
-    height: 76,
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  square: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  squareImage: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
-  },
-  squareInitials: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  rowText: {
-    flex: 1,
-    minWidth: 0,
-  },
-  rowName: {
-    fontSize: 17,
-    fontWeight: '600',
-  },
-  rowNote: {
-    fontSize: 13,
-    marginTop: 1,
-  },
-  chevron: {
-    fontSize: 22,
-    fontWeight: '300',
-  },
   panel: {
     borderRadius: 28,
     borderCurve: 'continuous',

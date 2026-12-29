@@ -1,8 +1,7 @@
 // Home's list-shaped sections, drawn to the "the mix" mockup (owner,
 // 2026-12-29): Available this week (a Today / Tomorrow / This week switch
 // over a card of artists), Book again (a card of rows, each with its own
-// button), Top rated (one card at a time, with dots) and Browse by provider
-// (a two-column grid of words, no icons).
+// button) and Top rated (one card at a time, with dots).
 
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -250,37 +249,6 @@ export function TopRatedPager<T extends MixProvider>({
   );
 }
 
-// ── Browse by provider ───────────────────────────────────────────────────
-
-export const BrowseGrid = memo(function BrowseGrid({
-  kinds,
-  onPress,
-  P,
-  isDark,
-}: {
-  kinds: readonly { key: string; label: string }[];
-  onPress: (key: string) => void;
-  P: AppTheme;
-  isDark: boolean;
-}) {
-  return (
-    <View style={styles.browseGrid}>
-      {kinds.map(kind => (
-        <TouchableOpacity
-          key={kind.key}
-          style={[styles.browseTile, mixCardShadow(isDark), { backgroundColor: P.card }]}
-          onPress={() => onPress(kind.key)}
-          activeOpacity={0.7}
-          accessibilityRole="button"
-        >
-          <Text style={[styles.browseLabel, { color: P.text }]} numberOfLines={1}>{kind.label}</Text>
-          <Text style={[styles.chevron, { color: P.sub }]}>›</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
-});
-
 const styles = StyleSheet.create({
   roundLogo: {
     overflow: 'hidden',
@@ -428,30 +396,5 @@ const styles = StyleSheet.create({
   },
   dotOn: {
     width: 18,
-  },
-  browseGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  browseTile: {
-    width: '48%',
-    flexGrow: 1,
-    height: 60,
-    borderRadius: 16,
-    borderCurve: 'continuous',
-    paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  browseLabel: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  chevron: {
-    fontSize: 22,
-    fontWeight: '300',
   },
 });

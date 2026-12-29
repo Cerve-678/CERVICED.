@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import HomeScreen from '../screens/client/HomeScreen';
 import { HOME_SNAPSHOT_VERSION, writeHomeSnapshot } from '../features/home/homeSnapshot';
-import { homeDateLine, homeGreeting } from '../features/home/homeGreeting';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -87,9 +86,8 @@ describe('HomeScreen', () => {
 
     expect(screen.getByText('CERVICED')).toBeTruthy();
     expect(screen.getByText('Choose a service')).toBeTruthy();
-    // The date and a greeting under the header, then the jump buttons.
-    expect(screen.getByText(homeDateLine(new Date()))).toBeTruthy();
-    expect(screen.getByText(homeGreeting(new Date(), null))).toBeTruthy();
+    // No date or greeting under the header (owner, 2026-12-29), just the jump buttons.
+    expect(screen.queryByText(/^Good (morning|afternoon|evening)/)).toBeNull();
     expect(screen.getByText('Services')).toBeTruthy();
     // Personalisation stays pending; the provider rails must still populate,
     // once Home stops holding them (HOME_REVEAL_MAX_WAIT_MS).
