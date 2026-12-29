@@ -94,7 +94,7 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
   | 'blur' | 'arc' | 'letterhead' | 'headline' | 'glaze';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes' | 'plush' | 'table' | 'dieCut';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches' | 'wheel';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches' | 'wheel' | 'billboard';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints' | 'moodboard' | 'looks' | 'swipe' | 'taped' | 'paperClips';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -242,6 +242,8 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'productCards', name: 'Product Cards', description: 'White product cards that swipe under your group tabs, a round + to book' },
   { key: 'mosaic', name: 'Numbered Tiles', description: 'Two across, numbered, a small outlined Book' },
   { key: 'fineArches', name: 'Fine Arches', description: 'Two across in arches drawn as fine outlines, an underlined Book' },
+  // Owner, 2026-12-29: "add the service section from billboard to custom".
+  { key: 'billboard', name: 'Posters', description: 'Ink tabs for your groups, each service a poster: its name big, its photo, a square Book' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -518,6 +520,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   mosaic: { serviceLayout: 'mosaicTiles', buttonShape: 'mosaicBox', numberedServices: true }, // Mosaic, numbered as there
   fineArches: { serviceLayout: 'afterDarkArches', buttonShape: 'afterDarkLine' }, // After Dark
   wheel: { serviceLayout: 'photoWheel' }, // Linen's wheel (#1439), kept for Custom
+  billboard: { serviceLayout: 'billboardList', buttonShape: 'square' }, // Billboard, its ink tabs come with it
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
