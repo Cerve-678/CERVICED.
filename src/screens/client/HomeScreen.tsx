@@ -2403,7 +2403,7 @@ export default function HomeScreen() {
               // Browse by provider: a rail of each kind of artist on Home itself
               // (owner, 2026-12-29: Choose a service already opens Search).
               const browseShown = browseKinds
-                .filter(kind => browseProviders[kind.key].length > 0)
+                .filter(kind => (browseProviders[kind.key] ?? []).length > 0)
                 .slice(0, viewAllProviders ? undefined : BROWSE_KINDS_FOLDED);
               if (homeReady && browseShown.length > 0) sections['browse'] = (
                 <View style={styles.section}>
@@ -2416,7 +2416,7 @@ export default function HomeScreen() {
                   {browseShown.map(kind => (
                     <View key={kind.key} style={styles.categorySection}>
                       <Text style={[styles.categoryLabel, { color: P.text }]}>{kind.label}</Text>
-                      <ProviderRail providers={browseProviders[kind.key].slice(0, 15)} keyPrefix={`browse-${kind.key}`} onProviderPress={navigateToProvider} cardStyle={railCards.largeCard} blurStyle={railCards.largeBlur} logoSlot="large" />
+                      <ProviderRail providers={(browseProviders[kind.key] ?? []).slice(0, 15)} keyPrefix={`browse-${kind.key}`} onProviderPress={navigateToProvider} cardStyle={railCards.largeCard} blurStyle={railCards.largeBlur} logoSlot="large" />
                     </View>
                   ))}
                 </View>
