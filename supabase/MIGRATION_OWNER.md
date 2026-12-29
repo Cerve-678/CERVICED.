@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/service-audience-they-them (20261229120000_service_audience_they_them.sql), taken 2026-12-29
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-29 (Who's it for: They/them replaces Everyone)
+
+20261229120000_service_audience_they_them.sql: `services_sync_audiences` and `search_audience_words` redefined from live behind md5 guards read 2026-12-29 (`075376c6…`, `74d4adfc…`); `services_audiences_check` now allows women/men/they_them/kids only (no everyone); `services_audience_check` (old single column) allows those plus everyone for older builds. The 60 services saved as Everyone now hold all four (owner's call, kids included); the old column reads 'everyone' when a service has all four, and an older build's Everyone is turned into the four by the trigger. They/them services carry non-binary/enby words for search. Lock taken on feat/service-audience-they-them; live max `20261227120000`; open PRs held only `20261224150000`/`20261224160000`. Forced-rollback dry run on live first (60 rows → four, live unchanged). `supabase/tests/database/service_audience_they_them.sql` pins it in CI. Applied 2026-12-29 on the owner's "APLY" via `supabase db query --linked -f` with its ledger row, guards re-checked immediately before. Verified live: ledger at 20261229120000 (live max), 60 rows women,men,they_them,kids / audience everyone, new check in place, search words present. Lock released.
 
 ### APPLIED 2026-12-27 (money left in the day-before reminder, and an on-the-day message)
 
