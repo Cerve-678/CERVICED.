@@ -11,6 +11,11 @@ import {
   normalizeAudiences,
   audiencesOfRow,
   tagLabel,
+  OUTCOME_TAGS_BY_CATEGORY,
+  SERVICE_TEMPLATES_BY_CATEGORY,
+  STYLE_TAGS_BY_CATEGORY,
+  TECHNIQUE_TAGS_BY_CATEGORY,
+  TREND_NAMES_BY_CATEGORY,
 } from '../features/providers/serviceTags';
 
 // Every case is a real live service name + menu heading from 2026-10-25 that
@@ -66,6 +71,27 @@ describe('suggestServiceDetails', () => {
     });
     // A name that shares one word with a template isn't that template.
     expect(suggest('Pink princess', 'Soft Glam').templateName).toBeNull();
+  });
+
+  it('describes braids, locs, twists and wigs by what they actually are', () => {
+    expect(suggest('Knotless braids (medium, mid back)', 'Braids', 'HAIR').descriptionIdeas[0]).toMatch(/no knot at the root/);
+    expect(suggest('Box braids', 'Braids', 'HAIR').templateName).toBe('Box Braids');
+    expect(suggest('Fulani braids with beads', 'Braids', 'HAIR').templateName).toBe('Fulani Braids');
+    expect(suggest('Passion twists', 'Twists', 'HAIR').templateName).toBe('Passion Twists');
+    expect(suggest('Butterfly locs', 'Locs', 'HAIR').templateName).toBe('Butterfly Locs');
+    expect(suggest('Frontal wig install', 'Wigs', 'HAIR').templateName).toBe('Frontal Wig Install');
+    // A one-word name still gets the style it names among its ideas.
+    expect(suggest('Retwist', 'Locs', 'HAIR').descriptionIdeas.some(i => /palm-rolled/.test(i))).toBe(true);
+  });
+
+  it('only tags a hair template with chips the editor offers', () => {
+    const offered = new Set([
+      ...TECHNIQUE_TAGS_BY_CATEGORY.HAIR, ...STYLE_TAGS_BY_CATEGORY.HAIR, ...OUTCOME_TAGS_BY_CATEGORY.HAIR, ...TREND_NAMES_BY_CATEGORY.HAIR,
+    ]);
+    const unknown = SERVICE_TEMPLATES_BY_CATEGORY.HAIR
+      .flatMap(t => [...(t.techniqueTags ?? []), ...(t.styleTags ?? []), ...(t.outcomeTags ?? []), ...(t.trendNames ?? [])])
+      .filter(tag => !offered.has(tag));
+    expect(unknown).toEqual([]);
   });
 
   it('says who a service is for when the name or heading does', () => {
