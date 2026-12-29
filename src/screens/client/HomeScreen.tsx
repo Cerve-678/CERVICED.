@@ -60,7 +60,7 @@ import { logger } from '../../utils/logger';
 import { getDistanceKm, formatMiles, KM_PER_MILE } from '../../utils/distance';
 import { HOME_AREAS, areaFor, homeAreaByKey, isInArea, type HomeArea } from '../../features/home/homeAreas';
 import { shuffle, shuffleWithDifferentFirst } from '../../utils/shuffle';
-import { useReshuffleWhenHidden } from '../../features/home/useReshuffleWhenHidden';
+import { useNewOrderEachVisit } from '../../features/home/useNewOrderEachVisit';
 import { keepShownOrder, updateShownInPlace } from '../../utils/keepShownOrder';
 import { readHomeSnapshot, writeHomeSnapshot, HOME_SNAPSHOT_VERSION } from '../../features/home/homeSnapshot';
 import { withTimeout } from '../../utils/withTimeout';
@@ -429,7 +429,7 @@ export default function HomeScreen() {
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [selectedHairType, setSelectedHairType] = useState<any>(null);
   // The mix's order for this visit (features/home/homeMix.ts): a new seed
-  // each time Home is covered, so the client comes back to a new order.
+  // on each new visit to the app, never between screens (useNewOrderEachVisit).
   const [mixSeed, setMixSeed] = useState(newMixSeed);
   const mixOrderRef = useRef<{ seed: number; rules: string; order: string[] } | null>(null);
   const [profileStats, setProfileStats] = useState<BeautyProfileStats | null>(null);
@@ -507,16 +507,16 @@ export default function HomeScreen() {
   const [treatmentRows,      setTreatmentRows]      = useState<Record<HomeTreatment, Provider[]>>(EMPTY_TREATMENT_ROWS);
   const [areaListings,       setAreaListings]       = useState<Record<string, Provider[]>>({});
   const [bookmarkedListings, setBookmarkedListings] = useState<Provider[]>([]);
-  // A new order for these three browse rails each time the client comes
-  // back, applied only once Home is fully hidden so a card never jumps in
-  // view. See useReshuffleWhenHidden.
-  const reshuffleBrowseRails = useCallback(() => {
+  // A new order for the mix and these three browse rails on each new visit
+  // to the app. Within a visit Home stays as it is, so opening a provider and
+  // coming back finds everything where it was. See useNewOrderEachVisit.
+  const reshuffleForNewVisit = useCallback(() => {
     setTrending(current => (current.length > 1 ? shuffleWithDifferentFirst(current) : current));
     setNewProviders(current => (current.length > 1 ? shuffleWithDifferentFirst(current) : current));
     setTopRated(current => (current.length > 1 ? shuffleWithDifferentFirst(current) : current));
     setMixSeed(newMixSeed());
   }, []);
-  useReshuffleWhenHidden(navigation, reshuffleBrowseRails);
+  useNewOrderEachVisit(reshuffleForNewVisit);
   const [availabilityBySlug, setAvailabilityBySlug] = useState<Map<string, ProviderAvailabilityInfo>>(new Map());
 
   // ── Opening on last visit's Home (features/home/homeSnapshot.ts) ──
@@ -773,8 +773,8 @@ export default function HomeScreen() {
           // visits — so the same provider always led the rail. Shuffle the
           // trending set on each Home load so a client sees a different one
           // first; every card shown is still genuinely trending. (Opening on
-          // last visit's copy keeps its order instead; the rails still
-          // reshuffle whenever Home is covered — useReshuffleWhenHidden.)
+          // last visit's copy keeps its order instead; the rails reshuffle
+          // again on the next visit — useNewOrderEachVisit.)
           getTrendingProviders(15).then(data => setTrending(settleRail(shuffle(data.map(mapDbProvider))))),
         ]);
         await artistsRead;
