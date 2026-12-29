@@ -237,3 +237,56 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 30 THEN RAISE EXCEPTION 'expected 30 logos filled, got %', n; END IF;
 END $$;
+
+-- 5. Muse's Instagram logo batch, orders 101-150 (2026-12-29): 41 sent at 150px, 40 applied, HHC Babe held (too faint).
+-- 2026-12-29: Instagram logos from Muse's batch 101-150 (150px), checked by eye. Fills blanks only; claimed untouched.
+DO $$
+DECLARE n int;
+BEGIN
+  WITH v(id, url) AS (VALUES
+  ('e9fd429d-c6e7-4b02-ae51-a76a0c224e1f'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/e9fd429d-c6e7-4b02-ae51-a76a0c224e1f/directory/20261229-d0829d4ffe80.jpeg'),
+  ('8bc4e951-4c1d-4836-beb4-2ea0b6d69c61'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8bc4e951-4c1d-4836-beb4-2ea0b6d69c61/directory/20261229-b65b2b7d9710.jpeg'),
+  ('b5d3fef5-6d7e-43a8-b15a-0912eb3ff29b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/b5d3fef5-6d7e-43a8-b15a-0912eb3ff29b/directory/20261229-4dc1febcb63c.jpeg'),
+  ('f5f6f2ca-d442-5b2e-b489-8b0cfce54cf1'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f5f6f2ca-d442-5b2e-b489-8b0cfce54cf1/directory/20261229-5465103a8ab8.jpeg'),
+  ('b4759a71-3e90-44e4-a9a3-ffd2703be2e5'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/b4759a71-3e90-44e4-a9a3-ffd2703be2e5/directory/20261229-b81739b56158.jpeg'),
+  ('c05c28b9-031c-503c-95b6-2501674cca19'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/c05c28b9-031c-503c-95b6-2501674cca19/directory/20261229-ab8bdff89403.jpeg'),
+  ('5fb6d923-68e7-45cf-b261-50ee4a7b7b82'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/5fb6d923-68e7-45cf-b261-50ee4a7b7b82/directory/20261229-43a5071cc82f.jpeg'),
+  ('97d013be-8789-470d-9dc7-8b5b6ce8f956'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/97d013be-8789-470d-9dc7-8b5b6ce8f956/directory/20261229-0f1014cc6405.jpeg'),
+  ('44136d8d-cf79-4079-a3f0-e04acb7bfff9'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/44136d8d-cf79-4079-a3f0-e04acb7bfff9/directory/20261229-792f0712811b.jpeg'),
+  ('53ab333b-a7e1-48ff-91cc-b0e032e25f64'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/53ab333b-a7e1-48ff-91cc-b0e032e25f64/directory/20261229-4757af7e3665.jpeg'),
+  ('4a1f91e6-1d5d-4144-bc1e-82a23c5bf54b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/4a1f91e6-1d5d-4144-bc1e-82a23c5bf54b/directory/20261229-2ff46473ef67.jpeg'),
+  ('1f979f88-3e48-47cd-b368-c4f4e21e3064'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1f979f88-3e48-47cd-b368-c4f4e21e3064/directory/20261229-19f2fd21b019.jpeg'),
+  ('051606fb-63af-4aa5-af2f-0d22cb71a3d7'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/051606fb-63af-4aa5-af2f-0d22cb71a3d7/directory/20261229-d617b0b22244.jpeg'),
+  ('f6f67ebe-3866-40ba-84c5-29a6cb0f361d'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f6f67ebe-3866-40ba-84c5-29a6cb0f361d/directory/20261229-883288e0de85.jpeg'),
+  ('e1d398d6-6ee9-4b5e-b053-b21ede005c82'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/e1d398d6-6ee9-4b5e-b053-b21ede005c82/directory/20261229-507645d7f500.jpeg'),
+  ('36d49bc8-201a-46eb-bc2a-38865222b7a6'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/36d49bc8-201a-46eb-bc2a-38865222b7a6/directory/20261229-27c68df6afc7.jpeg'),
+  ('0a365d81-28ec-4362-bd03-eb0c7da0a9e0'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/0a365d81-28ec-4362-bd03-eb0c7da0a9e0/directory/20261229-02713c855e89.jpeg'),
+  ('a9007db0-94b3-4a28-bc40-bce221f4469d'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/a9007db0-94b3-4a28-bc40-bce221f4469d/directory/20261229-a938a3f23905.jpeg'),
+  ('c5b16654-7277-4c8b-98ed-5522160e9d18'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/c5b16654-7277-4c8b-98ed-5522160e9d18/directory/20261229-dc983fa48e51.jpeg'),
+  ('47ffd47d-74bf-4be5-9755-374b12e4c195'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/47ffd47d-74bf-4be5-9755-374b12e4c195/directory/20261229-bf59ee72c752.jpeg'),
+  ('94a41eee-e68a-4aca-947d-05694536cd80'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/94a41eee-e68a-4aca-947d-05694536cd80/directory/20261229-2c8b6cd27449.jpeg'),
+  ('5857e971-37f4-4c04-b45c-8d68c8b0aa6d'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/5857e971-37f4-4c04-b45c-8d68c8b0aa6d/directory/20261229-8a7d39739362.jpeg'),
+  ('0ac27484-6bdd-5b41-92b8-d29d8bf887ee'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/0ac27484-6bdd-5b41-92b8-d29d8bf887ee/directory/20261229-a220e06dd6d4.jpeg'),
+  ('22d0506f-afcb-421f-8d20-98ba0eea927d'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/22d0506f-afcb-421f-8d20-98ba0eea927d/directory/20261229-0b70158cc9ad.jpeg'),
+  ('ae2fb942-1e54-4c79-9f49-1f7dca3a86e1'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/ae2fb942-1e54-4c79-9f49-1f7dca3a86e1/directory/20261229-2e2660b92c7e.jpeg'),
+  ('315ae3ee-ce24-406f-b4c1-812b7226801e'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/315ae3ee-ce24-406f-b4c1-812b7226801e/directory/20261229-d424b77c61f0.jpeg'),
+  ('92e48e37-45fc-4e82-9241-2607e8e09bdc'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/92e48e37-45fc-4e82-9241-2607e8e09bdc/directory/20261229-d24fafa04283.jpeg'),
+  ('40e57c9a-d5bd-4a0c-8ea7-5e8de9aaad29'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/40e57c9a-d5bd-4a0c-8ea7-5e8de9aaad29/directory/20261229-cadb4e5b648b.jpeg'),
+  ('1200c81a-fa1f-4779-adc7-d73ffb052ce1'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1200c81a-fa1f-4779-adc7-d73ffb052ce1/directory/20261229-082f2fa638ce.jpeg'),
+  ('b6c46b8d-67ba-4d61-abe2-5f86b443b89e'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/b6c46b8d-67ba-4d61-abe2-5f86b443b89e/directory/20261229-e75849edb150.jpeg'),
+  ('198c80b7-1608-4496-888d-31cd9a4b3d4a'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/198c80b7-1608-4496-888d-31cd9a4b3d4a/directory/20261229-0d89e129cdd7.jpeg'),
+  ('8875ba5a-1410-4a47-a82b-ba8e3c6ee441'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8875ba5a-1410-4a47-a82b-ba8e3c6ee441/directory/20261229-79f7358566d8.jpeg'),
+  ('ba566e02-6c8b-41a5-b50a-3962647b85fe'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/ba566e02-6c8b-41a5-b50a-3962647b85fe/directory/20261229-934f4011e8c7.jpeg'),
+  ('d661635e-bf5f-4163-bee2-5cb7e16a4524'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d661635e-bf5f-4163-bee2-5cb7e16a4524/directory/20261229-a99e1697c18b.jpeg'),
+  ('f1922d9b-1e75-5a26-95a2-5ee16d82f014'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f1922d9b-1e75-5a26-95a2-5ee16d82f014/directory/20261229-454c99fc93a5.jpeg'),
+  ('d4195203-5c39-41ff-8626-8e4fb497a837'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d4195203-5c39-41ff-8626-8e4fb497a837/directory/20261229-b895f5745d92.jpeg'),
+  ('33482da1-8044-5f1f-a890-c1eb059f0ac0'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/33482da1-8044-5f1f-a890-c1eb059f0ac0/directory/20261229-a8d7960668e1.jpeg'),
+  ('be153314-5f56-4eb9-817e-2f536b1fa35a'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/be153314-5f56-4eb9-817e-2f536b1fa35a/directory/20261229-c1470d4f7b29.jpeg'),
+  ('52d7236a-7b10-4cfc-967c-06b1ce190386'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/52d7236a-7b10-4cfc-967c-06b1ce190386/directory/20261229-d32c5adbd470.jpeg'),
+  ('9dbe41b2-782d-4d37-b928-919d2a7ba59b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/9dbe41b2-782d-4d37-b928-919d2a7ba59b/directory/20261229-260cb186c04d.jpeg')
+  )
+  UPDATE public.providers p SET logo_url = v.url
+  FROM v WHERE p.id = v.id AND p.is_claimed = false AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 40 THEN RAISE EXCEPTION 'expected 40 logos filled, got %', n; END IF;
+END $$;
