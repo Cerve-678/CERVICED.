@@ -122,6 +122,21 @@ export const APP_FONTS: Record<string, FontSource> = {
   // Ballet is cut at its 16pt size, the setting with the sturdiest hairlines.
   'Ballet-Regular': require('../../assets/fonts/Ballet-Regular.ttf'),
   'MeaCulpa-Regular': require('../../assets/fonts/MeaCulpa-Regular.ttf'),
+  // 2026-12-29, three name fonts (OFL): Moirai One subset to Latin (the
+  // full file carries Japanese, 2 MB), Kalnia as a static Bold instance of
+  // the variable font, and Asset as published.
+  'MoiraiOne-Regular': require('../../assets/fonts/MoiraiOne-Regular.ttf'),
+  'Kalnia-Bold': require('../../assets/fonts/Kalnia-Bold.ttf'),
+  'Asset-Regular': require('../../assets/fonts/Asset-Regular.ttf'),
+  // 2026-12-29, six more name fonts (OFL). Splash and Hurricane are cut to
+  // their Latin letters and default features (Splash was 1.5 MB); Codystar's
+  // licence reserves its name, so it's shipped unchanged.
+  'GajrajOne-Regular': require('../../assets/fonts/GajrajOne-Regular.ttf'),
+  'BrunoAceSC-Regular': require('../../assets/fonts/BrunoAceSC-Regular.ttf'),
+  'Codystar-Regular': require('../../assets/fonts/Codystar-Regular.ttf'),
+  'Hurricane-Regular': require('../../assets/fonts/Hurricane-Regular.ttf'),
+  'Splash-Regular': require('../../assets/fonts/Splash-Regular.ttf'),
+  'LavishlyYours-Regular': require('../../assets/fonts/LavishlyYours-Regular.ttf'),
   'BricolageGrotesque-ExtraBold': require('../../assets/fonts/BricolageGrotesque-ExtraBold.ttf'),
   Lobster_400Regular,
   DancingScript_700Bold,

@@ -70,6 +70,11 @@ const SCRIPT_METRICS: Record<string, { across: number; height: number }> = {
   // F runs 1.01 past its own width (measured 2026-12-20, with Mea Culpa's N 0.64).
   "Ballet-Regular": { across: 1.5, height: 1.9 },
   "MeaCulpa-Regular": { across: 0.65, height: 1.46 },
+  // Measured 2026-12-29: Hurricane's tails reach 0.39, Lavishly Yours' 0.45,
+  // and Splash's brush strokes 0.55 and a line of 1.63.
+  "Hurricane-Regular": { across: 0.4, height: 1.4 },
+  "LavishlyYours-Regular": { across: 0.45, height: 1.6 },
+  "Splash-Regular": { across: 0.55, height: 1.65 },
   DancingScript_700Bold: { across: 0.35, height: 1.2 },
   Pacifico_400Regular: { across: 0.35, height: 1.76 },
   Lobster_400Regular: { across: 0.35, height: 1.25 },

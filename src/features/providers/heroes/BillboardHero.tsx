@@ -125,6 +125,8 @@ const HEAVY_ADVANCE = 0.93;
 // 2026-12-24 owner: the font a bit bigger (was 58).
 const NAME_MAX = 64;
 const NAME_MIN = 16;
+/** The smallest a picked name font is drawn, when a long word needs it to fit. */
+const PICKED_NAME_MIN = 10;
 
 /** The name's size: up to 64, smaller so its longest word fits the width
  *  whole (a word is never broken across lines). */
@@ -150,7 +152,10 @@ export function billboardPickedNameSize(name: string, width: number, ownSize: nu
   if (!name || width <= 0) return most;
   const widest = name.split(/\s+/).reduce((longest, word) => Math.max(longest, nameInkUnits(fontFamily, word) ?? 0), 0);
   if (widest <= 0) return most;
-  return Math.max(NAME_MIN, Math.min(most, Math.floor(width / widest)));
+  // Billboard's floor never lifts a picked font past the room or its own
+  // scale: ultra-wide Asset (0.55) would otherwise run a long word off the
+  // sides at NAME_MIN.
+  return Math.min(most, Math.max(PICKED_NAME_MIN, Math.floor(width / widest)));
 }
 
 /** The second strip's words: when bookings open each month; with no

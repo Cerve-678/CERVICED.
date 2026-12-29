@@ -81,6 +81,9 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     // Ballet's f sweeps back further still, and Mea Culpa's N runs past its width.
     expect(scriptRoom('Ballet-Regular', 100)!.across).toBeGreaterThanOrEqual(149);
     expect(scriptRoom('MeaCulpa-Regular', 100)!.across).toBeGreaterThanOrEqual(64);
+    // Splash's brush strokes and Lavishly Yours' tails reach past their letters too.
+    expect(scriptRoom('Splash-Regular', 100)!.across).toBeGreaterThanOrEqual(55);
+    expect(scriptRoom('LavishlyYours-Regular', 100)!.across).toBeGreaterThanOrEqual(45);
   });
 
   it('draws the scrolled header name itself in a script, with room, and leaves other fonts to the phone (owner, 2026-12-19)', () => {

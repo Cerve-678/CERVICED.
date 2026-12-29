@@ -28,10 +28,11 @@ describe('provider fonts', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('carries the owner’s fifteen picks, the six from the Acuity templates, Archivo, Ballet and Mea Culpa alongside the original nine', () => {
-    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(24);
+  it('carries the owner’s fifteen picks, the six from the Acuity templates, Archivo, Ballet, Mea Culpa and the nine from the 2026-12-29 rounds alongside the original nine', () => {
+    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(33);
     expect(PROVIDER_FONTS.map(f => f.key)).toEqual(expect.arrayContaining([
       'bodoni-moda', 'cormorant', 'cormorant-italic', 'allura', 'parisienne', 'bricolage', 'archivo', 'ballet', 'mea-culpa',
+      'moirai-one', 'kalnia', 'asset', 'gajraj-one', 'bruno-ace-sc', 'codystar', 'hurricane', 'splash', 'lavishly-yours',
     ]));
     expect(PROVIDER_FONTS.filter(f => f.collection === 'classics')).toHaveLength(9);
   });
@@ -46,8 +47,16 @@ describe('provider fonts', () => {
     expect(resolveProviderFontScale('sacramento')).toBeGreaterThan(1);
     expect(resolveProviderFontScale('great-vibes')).toBeGreaterThan(1);
     expect(resolveProviderFontScale('allura')).toBeGreaterThan(1);
+    expect(resolveProviderFontScale('hurricane')).toBeGreaterThan(1);
+    expect(resolveProviderFontScale('lavishly-yours')).toBeGreaterThan(1);
     expect(resolveProviderFontScale('playfair-display')).toBe(1);
     expect(resolveProviderFontScale(null)).toBe(1);
+  });
+
+  it('draws ultra-wide Asset smaller, so a name in it takes about the room Bungee does', () => {
+    expect(resolveProviderFontScale('asset')).toBeLessThan(0.6);
+    expect(resolveProviderFontScale('kalnia')).toBe(1);
+    expect(resolveProviderFontScale('moirai-one')).toBe(1);
   });
 });
 
@@ -61,5 +70,7 @@ describe('the business name line height', () => {
     expect(resolveProviderNameLineHeight('allura', 36)).toBeGreaterThanOrEqual(36 * 1.7);
     // Ballet stands 1.9 of its size tall; a shorter line cuts its tops off on an iPhone.
     expect(resolveProviderNameLineHeight('ballet', 30)).toBeGreaterThanOrEqual(57);
+    // Splash's brush strokes stand 1.63 of its size.
+    expect(resolveProviderNameLineHeight('splash', 30)).toBeGreaterThanOrEqual(49);
   });
 });
