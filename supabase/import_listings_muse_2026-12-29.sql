@@ -1,0 +1,169 @@
+-- Muse's packet of 2026-12-29 (sheet 3,993 rows), applied live 2026-12-29 on Glo's yes (relayed by Muse).
+-- 1. 34 new listings + 2 back on (Nhanced Hair, Mochas Lounge), built by scripts/listing-import/build_import.py.
+--    Brows Beauty Bar: sheet said "London / Atlanta"; page is GB / Europe/London / GBP, listed as London.
+--    UK Male Braider: not men-only (page has a Ladies Knotless Braids section), so in scope.
+-- 2. 75 logos from listings' own Acuity pages, looked at by eye (26 held: faces, photos, white-on-transparent, wrong name).
+-- Menus (36 listings, 919 services, training/class lines left out) were loaded from page reads kept outside the repo.
+
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '90s';
+
+-- 1. back on, with the booking link the sheet now has
+UPDATE public.providers p
+SET website = v.link, external_booking_url = v.link, booking_mode = 'external',
+    logo_url = COALESCE(p.logo_url, v.logo_url), is_active = TRUE
+FROM (VALUES
+('d8c8e06c-0daf-42f9-9c70-ed1b6cb236ca','https://nhancedhair.as.me/',NULL),
+('91acc7f5-8468-4645-ab22-725acc0ac465','https://mochasloungeuk.as.me/',NULL)
+) AS v(id, link, logo_url)
+WHERE p.id = v.id::uuid AND p.is_claimed = FALSE AND p.is_active = FALSE;
+
+-- 3. new listings; skips any whose id, slug, Instagram or link is already here
+INSERT INTO public.providers
+  (id, slug, display_name, service_category, service_categories, custom_service_type, location_text, business_type,
+   instagram, website, external_booking_url, booking_mode, source_url, source, source_site, logo_url,
+   is_active, is_claimed, scraped_at, scraped_fields)
+SELECT v.id::uuid, v.slug, v.name, v.category, v.categories, v.label, v.location, v.business_type,
+       v.instagram, v.link, v.link, 'external', v.link, 'scraped', 'beautyproviderssheet', v.logo_url,
+       TRUE, FALSE, NOW(), v.scraped_fields
+FROM (VALUES
+('0ac27484-6bdd-5b41-92b8-d29d8bf887ee','cm-touch-hair','CM Touch','HAIR',ARRAY['HAIR'],'Hair','North West London',NULL,'cmtouch','https://cmtouch22.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('d5a511b0-abe1-537a-a95c-e4ed492d3bba','uk-male-braider-hair','UK Male Braider','HAIR',ARRAY['HAIR'],'Hair: braids','North London N22',NULL,'ukmalebraider','https://theukmalebraider.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('94bcfb02-74f9-5ed0-abfa-46e75d5be0d3','k-luxe-hair-hair','K Luxe Hair','HAIR',ARRAY['HAIR'],'Hair: extensions','Farringdon, London',NULL,'_kluxehair','https://kluxehair.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('76e90f1a-fb04-5386-a320-33c7ef82fd62','glow-cntrl-aesthetics','Glow Cntrl','AESTHETICS',ARRAY['AESTHETICS'],'Aesthetics','North London',NULL,'glowcntrl','https://glowcntrl.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('d026f0ff-f10c-59c0-b0ac-9d6b5a6bbc60','house-of-le-belle-lashes','House of Le Belle','LASHES',ARRAY['LASHES'],'Lashes, lip blush','North London',NULL,'houseoflebelle.uk','https://houseoflebelleuk.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('be9d1516-05a4-5cd1-88ca-efc7117041ff','the-nail-nest-nails','The Nail Nest','NAILS',ARRAY['NAILS'],'Nails','North Wembley HA9 / Birmingham B4',NULL,'theenailnest','https://theenailnest.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('79599835-72c1-5131-bf79-cf5ccc270810','the-nail-inc-nails','The Nail Inc','NAILS',ARRAY['NAILS','HAIR'],'Nails, hair','Birmingham',NULL,'thenailincandbeauty','https://thenailinc.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('b59034bf-46b1-5feb-8c65-1e5f474dd609','e-lash-mcr-lashes','E Lash MCR','LASHES',ARRAY['LASHES','BROWS'],'Lashes, brows','Manchester M8',NULL,'elashmcr','https://elashmcr.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('33482da1-8044-5f1f-a890-c1eb059f0ac0','brows-beauty-bar-brows','Brows Beauty Bar','BROWS',ARRAY['BROWS'],'Brows','London',NULL,'browsbeautyybar','https://browsbeautybar.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('878c45ea-bdd2-5415-bd75-3d679bd6f7f0','akash-ldn-hair','Akash LDN','HAIR',ARRAY['HAIR','LASHES'],'Hair, lashes','Park Royal, London NW10',NULL,'akashldn','https://akashldn.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('f5f6f2ca-d442-5b2e-b489-8b0cfce54cf1','ct-lashed-it-lashes','CT Lashed It','LASHES',ARRAY['LASHES','MUA','BROWS'],'Lashes, makeup, brows','Erith, London',NULL,'ctlashedit','https://ctlasheditt.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('18d15377-22c9-54a1-a855-b54dbe1a28e6','nisa-nailed-it-nails','Nisa Nailed It','NAILS',ARRAY['NAILS'],'Nails','Hackney, East London',NULL,'nisanailedit','https://nisaanailedit.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('bdf8ca0d-b98a-5d29-8d4d-d76699174d23','haus-of-jl-hair','Haus of JL','HAIR',ARRAY['HAIR'],'Hair: wigs',NULL,NULL,'hausofjl','https://hausofjl.as.me/',NULL,ARRAY['display_name','service_category','instagram','website']),
+('acd7a84d-9b60-5c81-86ba-ce557a41fd66','by-cartier-ldn-hair','By Cartier LDN','HAIR',ARRAY['HAIR'],'Hair: wig installs, customisation & colouring','Hackney, London N1',NULL,'bycartierldn','https://bycartierldn.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('58a2c5cd-c48d-5438-8b93-aca8cdfe4942','lis-aesthetics-lashes','Lis Aesthetics','LASHES',ARRAY['LASHES'],'Lashes','SE London',NULL,'lisaestheticss_','https://lisaestheticss.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('4a81ea6b-bd2e-504c-9409-b67bf7f2c0a0','allure-aesthetics-aesthetics','Allure Aesthetics','AESTHETICS',ARRAY['AESTHETICS'],'Aesthetics','East London',NULL,'allureaaesthetics','https://allureaaesthetics.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('5412dd6c-2502-50b8-b45a-c5c3339156e1','by-princess-angel-lashes','By Princess Angel','LASHES',ARRAY['LASHES','BROWS'],'Lashes, brows','SE London',NULL,'byprincessangel','https://byprincessangel.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('410c927b-5f62-54a1-94de-fe111108de07','sb-nail-parlour-nails','SB Nail Parlour','NAILS',ARRAY['NAILS'],'Nails',NULL,NULL,'sbnailparlour','https://sbnp.as.me/',NULL,ARRAY['display_name','service_category','instagram','website']),
+('e8922a55-3ffe-50ae-bf82-0698c3b183ed','mares-minks-lashes','Mares Minks','LASHES',ARRAY['LASHES'],'Lashes','Croydon, London',NULL,'maresminks','https://maresminks.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('3f9944ab-cc82-5b84-b6c2-5aa9393a0a5b','nailz-clinic-nails','Nailz Clinic','NAILS',ARRAY['NAILS'],'Nails','Camberwell, London SE5',NULL,'nailzclinic','https://nailzclinic.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('e9ef8218-cfbf-586b-9642-49bf6d96384a','dollhouse-ldn-lashes','Dollhouse LDN','LASHES',ARRAY['LASHES'],'Lashes','South East London',NULL,'dollhouseldn_','https://dollhouseldn.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('2ea46d20-39a0-5f60-9fab-649667d2cff5','by-niy-hair','By Niy','HAIR',ARRAY['HAIR'],'Hair: extensions','Wembley Park, London / mobile',NULL,'byniy_','https://byniyy.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('b239d1a3-1561-552c-b5b3-cba80c5e9e02','k-lux-hair-hair','K Lux Hair','HAIR',ARRAY['HAIR'],'Hair: braids','South London CR0',NULL,'kluxhair','https://kluxehairr.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('4a3c7d39-11d6-5299-9443-b0b22d220a27','kreated-by-kiela-mua','Kreated by Kiela','MUA',ARRAY['MUA'],'Makeup','London',NULL,'kreatedbykiela','https://bookwithkreatedbykiela.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('55e493f3-d65d-50ed-9aaa-e6988bc1c1bc','eyeconic-signature-lashes','Eyeconic Signature','LASHES',ARRAY['LASHES'],'Lashes: full sets, infills & removals','Croydon, London',NULL,'eyeconicsignature','https://eyeconicsignature.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('8829f5ca-14d7-593f-a121-cf286457cba1','rico-aesthetics-aesthetics','Rico Aesthetics','AESTHETICS',ARRAY['AESTHETICS'],'Aesthetics','East London IG6',NULL,'ricoaesthetics','https://ricoaesthetics.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('f61a7a10-913c-5533-ba95-06d8e60bd7d9','the-nail-studio-uk-nails','The Nail Studio UK','NAILS',ARRAY['NAILS'],'Nails','East London',NULL,'thenailstudiouk','https://thenailstudiouk.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('ae32463f-cfc8-5f4b-b675-4bc25ff8093a','ellai-man-hair-hair','Ellai Man Hair','HAIR',ARRAY['HAIR'],'Hair','London',NULL,'ellaimanhair','https://ellaimanhair.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('435945a9-1727-58e6-bf3d-c5331ea85660','amore-beauty-aesthetics','Amore Beauty','AESTHETICS',ARRAY['AESTHETICS'],'Aesthetics','Croydon / West Sussex',NULL,'amorebeautyuk','https://amorebeauty.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('ba197bb1-22e1-515f-8418-077c4e737527','just-ash-lxng-nails','Just Ash Lxng','NAILS',ARRAY['NAILS'],'Nails: acrylics, BIAB, gel & toes',NULL,NULL,'justashlxng','https://justashlxng.as.me/',NULL,ARRAY['display_name','service_category','instagram','website']),
+('21ebcc75-26ea-597d-ab04-7306f19404a5','leema-hairstylist-hair','Leema Hairstylist','HAIR',ARRAY['HAIR'],'Hair','London',NULL,'leemahairstylist','https://leemahairstylist.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('f1922d9b-1e75-5a26-95a2-5ee16d82f014','blinx-ldn-lashes','Blinx LDN','LASHES',ARRAY['LASHES'],'Lashes','London SE6',NULL,'blinxldn','https://blinx.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('c05c28b9-031c-503c-95b6-2501674cca19','love-lei-lashes-lashes','Love Lei Lashes','LASHES',ARRAY['LASHES'],'Lashes','Croydon, London',NULL,'loveleilashes','https://loveleilashes.as.me/',NULL,ARRAY['display_name','service_category','location_text','instagram','website']),
+('239a83bd-2881-5101-9a7f-2a4993f3f18b','j-stylez-ldn-hair','J Stylez LDN','HAIR',ARRAY['HAIR'],'Hair','West London',NULL,'jstylezldn','https://app.squarespacescheduling.com/schedule.php?owner=24590327',NULL,ARRAY['display_name','service_category','location_text','instagram','website'])
+) AS v(id, slug, name, category, categories, label, location, business_type, instagram, link, logo_url, scraped_fields)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.providers p
+  WHERE p.id = v.id::uuid OR p.slug = v.slug OR p.website = v.link OR p.external_booking_url = v.link
+     OR lower(p.instagram) = v.instagram);
+
+-- 4. stop, and undo all of it, if any logo hasn't been uploaded
+DO $$
+DECLARE missing int;
+BEGIN
+  SELECT count(*) INTO missing FROM public.providers p
+  WHERE p.logo_url LIKE 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/%/directory/20261229-%'
+    AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'provider-logos' AND o.name = substr(p.logo_url, 82));
+  IF missing > 0 THEN RAISE EXCEPTION '% logos are not uploaded yet', missing; END IF;
+END $$;
+
+COMMIT;
+
+-- 2026-12-29: logos read from each listing's own Acuity page (BUSINESS.logoUrl),
+-- looked at by eye, copied into provider-logos. Fills blanks only; claimed listings untouched.
+DO $$
+DECLARE n int;
+BEGIN
+  WITH v(id, url) AS (VALUES
+  ('02af3929-1ec0-4180-8394-499cf9db92f9'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/02af3929-1ec0-4180-8394-499cf9db92f9/directory/20261229-1c8510aaaf26.png'),
+  ('04292ada-207e-49ad-babc-7357262572d3'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/04292ada-207e-49ad-babc-7357262572d3/directory/20261229-e689854b6570.png'),
+  ('07377858-b7e5-4bb4-ab6c-7b36fa910f35'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/07377858-b7e5-4bb4-ab6c-7b36fa910f35/directory/20261229-77d03dd082c3.png'),
+  ('0afce5d6-0068-4ba6-afa7-2c6cf4a5d7c2'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/0afce5d6-0068-4ba6-afa7-2c6cf4a5d7c2/directory/20261229-a5bd96315f52.png'),
+  ('162633c0-ad91-4f9c-9672-6b1ffcd114a0'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/162633c0-ad91-4f9c-9672-6b1ffcd114a0/directory/20261229-743303c0df5c.jpeg'),
+  ('1c6e79f5-e80b-4e80-a17c-934a04642773'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1c6e79f5-e80b-4e80-a17c-934a04642773/directory/20261229-7e45cd14b145.png'),
+  ('1d40f782-84a4-4b56-82a8-de7095a668ff'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1d40f782-84a4-4b56-82a8-de7095a668ff/directory/20261229-ee91a5a86ec3.jpeg'),
+  ('1f30adf7-4e8f-5d47-8649-52331a5e9513'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1f30adf7-4e8f-5d47-8649-52331a5e9513/directory/20261229-704a9f0f87be.png'),
+  ('1f71bdd8-1b8f-45a8-a297-f0a77300f7df'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1f71bdd8-1b8f-45a8-a297-f0a77300f7df/directory/20261229-6015b8b13b9f.jpeg'),
+  ('206c557a-07f8-4c34-8a83-657e99d0f980'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/206c557a-07f8-4c34-8a83-657e99d0f980/directory/20261229-2d59c7df04a2.png'),
+  ('20746c12-3e2c-45a3-bac9-6eec852b6058'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/20746c12-3e2c-45a3-bac9-6eec852b6058/directory/20261229-50deba7ec56b.png'),
+  ('253929ea-5269-45c4-aaad-9b46568cb6d9'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/253929ea-5269-45c4-aaad-9b46568cb6d9/directory/20261229-8ced3ae5b8d7.jpeg'),
+  ('27969845-f675-474e-8400-b40d6f6d8829'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/27969845-f675-474e-8400-b40d6f6d8829/directory/20261229-3f64e5249143.png'),
+  ('2862ab1f-a2b6-4aeb-9a64-b6e5c664cb45'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/2862ab1f-a2b6-4aeb-9a64-b6e5c664cb45/directory/20261229-a83290d9a3be.png'),
+  ('31dfb528-c817-4ba1-86c7-4c2dde3bdd45'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/31dfb528-c817-4ba1-86c7-4c2dde3bdd45/directory/20261229-5b0dcfd1d024.png'),
+  ('33787330-9f6f-4d1c-9d4c-95f4ce9823b9'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/33787330-9f6f-4d1c-9d4c-95f4ce9823b9/directory/20261229-bb1c4c8fa3ee.png'),
+  ('358e0849-a72c-40e6-9973-c567b99de8bf'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/358e0849-a72c-40e6-9973-c567b99de8bf/directory/20261229-4b481fb0f475.png'),
+  ('39852d24-5edf-4696-8401-90871eaa2440'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/39852d24-5edf-4696-8401-90871eaa2440/directory/20261229-587ba587f83d.png'),
+  ('3f33a41a-0fd6-567c-9957-fde33700ff2f'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/3f33a41a-0fd6-567c-9957-fde33700ff2f/directory/20261229-3e62992dcd3d.jpeg'),
+  ('401432b0-4033-4186-9742-426ad9eb3484'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/401432b0-4033-4186-9742-426ad9eb3484/directory/20261229-1caaf732cb71.png'),
+  ('40589a9f-a383-4497-90e8-1b45e3e2e008'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/40589a9f-a383-4497-90e8-1b45e3e2e008/directory/20261229-efc1ed732eb6.jpeg'),
+  ('41b21f2a-e89d-48b8-a4df-f651c6540921'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/41b21f2a-e89d-48b8-a4df-f651c6540921/directory/20261229-64652f5f7c36.jpeg'),
+  ('47fafd88-9eed-5a4d-baec-5dc132af1a87'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/47fafd88-9eed-5a4d-baec-5dc132af1a87/directory/20261229-7f01a3d2c2ca.png'),
+  ('4e1072d5-a308-408e-bcb6-03299ef1c0b2'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/4e1072d5-a308-408e-bcb6-03299ef1c0b2/directory/20261229-c28dad949cb6.png'),
+  ('4f4045d9-466f-4964-a406-8f963621f693'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/4f4045d9-466f-4964-a406-8f963621f693/directory/20261229-4567c276bcdc.jpeg'),
+  ('5260bccf-22d3-4965-9448-04183c10b31e'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/5260bccf-22d3-4965-9448-04183c10b31e/directory/20261229-b5b451fa1531.png'),
+  ('561e5f5a-54e1-420f-be10-631d65267a1b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/561e5f5a-54e1-420f-be10-631d65267a1b/directory/20261229-16ead502375b.jpeg'),
+  ('5b822999-e934-418d-ba94-3a4edcb633d7'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/5b822999-e934-418d-ba94-3a4edcb633d7/directory/20261229-0ff9fe084e48.jpeg'),
+  ('5cd57bbf-9bee-5c2f-885c-5e5a2f9a0ce4'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/5cd57bbf-9bee-5c2f-885c-5e5a2f9a0ce4/directory/20261229-2f3505ec7ffb.png'),
+  ('670880a5-09fa-4de0-9b3b-7ab49a53627c'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/670880a5-09fa-4de0-9b3b-7ab49a53627c/directory/20261229-7574a1d22019.jpeg'),
+  ('673a8e6e-33c7-4584-9fe8-5b2d27f5f037'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/673a8e6e-33c7-4584-9fe8-5b2d27f5f037/directory/20261229-34929fb2c842.png'),
+  ('68159f25-2cd2-42f7-b830-6357acc0a4d5'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/68159f25-2cd2-42f7-b830-6357acc0a4d5/directory/20261229-7e90d89503bc.png'),
+  ('692c8c76-aa41-44fe-a39b-75c937d0d5c2'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/692c8c76-aa41-44fe-a39b-75c937d0d5c2/directory/20261229-20b4bf7a112f.jpeg'),
+  ('69ab83a2-6aba-4fc0-823a-d72adabfca83'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/69ab83a2-6aba-4fc0-823a-d72adabfca83/directory/20261229-577381570521.png'),
+  ('6ab773e1-4549-424b-9877-f7c06fd3f153'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/6ab773e1-4549-424b-9877-f7c06fd3f153/directory/20261229-c21bfc1d3fab.png'),
+  ('6b4a2723-bb23-4d7e-a6e0-734bb540ad4b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/6b4a2723-bb23-4d7e-a6e0-734bb540ad4b/directory/20261229-d6e3c5ec692a.jpeg'),
+  ('71ca32e4-9e92-4186-ac2a-ebbe16dc20e0'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/71ca32e4-9e92-4186-ac2a-ebbe16dc20e0/directory/20261229-3734872a695f.png'),
+  ('7988140c-635c-4502-b5a0-f4f33a6d9c58'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/7988140c-635c-4502-b5a0-f4f33a6d9c58/directory/20261229-60d32f06e5b7.png'),
+  ('818dde68-9380-4a2e-8bff-bdc70285afe5'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/818dde68-9380-4a2e-8bff-bdc70285afe5/directory/20261229-060cea75ae36.png'),
+  ('824477d2-c772-4934-82e6-4caba3abb582'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/824477d2-c772-4934-82e6-4caba3abb582/directory/20261229-088ff55063b8.png'),
+  ('850aa16f-8f9a-4e2c-ad7c-c9ea0affc8dd'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/850aa16f-8f9a-4e2c-ad7c-c9ea0affc8dd/directory/20261229-00ab9e74e191.png'),
+  ('8872491c-e013-44d0-bd3e-d4e3b819ae34'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8872491c-e013-44d0-bd3e-d4e3b819ae34/directory/20261229-ab1e6ea40ad9.jpeg'),
+  ('887289f7-4741-4223-9108-e390749fb9a1'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/887289f7-4741-4223-9108-e390749fb9a1/directory/20261229-d0a82fe87608.jpeg'),
+  ('8ea7f66b-a4df-43ef-a8e7-16dcda0a35cd'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8ea7f66b-a4df-43ef-a8e7-16dcda0a35cd/directory/20261229-e02b402064cc.jpeg'),
+  ('952e428e-066c-4350-8472-affe6a2d1700'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/952e428e-066c-4350-8472-affe6a2d1700/directory/20261229-d14374bfa104.png'),
+  ('992cd4fd-f967-4c33-8ea2-3239033d5fd5'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/992cd4fd-f967-4c33-8ea2-3239033d5fd5/directory/20261229-9df251d7d2ef.png'),
+  ('a2f0cfd0-3a94-4c51-bfa7-69269b6e946b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/a2f0cfd0-3a94-4c51-bfa7-69269b6e946b/directory/20261229-5f4f58f6bb08.png'),
+  ('a8459e6e-07e3-4aad-8c01-9a95c6a90ea6'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/a8459e6e-07e3-4aad-8c01-9a95c6a90ea6/directory/20261229-2868b5842a5d.png'),
+  ('a9be8705-9cb0-4f83-9c85-4ee3ea843457'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/a9be8705-9cb0-4f83-9c85-4ee3ea843457/directory/20261229-74b4e14928ca.jpeg'),
+  ('aa910885-7a94-4f8d-870c-b2c54e6516ce'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/aa910885-7a94-4f8d-870c-b2c54e6516ce/directory/20261229-86e6a8036ca0.png'),
+  ('ab034f2a-e80b-4c67-b70a-9ffdbc4916a7'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/ab034f2a-e80b-4c67-b70a-9ffdbc4916a7/directory/20261229-ad02a65983ed.png'),
+  ('ac64d0b5-9bbb-4ff6-9efb-596e03a9d5f1'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/ac64d0b5-9bbb-4ff6-9efb-596e03a9d5f1/directory/20261229-2b19eb98c397.jpeg'),
+  ('ac957ac1-0a40-47ca-b707-29dcca0cad7d'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/ac957ac1-0a40-47ca-b707-29dcca0cad7d/directory/20261229-93dd1bdc7fd9.jpeg'),
+  ('ae90f508-f8e0-4b25-a00f-e02bece0a6ef'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/ae90f508-f8e0-4b25-a00f-e02bece0a6ef/directory/20261229-07ba9c3e9fca.png'),
+  ('b1320319-14e9-4564-9923-4b7c711cc823'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/b1320319-14e9-4564-9923-4b7c711cc823/directory/20261229-0f38ee77c91a.png'),
+  ('bb87a391-3ce1-43ba-8812-9d7d828856e5'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/bb87a391-3ce1-43ba-8812-9d7d828856e5/directory/20261229-ff03ee6247b4.jpeg'),
+  ('c27ef004-80dc-4958-a2cd-c0ecf73e2127'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/c27ef004-80dc-4958-a2cd-c0ecf73e2127/directory/20261229-932c9a6f9cf7.png'),
+  ('c29acfbb-ce20-425d-b143-73ca286a30ae'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/c29acfbb-ce20-425d-b143-73ca286a30ae/directory/20261229-5386a61196bc.png'),
+  ('d62779f2-1b14-4470-8def-54df404ef225'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d62779f2-1b14-4470-8def-54df404ef225/directory/20261229-79ace0f4e32e.png'),
+  ('d6c5f743-aac2-4a85-a627-e280e7a91d27'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d6c5f743-aac2-4a85-a627-e280e7a91d27/directory/20261229-c05628d7ddee.png'),
+  ('da23fd8b-7845-4209-aecb-4ad4ccca9af3'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/da23fd8b-7845-4209-aecb-4ad4ccca9af3/directory/20261229-269b8c8fa0f4.jpeg'),
+  ('db4fb77b-6e5b-4562-bf01-aa6003899ab0'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/db4fb77b-6e5b-4562-bf01-aa6003899ab0/directory/20261229-70df95f12be2.png'),
+  ('dbf10d14-c1cd-4757-9e1e-e3b0425cfe91'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/dbf10d14-c1cd-4757-9e1e-e3b0425cfe91/directory/20261229-c14b00c6126b.png'),
+  ('dd0fc48a-51d6-5ae3-ba71-ea899ca093e9'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/dd0fc48a-51d6-5ae3-ba71-ea899ca093e9/directory/20261229-b73e97958a22.jpeg'),
+  ('e17d523d-036b-447b-ad07-1cb19835c5d1'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/e17d523d-036b-447b-ad07-1cb19835c5d1/directory/20261229-bf09266ea0e3.jpeg'),
+  ('edd4b987-d4fe-4572-a2db-33a51fd0f184'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/edd4b987-d4fe-4572-a2db-33a51fd0f184/directory/20261229-9256a6d40d3f.jpeg'),
+  ('f42f1cd1-4014-4769-8c17-c4a02d10892b'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f42f1cd1-4014-4769-8c17-c4a02d10892b/directory/20261229-292a3966fec8.jpeg'),
+  ('f53cd177-6bba-4615-8f6c-c01f0cb13cd9'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f53cd177-6bba-4615-8f6c-c01f0cb13cd9/directory/20261229-2bba26a159b4.jpeg'),
+  ('f9fbf6fc-ddae-4567-a8a7-22695d8dbaa9'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f9fbf6fc-ddae-4567-a8a7-22695d8dbaa9/directory/20261229-a5f205dd5745.jpeg'),
+  ('fc6633ca-f7a4-405e-9f0f-816220395c25'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/fc6633ca-f7a4-405e-9f0f-816220395c25/directory/20261229-da690d6c9008.jpeg'),
+  ('fe1e2eb6-e8c8-4319-9854-dd0396cbefd1'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/fe1e2eb6-e8c8-4319-9854-dd0396cbefd1/directory/20261229-2eab1055b57a.png'),
+  ('acd7a84d-9b60-5c81-86ba-ce557a41fd66'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/acd7a84d-9b60-5c81-86ba-ce557a41fd66/directory/20261229-c55e279a998a.jpeg'),
+  ('e9ef8218-cfbf-586b-9642-49bf6d96384a'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/e9ef8218-cfbf-586b-9642-49bf6d96384a/directory/20261229-f917a057428e.png'),
+  ('b239d1a3-1561-552c-b5b3-cba80c5e9e02'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/b239d1a3-1561-552c-b5b3-cba80c5e9e02/directory/20261229-f88d38d5f5a7.png'),
+  ('435945a9-1727-58e6-bf3d-c5331ea85660'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/435945a9-1727-58e6-bf3d-c5331ea85660/directory/20261229-749acdc3e975.png')
+  )
+  UPDATE public.providers p SET logo_url = v.url
+  FROM v WHERE p.id = v.id AND p.is_claimed = false AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 75 THEN RAISE EXCEPTION 'expected 75 logos filled, got %', n; END IF;
+END $$;
