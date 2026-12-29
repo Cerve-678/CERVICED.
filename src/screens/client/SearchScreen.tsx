@@ -33,6 +33,7 @@ import { ExploreStackParamList } from '../../navigation/types';
 import { useTheme } from '../../contexts/ThemeContext';
 import type { AppTheme } from '../../constants/theme';
 import TabIcon from '../../components/TabIcon';
+import { rememberSearchBarRect } from '../../features/search/searchBarRect';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
 import SlidingTabs from '../../components/SlidingTabs';
 import { resolveClientLocation } from '../../services/clientLocationService';
@@ -756,8 +757,9 @@ export default function SearchScreen({ navigation, route }: Props) {
   // ── "Float up and merge" entrance — plays when arriving from an element
   // that visually looks like this screen's search bar/pills: a Home screen
   // service pill tap (route carries a `category`) or Explore's search-bar
-  // mockup (route carries `morph`). HomeScreen's header search icon has no
-  // origin element to morph from, so that path renders at rest immediately.
+  // mockup (route carries `morph`). HomeScreen's header search icon renders
+  // the bar at rest: Home has already grown the icon into this exact spot
+  // (features/search/SearchGrowOverlay) before this screen fades in.
   // The screen content below the (native) header rises into place as a
   // cascade — search bar first, then the category row, then the results
   // grid — rather than just popping in all at once. ─────────────────────────
@@ -799,6 +801,17 @@ export default function SearchScreen({ navigation, route }: Props) {
     resultsTranslateY.value = withDelay(80, withTiming(0, { duration: 210, easing: mergeEasing }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Tell Home where this bar sits, so its search icon grows into exactly
+  // this spot next time (SearchGrowOverlay). Only measured at rest: the
+  // merge entrance starts the bar nudged and scaled.
+  const searchBarRef = useRef<React.ElementRef<typeof ReAnimated.View>>(null);
+  const rememberBarSpot = useCallback(() => {
+    if (isMorphEntry) return;
+    searchBarRef.current?.measureInWindow((x, y, width, height) => {
+      rememberSearchBarRect({ x, y, width, height });
+    });
+  }, [isMorphEntry]);
 
   const barAnimatedStyle = useAnimatedStyle(() => ({
     opacity: barOpacity.value,
@@ -1973,7 +1986,7 @@ export default function SearchScreen({ navigation, route }: Props) {
 
       {/* ── Search bar — filled card style, matching ExploreScreen's search bar. ── */}
       <View style={[styles.searchWrap, { backgroundColor: P.bg }]}>
-        <ReAnimated.View style={[styles.searchBar, { backgroundColor: P.card, transformOrigin: 'center' }, barAnimatedStyle]}>
+        <ReAnimated.View ref={searchBarRef} onLayout={rememberBarSpot} style={[styles.searchBar, { backgroundColor: P.card, transformOrigin: 'center' }, barAnimatedStyle]}>
           <TabIcon name="magnifying-glass" size={16} color={P.sub} />
           <TextInput
             style={[styles.searchInput, { color: P.text, fontFamily: 'Jura-VariableFont_wght' }]}

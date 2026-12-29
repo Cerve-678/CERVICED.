@@ -25,6 +25,7 @@ import { HomeStackParamList } from '../../navigation/types';
 
 // Import your icons from IconLibrary
 import { BellIcon, SearchIcon } from '../../components/IconLibrary';
+import { SearchGrowOverlay, useSearchGrow } from '../../features/search/SearchGrowOverlay';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useBooking } from '../../contexts/BookingContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -1257,12 +1258,19 @@ export default function HomeScreen() {
     [navigation]
   );
 
-  const navigateToSearch = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    // Instant transition comes from HomeNavigator's Search screen having
-    // `animation: 'none'` set statically, not from a per-navigate override.
+  // The search icon grows into Search's bar, then Search fades in over it
+  // (SearchGrowOverlay); coming back, the bar shrinks into the icon again.
+  const openSearch = useCallback(() => {
     navigation.navigate('Search', {});
   }, [navigation]);
+  const searchGrow = useSearchGrow(openSearch);
+  const { grow: growSearch, shrinkBack: shrinkSearchBack } = searchGrow;
+  useFocusEffect(shrinkSearchBack);
+
+  const navigateToSearch = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    growSearch(searchIconRef);
+  }, [growSearch]);
 
   const navigateToNotifications = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -2466,6 +2474,13 @@ export default function HomeScreen() {
         onClose={circleMoment.closeIntro}
         P={P}
         errorColour={semanticColors(isDarkMode).bad}
+      />
+      <SearchGrowOverlay
+        layerRef={searchGrow.layerRef}
+        rects={searchGrow.rects}
+        progress={searchGrow.progress}
+        colours={P}
+        placeholder={tr('discover.search.placeholder')}
       />
     </View>
   );
