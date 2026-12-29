@@ -11,6 +11,13 @@ import {
   normalizeAudiences,
   audiencesOfRow,
   tagLabel,
+  matchTypedTag,
+  placeTypedTag,
+  suggestedFirst,
+  CATEGORY_KINDS,
+  RELATED_TAGS_BY_CATEGORY,
+  OCCASION_TAGS_BY_CATEGORY,
+  OCCASION_TAGS_DEFAULT,
   OUTCOME_TAGS_BY_CATEGORY,
   SERVICE_TEMPLATES_BY_CATEGORY,
   STYLE_TAGS_BY_CATEGORY,
@@ -120,6 +127,57 @@ describe('suggestServiceDetails', () => {
 
   it('suggests nothing from nothing', () => {
     expect(hasNoTags(suggest('', 'Other'))).toBe(true);
+  });
+});
+
+describe('tags that go with a technique', () => {
+  it('offers them unticked', () => {
+    const knotless = suggest('Knotless braids', 'Braids', 'HAIR');
+    expect(knotless.techniqueTags).toContain('knotless');
+    expect(knotless.alsoConsider.styleTags).toContain('protective');
+    // The Knotless template ticks low tension itself; edges is only offered.
+    expect(knotless.outcomeTags).toContain('low-tension');
+    expect(knotless.alsoConsider.outcomeTags).toContain('edges');
+    expect(knotless.styleTags).not.toContain('protective');
+    expect(suggest('Lash lift', 'Lash Lifts').alsoConsider.outcomeTags).toContain('mascara-free');
+    expect(suggest('Asian bridal', 'Bridal Makeup').alsoConsider.occasionTags).toEqual(expect.arrayContaining(['nikah', 'mehndi']));
+  });
+
+  it('only offers chips the section has', () => {
+    for (const kind of CATEGORY_KINDS) {
+      const options = {
+        styleTags: STYLE_TAGS_BY_CATEGORY[kind],
+        outcomeTags: OUTCOME_TAGS_BY_CATEGORY[kind],
+        occasionTags: OCCASION_TAGS_BY_CATEGORY[kind] ?? OCCASION_TAGS_DEFAULT,
+      };
+      for (const [technique, groups] of Object.entries(RELATED_TAGS_BY_CATEGORY[kind] ?? {})) {
+        expect([kind, technique, TECHNIQUE_TAGS_BY_CATEGORY[kind].includes(technique)]).toEqual([kind, technique, true]);
+        for (const [group, tags] of Object.entries(groups) as [keyof typeof options, string[]][]) {
+          for (const tag of tags) expect([kind, group, tag, options[group].includes(tag)]).toEqual([kind, group, tag, true]);
+        }
+      }
+    }
+  });
+});
+
+describe('a typed tag', () => {
+  it('ticks the chip it means', () => {
+    expect(matchTypedTag('box-braid', TECHNIQUE_TAGS_BY_CATEGORY.HAIR)).toBe('box-braids');
+    expect(matchTypedTag('bohemian', STYLE_TAGS_BY_CATEGORY.HAIR)).toBe('boho');
+    expect(matchTypedTag('slicked-back', STYLE_TAGS_BY_CATEGORY.HAIR)).toBe('sleek-back');
+    expect(matchTypedTag('cottagecore', STYLE_TAGS_BY_CATEGORY.HAIR)).toBe('cottagecore');
+  });
+
+  it('lands in the section that has it', () => {
+    expect(placeTypedTag('box-braid', 'HAIR')).toEqual({ group: 'techniqueTags', tag: 'box-braids' });
+    expect(placeTypedTag('mascara-free', 'LASHES')).toEqual({ group: 'outcomeTags', tag: 'mascara-free' });
+    expect(placeTypedTag('cottagecore', 'HAIR')).toEqual({ group: 'styleTags', tag: 'cottagecore' });
+  });
+});
+
+describe('suggestedFirst', () => {
+  it('puts what the name suggested first and keeps the rest in order', () => {
+    expect(suggestedFirst(['a', 'b', 'c', 'd'], ['c', 'x'])).toEqual(['c', 'x', 'a', 'b', 'd']);
   });
 });
 
