@@ -225,7 +225,16 @@ visibly slow:
 
 ## Functionality & verification
 
-- Run **both** `npx tsc --noEmit` and `npm test` before calling anything done.
+- Before calling anything done: `npx tsc --noEmit` locally, the tests your
+  change touches locally, and the **full suite in CI**. Locally that means
+  `npx jest --maxWorkers=2 --findRelatedTests <changed files>` (plus any
+  source-reading architecture test you know covers the change), not
+  `npm test`: several sessions often share this Mac, and full runs side by
+  side overload it (owner, 2026-12-29). The Quality workflow runs every
+  suite on each PR; a PR merges only once it is green. Run the full suite
+  locally only when CI can't (say, a change to the jest setup itself), with
+  `--maxWorkers=2`, and only after checking no other session is running
+  jest (`pgrep -fl jest`).
   `jest-expo` is installed and the suite genuinely passes (over 400 suites
   and 4,000 tests, about half a minute on an idle machine; pass
   `--testTimeout=60000` when the machine is busy) — it covers Becca routing
@@ -487,7 +496,7 @@ agent — these are the standing rules of thumb for every session.
   its counterpart first. 15 unresolved ones are listed in `PRE-LAUNCH-TODO.md`
   section 8.
 - **"Done" is a program-management gate, not just green output.** For
-  anything non-trivial: `tsc` clean, `npm test` green, golden path actually run (not just
+  anything non-trivial: `tsc` clean, related tests green locally and the full suite green in CI, golden path actually run (not just
   typechecked), the relevant specialist review agent(s) invoked (security /
   scalability / legal as applicable), no orphaned files or dead code left
   behind, and — if the change changes a fact worth remembering — the

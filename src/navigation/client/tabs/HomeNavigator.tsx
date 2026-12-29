@@ -76,13 +76,16 @@ export default function HomeNavigator() {
         }}
       />
 
-      {/* INSTANT NAVIGATION for Search - No animation */}
+      {/* Search fades in quickly: Home's search icon has already grown into
+          Search's bar by then (SearchGrowOverlay), so the fade only brings in
+          the header and results around it. */}
       <HomeStack.Screen
         name="Search"
         component={SearchScreen}
         options={{
           title: t('shared.nav.findYourCervice'),
-          animation: 'none',
+          animation: 'fade',
+          animationDuration: 180,
           headerBackTitle: t('common.back'),
           headerTransparent: true,
           headerSearchBarOptions: {
