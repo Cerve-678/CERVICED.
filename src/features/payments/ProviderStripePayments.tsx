@@ -338,8 +338,8 @@ export default function ProviderStripePayments({ stripeReturn, setup, children }
 
 
         <PaySection>
-          <View style={[styles.headRow, styles.headRowSpaced]}>
-            <Text style={[styles.sectionTitle, { color: C.text }]}>Recent booking payments</Text>
+          <View style={[styles.headCentred, styles.headRowSpaced]}>
+            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: C.text, textAlign: 'center' }]}>Recent booking payments</Text>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="See all booking payments" onPress={() => pick('bookings')} hitSlop={12}>
               <Text style={[styles.link, { color: C.accentText }]}>{tr('common.seeAll')}</Text>
             </TouchableOpacity>
@@ -352,7 +352,7 @@ export default function ProviderStripePayments({ stripeReturn, setup, children }
       </>}
 
       {shownSection === 'bookings' && <>
-        <PaySection first title={tr('providerBusiness.stripe.tab.bookings')} sub="Your latest 50 online payments. Tap one to follow it from booking to bank.">
+        <PaySection first centred title={tr('providerBusiness.stripe.tab.bookings')} sub="Your latest 50 online payments. Tap one to follow it from booking to bank.">
           {!!payoutError && <Notice text={payoutError} />}
           {!loading && !payoutError && payouts.length === 0 && <EmptyState title={tr('providerBusiness.stripe.bookings.emptyTitle')} detail="Online payments will appear here. Payments taken in person stay between you and your client." />}
           {payouts.map((row, i) => <PaymentRow key={row.id} row={row} first={i === 0} tips={tipGroups.byBooking.get(row.booking_id)} fees={feesByBooking.get(row.booking_id)} toCharge={chargeableByBooking.get(row.booking_id)} onPress={() => openTimeline(row)} />)}
@@ -384,7 +384,7 @@ export default function ProviderStripePayments({ stripeReturn, setup, children }
             <View style={{ flex: 1 }}><Text style={[styles.label, { color: C.text }]}>{title}</Text><Text style={[styles.caption, { color: C.sub }]}>{detail}</Text></View>
           </View>)}
         </PaySection>
-        <PaySection title={tr('providerBusiness.stripe.bank.title')} sub="What's been sent to your bank. Arrival dates are estimates.">
+        <PaySection title={tr('providerBusiness.stripe.bank.title')} sub="What's been sent to your bank.">
           {!!financeError && <Notice text={financeError} />}
           {!loading && !financeError && !finance?.payouts.length && <EmptyState title={tr('providerBusiness.stripe.bank.emptyTitle')} detail="Once Stripe schedules your first payout, you can follow its progress here." />}
           {finance?.payouts.map((p, i) => <View key={p.id} style={[styles.listRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border }]}>
@@ -585,7 +585,8 @@ const styles = StyleSheet.create({
   heroTileLabel: { fontFamily: 'Jura-VariableFont_wght', fontSize: 12 },
   heroTileAmount: { fontFamily: 'BakbakOne-Regular', fontSize: 17 },
   plainRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
-  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  /** Recent booking payments: title in the middle, See all under it. */
+  headCentred: { alignItems: 'center', gap: 4 },
   /** A little room between "Recent booking payments" and its first payment. */
   headRowSpaced: { marginBottom: 16 },
   sectionTitle: { fontFamily: 'BakbakOne-Regular', fontSize: 19 },
