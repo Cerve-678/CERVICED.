@@ -1437,6 +1437,11 @@ export default function HomeScreen() {
     tomorrow: tr('discover.home.free.tomorrow'),
     week: tr('discover.home.free.week'),
   }), []);
+  const freeNoneLabels = useMemo<Record<FreeWindow, string>>(() => ({
+    today: tr('discover.home.free.noneToday'),
+    tomorrow: tr('discover.home.free.noneTomorrow'),
+    week: tr('discover.home.free.noneWeek'),
+  }), []);
 
   // Popular treatments and Around London: one section each, switched by buttons.
   const [popularTreatment, setPopularTreatment] = useState<HomeTreatment>(HOME_TREATMENT_ROWS[0]!.treatment);
@@ -2129,7 +2134,7 @@ export default function HomeScreen() {
               if (homeReady && availableByWindow.week.length > 0) sections['available'] = (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.availableThisWeek')} P={P} />
-                  <AvailableList byWindow={availableByWindow} labels={freeLabels} metaOf={categoryAndDistance} onPress={navigateToProvider} P={P} isDark={isDarkMode} />
+                  <AvailableList byWindow={availableByWindow} labels={freeLabels} noneLabels={freeNoneLabels} metaOf={categoryAndDistance} onPress={navigateToProvider} P={P} isDark={isDarkMode} />
                 </View>
               );
               sections['nearYou'] = (
