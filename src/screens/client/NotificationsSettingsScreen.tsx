@@ -34,7 +34,7 @@ const SECTIONS: NotificationPreferenceSection<NotificationPreferences>[] = [
     rows: [
       { key: 'promotions', icon: 'local-offer', get title() { return tr('clientAccount.notifications.promotions'); }, get subtitle() { return tr('clientAccount.notifications.promotionsSub'); } },
       { key: 'newProviders', icon: 'people', get title() { return tr('clientAccount.notifications.newProviders'); }, get subtitle() { return tr('clientAccount.notifications.newProvidersSub'); } },
-      { key: 'weeklySummary', icon: 'bar-chart', get title() { return tr('clientAccount.notifications.weekly'); }, get subtitle() { return tr('clientAccount.notifications.weeklySub'); } },
+      { key: 'weeklySummary', icon: 'email', get title() { return tr('clientAccount.notifications.weekly'); }, get subtitle() { return tr('clientAccount.notifications.weeklySub'); } },
     ],
   },
 ];

@@ -220,7 +220,7 @@ const DEFAULT_PREFS: Record<string, boolean> = {
   bookingUpdates: true,
   promotions: false,
   newProviders: true,
-  weeklySummary: false,
+  weeklySummary: true,
   maintenanceReminders: false,
   providerNewBookings: true,
   providerBookingChanges: true,

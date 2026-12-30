@@ -5,9 +5,9 @@
 
 #generated
 
-**6268 functions** across **946 files**.
+**6274 functions** across **947 files**.
 
-### `src/components/` (39)
+### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
@@ -34,6 +34,7 @@
 - `ModalSafeAreaProvider.tsx` — **ModalSafeAreaProvider**
 - `PasswordRequirements.tsx` — **PasswordRequirements**
 - `PopPressable.tsx` — done · handlePress · handlePressIn · handlePressOut · **PopPressable**
+- `PressableScale.tsx` — fireHaptic · handlePress · handlePressIn · handlePressOut · **PressableScale**
 - `SafeArea.tsx` — **SafeAreaView** · value · **WindowControlsInsetProvider**
 - `SheetBackdrop.tsx` — **SheetBackdrop**
 - `SignUpHeader.tsx` — SignUpHeader
@@ -212,7 +213,7 @@
 - `AudienceSections.tsx` — KidsServicesPanelInner
 - `bookAgain.ts` — **bookAgainRows** · dayMonth · **lastVisitLine**
 - `comingUp.ts` — **bookingsCountBadge** · **comingUpCards** · **comingUpSoonLabel** · logoUriOf · startOfDay · **toComingUpCard**
-- `freeTime.ts` — dayWord · **freeSlots**
+- `freeTime.ts` — **boxTime** · dayWord · **freeSlots**
 - `HairTypeSelector.tsx` — **HairTypeSelector**
 - `homeAreas.ts` — **areaFor** · **aroundLondon** · **aroundOwnCity** · **homeAreaByKey** · **isInArea** · **milesBetween**
 - `HomeCollections.tsx` — **HomeCollections** · HomeFolder · open

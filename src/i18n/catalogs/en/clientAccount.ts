@@ -54,8 +54,8 @@ export const clientAccount = {
     "Deals from providers you've booked. Providers you've turned the bell on for always come through",
   'clientAccount.notifications.newProviders': 'New Providers',
   'clientAccount.notifications.newProvidersSub': 'Professionals near you',
-  'clientAccount.notifications.weekly': 'Weekly Summary',
-  'clientAccount.notifications.weeklySub': 'Your beauty activity recap',
+  'clientAccount.notifications.weekly': 'The Weekly',
+  'clientAccount.notifications.weeklySub': "One email a week: the looks everyone's saving, new artists, and when you're due",
 
   // ── Messages (MessagesScreen) ───────────────────────────────────────────────
   'clientAccount.messages.justNow': 'just now',

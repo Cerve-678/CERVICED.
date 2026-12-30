@@ -110,7 +110,7 @@ const PREF_LABELS: Record<string, string> = {
   bookingUpdates: "booking updates",
   promotions: "offers",
   newProviders: "new providers",
-  weeklySummary: "weekly summary",
+  weeklySummary: "the weekly email",
 };
 
 // ==================== BOOKINGS ====================

@@ -1319,3 +1319,42 @@ listing; a business that later claims it keeps those clients as savers
   after that was raised.
 - **Listing bookmarks** are new personal data (a client's link to a business
   not on the app) that the Privacy Policy doesn't mention yet.
+
+## 35. The Weekly: a marketing email that's on by default (2026-12-30)
+
+**What changed.** The client's "Weekly Summary" switch, which nothing ever
+read, became **The Weekly** ("One email a week: the looks everyone's saving,
+new artists, and when you're due"). It is now **on by default** for new
+accounts, and migration `20261230150000` turned it on for every existing
+account not under 18. The owner chose this (2026-12-30) after the
+legal-flagger's options below. Accounts with no birth date count as under 18
+(`social_is_minor`) and stay off. Every change is recorded in
+`marketing_email_choices`: when it changed, whether it came from the default,
+the backfill, settings or an unsubscribe link, and the wording version. **No
+email is sent yet.** The sender isn't built.
+
+**Raise before the first send:**
+- **The Privacy Policy says the opposite.** `waitlist/legal/index.html` says
+  "We only send marketing … if you have agreed to receive it" and lists the
+  basis as consent. A default-on email makes that untrue. The policy needs
+  new wording from the owner before anything goes out.
+- **PECR consent.** A switch nobody touched isn't consent. The soft opt-in
+  (reg 22(3)) could at best cover clients who paid for a booking, and only if
+  they were offered an opt-out when their address was collected. Existing
+  accounts weren't. It's arguable whether a marketplace promoting other
+  providers counts as "our own similar services". Accounts that never booked
+  have no soft opt-in. The flagger rated this high risk for them and medium
+  for paying clients. Take it to a solicitor.
+- **"You're due" uses Beauty Profile data**, which the policy says is never
+  used for marketing. Maintenance reminders are opt-in (default off). Show it
+  only to clients with maintenance reminders on, or leave it out.
+- **The footer line "because you said yes to it"** must not ship to anyone
+  who got the email by default.
+- **The sender must skip under-18s at send time.** A new account starts on
+  before its age is known. It also needs a one-click unsubscribe that works
+  without signing in, a List-Unsubscribe header, the company name and
+  address, and the unsubscribe acted on promptly.
+- **Featured providers.** Check the provider Terms licence covers using their
+  photos, names and handles in CERVICED's marketing email. Also check client
+  faces in work photos.
+- The switch sits on a mostly-push settings screen (see §8).
