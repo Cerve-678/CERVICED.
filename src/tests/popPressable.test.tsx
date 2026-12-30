@@ -18,4 +18,16 @@ describe('PopPressable', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     jest.useRealTimers();
   });
+
+  it("doesn't open anything when the finger slides off without tapping", async () => {
+    jest.useFakeTimers();
+    const onPress = jest.fn();
+    render(<PopPressable onPress={onPress} accessibilityLabel="Notifications"><Text>bell</Text></PopPressable>);
+    const button = screen.getByLabelText('Notifications');
+    fireEvent(button, 'pressIn');
+    fireEvent(button, 'pressOut');
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(onPress).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
 });
