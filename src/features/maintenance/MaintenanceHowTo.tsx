@@ -22,7 +22,14 @@
 // when it's booked.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import ReAnimated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppTheme } from '../../constants/theme';
@@ -264,7 +271,9 @@ export function MaintenanceHowTo({ visible, onClose, P, S, t }: Props) {
   // Bumped on every (re)start so a step's timers restart from zero.
   const [run, setRun] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const fill = useRef(new Animated.Value(0)).current;
+  // The story bar fills on the UI thread, so the demo frames re-rendering
+  // underneath it each beat never make it stutter.
+  const fill = useSharedValue(0);
   // How much of the current step has played, so Pause/Play carries on where it was.
   const played = useRef({ key: -1, ms: 0 });
 
@@ -286,17 +295,17 @@ export function MaintenanceHowTo({ visible, onClose, P, S, t }: Props) {
     const total = STEP_MS[step]!;
     const remaining = Math.max(0, total - already);
     const startedAt = Date.now();
-    fill.setValue(already / total);
-    Animated.timing(fill, { toValue: 1, duration: remaining, easing: Easing.linear, useNativeDriver: false }).start();
+    fill.set(already / total);
+    fill.set(withTiming(1, { duration: remaining, easing: Easing.linear }));
     const timer = setTimeout(() => goTo((step + 1) % CAPTIONS.length), remaining);
     return () => {
       clearTimeout(timer);
-      fill.stopAnimation();
+      cancelAnimation(fill);
       if (played.current.key === k) played.current.ms = already + (Date.now() - startedAt);
     };
   }, [visible, playing, step, k, goTo, fill]);
 
-  const width = fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+  const fillStyle = useAnimatedStyle(() => ({ width: `${fill.get() * 100}%` }));
 
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
@@ -336,7 +345,7 @@ export function MaintenanceHowTo({ visible, onClose, P, S, t }: Props) {
             >
               <View style={[styles.bar, { backgroundColor: P.border }]}>
                 {i < step ? <View style={[styles.barFill, { backgroundColor: P.accent, width: '100%' }]} /> : null}
-                {i === step ? <Animated.View style={[styles.barFill, { backgroundColor: P.accent, width }]} /> : null}
+                {i === step ? <ReAnimated.View style={[styles.barFill, { backgroundColor: P.accent }, fillStyle]} /> : null}
               </View>
             </TouchableOpacity>
           ))}
