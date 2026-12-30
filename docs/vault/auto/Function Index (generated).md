@@ -5,7 +5,7 @@
 
 #generated
 
-**6324 functions** across **953 files**.
+**6332 functions** across **955 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -519,9 +519,10 @@
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · nudge · openInstagram · openLink
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · **tearBand** · TearLine · **TicketDesign** · TornEdge
 
-### `src/features/providers/lookbook/` (2)
-- `Lookbook.tsx` — columns · content · ExampleCard · ExamplePage · **exampleThemeKey** · gradient · labels · **Lookbook** · LookbookBody · photoUris · themeKey
-- `lookbookExamples.ts` — **examplePreviewContent** · **examplesFor** · look · **lookColourPick** · **madeOwnColours** · same · **tradeFromKicker**
+### `src/features/providers/lookbook/` (3)
+- `Lookbook.tsx` — backgroundImage · content · gradient · labels · **Lookbook** · LookbookBody · onViewable · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
+- `lookbookSamples.ts` — **sampleFor** · **samplePreviewContent** · **tradeFromKicker**
+- `lookbookVariations.ts` — **comesInColours** · fontName · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionName · same · **styleVariations**
 
 ### `src/features/providers/page/` (25)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
