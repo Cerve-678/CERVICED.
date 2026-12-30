@@ -2520,7 +2520,7 @@ export default function SearchScreen({ navigation, route }: Props) {
           ) : (
           <View style={styles.emptyWrap}>
               <>
-                <TabIcon name="magnifying-glass" size={44} color={P.border} />
+                <SearchIcon size={44} color={P.border} />
                 <Text style={[styles.emptyTitle, { color: P.text }]}>{providersError ? tr('discover.search.loadFailed') : tr('discover.search.noneFound')}</Text>
                 {/* Name what actually emptied the grid. "Try adjusting your
                     filters" was the same sentence whether one filter was on or

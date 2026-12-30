@@ -35,6 +35,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { ThemedBackground } from '../../components/ThemedBackground';
 import { CoachMarkTour, CoachMarkStep } from '../../components/CoachMarkTour';
 import TabIcon from '../../components/TabIcon';
+import { SearchIcon } from '../../components/IconLibrary';
 import SlidingTabs from '../../components/SlidingTabs';
 import { dimensions, fonts, spacing } from '../../constants/PlatformDimensions';
 
@@ -1280,7 +1281,7 @@ const ExploreScreen = memo(() => {
                 activeOpacity={0.7}
                 onPress={handleOpenSearch}
               >
-                <TabIcon name="magnifying-glass" size={18} color={P.sub} />
+                <SearchIcon size={18} color={P.sub} />
                 <Text style={[styles.searchInput, { color: P.sub }]} numberOfLines={1}>
                   {tr('discover.explore.searchPlaceholder')}
                 </Text>
@@ -1356,7 +1357,7 @@ const ExploreScreen = memo(() => {
                 ListEmptyComponent={
                   discoverFailed ? (
                     <View style={styles.emptyContainer}>
-                      <TabIcon name="magnifying-glass" size={48} color={P.sub} />
+                      <SearchIcon size={48} color={P.sub} />
                       <Text style={[styles.emptyText, { color: P.text }]}>{tr('discover.explore.loadFailed')}</Text>
                       <Text style={[styles.emptySubtext, { color: P.sub }]}>
                         {tr('discover.explore.checkConnection')}
@@ -1374,7 +1375,7 @@ const ExploreScreen = memo(() => {
                     </View>
                   ) : (
                     <View style={styles.emptyContainer}>
-                      <TabIcon name="magnifying-glass" size={48} color={P.sub} />
+                      <SearchIcon size={48} color={P.sub} />
                       <Text style={[styles.emptyText, { color: P.text }]}>{tr('discover.explore.noLooks')}</Text>
                       <Text style={[styles.emptySubtext, { color: P.sub }]}>
                         {tr('discover.explore.noLooksSub')}

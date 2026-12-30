@@ -7,6 +7,7 @@ import type { ProviderAvailabilityStatus } from '../../services/databaseService'
 import { BUSINESS_TYPE_META } from '../business-details/options';
 import { BUSINESS_TYPE_ICON } from './profilePresentation';
 import TabIcon from '../../components/TabIcon';
+import { SearchIcon } from '../../components/IconLibrary';
 import { readableSheet } from '../../constants/readableWidth';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
@@ -176,7 +177,7 @@ export default function SearchGuideSheet({ visible, onClose, P, bottomInset }: P
             <GuideSection title={tr('discover.page.searchTips')} P={P} />
             <GuideRow
               P={P}
-              mark={<TabIcon name="magnifying-glass" size={16} color={P.text} />}
+              mark={<SearchIcon size={16} color={P.text} />}
               title={tr('discover.page.addAPlaceOrABudget')}
               body={tr('discover.page.tryBraidsInLeedsOrNails')}
             />
