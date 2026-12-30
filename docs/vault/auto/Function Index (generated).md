@@ -5,7 +5,7 @@
 
 #generated
 
-**6320 functions** across **953 files**.
+**6321 functions** across **954 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -519,7 +519,7 @@
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · **tearBand** · TearLine · **TicketDesign** · TornEdge
 
 ### `src/features/providers/lookbook/` (3)
-- `Lookbook.tsx` — content · gradient · labels · **Lookbook** · LookbookBody · onViewable · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
+- `Lookbook.tsx` — backgroundImage · content · gradient · labels · **Lookbook** · LookbookBody · onViewable · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
 - `lookbookSamples.ts` — **sampleFor** · **samplePreviewContent** · **tradeFromKicker**
 - `lookbookVariations.ts` — **comesInColours** · fontName · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionName · same · **styleVariations**
 

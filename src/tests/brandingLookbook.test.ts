@@ -20,7 +20,7 @@ describe('Get ideas: each template shown several ways', () => {
   it('gives every template at least four ways, each with its own id and label', () => {
     for (const style of LOOKBOOK_TEMPLATES) {
       const ways = styleVariations(style);
-      expect(ways.length).toBeGreaterThanOrEqual(4);
+      expect(ways.length).toBeGreaterThanOrEqual(5);
       expect(ways[0]!.change).toBe('asItComes');
       expect(new Set(ways.map(w => w.id)).size).toBe(ways.length);
       for (const w of ways) {
@@ -39,6 +39,7 @@ describe('Get ideas: each template shown several ways', () => {
           w.look.brandFont !== base!.look.brandFont,
           JSON.stringify(w.look.sectionOrder) !== JSON.stringify(base!.look.sectionOrder),
           w.look.motion !== base!.look.motion,
+          w.look.background !== base!.look.background,
         ].filter(Boolean).length;
         expect(changed).toBe(1);
       }
@@ -51,6 +52,15 @@ describe('Get ideas: each template shown several ways', () => {
     expect(glaze.look.brandFont).toBe(DEFAULT_PROVIDER_FONT);
     expect(glaze.look.sectionOrder).toBeNull();
     expect(glaze.look.motion).toBe(DEFAULT_HERO_MOTION);
+    expect(glaze.look.background).toBeNull();
+  });
+
+  it('shows every style over one of the background photos', () => {
+    for (const style of LOOKBOOK_TEMPLATES) {
+      const photo = styleVariations(style).find(w => w.change === 'background');
+      expect(photo?.look.background).toBeTruthy();
+      expect(photo?.label).toMatch(/photo behind$/);
+    }
   });
 
   it('uses real fonts and a reordering of the style’s own sections', () => {

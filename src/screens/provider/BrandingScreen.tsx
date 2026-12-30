@@ -65,6 +65,7 @@ import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
 import { Lookbook } from '../../features/providers/lookbook/Lookbook';
 import { sampleFor } from '../../features/providers/lookbook/lookbookSamples';
+import { Asset } from 'expo-asset';
 import { lookColourPick, madeOwnColours, type LookbookLook } from '../../features/providers/lookbook/lookbookVariations';
 import {
   DEFAULT_PAGE_STYLE,
@@ -146,6 +147,7 @@ interface LookSnapshot {
   nameCase: NameCase | null;
   heroMotion: HeroMotion;
   sectionOrder: PageBlockKey[] | null;
+  backgroundImage: string | null;
 }
 const BRANDING_PARTS: { key: BrandingPart; label: string }[] = [
   // Owner, 2026-12-02: Colours before Layout, and Branding opens on it.
@@ -916,7 +918,7 @@ export default function BrandingScreen({ navigation }: any) {
   // lettering, never their photos, words or services. Unsaved, like any
   // other change here, and Undo puts back what it replaced.
   const applyLook = useCallback((look: LookbookLook, label: string, takeColours: boolean) => {
-    const before: LookSnapshot = { themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder };
+    const before: LookSnapshot = { themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage };
     keptFontRef.current = null;
     keptColoursRef.current = null;
     setPageStyle(look.pageStyle);
@@ -931,7 +933,22 @@ export default function BrandingScreen({ navigation }: any) {
     setTriedLook(prev => ({ name: label, before: prev?.before ?? before }));
     setLookbookOpen(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, handleThemeChange]);
+    // A look with a photo behind it: that photo becomes their background,
+    // uploaded the same way as one chosen from their phone.
+    if (look.background) {
+      const source = look.background.source;
+      void (async () => {
+        try {
+          const asset = Asset.fromModule(source as number);
+          await asset.downloadAsync();
+          if (asset.localUri) await handleImageCropped(asset.localUri);
+        } catch (e) {
+          logger.error('[Branding] lookbook background failed:', e);
+          Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not add that background. Please try again.', 'BrandingScreen.lookbookBackground'));
+        }
+      })();
+    }
+  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage, handleThemeChange, handleImageCropped]);
 
   const takeLook = useCallback((look: LookbookLook, label: string) => {
     if (limited && look.pageStyle !== DEFAULT_PAGE_STYLE) {
@@ -966,6 +983,7 @@ export default function BrandingScreen({ navigation }: any) {
     setNameCase(b.nameCase);
     setHeroMotion(b.heroMotion);
     setSectionOrder(b.sectionOrder);
+    setBackgroundImage(b.backgroundImage);
     setTriedLook(null);
     Haptics.selectionAsync().catch(() => {});
   }, [triedLook, handleThemeChange]);

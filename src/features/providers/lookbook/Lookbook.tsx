@@ -8,7 +8,7 @@
  * unsaved.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type ListRenderItemInfo } from 'react-native';
+import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type ListRenderItemInfo } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
@@ -227,12 +227,13 @@ const WayPage = React.memo(function WayPage({ way, sample, content, labels, bott
   const { look } = way;
   const themeKey = useMemo(() => lookThemeKey(look), [look]);
   const gradient = useMemo(() => [look.colours.backdrop, look.colours.sheet] as const, [look.colours.backdrop, look.colours.sheet]);
+  const backgroundImage = useMemo(() => (look.background ? Image.resolveAssetSource(look.background.source)?.uri ?? null : null), [look.background]);
   return (
     <ProfileStylePreview
       themeKey={themeKey}
       gradient={gradient}
       accent={look.colours.accent}
-      backgroundImage={null}
+      backgroundImage={backgroundImage}
       brandFont={look.brandFont}
       name={sample.name}
       logoUri={null}

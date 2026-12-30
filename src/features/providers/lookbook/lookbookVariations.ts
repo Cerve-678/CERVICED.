@@ -15,6 +15,7 @@ import { DEFAULT_HERO_MOTION, HERO_MOTIONS, encodeCustomTheme, encodeThemeKey, i
 import type { NameCase } from '../../../constants/nameCase';
 import { motionShowsOnStyle } from '../ProfileHeroBackdrop';
 import { styleBlockOrder, type PageBlockKey } from '../page/sectionOrder';
+import { LOOKBOOK_BACKGROUNDS, type LookbookBackground } from './lookbookBackgrounds';
 
 /** Everything "Use this look" takes: never their photos, words or services. */
 export interface LookbookLook {
@@ -26,9 +27,11 @@ export interface LookbookLook {
   motion: HeroMotion;
   /** Null follows the style's own order. */
   sectionOrder: readonly PageBlockKey[] | null;
+  /** A photo behind the page, or null for the colours alone. */
+  background: LookbookBackground | null;
 }
 
-export type LookbookChange = 'asItComes' | 'colours' | 'font' | 'sections' | 'motion';
+export type LookbookChange = 'asItComes' | 'colours' | 'background' | 'font' | 'sections' | 'motion';
 
 export interface LookbookVariation {
   id: string;
@@ -96,6 +99,7 @@ export function styleVariations(style: PageStyle): LookbookVariation[] {
     nameCase: null,
     motion: DEFAULT_HERO_MOTION,
     sectionOrder: null,
+    background: null,
   };
   const ways: LookbookVariation[] = [
     { id: `${style.key}:asItComes`, change: 'asItComes', label: 'As it comes', look: base },
@@ -107,6 +111,12 @@ export function styleVariations(style: PageStyle): LookbookVariation[] {
   const palette = opposite[index % opposite.length];
   if (palette) {
     ways.push({ id: `${style.key}:colours`, change: 'colours', label: `${palette.name} colours`, look: { ...base, colours: palette.colours } });
+  }
+
+  // A photo behind the page in place of the colours.
+  const photo = LOOKBOOK_BACKGROUNDS[index % LOOKBOOK_BACKGROUNDS.length];
+  if (photo) {
+    ways.push({ id: `${style.key}:background`, change: 'background', label: `${photo.name} photo behind`, look: { ...base, background: photo } });
   }
 
   // The name in another font.
