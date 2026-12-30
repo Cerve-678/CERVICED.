@@ -137,6 +137,16 @@ export const APP_FONTS: Record<string, FontSource> = {
   'Hurricane-Regular': require('../../assets/fonts/Hurricane-Regular.ttf'),
   'Splash-Regular': require('../../assets/fonts/Splash-Regular.ttf'),
   'LavishlyYours-Regular': require('../../assets/fonts/LavishlyYours-Regular.ttf'),
+  // 2026-12-30, the rest of the owner's picks from those rounds (OFL, none
+  // reserves its name): Cherry Bomb One and Hachi Maru Pop cut to their Latin
+  // letters (both carry Japanese), Climate Crisis at its 1979 setting, Sour
+  // Gummy at ExtraBold, and Fraunces soft and black with its wonky letters at
+  // the 42pt size the mockup showed (Glaze's Soft Black is the 144pt cut).
+  'CherryBombOne-Regular': require('../../assets/fonts/CherryBombOne-Regular.ttf'),
+  'ClimateCrisis-Regular': require('../../assets/fonts/ClimateCrisis-Regular.ttf'),
+  'HachiMaruPop-Regular': require('../../assets/fonts/HachiMaruPop-Regular.ttf'),
+  'Fraunces-SoftWonkBlack': require('../../assets/fonts/Fraunces-SoftWonkBlack.ttf'),
+  'SourGummy-ExtraBold': require('../../assets/fonts/SourGummy-ExtraBold.ttf'),
   'BricolageGrotesque-ExtraBold': require('../../assets/fonts/BricolageGrotesque-ExtraBold.ttf'),
   // Custom's Panel Rows and Mint Rows (from the Teahouse style, 2026-12-30):
   // Kufam for the names, Encode Sans for the words, static instances from
