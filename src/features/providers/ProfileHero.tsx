@@ -574,21 +574,23 @@ function ProfileHeroLayoutBody({
             {renderLogo(42)}
           </View>
           <View style={[layout.roseFeature, { borderColor: rose }]}>
-            <View style={[layout.roseCopy, { backgroundColor: withAlpha(heroColour, 0.92) }]}>
+            <View style={[layout.roseCopy, photosOff ? layout.roseCopyWhole : null, { backgroundColor: withAlpha(heroColour, 0.92) }]}>
               <Text style={[layout.roseEyebrow, { color: rose }]}>{kicker || "EXPERIENCE THE DIFFERENCE"}</Text>
               <Text style={withScriptRoom([layout.roseName, pickedName(31), { color: rose }])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.62} accessibilityRole="header">{name}</Text>
               {tick}
               <View style={[layout.roseRule, { backgroundColor: rose }]} />
               <Text style={[layout.roseSmall, { color: heroText }]}>{location || "DISCOVER THE SERVICES"}</Text>
             </View>
-            <TouchableOpacity
-              style={[layout.rosePhoto, { backgroundColor: blend(heroColour, "#FFFFFF", 0.62) }]}
-              disabled={!photo || !onOpenHeroPhoto}
-              onPress={() => onOpenHeroPhoto?.(0)}
-              accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
-              accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
-              activeOpacity={0.88}
-            >{photo ? <HeroPhoto uri={photo} /> : null}</TouchableOpacity>
+            {photosOff ? null : (
+              <TouchableOpacity
+                style={[layout.rosePhoto, { backgroundColor: blend(heroColour, "#FFFFFF", 0.62) }]}
+                disabled={!photo || !onOpenHeroPhoto}
+                onPress={() => onOpenHeroPhoto?.(0)}
+                accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
+                accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
+                activeOpacity={0.88}
+              >{photo ? <HeroPhoto uri={photo} /> : null}</TouchableOpacity>
+            )}
           </View>
           <View style={layout.roseFoot}>{meta}{details}</View>
         </View>
@@ -2891,6 +2893,7 @@ const layout = StyleSheet.create({
   roseRule: { width: 44, height: 1, marginTop: 12, marginBottom: 10 },
   roseSmall: { fontFamily: "Manrope-Bold", fontSize: 8, letterSpacing: 1.2 },
   rosePhoto: { flex: 1, overflow: "hidden" },
+  roseCopyWhole: { width: "100%" },
   roseFoot: { alignItems: "center", gap: 8, marginTop: 16 },
   shadow: { textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
   infoCenter: { alignItems: "center", marginBottom: 30, paddingHorizontal: 20 },
