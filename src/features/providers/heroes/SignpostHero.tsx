@@ -25,6 +25,7 @@ import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 const PHOTO_HEIGHT = 300;
 
@@ -156,9 +157,9 @@ export function SignpostHero({
           <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameBlock}>
             {width > 0
               ? lines.map(line => (
-                  <Text key={line} style={withScriptRoom([styles.name, { fontSize: size, lineHeight: Math.round(size * 1.12), letterSpacing: size * 0.06 }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>
+                  <NameText dropCap={line === lines[0]} key={line} style={withScriptRoom([styles.name, { fontSize: size, lineHeight: Math.round(size * 1.12), letterSpacing: size * 0.06 }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>
                     {line}
-                  </Text>
+                  </NameText>
                 ))
               : null}
           </View>

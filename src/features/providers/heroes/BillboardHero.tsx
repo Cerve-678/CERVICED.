@@ -38,6 +38,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { glazeCutout } from "./GlazeHero";
 import { nameInkUnits } from "./pickedFace";
+import { NameText } from "./NameText";
 
 /** The wide heavy capitals: the name, titles, pills and card titles. */
 export const BILLBOARD_HEAVY = "ArchivoExpanded-ExtraBold";
@@ -270,7 +271,7 @@ export function BillboardHero({
         </View>
         <View style={[styles.field, { paddingRight: 14 + besideFigure }]}>
           <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text
+            <NameText
               // A picked script gets room round its loops, given back as
               // negative margin so the name sits where it did.
               style={withScriptRoom([
@@ -280,7 +281,7 @@ export function BillboardHero({
               ])}
             >
               {nameWords}
-            </Text>
+            </NameText>
             {tick}
           </View>
           {subtitle ? (

@@ -29,6 +29,7 @@ import { antonFitSize, antonStackLine, antonWidth } from "./antonFit";
 import type { WeeklyOpeningHoursDay } from "../../../services/AvailabilityService";
 import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 /** The ink that reads on their colour. */
 export function arcOnAccent(accent: string): string {
@@ -156,9 +157,9 @@ export function ArcHero({
         {width > 0
           ? lines.map((line, index) => (
               <View key={line} style={styles.nameLine}>
-                <Text style={withScriptRoom([styles.caps, { color: heroText }, antonStackLine(size, ARC_NAME_PITCH), pickedFaceOnly(pickedFont)])}>
+                <NameText dropCap={index === 0} style={withScriptRoom([styles.caps, { color: heroText }, antonStackLine(size, ARC_NAME_PITCH), pickedFaceOnly(pickedFont)])}>
                   {line}
-                </Text>
+                </NameText>
                 {tick && index === lines.length - 1 ? <View style={styles.tick}>{tick}</View> : null}
               </View>
             ))

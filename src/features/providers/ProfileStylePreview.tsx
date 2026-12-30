@@ -125,6 +125,7 @@ import { SalonServicesOutline, salonColours } from "./heroes/SalonHero";
 import { teahouseColours } from "./heroes/TeahouseHero";
 import { LINEN_PHOTO_RATIO, LINEN_SANS_MEDIUM, LINEN_SERIF, linenColours } from "./heroes/LinenHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
+import { NameText } from "./heroes/NameText";
 
 const noop = () => {};
 /** No ways in yet: the Contact part shows only its own button, as on the page. */
@@ -456,7 +457,7 @@ export function ProfileStylePreview({
   // Maison's Shop Menu, on Maison and Custom: a photo card for each group,
   // then each service on a fine rule, no photo, a square outlined BOOK.
   const maisonRows = pageStyle.serviceLayout === "maisonMenu";
-  const maisonBook = pageStyle.buttonShape === "maisonBox";
+  const maisonBook = pageStyle.buttonShape === "maisonBox" || pageStyle.buttonShape === "spineBox";
   // Mosaic's Numbered Tiles: a small square outlined BOOK in heavy capitals.
   const mosaicBook = pageStyle.buttonShape === "mosaicBox";
   // Bento: each service a rounded outlined tile, "1/" over the name in condensed capitals.
@@ -531,7 +532,7 @@ export function ProfileStylePreview({
   // Signpost: no photos, each name in capitals; Book a cream pill.
   const signposts = pageStyle.serviceLayout === "signposts";
   // Custom's Zigzag: a bigger photo, swapping sides row by row.
-  const zigzag = pageStyle.serviceLayout === "zigzag";
+  const zigzag = pageStyle.serviceLayout === "zigzag" || pageStyle.serviceLayout === "spineRows";
   // Custom's Table: no photos, the name, time and price in columns under headings.
   const priceTable = pageStyle.serviceLayout === "priceTable";
   // Custom's Letter Board: Table's columns without the headings, in white
@@ -1304,7 +1305,7 @@ export function ProfileStylePreview({
                     ...(letterSpacing ? { letterSpacing } : null),
                   };
               return (
-                <Text
+                <NameText
                   style={withScriptRoom([
                     styles.name,
                     { color: heroText, ...nameStyle },
@@ -1312,9 +1313,10 @@ export function ProfileStylePreview({
                   ])}
                   numberOfLines={nameLines(name, 5)}
                   adjustsFontSizeToFit
+                  nameCase={pageStyle.nameCase ?? null}
                 >
                   {letterName(name, "asWritten", pageStyle.nameCase ?? null)}
-                </Text>
+                </NameText>
               );
             }}
             meta={

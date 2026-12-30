@@ -49,6 +49,7 @@ import { tr, trp } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
+import { NameText } from "./NameText";
 
 /** The faces: the shop's Didone wordmark, its Garamond titles, its spaced sans. */
 export const MAISON_WORDMARK = "BodoniModa-Regular";
@@ -198,7 +199,7 @@ export function MaisonHero({
         <View style={styles.over} pointerEvents="box-none">
           {small ? <Text style={styles.kick} numberOfLines={1}>{small}</Text> : null}
           <View style={styles.capsRow}>
-            <Text accessibilityRole="header" accessibilityLabel={name} style={withScriptRoom([styles.caps, maisonFace(fontKey, 23)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>{caps}</Text>
+            <NameText accessibilityRole="header" accessibilityLabel={name} style={withScriptRoom([styles.caps, maisonFace(fontKey, 23)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>{caps}</NameText>
             {tick ? <View style={styles.tick}>{tick}</View> : null}
           </View>
           {place ? <Text style={styles.place} numberOfLines={2}>{place}</Text> : null}

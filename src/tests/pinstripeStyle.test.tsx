@@ -63,7 +63,10 @@ describe('Pinstripe (owner, 2026-12-19, round five, after the "please read all i
 
   it('sets the script beside the capitals on the same line, never across them (owner: "in same line")', () => {
     const { getByText } = render(<PinstripeTitle section="policies" custom={null} title="Policies" colours={GREIGE} />);
-    const row = getByText('BOOKING').parent?.parent;
+    // The nearest box round the capitals that lays things out (the name's
+    // lines are drawn through NameText, one wrapper more than a plain Text).
+    let row = getByText('BOOKING').parent;
+    while (row && StyleSheet.flatten(row.props['style'])?.flexDirection === undefined) row = row.parent;
     expect(StyleSheet.flatten(row?.props['style'])).toMatchObject({ flexDirection: 'row' });
     const script = StyleSheet.flatten(getByText('Policies').props['style']);
     // withScriptRoom takes back the room it adds round the loops; what's left

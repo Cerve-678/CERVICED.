@@ -37,6 +37,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -184,9 +185,9 @@ export function BlushHero({
               <Text style={styles.swipe}>{tr("discover.page.blushSwipe").toUpperCase()}</Text>
             </View>
             <View style={[styles.slide, slide]}>
-              <Text style={[styles.name, { textShadowColor: withAlpha(colours.card, 0.35) }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.5}>
+              <NameText style={[styles.name, { textShadowColor: withAlpha(colours.card, 0.35) }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {letterName(name, "upper", nameCase)}
-              </Text>
+              </NameText>
               {location ? <Text style={[styles.tagline, { color: colours.card }]} numberOfLines={1}>{location.toUpperCase()}</Text> : null}
             </View>
             {photoUris.map((uri, index) => (

@@ -28,6 +28,7 @@ import { balancedLines } from "./ChromeText";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 /** The biggest the name is drawn. */
 const MAX_SIZE = 168;
@@ -149,7 +150,7 @@ export function ObjectHero({
       <View style={styles.name} onLayout={onLayout} accessible accessibilityRole="header" accessibilityLabel={name}>
         {width > 0
           ? lines.map((line, i) => (
-              <Text
+              <NameText dropCap={i === 0}
                 key={`${i}-${line.text}`}
                 testID={`object-name-line-${i}`}
                 style={
@@ -160,7 +161,7 @@ export function ObjectHero({
                 numberOfLines={1}
               >
                 {line.text}
-              </Text>
+              </NameText>
             ))
           : null}
         {width > 0 ? (

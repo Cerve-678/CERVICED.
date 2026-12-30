@@ -216,6 +216,7 @@ export function DesktopHero({
             // a big first word over the rest in small caps read as two names).
             text={letterName(name.trim(), "lower", nameCase)}
             accessibilityLabel={name}
+            dropCap
             maxLines={2}
             fontFamily={pickedFamily(pickedFont, "LilitaOne-Regular")}
             // A picked font is fitted from its own widths.

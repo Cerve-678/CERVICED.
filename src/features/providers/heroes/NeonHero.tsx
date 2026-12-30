@@ -16,6 +16,7 @@ import { StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-na
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
+import { NameText } from "./NameText";
 
 /** How far the wall reaches up behind the profile's top padding. */
 const WALL_REACH = 140;
@@ -56,10 +57,13 @@ export function GlowText({
   halos = [34, 16],
   numberOfLines,
   adjustsFontSizeToFit,
+  dropCap = false,
 }: {
   children: string;
   style: StyleProp<TextStyle>;
   tube: string;
+  /** The business name (not a heading): takes the drop cap when it's picked. */
+  dropCap?: boolean;
   glow: string;
   /** Scales the halo: 1 for the sign, less for headings. */
   strength?: number;
@@ -77,7 +81,7 @@ export function GlowText({
     // Room for the whole blur, so it fades out before the box clips it.
     const room = Math.ceil(blur * 1.5) + 2;
     return (
-      <Text
+      <NameText dropCap={dropCap}
         key={radius}
         style={[
           style,
@@ -101,15 +105,15 @@ export function GlowText({
         importantForAccessibility="no"
       >
         {children}
-      </Text>
+      </NameText>
     );
   };
   return (
     <View style={styles.glowStack}>
       {halos.map(layer)}
-      <Text style={[style, { color: tube, textShadowColor: glow, textShadowRadius: 7 * strength, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={numberOfLines} adjustsFontSizeToFit={adjustsFontSizeToFit}>
+      <NameText dropCap={dropCap} style={[style, { color: tube, textShadowColor: glow, textShadowRadius: 7 * strength, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={numberOfLines} adjustsFontSizeToFit={adjustsFontSizeToFit}>
         {children}
-      </Text>
+      </NameText>
     </View>
   );
 }
@@ -149,7 +153,7 @@ export function NeonHero({
       </View>
       {renderLogo(52)}
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameRow}>
-        <GlowText style={withScriptRoom([styles.name, pickedNameStyle, styles.nameRoom])} tube={tube} glow={glow} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit>
+        <GlowText style={withScriptRoom([styles.name, pickedNameStyle, styles.nameRoom])} tube={tube} glow={glow} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit dropCap>
           {name}
         </GlowText>
         {tick}
