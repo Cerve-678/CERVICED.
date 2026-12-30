@@ -1851,7 +1851,7 @@ export default function BrandingScreen({ navigation }: any) {
 
           {part === 'name' && (
             // The name's lettering at the top of the page (owner, 2026-12-08:
-            // "AA Ab aa"). Nothing picked keeps the style's own capitals or
+            // "AA Ab aa"; Aa added 2026-12-30 for names typed in capitals). Nothing picked keeps the style's own capitals or
             // lowercase; tapping the picked one again goes back to that.
             <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
               <Text style={[styles.sectionTitle, { color: P.text }]}>Capitals</Text>
@@ -2006,9 +2006,9 @@ function PolicyLookSmallPreview({ look, pageColour, sheet }: { look: Exclude<Pol
   );
 }
 
-/** Branding → Name's three lettering choices, drawn as their own letters. */
-const NAME_CASE_SAMPLES: Readonly<Record<NameCase, string>> = { upper: 'AA', asWritten: 'Ab', lower: 'aa' };
-const NAME_CASE_LABELS: Readonly<Record<NameCase, string>> = { upper: 'Capitals', asWritten: 'As written', lower: 'Lowercase' };
+/** Branding → Name's four lettering choices, drawn as their own letters. */
+const NAME_CASE_SAMPLES: Readonly<Record<NameCase, string>> = { upper: 'AA', asWritten: 'Ab', normal: 'Aa', lower: 'aa' };
+const NAME_CASE_LABELS: Readonly<Record<NameCase, string>> = { upper: 'Capitals', asWritten: 'As written', normal: 'Normal', lower: 'Lowercase' };
 
 // Each photo spot's name and where it sits, in the Options drawer.
 const PHOTO_SPOT_LABEL = {
