@@ -2254,7 +2254,8 @@ export default function HomeScreen() {
               if (homeReady && artistsToKnow.length > 0) sections['artists'] = (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.artistsToKnow')} P={P} />
-                  <LogoRail items={artistsToKnow} keyPrefix="artists" size={88} shape="circle" gap={18} subOf={categoryOrListing} onPress={navigateToProvider} P={P} />
+                  {/* Artists to know keeps its old 100pt circles, like New on CERVICED (owner, 2026-12-30). */}
+                  <LogoRail items={artistsToKnow} keyPrefix="artists" size={100} shape="circle" gap={15} ring={false} subOf={categoryOrListing} onPress={navigateToProvider} P={P} />
                 </View>
               );
               if (homeReady && topRated.length > 0) sections['topRated'] = (
