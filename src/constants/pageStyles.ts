@@ -144,6 +144,8 @@ export type PageStyleKey =
   | 'billboard'
   // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
   | 'reel'
+  // 2026-12-30, round nine: after a "best of 2026" beauty email.
+  | 'spine'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -213,6 +215,7 @@ export type PageHeading =
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
   | 'zineCaps' // heavy capitals, the last word in their colour ("THE MENU") (Zine)
   | 'parlourCaps' // tall light serif capitals on the left in their colour (Parlour)
+  | 'spineCaps' // heavy condensed capitals in their colour over a rule the width of the page (Spine)
   | 'linenPair' // the section's name as a small spaced label over two lines of a light serif, the second in their colour ("Pick your" / "next look.") (Linen)
   | 'billboardCaps' // heavy capitals, centred, "ALL ABOUT MY" in thin capitals over the policies' (Billboard)
   | 'pinstripePair' // tall thin serif capitals with a signature script word beside them on the same line, never crossing ("BOOKING Policies"), centred (Pinstripe)
@@ -316,6 +319,7 @@ export type PagePolicies =
   | 'parlourRadios' // a filled-in form: each policy beside a drawn round button, filled (Parlour)
   | 'teahouseRows' // mint rows stacked, the name in heavy type in a fixed column on the left and its words beside it (Custom's Mint Rows, from the Teahouse style removed 2026-12-30)
   | 'brandTiles' // tiles two across, each in the next of five colours worked out from theirs, the label in small capitals over its words (Custom's Colour Tiles, from the Brand board style removed 2026-12-30)
+  | 'spineGrid' // cells two across split by fine rules, the label in condensed capitals over its words (Spine)
   | 'linenFolds' // ruled rows numbered 01, 02…, each open with its words, no plus or minus (Linen)
   | 'billboardCircles' // two across, each under a round circle of the ink with its icon, the label in heavy capitals (Billboard)
   | 'pinstripeBoxes' // the first three as outlined boxes three across, any more under "FINAL Policies" as centred italic lines (Pinstripe)
@@ -424,6 +428,7 @@ export type PageHero =
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
   | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
   | 'parlourTop' // the head of the page's one fine-edged panel: their logo, the name in tall light serif capitals, what they do and where in italic, and a flat Book now the panel's width (Parlour)
+  | 'spineTop' // their photo across the page with rounded lower corners, the name huge in pale heavy condensed capitals over it, what they do in white and a white box to book (Spine)
   | 'linenTop' // centred: what they do and where in small spaced capitals, the name in light serif small capitals with its second half in their colour, their logo over it, two of their photos tilted at the edges, their round photo and a glossy Book pill (Linen)
   | 'billboardTop' // a grey strip "WELCOME TO MY BOOKING PAGE", the name huge in heavy white capitals, what they do and where, a Book now block, their cut-out standing on a second strip that says when bookings open (Billboard)
   | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script beside them, what they do and where, and a dashed Book pill (Pinstripe)
@@ -713,6 +718,7 @@ export type ServiceLayout =
   | 'salonCards' // on a soft band the page's width: the first three as outlined cards, a coloured tag, the name, its length and price and a round arrow, their photo filling the right; the rest as ruled rows under a script title (Custom's Tagged Cards, from the Salon style removed 2026-12-30)
   | 'teahouseRows' // no photos: rows on a brown panel, the name in medium rounded type over its length, the price on the right in their colour, a faint rule between; the row books (Custom's Panel Rows, from the Teahouse style removed 2026-12-30)
   | 'brandRows' // no photos: ruled rows in an outlined tile, the name in their font, the length, the price and an arrow to book (Custom's Board Rows, from the Brand board style removed 2026-12-30)
+  | 'spineRows' // one across on a fine line down the middle: the photo one side, the name in condensed capitals over a rule reaching the line on the other, swapping sides row by row (Spine)
   | 'linenSwipe' // one photo at a time, the next leaning in either side, swinging round under a finger, the middle one's card under it: the name big in a light serif, the length and price in one capsule, its own Book (Linen)
   | 'pinstripeRows' // no photos: outlined boxes, the name in spaced serif capitals over its length in italic, the price in the serif (Pinstripe)
   | 'afterglowCards' // no photos: soft raised cards, the name in chunky lowercase over its length and price (Afterglow)
@@ -774,6 +780,7 @@ export type PhotoLayout =
   | 'blurTiles' // three across, a word on each (the middle one in their colour), a heart drawn over (Blur)
   | 'arc'       // up to seven tilted photos fanned along a curve, the title and See all under (Arc)
   | 'billboardTrio' // three across as tall rounded photos, on the grey band (Billboard)
+  | 'spineTrio' // three across as tall rounded photos, on the page (Spine; drawn as Billboard's trio)
   | 'reelStrip' // a strip of film in their colour across the page, tilted a touch, the photos in its frames, swiping (Reel)
   | 'glazeBoard' // pinned up as a moodboard: polaroids at angles round a note, the ones tagged with a service booking it (Glaze)
   | 'tonalLooks' // on a card under "looks by {name}": rounded squares that swipe, a track and two round arrows (Tonal)
@@ -820,6 +827,7 @@ export type ButtonShape =
   | 'cocoaTab' // a small cream box with softly rounded corners, BOOK in heavy spaced capitals in cocoa (Cocoa)
   | 'mosaicBox' // a small square outline in the ink, BOOK in heavy spaced capitals (Mosaic)
   | 'maisonBox' // a small square outline in the ink, BOOK in spaced capitals (Maison)
+  | 'spineBox' // the same small square outline in the ink, BOOK in spaced capitals (Spine)
   | 'blurCircle' // the word "book" circled by hand in their colour (Blur)
   | 'arcPill' // a small pill of their colour, the word in plain small type (Arc)
   | 'bentoBlock' // a flat block, ink with their colour on a light page and their colour on a dark one (Bento)
@@ -1781,6 +1789,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // The page it's after: white with a hot pink film.
     ownColours: { backdrop: '#FFFFFF', card: '#FFFFFF', accent: '#D6247F', sheet: '#FFFFFF' },
   },
+  // 2026-12-30: from a "best of 2026" beauty email the owner sent (round
+  // nine, the Spine board; "spine merge when done"), heroes/SpineHero.
+  {
+    key: 'spine', name: 'Spine', description: 'Your name huge and faded over your photo, titles in heavy condensed capitals over a rule, and your services along a line down the middle, photo and words swapping sides',
+    heading: 'spineCaps', cards: 'open', policies: 'spineGrid', logo: 'circle',
+    hero: 'spineTop', aboutInHero: false, barePage: true, photoLayout: 'spineTrio',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'spineRows', buttonShape: 'spineBox',
+    // The email it's after: blush with a dusty rose.
+    ownColours: { backdrop: '#F4EDEF', card: '#F4EDEF', accent: '#84596A', sheet: '#F4EDEF' },
+  },
 
 ];
 
@@ -1826,6 +1845,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
     case 'reelTop': return 2; // Reel's two frames of film
+    case 'spineTop': return 1; // Spine's photo across the top
     case 'linenTop': return 2; // Linen's two little tilted cards
     case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'pinstripeTop': return 1; // Pinstripe's photo, washed pale behind the name

@@ -61,6 +61,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "billboardTop",     // Billboard: its strips run out to the sides
   "zebraTop",         // Zebra: its print runs out to the sides
   "blushSlides",      // Blush: its block of colour runs out to the sides
+  "spineTop",         // Spine: its photo runs nearly to the sides
 ]);
 
 /**
