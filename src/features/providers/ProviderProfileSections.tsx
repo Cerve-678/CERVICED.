@@ -2165,8 +2165,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   // Its cards in the page's own colour, on the band.
   const linenCard = linenCaptions ? linenColours(palette.accent, palette.pourSheet && isSolidHex(palette.pourSheet) ? palette.pourSheet : palette.background) : null;
   // Billboard: three across as tall rounded photos, on the grey band.
-  // Spine's work is Billboard's trio on its own page.
-  const billboardTrio = palette.pageStyle?.photoLayout === "billboardTrio" || palette.pageStyle?.photoLayout === "spineTrio";
+  const billboardTrio = palette.pageStyle?.photoLayout === "billboardTrio";
   // Feature (Ledger): one big photo beside two small ones, then two more under them.
   const feature = palette.pageStyle?.photoLayout === "feature";
   const portfolioWall = palette.pageStyle?.photoLayout === "portfolioWall";

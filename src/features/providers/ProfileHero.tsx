@@ -56,7 +56,6 @@ import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ParlourHero } from "./heroes/ParlourHero";
 import { LinenHero } from "./heroes/LinenHero";
-import { SpineHero } from "./heroes/SpineHero";
 import { BillboardHero } from "./heroes/BillboardHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
 import { ZineHero } from "./heroes/ZineHero";
@@ -2117,24 +2116,6 @@ function ProfileHeroLayoutBody({
           accent={accent}
           page={sheetColour ?? cardColour}
           logo={renderLogo(96)}
-          onBookNow={onBookNow}
-          tick={tick}
-          details={details}
-        />
-      );
-
-    case "spineTop":
-      // Spine: their photo across the page, the name huge in pale condensed
-      // capitals over it, what they do in white and a white box to book
-      // (heroes/SpineHero).
-      return (
-        <SpineHero pickedFont={pickedNameFont}
-          name={name}
-          phrase={kickerPhrase(kicker)}
-          accent={accent}
-          page={sheetColour ?? cardColour}
-          photoUri={photoUris?.[0]}
-          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           onBookNow={onBookNow}
           tick={tick}
           details={details}
