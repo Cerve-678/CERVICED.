@@ -9,7 +9,9 @@
 // the phone, and the app closing forgets them.
 //
 // Every entry belongs to the account that saw it and is only handed back to
-// that account, and log out forgets everything (AuthContext.logout), so a
+// that account, and every way of signing out forgets everything
+// (AuthContext: logout, SIGNED_OUT, an expired session, declined
+// reactivation), so a
 // handed-on phone never opens on someone else's list. Entries older than
 // LAST_SHOWN_MAX_AGE_MS aren't shown; the screen loads as it always did.
 

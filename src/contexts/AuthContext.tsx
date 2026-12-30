@@ -401,6 +401,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           profileLoadVersion.current += 1;
           intentionalLogoutRef.current = true;
           await signOutCurrentSession().catch(() => {});
+          forgetLastShown();
           setUser(null);
           setIsLoggedIn(false);
           setSession(null);
@@ -430,6 +431,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // revoked): the saved profile copy goes with the session.
         profileConfirmedRef.current = false;
         void clearAuthProfileSnapshot();
+        // And the lists screens remembered for this account (stores/lastShown).
+        forgetLastShown();
         setUser(null);
         setIsLoggedIn(false);
         setSession(null);
@@ -455,6 +458,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         startupRestorePendingRef.current = false;
         profileConfirmedRef.current = false;
         void clearAuthProfileSnapshot();
+        // And the lists screens remembered for this account (stores/lastShown).
+        forgetLastShown();
         setUser(null);
         setIsLoggedIn(false);
         setIsLoading(false);
@@ -1050,6 +1055,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const declineReactivation = useCallback(async () => {
     intentionalLogoutRef.current = true;
     setPendingReactivation(null);
+    forgetLastShown();
     setUser(null);
     setSession(null);
     setIsLoggedIn(false);

@@ -47,6 +47,12 @@ describe('lastShown', () => {
     expect(peekLastShown('providerInbox', 'user-a', 2_000)).toBeUndefined();
   });
 
+  it('is cleared on every way of signing out, not only the log out button', () => {
+    const auth = read('contexts/AuthContext.tsx');
+    // logout, SIGNED_OUT, no session at launch, an expired session, declined reactivation
+    expect(auth.match(/forgetLastShown\(\)/g)?.length).toBeGreaterThanOrEqual(5);
+  });
+
   it('is cleared by AuthContext.logout', () => {
     const auth = read('contexts/AuthContext.tsx');
     const logout = auth.slice(auth.indexOf('const logout = useCallback('));
