@@ -6,7 +6,7 @@
 //      having → Add to my bookings
 // The entry is the client's own note (client_external_bookings). CERVICED
 // doesn't handle the booking itself, and the sheet says so before they add.
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -33,7 +33,6 @@ import { MonthDayGrid } from './MonthDayGrid';
 import { TimeWheel } from './TimeWheel';
 import {
   DEFAULT_WHEEL_MINUTES,
-  minutesOnDay,
   minutesToHHMM,
   startOfDay,
   startOfMonth,
@@ -92,6 +91,17 @@ export const DidYouBookSheet: React.FC<DidYouBookSheetProps> = ({
   const [service, setService] = useState<string | null>(() => (services.length === 1 ? services[0] ?? null : null));
   const [otherService, setOtherService] = useState('');
   const [saving, setSaving] = useState(false);
+
+  // Stable colour sets, so the calendar and the wheel (both memoised) skip
+  // the re-render the sheet does when the time or treatment changes.
+  const gridColors = useMemo(
+    () => ({ text: tokens.text, sub: tokens.sub, accent: accentColor, onAccent, card: tokens.surface }),
+    [tokens.text, tokens.sub, tokens.surface, accentColor, onAccent],
+  );
+  const wheelColors = useMemo(
+    () => ({ text: tokens.text, line: tokens.border, card: tokens.surface }),
+    [tokens.text, tokens.border, tokens.surface],
+  );
 
   const serviceLabel = service === SOMETHING_ELSE ? otherService.trim() : service ?? '';
   const canSubmit = serviceLabel.length > 0 && serviceLabel.length <= 80 && !saving;
@@ -225,22 +235,21 @@ export const DidYouBookSheet: React.FC<DidYouBookSheetProps> = ({
                     today={today}
                     onSelect={setDay}
                     onMonthChange={setMonth}
-                    colors={{ text: tokens.text, sub: tokens.sub, accent: accentColor, onAccent, card: tokens.surface }}
+                    colors={gridColors}
                   />
 
                   <View style={styles.timeRow}>
                     <View style={styles.wheelBox}>
                       <TimeWheel
                         value={minutes}
-                        day={day}
                         onChange={setMinutes}
-                        colors={{ text: tokens.text, sub: tokens.sub, line: tokens.border, card: tokens.surface }}
+                        colors={wheelColors}
                       />
                     </View>
                     <View style={styles.yourDay}>
                       <Text style={[styles.label, styles.yourDayLabel, { color: tokens.sub }]}>{t('providerProfile.didYouBook.yourDay')}</Text>
                       <Text style={[styles.yourDayDate, { color: tokens.text }]}>{formatShortDayDate(day)}</Text>
-                      <Text style={[styles.yourDayTime, { color: tokens.sub }]}>{formatTime12(minutesOnDay(day, minutes))}</Text>
+                      <Text style={[styles.yourDayTime, { color: tokens.sub }]}>{formatTime12(minutesToHHMM(minutes))}</Text>
                     </View>
                   </View>
 

@@ -81,13 +81,6 @@ export function minutesToHHMM(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
-/** A wheel time as a Date on `day`, for the 12-hour formatter. */
-export function minutesOnDay(day: Date, minutes: number): Date {
-  const d = startOfDay(day);
-  d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
-  return d;
-}
-
 /** The wheel row nearest a scroll offset, clamped to the list. */
 export function wheelIndexForOffset(offsetY: number, rowHeight: number): number {
   const index = Math.round(offsetY / rowHeight);
