@@ -21,7 +21,6 @@ import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** The panel's ink on their card colour. The stars, years and slots under the
  *  name are inked the same way by the profile (detailsSitOnCard, cardInk). */
@@ -85,9 +84,9 @@ export function BoutiqueHero({
         {/* The big logo is just above, so the brand line is words only. */}
         <Text style={[styles.brandLine, { color: ink.sub }]} numberOfLines={2}>{brandLine}</Text>
         <View style={styles.titleRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-          <NameText style={withScriptRoom([styles.title, { color: ink.text }, pickedFace(styles.title, pickedFont)])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+          <Text style={withScriptRoom([styles.title, { color: ink.text }, pickedFace(styles.title, pickedFont)])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
             {name}
-          </NameText>
+          </Text>
           {tick}
         </View>
         <View style={styles.details}>{details}</View>

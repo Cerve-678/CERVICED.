@@ -49,7 +49,6 @@ import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { GLAZE_SPACING, GLAZE_WORD_DESCENT, GLAZE_WORD_PITCH, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType, type GlazeWordSpacing } from "./glazeType";
 import { familyFitSize, nameFontInk, nameLineEdges, nameTextUnits, pickedFamily } from "./pickedFace";
-import { dropCapParts } from "./NameText";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
  *  serif), Jost for everything else, mostly Light with an italic for the
@@ -217,12 +216,9 @@ export function GlazeWordmark({
   foot,
   solid,
   face = GLAZE_NAME,
-  dropCap = false,
 }: {
   /** The face: Glaze's own, or their picked Business Name Font. */
   face?: string;
-  /** The business name (not a title): takes the drop cap when it's picked. */
-  dropCap?: boolean;
   text: string;
   width: number;
   /** The biggest it may be set. */
@@ -233,19 +229,10 @@ export function GlazeWordmark({
   solid?: string;
 }) {
   const id = `glaze-word-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const capped = useHeroNameCase() === "dropCap" && dropCap;
   // A picked font takes the room Glaze's own lettering was measured for, in a
   // box as tall as its own letters reach.
-  const set = glazeNameSet(text, width, max, face);
-  if (set.lines.length === 0 || set.size <= 0) return null;
-  const { lines, ascent, pitch } = set;
-  // The drop cap (heroes/NameText): the first letter twice as tall, the rest
-  // drawn smaller so the first line is no wider, and the box taller by the
-  // big letter's reach above the line.
-  const cap = capped ? glazeDropCap(lines[0] ?? "", face, set.size) : null;
-  const size = cap ? cap.restSize : set.size;
-  const above = cap ? Math.ceil((cap.capSize - cap.restSize) * ascent) : 0;
-  const height = cap ? Math.ceil(set.height * (cap.restSize / set.size)) + above : set.height;
+  const { lines, size, ascent, pitch, height } = glazeNameSet(text, width, max, face);
+  if (lines.length === 0 || size <= 0) return null;
   // On the website the spacing after the last letter counts towards the line's
   // middle, so the letters themselves are centred by moving on half of it.
   const middle = Platform.OS === "web" ? width / 2 + (GLAZE_SPACING.tracking * size) / 2 : width / 2;
@@ -262,7 +249,7 @@ export function GlazeWordmark({
   const letters = (
     <SvgText
       x={middle}
-      y={Math.round(size * ascent) + above}
+      y={Math.round(size * ascent)}
       textAnchor="middle"
       fontFamily={face}
       fontSize={size}
@@ -272,13 +259,7 @@ export function GlazeWordmark({
     >
       {lines.map((line, index) => (
         <TSpan key={`${index}-${line}`} x={middle} dy={index === 0 ? 0 : Math.round(size * pitch)}>
-          {index === 0 && cap ? (
-            <>
-              {cap.lead}
-              <TSpan fontSize={cap.capSize}>{cap.first}</TSpan>
-              {cap.rest}
-            </>
-          ) : line}
+          {line}
         </TSpan>
       ))}
     </SvgText>
@@ -299,16 +280,6 @@ export function GlazeWordmark({
       ) : letters}
     </Svg>
   );
-}
-
-/** The drop cap's parts and sizes for Glaze's drawn wordmark, from the same
- *  measure as every other top's (NameText's dropCapParts). */
-function glazeDropCap(line: string, face: string, size: number): { lead: string; first: string; rest: string; restSize: number; capSize: number } | null {
-  const parts = dropCapParts(line, { fontFamily: face, fontSize: size });
-  if (!parts) return null;
-  const restSize = typeof parts.lineStyle.fontSize === "number" ? parts.lineStyle.fontSize : size;
-  const capSize = typeof parts.capStyle.fontSize === "number" ? parts.capStyle.fontSize : size;
-  return { lead: parts.lead, first: parts.first, rest: parts.rest, restSize, capSize };
 }
 
 /** Honey drips hanging off a pill's foot, in the pill's colour. */
@@ -473,7 +444,7 @@ export function GlazeHero({
     <View style={styles.wrap}>
       <View style={[styles.stage, Platform.OS === "web" && styles.stageWeb, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
-          {type ? <GlazeWordmark text={word} width={width - WORD_SIDE * 2} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} face={face} dropCap /> : null}
+          {type ? <GlazeWordmark text={word} width={width - WORD_SIDE * 2} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} face={face} /> : null}
         </View>
         {cutout && width > 0 ? (
           <View

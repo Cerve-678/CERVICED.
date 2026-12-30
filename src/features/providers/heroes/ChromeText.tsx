@@ -17,10 +17,8 @@
 
 import React, { useState } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
-import Svg, { Circle, Defs, G, LinearGradient as SvgLinearGradient, Path, RadialGradient, Stop, Text as SvgText, TSpan } from "react-native-svg";
+import Svg, { Circle, Defs, G, LinearGradient as SvgLinearGradient, Path, RadialGradient, Stop, Text as SvgText } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
-import { useHeroNameCase } from "./heroNameCase";
-import { DROP_CAP_SCALE } from "./NameText";
 
 export type ChromeMetal = "mercury" | "silver";
 
@@ -107,28 +105,6 @@ export interface ChromeTextProps {
    *  and so the layout, stays the same size. */
   bleed?: number;
   accessibilityLabel?: string;
-  /** The business name (not a title): takes the drop cap when it's picked. */
-  dropCap?: boolean;
-}
-
-/** The drop cap's parts and sizes for a chrome line, measured as ChromeText
- *  fits its lines: the first letter DROP_CAP_SCALE times the rest, which
- *  shrink so the line is no wider. */
-function chromeDropCap(
-  line: string,
-  size: number,
-  measure: ((line: string) => number) | undefined,
-  advance: number,
-): { lead: string; first: string; rest: string; restSize: number; capSize: number } | null {
-  const letters = Array.from(line);
-  const at = letters.findIndex(letter => /[\p{L}\p{N}]/u.test(letter));
-  if (at < 0) return null;
-  const first = letters[at] as string;
-  const whole = measure ? measure(line) : letters.length * advance;
-  const one = measure ? measure(first) : advance;
-  const shrink = whole > 0 ? whole / (whole + (DROP_CAP_SCALE - 1) * one) : 1;
-  const restSize = Math.floor(size * shrink * 10) / 10;
-  return { lead: letters.slice(0, at).join(""), first, rest: letters.slice(at + 1).join(""), restSize, capSize: Math.round(restSize * DROP_CAP_SCALE) };
 }
 
 /** Chrome lettering that fills its width, shrinking the size to fit. */
@@ -153,9 +129,7 @@ export function ChromeText({
   measure,
   bleed = 0,
   accessibilityLabel,
-  dropCap = false,
 }: ChromeTextProps) {
-  const capped = useHeroNameCase() === "dropCap" && dropCap;
   const [width, setWidth] = useState(0);
   const [id] = useState(() => `chrome${nextId++}`);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
@@ -170,16 +144,10 @@ export function ChromeText({
   };
   // A long name breaks onto more lines rather than shrinking to nothing.
   const lines = maxLines > 1 && fit(text) < fontSize * 0.75 ? balancedLines(text, maxLines) : [text];
-  const fitted = Math.min(...lines.map(fit));
-  // The drop cap (heroes/NameText): the first letter twice as tall and the
-  // rest a little smaller, so the first line is no wider than it was; the box
-  // grows by the big letter's reach above the line.
-  const cap = capped ? chromeDropCap(lines[0] ?? "", fitted, measure, advance) : null;
-  const size = cap ? cap.restSize : fitted;
-  const above = cap ? Math.ceil((cap.capSize - cap.restSize) * 0.78) : 0;
+  const size = Math.min(...lines.map(fit));
   // Each further line sits a little under one size below the last.
   const lineStep = Math.round(size * (lineRatio - 0.32));
-  const baseline = Math.round(size * (lineRatio - 0.3) + puff / 2) + above;
+  const baseline = Math.round(size * (lineRatio - 0.3) + puff / 2);
   // Down to the last line's descenders, and the outline, side and shadow under them.
   const height = Math.ceil(baseline + lineStep * (lines.length - 1) + size * descent + depth + puff / 2);
   const x = align === "center" ? width / 2 : puff + 4;
@@ -207,13 +175,7 @@ export function ChromeText({
         strokeLinejoin="round"
         {...props(i)}
       >
-        {i === 0 && cap ? (
-          <>
-            {cap.lead}
-            <TSpan fontSize={cap.capSize}>{cap.first}</TSpan>
-            {cap.rest}
-          </>
-        ) : line}
+        {line}
       </SvgText>
     ));
 

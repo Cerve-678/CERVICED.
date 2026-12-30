@@ -165,7 +165,6 @@ export function ChromeHero({
           strength={heroIsDark ? 0.7 : 0.4}
           numberOfLines={1}
           adjustsFontSizeToFit
-          dropCap
         >
           {caps}
         </GlowText>

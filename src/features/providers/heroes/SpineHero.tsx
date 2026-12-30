@@ -20,7 +20,6 @@ import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 export const SPINE_FONT = "Oswald-Bold";
 const SPINE_LABEL_FONT = "Oswald-Medium";
@@ -144,7 +143,7 @@ export function SpineHero({
         <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameBlock} pointerEvents="none">
           {width > 0
             ? lines.map((line, index) => (
-                <NameText dropCap={index === 0}
+                <Text
                   key={`${index}-${line}`}
                   style={withScriptRoom([
                     styles.name,
@@ -154,7 +153,7 @@ export function SpineHero({
                   numberOfLines={1}
                 >
                   {line}
-                </NameText>
+                </Text>
               ))
             : null}
         </View>

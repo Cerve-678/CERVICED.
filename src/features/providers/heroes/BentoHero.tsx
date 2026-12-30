@@ -28,7 +28,6 @@ import { useHeroNameCase } from "./heroNameCase";
 import { antonFitSize, antonStackLine, antonWidth } from "./antonFit";
 import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** The ink the mockup sets on light pages and on its tiles. */
 const BENTO_INK = "#1A1617";
@@ -208,7 +207,7 @@ export function BentoHero({
           {width > 0
             ? nameLines.map((line, index) => (
                 <View key={line} style={styles.nameRow}>
-                  <NameText dropCap={index === 0} style={withScriptRoom([styles.name, { color: onPhoto }, antonStackLine(size, 0.96), pickedFaceOnly(pickedFont)])}>{line}</NameText>
+                  <Text style={withScriptRoom([styles.name, { color: onPhoto }, antonStackLine(size, 0.96), pickedFaceOnly(pickedFont)])}>{line}</Text>
                   {tick && index === nameLines.length - 1 ? <View style={styles.tick}>{tick}</View> : null}
                 </View>
               ))

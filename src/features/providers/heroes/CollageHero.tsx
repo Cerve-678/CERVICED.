@@ -19,7 +19,6 @@ import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
-import { NameText } from "./NameText";
 
 /** The mosaic's height. */
 export const COLLAGE_MOSAIC_HEIGHT = 330;
@@ -129,7 +128,7 @@ export function CollageHero({
           style={StyleSheet.absoluteFill}
         />
         <View style={styles.nameWrap} pointerEvents="none" accessible accessibilityRole="header" accessibilityLabel={name}>
-          <NameText
+          <Text
             style={
               pickedNameStyle && pickedNameScript
                 ? withScriptRoom([styles.name, styles.scriptName, pickedNameStyle])
@@ -140,7 +139,7 @@ export function CollageHero({
             minimumFontScale={0.6}
           >
             {pickedNameStyle && pickedNameScript ? name : letterName(name, "upper", nameCase)}
-          </NameText>
+          </Text>
           {tagline ? <Text style={styles.tagline} numberOfLines={2}>{tagline}</Text> : null}
         </View>
       </View>

@@ -34,7 +34,6 @@ import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom, withScriptRoomOnLine } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 export const AFTER_DARK_SERIF = "CormorantGaramond-Light";
 // Mea Culpa, for its big looping capitals (owner, 2026-12-20; it was Allura).
@@ -164,17 +163,17 @@ function glowShadow(colour: string, radius: number): TextStyle {
 
 /** Script words with a double glow: a wide soft one behind a tight one, as
  *  the mockup's layered shadows. */
-function GlowWords({ text, style, glow, dropCap = false }: { text: string; style: StyleProp<TextStyle>; glow: string; dropCap?: boolean }) {
+function GlowWords({ text, style, glow }: { text: string; style: StyleProp<TextStyle>; glow: string }) {
   // Shrinks to the line, so a long name wraps instead of running off both
   // sides (the website drew "Faiesha Mohammed Beauty Studio" on one line).
   return (
     <View style={styles.glowWrap}>
       {glow !== "transparent" ? (
-        <NameText dropCap={dropCap} style={[style, styles.glowBehind, glowShadow(glow, 22)]} accessibilityElementsHidden importantForAccessibility="no">
+        <Text style={[style, styles.glowBehind, glowShadow(glow, 22)]} accessibilityElementsHidden importantForAccessibility="no">
           {text}
-        </NameText>
+        </Text>
       ) : null}
-      <NameText dropCap={dropCap} style={[style, glowShadow(glow, 8)]}>{text}</NameText>
+      <Text style={[style, glowShadow(glow, 8)]}>{text}</Text>
     </View>
   );
 }
@@ -223,16 +222,14 @@ export function AfterDarkHero({
     <View style={[styles.words, onPhoto && styles.wordsOnPhoto]} accessible accessibilityRole="header" accessibilityLabel={name}>
       <Text style={[styles.welcome, { color: ink }]}>{tr("discover.page.afterDarkWelcome").toUpperCase()}</Text>
       {leadWord ? (
-        <NameText style={[styles.lead, { color: ink, fontSize: leadSize, lineHeight: Math.round(leadSize * 1.2), letterSpacing: leadSize * 0.08 }]} numberOfLines={2}>
+        <Text style={[styles.lead, { color: ink, fontSize: leadSize, lineHeight: Math.round(leadSize * 1.2), letterSpacing: leadSize * 0.08 }]} numberOfLines={2}>
           {leadWord}
-        </NameText>
+        </Text>
       ) : null}
       <View style={[styles.scriptRow, { marginTop: onPhoto && leadWord ? 64 : 10 }]}>
         <GlowWords
           text={scriptWord}
           glow={glow}
-          // The script starts the name only when there's no word before it.
-          dropCap={!leadWord}
           style={withScriptRoom([styles.script, { color: scriptInk, fontFamily: scriptFont, fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.25) }])}
         />
         {tick}

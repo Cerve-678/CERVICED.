@@ -27,7 +27,6 @@ import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 export const PARLOUR_CAPS = "CormorantGaramond-Light";
 export const PARLOUR_BODY = "Castoro-Regular";
@@ -196,7 +195,7 @@ export function ParlourHero({
         <View style={styles.logo}>{logo}</View>
         <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.name}>
           {lines.map(line => (
-            <NameText dropCap={line === lines[0]} key={line} style={withScriptRoom([styles.caps, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: size * TRACKING }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>{line}</NameText>
+            <Text key={line} style={withScriptRoom([styles.caps, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: size * TRACKING }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>{line}</Text>
           ))}
         </View>
         {place || tick ? (

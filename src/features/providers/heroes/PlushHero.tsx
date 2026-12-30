@@ -35,7 +35,6 @@ import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 export const PLUSH_LIGHT = "Jost-Light";
 export const PLUSH_BODY = "Jost-Regular";
@@ -240,7 +239,7 @@ export function PlushHero({
       <Text style={[styles.welcome, { color: colours.text }]}>{tr("discover.page.plushWelcome").toUpperCase()}</Text>
       <View style={styles.nameBlock} onLayout={onLayout} accessible accessibilityRole="header" accessibilityLabel={name}>
         <View style={styles.nameRow}>
-          <NameText
+          <Text
             style={withScriptRoom([
               styles.name,
               {
@@ -257,7 +256,7 @@ export function PlushHero({
             numberOfLines={Math.max(1, type.lines.length)}
           >
             {type.lines.join("\n")}
-          </NameText>
+          </Text>
           {tick}
         </View>
       </View>

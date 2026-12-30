@@ -158,7 +158,6 @@ export function StudioHero({
             numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.5}
-            dropCap
           >
             {studioWordmark(name, nameCase)}
           </EmbossedText>

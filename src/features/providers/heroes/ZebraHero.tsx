@@ -31,7 +31,6 @@ import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { afterDarkTrade } from "./AfterDarkHero";
-import { NameText } from "./NameText";
 
 export const ZEBRA_HEAVY = "Archivo-ExtraBold";
 export const ZEBRA_SCRIPT = "Italianno-Regular";
@@ -187,14 +186,14 @@ export function ZebraHero({
         <View style={[styles.card, { backgroundColor: colours.card }]}>
           <Tag text={tr("discover.page.zebraWelcome")} colours={colours} />
           <View style={styles.name} onLayout={onLayout} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <NameText
+            <Text
               style={withScriptRoom([styles.heavy, { color: colours.ink, fontSize: heavySize, lineHeight: Math.round(heavySize * 1.05), letterSpacing: -heavySize * 0.04 }, typeof pickedNameStyle?.fontFamily === "string" && { fontFamily: pickedNameStyle.fontFamily }])}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.5}
             >
               {heavyWord}
-            </NameText>
+            </Text>
             {scriptWords || tick ? (
               <View style={[styles.scriptRow, { marginTop: -Math.round(scriptSize * 0.24) }]}>
                 {scriptWords ? (

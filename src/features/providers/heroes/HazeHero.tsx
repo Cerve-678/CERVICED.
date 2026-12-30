@@ -19,7 +19,6 @@ import { letterName } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** How far the photo is blurred: far enough that no face or detail reads. */
 export const HAZE_BLUR = 60;
@@ -90,9 +89,9 @@ export function HazeHero({
   return (
     <View style={styles.wrap}>
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameBox}>
-        <NameText style={withScriptRoom([styles.big, styles.nameBig, { color: heroText }, pickedFace([styles.big, styles.nameBig], pickedFont)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+        <Text style={withScriptRoom([styles.big, styles.nameBig, { color: heroText }, pickedFace([styles.big, styles.nameBig], pickedFont)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           {letterName(big, "upper", nameCase)}
-        </NameText>
+        </Text>
         {small ? (
           <Text style={withScriptRoom([styles.small, styles.nameSmall, { color: heroSub }, pickedFace([styles.small, styles.nameSmall], pickedFont)])} numberOfLines={2}>
             {letterName(small, "lower", nameCase)}

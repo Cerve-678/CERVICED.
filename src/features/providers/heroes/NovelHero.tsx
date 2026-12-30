@@ -13,7 +13,6 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** What they do, as the book's subtitle: "LASHES · BROWS" → "Lashes & Brows". */
 function subtitle(kicker: string): string {
@@ -63,9 +62,9 @@ export function NovelHero({
 
       <Text style={[styles.overline, { color: heroSub }, shadow]}>THE BOOKING PAGE OF</Text>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <NameText style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont), shadow])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
+        <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont), shadow])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
           {name}
-        </NameText>
+        </Text>
         {tick}
       </View>
 

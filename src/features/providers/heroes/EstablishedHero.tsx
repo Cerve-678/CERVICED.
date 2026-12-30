@@ -18,7 +18,6 @@ import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** Each photo's size in the strip by how many there are: three set the middle one taller. */
 function stripSizes(count: number): { flex: number; height: number }[] {
@@ -100,14 +99,14 @@ export function EstablishedHero({
       <Text style={[styles.welcome, { color: heroText }, shadow]}>{tr("discover.page.welcomeToMyBookingPage").toUpperCase()}</Text>
       <View style={styles.titleRow} accessible accessibilityRole="header" accessibilityLabel={name}>
         {pill(left)}
-        <NameText
+        <Text
           style={withScriptRoom([styles.lead, { fontSize: leadSize, lineHeight: Math.round(leadSize * 1.12), color: heroText }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }, shadow])}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.45}
         >
           {letterName(lead, "lower", nameCase)}
-        </NameText>
+        </Text>
         {pill(right)}
       </View>
       {script ? (
