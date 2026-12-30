@@ -61,7 +61,7 @@ describe('Search tab switching', () => {
       : cat === 'HAIR' ? [provider('hair-one', 'HAIR')]
       : [provider('all-one', 'HAIR')]);
 
-    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     await waitFor(() => expect(screen.getAllByText('Salon all-one').length).toBeGreaterThan(0));
 
     fireEvent.press(screen.getByText('Nails'));
@@ -83,7 +83,7 @@ describe('Search directory listings', () => {
     (searchMenuMatches as jest.Mock).mockResolvedValueOnce({
       ids: new Set(['a', 'b']), counts: new Map([['a', 1], ['b', 15]]),
     });
-    render(<SearchScreen route={{ params: { initialQuery: 'locs' } } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: { initialQuery: 'locs' } } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     await waitFor(() => expect(screen.getByText('15 matching services')).toBeTruthy(), { timeout: 3000 });
     expect(screen.getAllByText(/matching service/)[0]).toBe(screen.getByText('15 matching services'));
     expect(screen.getByText('1 matching service')).toBeTruthy();
@@ -95,7 +95,7 @@ describe('Search directory listings', () => {
       id: 'simmi', display_name: 'Hair By Simmi', instagram: 'stylesbysimmi',
       service_category: 'HAIR', location_text: 'London', logo_url: null,
     }]);
-    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     await waitFor(() => expect(screen.getByText('Hair By Simmi')).toBeTruthy());
     const input = screen.getByDisplayValue('');
     fireEvent(input, 'focus');
@@ -116,7 +116,7 @@ describe('Search directory listings', () => {
       id: 'simmi', display_name: 'hairbysimmi', instagram: 'hairbysimmi',
       service_category: 'HAIR', location_text: 'London', logo_url: null,
     }]);
-    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     await waitFor(() => expect(screen.getByText('hairbysimmi')).toBeTruthy());
     const input = screen.getByDisplayValue('');
     fireEvent(input, 'focus');
@@ -135,7 +135,7 @@ describe('Search directory listings', () => {
       location_text: 'Abbey Wood, South London', logo_url: null,
     }]);
 
-    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     await waitFor(() => expect(screen.getAllByText('fshairuk').length).toBeGreaterThan(0));
     expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
     // Grey initial in place of the missing logo, and no Book Now.
@@ -158,7 +158,7 @@ describe('Search tab switching under races', () => {
     (getProviders as jest.Mock).mockImplementation((cat?: string) =>
       cat === 'NAILS' ? nails.promise : cat === 'HAIR' ? hair.promise : Promise.resolve([provider('all-one', 'HAIR')]));
 
-    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     await waitFor(() => expect(screen.getAllByText('Salon all-one').length).toBeGreaterThan(0));
 
     fireEvent.press(screen.getByText('Nails'));
@@ -175,7 +175,7 @@ describe('Search tab switching under races', () => {
     (getProviders as jest.Mock).mockImplementation((cat?: string) =>
       cat === 'NAILS' ? Promise.resolve([provider('nails-one', 'NAILS')]) : first.promise);
 
-    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     fireEvent.press(screen.getByText('Nails'));
     await waitFor(() => expect(screen.getAllByText('Salon nails-one').length).toBeGreaterThan(0));
     await act(async () => { first.resolve([provider('all-one', 'HAIR')]); });
@@ -186,7 +186,7 @@ describe('Search tab switching under races', () => {
   it('tapping the active tab again returns to All', async () => {
     (getProviders as jest.Mock).mockImplementation(async (cat?: string) =>
       cat === 'NAILS' ? [provider('nails-one', 'NAILS')] : [provider('all-one', 'HAIR')]);
-    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     await waitFor(() => expect(screen.getAllByText('Salon all-one').length).toBeGreaterThan(0));
     fireEvent.press(screen.getByText('Nails'));
     await waitFor(() => expect(screen.getAllByText('Salon nails-one').length).toBeGreaterThan(0));
@@ -209,7 +209,7 @@ describe('Search service cards', () => {
       }],
       correctedQuery: null,
     }));
-    render(<SearchScreen route={{ params: { initialQuery: 'french' } } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: { initialQuery: 'french' } } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
 
     // One on the provider card, one on the service card.
     await waitFor(() => expect(screen.getAllByText('Slots Available')).toHaveLength(2), { timeout: 2000 });
@@ -233,7 +233,7 @@ describe('Search services', () => {
         }
       : { providers: [], services: [], correctedQuery: null });
     const navigate = jest.fn();
-    render(<SearchScreen route={{ params: { initialQuery: 'frsnch' } } as never} navigation={{ navigate, setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    render(<SearchScreen route={{ params: { initialQuery: 'frsnch' } } as never} navigation={{ navigate, setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
 
     await waitFor(() => expect(screen.getByText('Classic French')).toBeTruthy(), { timeout: 2000 });
     expect(screen.getByText('Short white French tips')).toBeTruthy();

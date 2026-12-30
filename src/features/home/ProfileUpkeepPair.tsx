@@ -3,7 +3,7 @@
 // the top of Home). The profile card shows how complete it is, overall and
 // per section; the maintenance card the next few things due, an overdue one
 // in red. Either card fills the row on its own when the other has nothing.
-// Drawn to the "the mix" mockup: the section rings in one row, and Due soon
+// Drawn to the "the mix" mockup: the look sections' rings in one row, and Due soon
 // with a bar under each thing showing how far through its gap it is.
 
 import React, { memo } from 'react';
@@ -11,9 +11,18 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import type { AppTheme } from '../../constants/theme';
 import { tr } from '../../i18n/translate';
-import { CATEGORY_ORDER, type BeautyProfileStats } from '../../utils/beautyProfileStats';
+import type { BeautyProfileStats } from '../../utils/beautyProfileStats';
+import type { CategoryKey } from '../../types/beautyProfile';
 import type { MaintenancePillCard } from './maintenancePills';
 import { mixCardShadow } from './mixStyles';
+
+/**
+ * The sections that get a small ring on Home: the five about your look
+ * (owner, 2026-12-30: fewer of the small circles). All nine sections still
+ * count towards the big ring's percentage, and all of them are on the Beauty
+ * Profile page itself.
+ */
+export const HOME_RING_SECTIONS: readonly CategoryKey[] = ['skin', 'hair', 'nails', 'lashesBrows', 'makeup'];
 
 /** Things the maintenance card lists at most. */
 export const UPKEEP_ROWS = 3;
@@ -84,7 +93,7 @@ export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep
             </View>
           </View>
           <View style={styles.miniRings}>
-            {CATEGORY_ORDER.map(key => (
+            {HOME_RING_SECTIONS.map(key => (
               <Ring key={key} size={MINI_RING} stroke={3} percent={stats.byCategory[key].percent} track={P.sep} colour={stats.byCategory[key].complete ? P.accent : ringColour} />
             ))}
           </View>

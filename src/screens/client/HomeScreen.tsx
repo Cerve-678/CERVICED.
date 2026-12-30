@@ -25,7 +25,7 @@ import { HomeStackParamList } from '../../navigation/types';
 
 // Import your icons from IconLibrary
 import { BellIcon, SearchIcon } from '../../components/IconLibrary';
-import { SearchGrowOverlay, type SearchGrowHandle } from '../../features/search/SearchGrowOverlay';
+import { growSearchFromIcon } from '../../features/search/SearchGrowOverlay';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useBooking } from '../../contexts/BookingContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -72,6 +72,9 @@ import { ProfileUpkeepPair } from '../../features/home/ProfileUpkeepPair';
 import { ProviderRail, providerRailStyles as railCards } from '../../features/home/ProviderRail';
 import { KidsServicesPanel, type AudienceItem } from '../../features/home/AudienceSections';
 import { MIX_KIDS, MIX_MALE, MIX_PROFILE, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
+import { OccasionPanel } from '../../features/home/OccasionPanel';
+import { OCCASION_SERVICE_LIMIT, pickOccasionCards, type OccasionLook } from '../../features/home/occasionLooks';
+import { activeOccasion, type Occasion } from '../../config/occasions';
 import { computeBeautyProfileStats, type BeautyProfileStats } from '../../utils/beautyProfileStats';
 import { beautyDataFromRow } from '../../features/beauty-profile/profileRow';
 import { maintenancePillCards } from '../../features/home/maintenancePills';
@@ -179,9 +182,9 @@ const HOME_INITIAL_PROVIDER_LIMIT = 40;
 // reloading. The listing rows (Artists to know, the treatment rows, the area
 // rows) and the maintenance pills joined Home later and used to land after
 // it was shown, pushing everything under them down, so they're waited for
-// too. Near You and the Men's/Kids service photos sit further down and keep
-// their own timing.
-const HOME_REVEAL_PARTS = ['providers', 'bookmarks', 'serviceOrder', 'recommended', 'rails', 'availability', 'listings', 'areas', 'maintenance', 'profile'] as const;
+// too, and so is the occasion panel under Choose a service. Near You and the
+// Men's/Kids service photos sit further down and keep their own timing.
+const HOME_REVEAL_PARTS = ['providers', 'bookmarks', 'serviceOrder', 'recommended', 'rails', 'availability', 'listings', 'areas', 'maintenance', 'profile', 'occasion'] as const;
 type HomeRevealPart = typeof HOME_REVEAL_PARTS[number];
 // Longest Home holds its skeleton for that. On a slow connection it shows
 // what it has by then and the rest arrives as before.
@@ -430,6 +433,9 @@ export default function HomeScreen() {
   // The mix's order for this visit (features/home/homeMix.ts): a new seed
   // on each new visit to the app, never between screens (useNewOrderEachVisit).
   const [mixSeed, setMixSeed] = useState(newMixSeed);
+  // The occasion on today (src/config/occasions.ts), looked at again on each
+  // new visit, so an open app moves on to the next one.
+  const [occasion, setOccasion] = useState<Occasion | null>(() => activeOccasion(new Date()));
   const mixOrderRef = useRef<{ seed: number; rules: string; order: string[] } | null>(null);
   const [profileStats, setProfileStats] = useState<BeautyProfileStats | null>(null);
   const unreadCount = useUnreadNotificationCount('client');
@@ -514,6 +520,7 @@ export default function HomeScreen() {
     setNewProviders(current => (current.length > 1 ? shuffleWithDifferentFirst(current) : current));
     setTopRated(current => (current.length > 1 ? shuffleWithDifferentFirst(current) : current));
     setMixSeed(newMixSeed());
+    setOccasion(activeOccasion(new Date()));
   }, []);
   useNewOrderEachVisit(reshuffleForNewVisit);
   const [availabilityBySlug, setAvailabilityBySlug] = useState<Map<string, ProviderAvailabilityInfo>>(new Map());
@@ -617,6 +624,29 @@ export default function HomeScreen() {
   const [kidsServiceProviderIds, setKidsServiceProviderIds] = useState<Set<string>>(new Set());
   const [maleServiceCards, setMaleServiceCards] = useState<PortfolioItem[]>([]);
   const [kidsServiceCards, setKidsServiceCards] = useState<PortfolioItem[]>([]);
+
+  // The occasion panel's services: one read for every treatment it shows,
+  // waited for with the rest of Home. Its looks are drawn from them with the
+  // visit's seed (features/home/occasionLooks.ts).
+  const [occasionServices, setOccasionServices] = useState<DiscoverServiceWithProvider[]>([]);
+  // `occasion` is an entry of OCCASIONS, so the same occasion is the same
+  // object and a new visit on the same day doesn't read again.
+  useEffect(() => {
+    if (!occasion) {
+      markHomePart('occasion');
+      return undefined;
+    }
+    let cancelled = false;
+    getDiscoverServices(undefined, OCCASION_SERVICE_LIMIT, undefined, { categories: occasion.categories })
+      .then(data => { if (!cancelled) setOccasionServices(data); })
+      .catch(error => logger.warn('[Home] occasion looks could not be read', error))
+      .finally(() => markHomePart('occasion'));
+    return () => { cancelled = true; };
+  }, [occasion, user?.id, markHomePart]);
+  const occasionCards = useMemo(
+    () => (occasion ? pickOccasionCards(occasion.categories, occasionServices, mixSeed) : []),
+    [occasion, occasionServices, mixSeed],
+  );
 
   // Load bookmarks from storage on mount only; also try to fetch live providers from Supabase
   useEffect(() => {
@@ -1258,21 +1288,32 @@ export default function HomeScreen() {
     [navigation]
   );
 
-  // The search icon grows into Search's bar, then Search fades in over it
+  // A look in the occasion panel opens its service's booking sheet on the
+  // artist's page (time, then pay), the same way as the Male/Kids cards.
+  const openOccasionLook = useCallback(
+    (look: OccasionLook) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      prefetchProviderBySlug(look.artistSlug);
+      navigation.navigate('ProviderProfile', {
+        providerId: look.artistSlug,
+        source: 'home',
+        bookIntent: true,
+        openServiceId: look.serviceId,
+      });
+    },
+    [navigation]
+  );
+
+  // The search icon grows into Search's bar while Search fades in under it
   // (SearchGrowOverlay); coming back, Home is just there, with no animation.
   const openSearch = useCallback(() => {
     navigation.navigate('Search', {});
   }, [navigation]);
-  const searchGrowRef = useRef<SearchGrowHandle>(null);
-  useFocusEffect(useCallback(() => {
-    searchGrowRef.current?.clear();
-  }, []));
 
   const navigateToSearch = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (searchGrowRef.current) searchGrowRef.current.grow(searchIconRef, openSearch);
-    else openSearch();
-  }, [openSearch]);
+    growSearchFromIcon(searchIconRef, P, tr('discover.search.placeholder'), openSearch);
+  }, [openSearch, P]);
 
   const navigateToNotifications = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -2172,6 +2213,21 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
+            {/* The occasion panel (owner, 2026-12-30): straight under Choose a
+                service while an occasion is on, outside the mix. */}
+            {homeReady && occasion && occasionCards.length > 0 && (
+              <View style={styles.section}>
+                <OccasionPanel
+                  occasion={occasion}
+                  cards={occasionCards}
+                  screenWidth={screenW}
+                  onOpenTreatment={handleServicePress}
+                  onOpenLook={openOccasionLook}
+                  P={P}
+                  isDark={isDarkMode}
+                />
+              </View>
+            )}
             {/* The mix (owner, 2026-12-29): every section below Choose a service,
                 in a new order each time Home opens, under homeMix.ts's rules, and
                 drawn to the mockup's sections (features/home/MixParts.tsx,
@@ -2445,11 +2501,6 @@ export default function HomeScreen() {
         onClose={circleMoment.closeIntro}
         P={P}
         errorColour={semanticColors(isDarkMode).bad}
-      />
-      <SearchGrowOverlay
-        ref={searchGrowRef}
-        colours={P}
-        placeholder={tr('discover.search.placeholder')}
       />
     </View>
   );
