@@ -13,7 +13,8 @@ DECLARE
 BEGIN
   UPDATE public.provider_availability_windows SET start_time = '09:00', end_time = '17:00'
    WHERE provider_id = v_provider;
-  UPDATE public.providers SET auto_accept_bookings = true, has_gone_live = true WHERE id = v_provider;
+  UPDATE public.providers SET auto_accept_bookings = true, slot_interval_mins = 60, has_gone_live = true
+   WHERE id = v_provider;
   RETURN v_provider;
 END $$;
 
