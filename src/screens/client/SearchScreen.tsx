@@ -11,7 +11,6 @@ import {
   FlatList,
   Modal,
   RefreshControl,
-  Animated,
   ListRenderItem,
   TextInput,
   Keyboard,
@@ -221,7 +220,6 @@ const DEFAULT_FILTER_OPTIONS: FilterOptions = {
 interface ProviderCardProps {
   provider: ProviderCardData;
   onPress: () => void;
-  index: number;
   P: AppTheme;
   dark: boolean;
   widthStyle?: ViewStyle | undefined;
@@ -442,26 +440,17 @@ function useListingSearch() {
 }
 
 // ── Provider Card — vertical, sits two-up (three-up on iPad) in the results grid ──────────────────
-const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dark, widthStyle, highlightQuery }) => {
+// No entrance of its own: the whole grid fades in together (resultsLayerStyle).
+// Each card used to wait 55 ms per place in the list and then take 340 ms to
+// rise in, so the tenth card landed almost a second after the grid showed
+// (owner, 2026-12-30: "the cards take too long to show up in search").
+const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, P, dark, widthStyle, highlightQuery }) => {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
-  const slideAnim = useRef(new Animated.Value(24)).current;
-  const fadeAnim  = useRef(new Animated.Value(0)).current;
   const availInfo = provider.availability ? AVAILABILITY_INFO[provider.availability] : null;
 
-  React.useEffect(() => {
-    // Delay cycles every 2 cards (one grid row) rather than every card, so a
-    // full row still animates in together instead of the right column always
-    // lagging half a stagger-step behind the left one.
-    const delay = (index % 10) * 55;
-    Animated.parallel([
-      Animated.timing(slideAnim, { toValue: 0, duration: 340, delay, useNativeDriver: true }),
-      Animated.timing(fadeAnim,  { toValue: 1, duration: 340, delay, useNativeDriver: true }),
-    ]).start();
-  }, [fadeAnim, index, slideAnim]);
-
   return (
-    <Animated.View style={[styles.card, widthStyle, { backgroundColor: P.card, borderColor: P.border, opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+    <View style={[styles.card, widthStyle, { backgroundColor: P.card, borderColor: P.border }]}>
       <TouchableOpacity style={styles.cardBody} onPress={onPress} activeOpacity={0.88}>
 
         {/* Provider image */}
@@ -581,7 +570,7 @@ const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dar
       <TouchableOpacity style={[styles.bookBtn, { backgroundColor: P.accent }]} onPress={onPress} activeOpacity={0.8}>
         <Text style={[styles.bookBtnText, { color: P.onAccent }]}>{provider.isListing ? tr('discover.view') : tr('discover.image.bookNow')}</Text>
       </TouchableOpacity>
-    </Animated.View>
+    </View>
   );
 });
 ProviderCard.displayName = 'ProviderCard';
@@ -1910,7 +1899,6 @@ export default function SearchScreen({ navigation, route }: Props) {
             key={provider.id}
             provider={provider}
             onPress={() => handleProviderPress(provider)}
-            index={item.firstIndex + i}
             P={P}
             dark={isDarkMode}
             widthStyle={cardWidthStyle}

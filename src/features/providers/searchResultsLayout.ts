@@ -9,7 +9,7 @@
  * so no matching service is dropped.
  */
 export type SearchResultRow<P, S> =
-  | { kind: 'providers'; key: string; providers: P[]; firstIndex: number }
+  | { kind: 'providers'; key: string; providers: P[] }
   | { kind: 'service'; key: string; service: S };
 
 export interface ScatterOptions<P, S> {
@@ -40,7 +40,7 @@ export function scatterServicesBetweenProviders<P, S>(
     if (first === undefined) break;
     // Keyed by the row's first provider, not its position, so a row that
     // only moves (a filter removed someone above it) isn't remounted.
-    rows.push({ kind: 'providers', key: `providers:${providerKey(first)}`, providers: chunk, firstIndex: start });
+    rows.push({ kind: 'providers', key: `providers:${providerKey(first)}`, providers: chunk });
     pushServices(servicesPerGap);
   }
   pushServices(services.length);
