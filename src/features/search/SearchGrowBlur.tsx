@@ -33,6 +33,10 @@ function Blur({ isDark }: { isDark: boolean }) {
   return (
     <AnimatedBlur
       pointerEvents="none"
+      // Starts at nothing: without it, the first frame draws expo-blur's
+      // default strength (50) before the animated value takes over, which
+      // read as a pop the moment the icon was tapped.
+      intensity={0}
       tint={isDark ? 'dark' : 'light'}
       style={StyleSheet.absoluteFill}
       animatedProps={animatedProps}
