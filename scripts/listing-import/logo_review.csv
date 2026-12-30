@@ -2209,3 +2209,4 @@ row,sha256,decision,reason
 ,376956b8b9ab9f00ceb1f4bd19f04fd223b884af2ce92d20a5aa912cc4745595,use,our rework of the live logo: crop 1.55x on the name + contrast 1.35x on the lettering (background untouched); readable at 44pt (logo rework batch 10)
 ,e59a51f78b4ea4b7f4a17359d16450cf1683cf2b632e769b998ecbd75220ec6c,use,our rework of the live logo: contrast 2.3x on the lettering (background untouched); readable at 44pt (logo rework batch 11)
 ,ad15e9a78fdcf411a561f72d08f36be1808b7d4875e8fc8dd9be249537f6f07c,use,our rework of the live logo: contrast 1.55x on the lettering (background untouched); readable at 44pt (logo rework batch 11)
+,acd68dd01fb691d6bfb061e0b722711fac2ff08fa945bb0e1720d74870726d0d,use,LASHO wordmark cropped from the business's own Acuity booking page banner (no face, matches the name, readable at 44pt)

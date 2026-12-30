@@ -1161,3 +1161,67 @@ END $$;
 --   GET DIAGNOSTICS n = ROW_COUNT;
 --   IF n <> 2 THEN RAISE EXCEPTION 'expected 2 logos restored, got %', n; END IF;
 -- END $$;
+
+-- 30. Muse's 15 Acuity handles (2026-12-30; hbh.ie dropped by Glo). Only lasho.o had a booking link in our files (Muse's 19 Dec sheet, held then as Dublin;
+--     Dublin is in our UK + Ireland area, so taken off left_out.csv and added). The other 14 have no link anywhere: none of them is listed, waiting on Muse's URLs.
+--     Logo: LASHO wordmark cropped from the business's own Acuity page banner. Live after: 2,248 listings, 1,500 logos.
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '90s';
+
+-- 3. new listings; skips any whose id, slug, Instagram or link is already here
+INSERT INTO public.providers
+  (id, slug, display_name, service_category, service_categories, custom_service_type, location_text, business_type,
+   instagram, website, external_booking_url, booking_mode, source_url, source, source_site, logo_url,
+   is_active, is_claimed, scraped_at, scraped_fields)
+SELECT v.id::uuid, v.slug, v.name, v.category, v.categories, v.label, v.location, v.business_type,
+       v.instagram, v.link, v.link, 'external', v.link, 'scraped', 'beautyproviderssheet', v.logo_url,
+       TRUE, FALSE, NOW(), v.scraped_fields
+FROM (VALUES
+('08616fee-ef47-51ca-813d-b3c9c1249eb9','lasho-o-lashes','Lasho.o','LASHES',ARRAY['LASHES'],'Lashes: lash extensions','Finglas, Dublin',NULL,'lasho.o','https://app.acuityscheduling.com/schedule.php?owner=21905594&calendarID=5050840','https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/08616fee-ef47-51ca-813d-b3c9c1249eb9/directory/20261230acu-acd68dd01fb6.jpeg',ARRAY['display_name','service_category','location_text','instagram','website'])
+) AS v(id, slug, name, category, categories, label, location, business_type, instagram, link, logo_url, scraped_fields)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.providers p
+  WHERE p.id = v.id::uuid OR p.slug = v.slug OR p.website = v.link OR p.external_booking_url = v.link
+     OR lower(p.instagram) = v.instagram);
+
+-- 4. stop, and undo all of it, if any logo hasn't been uploaded
+DO $$
+DECLARE missing int;
+BEGIN
+  SELECT count(*) INTO missing FROM public.providers p
+  WHERE p.logo_url LIKE 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/%/directory/20261230acu-%'
+    AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'provider-logos' AND o.name = substr(p.logo_url, 82));
+  IF missing > 0 THEN RAISE EXCEPTION '% logos are not uploaded yet', missing; END IF;
+END $$;
+
+COMMIT;
+-- 2026-12-30: lasho.o (Lasho, Finglas, Dublin) added from Muse's Acuity list: its menu read from its own Acuity page (16 services, EUR, no training lines) and its slot release (20th monthly, from the page banner).
+BEGIN;
+DO $$ DECLARE n int; BEGIN
+INSERT INTO public.listing_menus (provider_id, source_system, source_url, read_at, about, opening_hours, add_ons, currency, service_count, price_min, price_max)
+SELECT m.provider_id, m.source_system, m.source_url, m.read_at, m.about, m.opening_hours, m.add_ons, m.currency, m.service_count, m.price_min, m.price_max
+FROM jsonb_to_recordset('[{"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "source_system": "acuity", "source_url": "https://app.acuityscheduling.com/schedule.php?owner=21905594&calendarID=5050840", "read_at": "2026-12-30T12:25:18Z", "about": null, "opening_hours": [], "add_ons": [{"name": "24th & 31st of December", "price": 15.0, "duration_min": 0}, {"name": "Bottom lashes", "price": 10.0, "duration_min": 0}, {"name": "Out-of-Hours", "price": 15.0, "duration_min": 0}, {"name": "Removals (DM if not able to book)", "price": 15.0, "duration_min": 30}, {"name": "Silent appointments", "price": 0.0, "duration_min": 0}], "currency": "EUR", "service_count": 16, "price_min": 35.0, "price_max": 65.9}]'::jsonb) AS m(provider_id uuid, source_system text, source_url text, read_at timestamptz, about text, opening_hours text[], add_ons jsonb, currency text, service_count int, price_min numeric, price_max numeric)
+JOIN public.providers p ON p.id = m.provider_id AND p.is_claimed = false AND p.is_active = true
+ON CONFLICT (provider_id) DO NOTHING;
+GET DIAGNOSTICS n = ROW_COUNT; IF n <> 1 THEN RAISE EXCEPTION 'GUARD menu %', n; END IF;
+INSERT INTO public.listing_services (provider_id, position, section, name, description, price, price_from, price_text, deposit, duration_min)
+SELECT s.provider_id, s.position, s.section, s.name, s.description, s.price, s.price_from, s.price_text, s.deposit, s.duration_min
+FROM jsonb_to_recordset('[{"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 0, "section": "Full sets", "name": "Russian Volumes", "description": null, "price": 55.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 100}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 1, "section": "Full sets", "name": "Hybrids", "description": null, "price": 45.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 80}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 2, "section": "Full sets", "name": "Wispy volumes", "description": null, "price": 65.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 120}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 3, "section": "Full sets", "name": "Wispy hybrids", "description": null, "price": 55.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 80}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 4, "section": "Full sets", "name": "Wet & Wispy", "description": null, "price": 65.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 100}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 5, "section": "Full sets", "name": "Wet Set", "description": null, "price": 60.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 100}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 6, "section": "Lash Lifts", "name": "Korean lash lift", "description": "Enhance your natural lashes with our Korean Lash Lift, a specialised technique designed to create a soft, elongated lift from the root for a beautifully open-eyed look.\nPerfect for clients who love a more natural, lifted and elongated finish.\nPlease note: Natural lashes must be healthy and sufficiently full to achieve the desired result.\nResults last: Approximately 6–8 weeks, depending on your natural lash cycle and aftercare.", "price": 40.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 7, "section": "Lash Lifts", "name": "Traditional Lash Lifts", "description": "Give your natural lashes a beautiful, defined curl with our Traditional Lash Lift. This treatment enhances your lashes from the root, creating a classic curled effect for a more lifted and wide-eyed appearance.\nPerfect for clients who love a noticeable curl and effortlessly defined lashes.\nResults last: Approximately 6–8 weeks, depending on your natural lash cycle and aftercare.", "price": 35.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 8, "section": "Maintenance", "name": "Russian Volume Refill", "description": null, "price": 45.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 80}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 9, "section": "Maintenance", "name": "Hybrid refills", "description": null, "price": 35.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 50}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 10, "section": "Maintenance", "name": "Patch test", "description": null, "price": 0.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 15}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 11, "section": "Maintenance", "name": "Mini infill", "description": "Only valid if you got your lashes done 8 days prior to this appointment.", "price": 35.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 12, "section": "Maintenance", "name": "Wispy volume refill", "description": null, "price": 55.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 90}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 13, "section": "Maintenance", "name": "Wispy hybrid refill", "description": null, "price": 45.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 14, "section": "Maintenance", "name": "Wet & Wispy Refill", "description": null, "price": 50.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "08616fee-ef47-51ca-813d-b3c9c1249eb9", "position": 15, "section": "Maintenance", "name": "Wet Set Refill", "description": null, "price": 50.9, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}]'::jsonb) AS s(provider_id uuid, position int, section text, name text, description text, price numeric, price_from boolean, price_text text, deposit numeric, duration_min int)
+WHERE EXISTS (SELECT 1 FROM public.listing_menus lm WHERE lm.provider_id = s.provider_id)
+ON CONFLICT (provider_id, position) DO NOTHING;
+GET DIAGNOSTICS n = ROW_COUNT; IF n <> 16 THEN RAISE EXCEPTION 'GUARD services %', n; END IF;
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY[]::text[], '20th monthly', NULL, NULL FROM public.providers p WHERE p.id = '08616fee-ef47-51ca-813d-b3c9c1249eb9' AND p.is_claimed = false AND p.is_active
+ON CONFLICT (provider_id) DO NOTHING;
+GET DIAGNOSTICS n = ROW_COUNT; IF n <> 1 THEN RAISE EXCEPTION 'GUARD details %', n; END IF;
+END $$;
+COMMIT;
+-- Rollback (not run):
+-- -- Rollback for lasho.o (2026-12-30): switch the listing off (as every take-down does) and remove its menu and details. The logo file stays in storage.
+-- BEGIN;
+-- DELETE FROM public.listing_services WHERE provider_id = '08616fee-ef47-51ca-813d-b3c9c1249eb9';
+-- DELETE FROM public.listing_menus WHERE provider_id = '08616fee-ef47-51ca-813d-b3c9c1249eb9';
+-- DELETE FROM public.listing_details WHERE provider_id = '08616fee-ef47-51ca-813d-b3c9c1249eb9';
+-- UPDATE public.providers SET is_active = false WHERE id = '08616fee-ef47-51ca-813d-b3c9c1249eb9' AND is_claimed = false;
+-- COMMIT;
