@@ -39,6 +39,25 @@ export interface Occasion {
 // Henna, braids and kids' hair have no category of their own, so they ride on
 // Hair and Makeup (MUA). Skin is AESTHETICS.
 export const OCCASIONS: readonly Occasion[] = [
+  // This year's New Year's Eve (owner, 2026-12-30: "cant see panel"), so the
+  // panel shows now rather than first on 1 Feb.
+  {
+    id: 'new-years-eve-2026',
+    nameKey: 'discover.occasion.newYearsEve',
+    start: '2026-12-26',
+    end: '2026-12-31',
+    colours: { light: { panel: '#EFE6D6', ink: '#4D3A1C' }, dark: { panel: '#24201A', ink: '#E9D3A6' } },
+    categories: ['MUA', 'NAILS', 'LASHES', 'HAIR'],
+  },
+  // Back to school after the Christmas holidays (owner, 2026-12-30).
+  {
+    id: 'back-to-school-jan-2027',
+    nameKey: 'discover.occasion.backToSchool',
+    start: '2027-01-01',
+    end: '2027-01-08',
+    colours: { light: { panel: '#DCE8F5', ink: '#24456F' }, dark: { panel: '#1B2533', ink: '#C7DAF0' } },
+    categories: ['HAIR'],
+  },
   {
     id: 'valentines-2027',
     nameKey: 'discover.occasion.valentines',

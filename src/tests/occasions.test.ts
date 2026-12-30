@@ -17,8 +17,9 @@ function contrast(a: string, b: string): number {
 }
 
 describe('the occasion calendar', () => {
-  it('has no occasion on today (30 Dec 2026)', () => {
-    expect(idAt('2026-12-30T12:00:00Z')).toBeNull();
+  it('shows this year\'s New Year\'s Eve now, and nothing over Christmas Day', () => {
+    expect(idAt('2026-12-30T12:00:00Z')).toBe('new-years-eve-2026');
+    expect(idAt('2026-12-25T12:00:00Z')).toBeNull();
   });
 
   it('finds the occasion on a day inside its window, both ends included', () => {
@@ -27,6 +28,8 @@ describe('the occasion calendar', () => {
     expect(idAt('2027-02-15T09:00:00Z')).toBeNull();
     expect(idAt('2027-10-31T12:00:00Z')).toBe('halloween-2027');
     expect(idAt('2027-12-31T12:00:00Z')).toBe('new-years-eve-2027');
+    expect(idAt('2027-01-04T12:00:00Z')).toBe('back-to-school-jan-2027');
+    expect(idAt('2027-01-09T12:00:00Z')).toBeNull();
   });
 
   it('reads the UK date, not the UTC one', () => {
