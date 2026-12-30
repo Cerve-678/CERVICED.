@@ -1,6 +1,7 @@
 /**
  * Branding → Get ideas: background photos a style can be shown over, picked
- * by the owner (2026-12-30). Textures and scenery only: no faces, and no
+ * by the owner (2026-12-30). Textures and scenery only (the faces are cut
+ * into close-ups for the page's photos, lookbookCloseUps.ts), and no
  * phone-maker wallpapers. Taking a look with one uploads it as the
  * provider's own background photo, the same as choosing one from their phone.
  */
