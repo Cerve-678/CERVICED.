@@ -18,6 +18,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 const DARK_INK = "#1F1D1A";
 
@@ -84,14 +85,14 @@ export function GazetteHero({
       <Text style={[styles.dateline, { color: ink }]} numberOfLines={2}>{dateline}</Text>
       <View style={[styles.doubleRuleBottom, { borderColor: ink }]} />
 
-      <Text
+      <NameText
         style={withScriptRoom([styles.headline, { color: ink }, pickedFace(styles.headline, pickedFont)])}
         // Read the name as written, not letter-shouted capitals.
         accessibilityRole="header"
         accessibilityLabel={name}
         numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
         {letterName(name, "upper", nameCase)}
-      </Text>
+      </NameText>
       {kicker || tick ? (
         <View style={styles.byRow}>
           {kicker ? <Text style={[styles.byline, { color: ink }]} numberOfLines={2}>{kicker.toUpperCase()}</Text> : null}

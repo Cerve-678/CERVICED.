@@ -35,6 +35,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { statementArtistTitle } from "./StatementHero";
 import { familyFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 export const REEL_SCRIPT = "MrsSaintDelafield-Regular";
 export const REEL_HEAVY = "Montserrat-ExtraBold";
@@ -227,7 +228,7 @@ export function ReelHero({
         <Text style={[styles.welcome, { color: heroText }]}>{tr("discover.page.reelWelcome").toUpperCase()}</Text>
         <View style={styles.nameBlock} accessible accessibilityRole="header" accessibilityLabel={name}>
           <View style={styles.scriptRow}>
-            <Text
+            <NameText
               // No one-line clamp: with the room round its loops given back as
               // negative margin, the web squeezes a clamped word to an ellipsis.
               style={
@@ -237,7 +238,7 @@ export function ReelHero({
               }
             >
               {scriptWord}
-            </Text>
+            </NameText>
             <View style={styles.plane}><PaperPlane colour={colours.script} /></View>
           </View>
           {caps ? (

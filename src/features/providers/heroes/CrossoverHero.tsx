@@ -24,6 +24,7 @@ import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
+import { NameText } from "./NameText";
 
 /** Each section's two words: the capitals, then the handwritten word through them. */
 export const CROSSOVER_WORDS: Record<PageSectionKey, [string, string]> = {
@@ -234,7 +235,7 @@ export function CrossoverHero({
       <View style={styles.top}>
         <View style={styles.left}>
           <Text style={[styles.kicker, { color: heroText }]}>{tr("discover.page.thankYouForChoosing").toUpperCase()}</Text>
-          <Text
+          <NameText
             style={withScriptRoom([styles.name, { color: nameColour, fontSize: nameSize, lineHeight: Math.round(nameSize * 1.02) }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }])}
             numberOfLines={nameLines(name, 3)}
             adjustsFontSizeToFit
@@ -243,7 +244,7 @@ export function CrossoverHero({
             accessibilityLabel={name}
           >
             {letterName(name, "upper", nameCase)}
-          </Text>
+          </NameText>
           {phrase ? <Text style={[styles.what, { color: nameColour }]} numberOfLines={2}>{phrase.toUpperCase()}</Text> : null}
           {place || tick ? (
             <View style={styles.pin}>

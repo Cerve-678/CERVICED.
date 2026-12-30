@@ -40,6 +40,7 @@ import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 /** The biggest the capitals are drawn. */
 const CAPS_MAX = 150;
@@ -232,7 +233,7 @@ export function HeadlineHero({
       <View style={styles.name} onLayout={onLayout} accessible accessibilityRole="header" accessibilityLabel={name}>
         {width > 0 ? (
           <>
-            <Text
+            <NameText
               style={withScriptRoom([
                 styles.caps,
                 { color: heroText, fontSize: capsSize, lineHeight: capsLine, marginTop: -Math.round(capsSize * 0.36), marginBottom: -Math.round(capsSize * 0.3) },
@@ -243,7 +244,7 @@ export function HeadlineHero({
               minimumFontScale={0.5}
             >
               {caps}
-            </Text>
+            </NameText>
             {script ? (
               <Text
                 style={withScriptRoom([

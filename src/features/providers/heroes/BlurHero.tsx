@@ -31,6 +31,7 @@ import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 /** The mockup's card was 324 wide; the top's words are placed as shares of it. */
 const MAST_WIDTH = 324;
@@ -278,9 +279,9 @@ export function BlurHero({
               <BlurGhost word={ghost} width={width} colour={accent} />
             </View>
             <View style={styles.crispRow}>
-              <Text style={withScriptRoom([styles.crisp, { color: heroText, fontSize: crispSize, lineHeight: Math.ceil(crispSize * ANTON_LINE), letterSpacing: -0.03 * crispSize }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>
+              <NameText style={withScriptRoom([styles.crisp, { color: heroText, fontSize: crispSize, lineHeight: Math.ceil(crispSize * ANTON_LINE), letterSpacing: -0.03 * crispSize }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>
                 {first}
-              </Text>
+              </NameText>
               {tick ? <View style={styles.tick}>{tick}</View> : null}
             </View>
             <View style={[styles.scribble, { left: Math.round(205 * scale), top: Math.round(14 * scale) }]}>

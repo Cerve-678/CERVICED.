@@ -17,6 +17,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 /** Capsule's two tones, both from the provider's own chosen colours: a soft
  *  tint of their accent (blended toward the page so it stays as light, or as
@@ -90,9 +91,9 @@ export function CapsuleHero({
           <View style={styles.nameRow}>
             {photo ? renderLogo(54) : null}
             <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameAndTick}>
-              <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
+              <NameText style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
                 {letterName(name, "lower", nameCase)}
-              </Text>
+              </NameText>
               {tick}
             </View>
           </View>

@@ -38,6 +38,7 @@ import { useHeroNameCase } from "./heroNameCase";
 
 import { withScriptRoom } from "./scriptRoom";
 import { pickedFace } from "./pickedFace";
+import { NameText } from "./NameText";
 const SOLID_HEX = /^#[0-9a-f]{6}$/i;
 
 /** The accent where it reads on `ground` (3:1), else moved until it does. */
@@ -399,11 +400,11 @@ export function SpotlightHero({
           </TouchableOpacity>
         ) : null}
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name} pointerEvents="none">
-          {script ? <Text style={withScriptRoom([styles.nameScript, { color: heroText }, pickedFace(styles.nameScript, pickedFont, { lines: [script], ownFamily: "Parisienne-Regular" })])} numberOfLines={1}>{script}</Text> : null}
+          {script ? <NameText style={withScriptRoom([styles.nameScript, { color: heroText }, pickedFace(styles.nameScript, pickedFont, { lines: [script], ownFamily: "Parisienne-Regular" })])} numberOfLines={1}>{script}</NameText> : null}
           {width > 0 ? (
-            <Text style={withScriptRoom([styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }, pickedFace({ fontSize: capsSize }, pickedFont, { lines: spotlightCapsLines(caps, Math.max(0, width - 36)), ownFamily: "DMSerifDisplay-Regular" })])} numberOfLines={nameLines(caps, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
+            <NameText dropCap={!script} style={withScriptRoom([styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }, pickedFace({ fontSize: capsSize }, pickedFont, { lines: spotlightCapsLines(caps, Math.max(0, width - 36)), ownFamily: "DMSerifDisplay-Regular" })])} numberOfLines={nameLines(caps, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
               {caps}
-            </Text>
+            </NameText>
           ) : null}
           {tick ? <View style={styles.tick}>{tick}</View> : null}
         </View>

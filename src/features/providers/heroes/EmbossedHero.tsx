@@ -15,6 +15,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 /** The lit and shaded edges for a press into paper of this colour. */
 export function pressEdges(paper: string): { high: string; shade: string; drop: string } {
@@ -71,9 +72,12 @@ export function EmbossedText({
   depth = 1,
   lift,
   soft = false,
+  dropCap = false,
 }: {
   children: string;
   paper: string;
+  /** The business name (not a title): takes the drop cap when it's picked. */
+  dropCap?: boolean;
   style: StyleProp<TextStyle>;
   raised?: boolean;
   numberOfLines?: number;
@@ -101,21 +105,21 @@ export function EmbossedText({
   const blur = (colour: string) => (soft ? { textShadowColor: colour, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: depth * 0.8 } : null);
   return (
     <View style={pressStyles.stack}>
-      <Text
+      <NameText dropCap={dropCap}
         {...fit}
         {...hidden}
         style={[style, StyleSheet.absoluteFill, { color: shade, transform: [{ translateX: -lit }, { translateY: -lit * 1.5 }] }, blur(shade)]}
       >
         {children}
-      </Text>
-      <Text
+      </NameText>
+      <NameText dropCap={dropCap}
         {...fit}
         {...hidden}
         style={[style, StyleSheet.absoluteFill, { color: high, transform: [{ translateX: lit }, { translateY: lit }] }, blur(high)]}
       >
         {children}
-      </Text>
-      <Text
+      </NameText>
+      <NameText dropCap={dropCap}
         {...fit}
         style={[
           style,
@@ -125,7 +129,7 @@ export function EmbossedText({
         ]}
       >
         {children}
-      </Text>
+      </NameText>
     </View>
   );
 }
@@ -249,6 +253,7 @@ export function PressedHero({
           numberOfLines={nameLines(name, 2)}
           adjustsFontSizeToFit
           minimumFontScale={0.45}
+          dropCap
         >
           {letterName(name, "lower", nameCase)}
         </EmbossedText>

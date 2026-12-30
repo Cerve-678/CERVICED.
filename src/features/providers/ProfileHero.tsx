@@ -80,6 +80,7 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { scriptLineLift, withScriptRoom } from "./heroes/scriptRoom";
 import { nameLines } from "./heroes/nameLines";
+import { NameText } from "./heroes/NameText";
 
 /** The business name under the logo; a thin script is drawn larger than
  *  this (see resolveProviderFontScale), and Cover larger still (nameScale). */
@@ -482,7 +483,7 @@ function ProfileHeroLayoutBody({
             {renderLogo(128)}
           </View>
           <View accessible accessibilityRole="header" accessibilityLabel={name} style={{ alignItems: "center", marginTop: 16, maxWidth: "100%" }}>
-            <Text style={withScriptRoom([{ color: heroText, fontFamily: "PoiretOne_400Regular", fontSize: 38, letterSpacing: 2, textAlign: "center" }, pickedName(38), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.65}>{name}</Text>
+            <NameText style={withScriptRoom([{ color: heroText, fontFamily: "PoiretOne_400Regular", fontSize: 38, letterSpacing: 2, textAlign: "center" }, pickedName(38), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.65}>{name}</NameText>
             {tick}
           </View>
           {kicker ? <Text style={{ color: heroSub, fontSize: 11, letterSpacing: 2, textAlign: "center", marginTop: 8 }}>{kicker.toUpperCase()}</Text> : null}
@@ -512,7 +513,7 @@ function ProfileHeroLayoutBody({
                   {renderLogo(58)}
                 </View>
                 <View accessible accessibilityRole="header" accessibilityLabel={name}>
-                  <Text style={withScriptRoom([{ color: heroText, fontFamily: "BebasNeue_400Regular", fontSize: 56, lineHeight: 60, letterSpacing: -0.5 }, pickedName(56), shadow])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>{cased(name, "upper")}</Text>
+                  <NameText style={withScriptRoom([{ color: heroText, fontFamily: "BebasNeue_400Regular", fontSize: 56, lineHeight: 60, letterSpacing: -0.5 }, pickedName(56), shadow])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>{cased(name, "upper")}</NameText>
                   <View style={{ width: "100%", height: 4, backgroundColor: heroAccent, marginTop: 4, marginBottom: 10 }} />
                   {kicker ? <Text style={{ color: heroSub, fontFamily: "Manrope-Bold", fontSize: 10, letterSpacing: 1.4 }}>{kicker.toUpperCase()}</Text> : null}
                   {tick}
@@ -546,7 +547,7 @@ function ProfileHeroLayoutBody({
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 19, gap: 13 }}>
             {renderLogo(54)}
             <View style={{ flex: 1 }} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={withScriptRoom([{ color: heroText, fontFamily: "TenorSans_400Regular", fontSize: 27, lineHeight: 35 }, pickedName(27), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.65}>{name}</Text>
+              <NameText style={withScriptRoom([{ color: heroText, fontFamily: "TenorSans_400Regular", fontSize: 27, lineHeight: 35 }, pickedName(27), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.65}>{name}</NameText>
               {kicker ? <Text style={{ color: heroSub, fontSize: 10, letterSpacing: 1.5, marginTop: 3 }}>{kicker.toUpperCase()}</Text> : null}
             </View>
             {tick}
@@ -570,7 +571,7 @@ function ProfileHeroLayoutBody({
           <View style={[layout.roseFeature, { borderColor: rose }]}>
             <View style={[layout.roseCopy, { backgroundColor: withAlpha(heroColour, 0.92) }]}>
               <Text style={[layout.roseEyebrow, { color: rose }]}>{kicker || "EXPERIENCE THE DIFFERENCE"}</Text>
-              <Text style={withScriptRoom([layout.roseName, pickedName(31), { color: rose }])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.62} accessibilityRole="header">{name}</Text>
+              <NameText style={withScriptRoom([layout.roseName, pickedName(31), { color: rose }])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.62} accessibilityRole="header">{name}</NameText>
               {tick}
               <View style={[layout.roseRule, { backgroundColor: rose }]} />
               <Text style={[layout.roseSmall, { color: heroText }]}>{location || "DISCOVER THE SERVICES"}</Text>
@@ -608,7 +609,7 @@ function ProfileHeroLayoutBody({
             {renderLogo(46)}
           </View>
           <View accessible accessibilityRole="header" accessibilityLabel={name} style={layout.posterNameBlock}>
-            <Text style={withScriptRoom([layout.posterName, pickedName(54), { color: heroText }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(first, "upper")}</Text>
+            <NameText style={withScriptRoom([layout.posterName, pickedName(54), { color: heroText }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(first, "upper")}</NameText>
             {/* Two lines as two Texts: a script's second line is pulled up to its first. */}
             {last ? <Text style={withScriptRoom([layout.posterName, pickedName(54), { color: pop, marginTop: -scriptLineLift([layout.posterName, pickedName(54)]) }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(last, "upper")}</Text> : null}
             {tick}
@@ -653,7 +654,7 @@ function ProfileHeroLayoutBody({
         <View style={[layout.echoPanel, { backgroundColor: panel }, photo ? layout.echoPanelOver : null]}>
           <Text style={[layout.echoLead, { color: "#FFF4F6" }]}>WELCOME TO</Text>
           <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text style={withScriptRoom([layout.echoName, pickedName(32), { color: panelPop }])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</Text>
+            <NameText style={withScriptRoom([layout.echoName, pickedName(32), { color: panelPop }])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</NameText>
             {isVerified ? <Ionicons name="checkmark-circle" size={16} color="#FFFFFF" accessibilityLabel={tr('discover.page.verified')} /> : null}
           </View>
           {phrase ? (
@@ -709,7 +710,7 @@ function ProfileHeroLayoutBody({
               <Text style={[layout.rawMono, { color: heroSub }]} numberOfLines={1}>{place.toUpperCase()}</Text>
             </View>
             <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={withScriptRoom([layout.rawName, { color: heroText }, pickedName(58), shadow])} numberOfLines={nameLines(name, 4)} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(name, "upper")}</Text>
+              <NameText style={withScriptRoom([layout.rawName, { color: heroText }, pickedName(58), shadow])} numberOfLines={nameLines(name, 4)} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(name, "upper")}</NameText>
               {tick}
             </View>
           </View>
@@ -783,7 +784,7 @@ function ProfileHeroLayoutBody({
             })}
             <View style={layout.lookPlateWrap} pointerEvents="none">
               <View style={[layout.lookPlate, { backgroundColor: plate }]} accessible accessibilityRole="header" accessibilityLabel={name}>
-                <Text style={withScriptRoom([layout.lookName, { color: plateInk }, pickedName(26)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(name, "upper")}</Text>
+                <NameText style={withScriptRoom([layout.lookName, { color: plateInk }, pickedName(26)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(name, "upper")}</NameText>
                 {location ? <Text style={[layout.lookArea, { color: withAlpha(plateInk, 0.6) }]} numberOfLines={2}>{location.toUpperCase()}</Text> : null}
               </View>
             </View>
@@ -820,7 +821,7 @@ function ProfileHeroLayoutBody({
             <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.45)"]} style={layout.coverShadeFoot} pointerEvents="none" />
             <View style={layout.coverInner} pointerEvents="box-none">
               <View accessible accessibilityRole="header" accessibilityLabel={name}>
-                <Text style={withScriptRoom([layout.coverMast, { fontSize: mastSize, lineHeight: Math.round(mastSize * 1.08) }, pickedName(mastSize)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>{name}</Text>
+                <NameText style={withScriptRoom([layout.coverMast, { fontSize: mastSize, lineHeight: Math.round(mastSize * 1.08) }, pickedName(mastSize)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>{name}</NameText>
               </View>
               <View style={layout.coverIssue}>
                 <Text style={layout.coverIssueText} numberOfLines={1}>{kicker}</Text>
@@ -883,7 +884,7 @@ function ProfileHeroLayoutBody({
           <View style={[layout.storeBand, { backgroundColor: band }]}>
             {phrase ? <Text style={[layout.storeOver, { color: isSolidHex(band) ? slantOverInk(bandInk, band) : withAlpha(bandInk, 0.6) }]} numberOfLines={1}>{phrase.toUpperCase()}</Text> : null}
             <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={withScriptRoom([layout.storeName, pickedName(30), { color: bandInk }])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</Text>
+              <NameText style={withScriptRoom([layout.storeName, pickedName(30), { color: bandInk }])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</NameText>
               {isVerified ? <Ionicons name="checkmark-circle" size={17} color={bandDark ? "#FFFFFF" : "#007AFF"} accessibilityLabel={tr('discover.page.verified')} /> : null}
             </View>
           </View>
@@ -925,7 +926,7 @@ function ProfileHeroLayoutBody({
             {renderLogo(pins.length ? 64 : 82)}
             <View style={layout.pinboardText} accessible accessibilityRole="header" accessibilityLabel={name}>
               <View style={layout.tickRow}>
-                <Text style={withScriptRoom([layout.pinboardName, pickedName(27), { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.65}>{name}</Text>
+                <NameText style={withScriptRoom([layout.pinboardName, pickedName(27), { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.65}>{name}</NameText>
                 {tick}
               </View>
               {phrase ? <Text style={[layout.pinboardPhrase, { color: heroSub }, shadow]} numberOfLines={2}>{phrase}</Text> : null}
@@ -945,14 +946,14 @@ function ProfileHeroLayoutBody({
             {renderLogo(54)}
           </View>
           <View style={layout.atelierNameRow}>
-            <Text
+            <NameText
               accessible
               accessibilityRole="header"
               style={withScriptRoom([layout.atelierName, { color: heroText }, face(layout.atelierName), shadow])}
               numberOfLines={nameLines(name, 3)}
               adjustsFontSizeToFit
               minimumFontScale={0.72}
-            >{name}</Text>
+            >{name}</NameText>
             {tick}
           </View>
           <View style={[layout.atelierUnderRule, { backgroundColor: withAlpha(heroText, 0.58) }]} />
@@ -1065,7 +1066,7 @@ function ProfileHeroLayoutBody({
             </View>
             <View style={layout.outlineText} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.outlineWelcome, { color: heroSub }, shadow]}>{tr('discover.page.welcomeToMyPage').toUpperCase()}</Text>
-              <Text style={withScriptRoom([layout.outlineScript, { color: heroText }, face(layout.outlineScript), shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</Text>
+              <NameText style={withScriptRoom([layout.outlineScript, { color: heroText }, face(layout.outlineScript), shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</NameText>
               {caps ? (
                 <Text style={withScriptRoom([layout.outlineCaps, { color: heroText }, face(layout.outlineCaps), shadow])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(caps, "upper")}</Text>
               ) : null}
@@ -1115,20 +1116,22 @@ function ProfileHeroLayoutBody({
           <View style={layout.edTop}>
             <View style={layout.edNameCol} accessible accessibilityRole="header" accessibilityLabel={name}>
               {rest ? (
-                <Text style={withScriptRoom([layout.edLight, { color: heroText }, face(layout.edLight), shadow])} numberOfLines={1} adjustsFontSizeToFit>
+                <NameText style={withScriptRoom([layout.edLight, { color: heroText }, face(layout.edLight), shadow])} numberOfLines={1} adjustsFontSizeToFit>
                   {first}
-                </Text>
+                </NameText>
               ) : null}
               <View style={layout.tickRow}>
-                <Text
+                <NameText
                   style={withScriptRoom([layout.edBold, { color: heroText }, face(layout.edBold), shadow])}
                   numberOfLines={2}
                   adjustsFontSizeToFit
                   minimumFontScale={0.55}
+                  // The bold word starts the name only when there's no light one over it.
+                  dropCap={!rest}
+                  after={<Text style={{ color: heroAccent }}>.</Text>}
                 >
                   {bold}
-                  <Text style={{ color: heroAccent }}>.</Text>
-                </Text>
+                </NameText>
                 {tick}
               </View>
             </View>
@@ -1204,9 +1207,9 @@ function ProfileHeroLayoutBody({
               <View style={layout.logoNoGap}>{renderLogo(92)}</View>
               <View style={layout.duetCardText} accessible accessibilityRole="header" accessibilityLabel={name}>
                 <Text style={[layout.duetHey, { color: duetInk.sub }]}>HEY GORGEOUS, WELCOME TO</Text>
-                <Text style={withScriptRoom([layout.duetScript, { color: cardAccent }, face(layout.duetScript)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                <NameText style={withScriptRoom([layout.duetScript, { color: cardAccent }, face(layout.duetScript)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                   {script}
-                </Text>
+                </NameText>
                 {caps ? (
                   <Text style={withScriptRoom([layout.duetCaps, { color: duetInk.text }, face(layout.duetCaps)])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
                     {cased(caps, "upper")}
@@ -1248,7 +1251,7 @@ function ProfileHeroLayoutBody({
           <View style={layout.groovyBadgeWrap} accessible accessibilityRole="header" accessibilityLabel={name}>
             <View style={[layout.groovyBadgeShadow, { backgroundColor: heroText }]} pointerEvents="none" />
             <View style={[layout.groovyBadge, { backgroundColor: fill, borderColor: heroText }]}>
-              <Text
+              <NameText
                 style={withScriptRoom([
                   layout.groovyBadgeName,
                   { color: badgeInk },
@@ -1259,7 +1262,7 @@ function ProfileHeroLayoutBody({
                 minimumFontScale={0.5}
               >
                 {cased(name, "lower")}
-              </Text>
+              </NameText>
               {tick}
             </View>
           </View>
@@ -1294,7 +1297,7 @@ function ProfileHeroLayoutBody({
             </Text>
           </View>
           <View style={layout.tickRow}>
-            <Text
+            <NameText
               style={withScriptRoom([
                 layout.galleryName,
                 { color: heroText },
@@ -1302,7 +1305,7 @@ function ProfileHeroLayoutBody({
                 shadow,
               ])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
               {name}
-            </Text>
+            </NameText>
             {tick}
           </View>
           {phrase ? <Text style={[layout.galleryPhrase, { color: heroSub }, shadow]}>{phrase}.</Text> : null}
@@ -1325,9 +1328,9 @@ function ProfileHeroLayoutBody({
             <View style={[layout.labelCard, { backgroundColor: cardColour, borderColor: outlineInk(cardColour) }]}>
               <View style={[layout.labelInner, { borderColor: withAlpha(accent, 0.7) }]} pointerEvents="none" />
               <View style={layout.labelNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-                <Text style={withScriptRoom([layout.labelName, { color: labelInk.text }, face(layout.labelName)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+                <NameText style={withScriptRoom([layout.labelName, { color: labelInk.text }, face(layout.labelName)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
                   {name}
-                </Text>
+                </NameText>
                 {isVerified ? (
                   <Ionicons name="checkmark-circle" size={18} color={isDarkColor(cardColour) ? "#FFFFFF" : "#007AFF"} accessibilityLabel={tr('discover.page.verified')} />
                 ) : null}
@@ -1361,9 +1364,9 @@ function ProfileHeroLayoutBody({
           </View>
           <View style={[layout.blockBox, { backgroundColor: fill }]}>
             <View style={layout.blockNameCol} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={withScriptRoom([layout.blockName, { color: blockInk }, face(layout.blockName)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
+              <NameText style={withScriptRoom([layout.blockName, { color: blockInk }, face(layout.blockName)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {cased(name, "upper")}
-              </Text>
+              </NameText>
               {tick}
             </View>
             <View style={layout.logoNoGap}>{renderLogo(72)}</View>
@@ -1398,14 +1401,14 @@ function ProfileHeroLayoutBody({
             {renderLogo(104)}
             <View style={layout.signedSide}>
               <View style={layout.signedNameRow} pointerEvents="none" accessible accessibilityRole="header" accessibilityLabel={name}>
-                <Text
+                <NameText
                   style={withScriptRoom([layout.signedName, pickedName(34), { color: pen }, heroIsDark ? shadow : { textShadowColor: pen, textShadowRadius: 1 }])}
                   numberOfLines={nameLines(name, 2)}
                   adjustsFontSizeToFit
                   minimumFontScale={0.5}
                 >
                   {name}
-                </Text>
+                </NameText>
                 {tick}
               </View>
               {location ? <Text style={[layout.signedLocated, { color: heroText }, shadow]} numberOfLines={2}>{location.toUpperCase()}</Text> : null}
@@ -1428,7 +1431,7 @@ function ProfileHeroLayoutBody({
             <View style={layout.quietRow}>
               <View style={layout.quietText} accessible accessibilityRole="header" accessibilityLabel={name}>
                 <View style={layout.tickRow}>
-                  <Text style={withScriptRoom([layout.quietName, pickedName(36)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</Text>
+                  <NameText style={withScriptRoom([layout.quietName, pickedName(36)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</NameText>
                   {tick}
                 </View>
                 {phrase ? <Text style={layout.quietPhrase}>{phrase}</Text> : null}
@@ -1605,9 +1608,9 @@ function ProfileHeroLayoutBody({
             {renderLogo(76)}
             <View style={layout.appText} accessible accessibilityRole="header" accessibilityLabel={name}>
               <View style={layout.tickRow}>
-                <Text style={withScriptRoom([layout.appName, pickedName(26), { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+                <NameText style={withScriptRoom([layout.appName, pickedName(26), { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
                   {name}
-                </Text>
+                </NameText>
                 {tick}
               </View>
               {phrase ? <Text style={[layout.appPhrase, { color: heroSub }, shadow]} numberOfLines={2}>{phrase}</Text> : null}
@@ -1630,9 +1633,9 @@ function ProfileHeroLayoutBody({
               {renderLogo(64)}
               <View style={layout.appText} accessible accessibilityRole="header" accessibilityLabel={name}>
                 <View style={layout.tickRow}>
-                  <Text style={withScriptRoom([layout.gridName, { color: heroText }, face(layout.gridName), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+                  <NameText style={withScriptRoom([layout.gridName, { color: heroText }, face(layout.gridName), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
                     {name}
-                  </Text>
+                  </NameText>
                   {tick}
                 </View>
                 {phrase ? <Text style={[layout.appPhrase, { color: heroSub }, shadow]} numberOfLines={2}>{phrase}</Text> : null}
@@ -2505,9 +2508,9 @@ function ProfileHeroLayoutBody({
           </View>
           {photo ? <View style={[layout.archLogo, layout.logoNoGap]}>{renderLogo(60)}</View> : null}
           <View style={layout.archNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text style={withScriptRoom([layout.archName, { color: heroText }, face(layout.archName), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+            <NameText style={withScriptRoom([layout.archName, { color: heroText }, face(layout.archName), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
               {name}
-            </Text>
+            </NameText>
             {tick}
           </View>
           {kicker ? <Text style={[layout.archKicker, { color: heroSub }, shadow]} numberOfLines={2}>{kicker}</Text> : null}
@@ -2526,9 +2529,9 @@ function ProfileHeroLayoutBody({
           <View style={[layout.colourBlock, { backgroundColor: fill }]}>
             {kicker ? <Text style={[layout.colourBlockKicker, { color: withAlpha(blockInk, 0.85) }]} numberOfLines={2}>{kicker}</Text> : null}
             <View style={layout.colourBlockNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={withScriptRoom([layout.colourBlockName, { color: blockInk }, face(layout.colourBlockName)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
+              <NameText style={withScriptRoom([layout.colourBlockName, { color: blockInk }, face(layout.colourBlockName)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
                 {name}
-              </Text>
+              </NameText>
               {tick}
             </View>
             <View style={layout.colourBlockLogo}>{renderLogo(68)}</View>
@@ -2560,9 +2563,9 @@ function ProfileHeroLayoutBody({
             <View style={layout.splitText}>
               {photo ? <View style={layout.logoNoGap}>{renderLogo(52)}</View> : null}
               <View style={layout.splitNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-                <Text style={withScriptRoom([layout.splitName, pickedName(26), { color: heroText }, shadow])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
+                <NameText style={withScriptRoom([layout.splitName, pickedName(26), { color: heroText }, shadow])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
                   {name}
-                </Text>
+                </NameText>
                 {tick}
               </View>
               {kicker ? <Text style={[layout.splitKicker, { color: heroSub }, shadow]} numberOfLines={3}>{kicker}</Text> : null}
