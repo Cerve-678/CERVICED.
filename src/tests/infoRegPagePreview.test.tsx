@@ -102,6 +102,31 @@ describe('the page Info & Reg previews', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  // Owner, 2026-12-30: "can tiktok be added like instagram button at the top?"
+  it('puts TikTok beside Instagram at the top, and each only when it is filled in', () => {
+    const renderTop = (extra: Partial<ProviderRegistrationData>) => render(
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } }}>
+      <InfoRegPagePreview
+        providerData={draft(extra)}
+        isLinkOnly={false}
+        specialities={[]}
+        portfolio={[]}
+        topOnlyPhotos={[]}
+        venuePhotos={[]}
+        onClose={jest.fn()}
+      />
+      </SafeAreaProvider>,
+    );
+    const both = renderTop({ instagram: 'studio.o', tiktok: '@studio.o.lashes' });
+    expect(both.getByLabelText('Open @studio.o on Instagram')).toBeTruthy();
+    expect(both.getByLabelText('Open @studio.o.lashes on TikTok')).toBeTruthy();
+    both.unmount();
+
+    const tiktokOnly = renderTop({ instagram: '', tiktok: 'studio.o.lashes' });
+    expect(tiktokOnly.getByLabelText('Open @studio.o.lashes on TikTok')).toBeTruthy();
+    expect(tiktokOnly.queryByLabelText(/on Instagram$/)).toBeNull();
+  });
+
   it('is the page clients see, not a copy of it', () => {
     const preview = readFileSync(join(__dirname, '../features/provider-registration/InfoRegPagePreview.tsx'), 'utf8');
     expect(preview).toContain('<ProviderPageHero');

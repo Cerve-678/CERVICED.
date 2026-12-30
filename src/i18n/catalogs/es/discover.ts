@@ -324,6 +324,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.profile.leave": "Salir",
   "discover.profile.linkOnlyBookA11y": "Reservar con {name} en su página de reservas",
   "discover.profile.openInstagramA11y": "Abrir @{handle} en Instagram",
+  "discover.profile.openTiktokA11y": "Abrir @{handle} en TikTok",
   "discover.profile.instagramFailed": "No se ha podido abrir Instagram",
   "discover.profile.tiktokFailed": "No se ha podido abrir TikTok",
   "discover.profile.linkOnlyCaption": "Reserva en su propia página: se abre dentro de CERVICED",
