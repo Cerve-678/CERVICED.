@@ -25,6 +25,8 @@ BOOKING_HOSTS = (
     'treatwell.co.uk', 'mytreatwell.co.uk', 'treatwell.ie', 'zenoti.com', 'that-time.co.uk', 'bookinbeautiful.com', 'simplybook.it', 'simplybook.me', 'simplybook.cc', 'phorest.com',
     'gettimely.com', 'booksolo.com', 'booksolo.co', 'book.app', 'heygoldie.com', 'vagaro.com', 'lovie.co', 'loviebooking.co.uk', 'appbooking.vdit.co.uk',
     'getslick.com', 'glossgenius.com', 'sumupbookings.com',
+    # Any viable booking platform counts, aesthetics clinics' own systems included (product owner, 2026-12-30).
+    'facesconsent.com',
 )
 OUT_OF_SCOPE = re.compile(r'\b(barber\w*|massage\w*|spa|wax(?:ing)?|teeth|spray tan\w*|lymphatic|tattoo\w*|training|academy|course)\b', re.I)
 # Only as good as the sheet's wording: a page whose own time zone says otherwise
