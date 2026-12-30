@@ -2136,3 +2136,8 @@ row,sha256,decision,reason
 ,cdbd773d27a7b53bc5f8b17b83d80128f66ee9fcc3689ad9bc7e951ed12ffcb2,hold,"same artwork as the live logo (pixel difference 0.8 of 255), at 150px against 560px live; not clearer (Muse audit batch 1)"
 ,f93bced71b09f7a268cdfa8590dc0a12d15996205abf7c5793fbfc66cc316127,hold,"same artwork as the live logo (pixel difference 5.0 of 255), at 150px against 560px live; not clearer (Muse audit batch 1)"
 ,3a2409c7e0fcb1dfb8f03c3046e20e718f576df726ceea13013db1987f4bf49a,hold,"same artwork as the live logo (pixel difference 2.6 of 255), at 150px against 420px live; not clearer (Muse audit batch 1)"
+,56b264231870dcee35c62da2ad986a6b0117233d689b8512ed6857619eae154b,use,"our rework of the live logo: contrast only (2.4x on the lettering, background untouched); name readable at 44pt (logo rework test, audit batch 1)"
+,eda10395b755134097475d4c6ca299bc2788d7c0b58c6ac0097b94bc44ccd9e6,use,"our rework of the live logo: contrast only (2.6x on the lettering, background untouched); name readable at 44pt (logo rework test, audit batch 1)"
+,e54c692d481600f38f6e0dfb96811454495b7111da84c5c957b1bcbaa8628c35,use,"our rework of the live logo: crop 1.22x on the name (also drops a stray line at the bottom edge) + contrast 2.6x; name readable at 44pt (logo rework test, audit batch 1)"
+,ff9a15e9d281bbaf9ea3bdfb6414b45c7056cce8b049d805352bd43c6c3b83f2,use,"our rework of the live logo: crop 1.07x + contrast 2.1x; name readable at 44pt (logo rework test, audit batch 1)"
+,3753d397a66eb1432f05371a5fdbaabd60d36c58c616d630ba26e4be59a5236a,use,"our rework of the live logo: crop 1.2x + contrast 1.6x; name readable at 44pt (logo rework test, audit batch 1)"
