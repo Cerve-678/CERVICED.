@@ -1,4 +1,5 @@
 /* global __dirname */ // Babel loads this file with Node's globals.
+const fs = require('fs');
 const path = require('path');
 
 // The React Compiler memoises components for us, so a screen re-rendering
@@ -11,8 +12,23 @@ const path = require('path');
 // compiler would skip them anyway. Add a folder here once its components
 // compile cleanly (`npx eslint <folder>` shows no react-hooks warnings).
 // Anything the compiler can't prove safe it leaves as it was.
-const COMPILED_FOLDERS = ['src/features/', 'src/components/'].map(folder => path.join(__dirname, folder));
-const compiles = filename => typeof filename === 'string' && COMPILED_FOLDERS.some(folder => filename.startsWith(folder));
+// Changing this list? Start Metro with `npx expo start -c`: its transform
+// cache doesn't notice a change here.
+const COMPILED = ['src/features/', 'src/components/'];
+// Compared as a path relative to the project, with symlinks resolved on both
+// sides, so the repo opened through a symlink or a second checkout path
+// still matches (a plain startsWith would silently compile nothing).
+const ROOTS = [...new Set([__dirname, realpath(__dirname)])];
+function realpath(p) {
+  try { return fs.realpathSync(p); } catch { return p; }
+}
+const compiles = filename => {
+  if (typeof filename !== 'string') return false;
+  return [filename, realpath(filename)].some(file => ROOTS.some(root => {
+    const rel = path.relative(root, file).split(path.sep).join('/');
+    return !rel.startsWith('..') && COMPILED.some(folder => rel.startsWith(folder));
+  }));
+};
 
 module.exports = function (api) {
   api.cache(true);
