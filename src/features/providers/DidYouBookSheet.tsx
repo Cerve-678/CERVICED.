@@ -2,14 +2,14 @@
 // Shown on a link-only provider's profile when the client closes that
 // provider's own booking page. Two steps in one sheet:
 //   1. "Did you book with X?" — Yes, I booked / Not yet
-//   2. "When is it?" — day, time, what they're having → Add to my bookings
+//   2. "When is it?" — a month calendar, a time wheel and what they're
+//      having → Add to my bookings
 // The entry is the client's own note (client_external_bookings). CERVICED
 // doesn't handle the booking itself, and the sheet says so before they add.
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,7 +18,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LogoCircle } from '../../components/FramedLogo';
@@ -26,16 +25,19 @@ import type { LogoFraming } from '../../types/database';
 import { isDarkColor } from '../../constants/providerThemes';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
-import {
-  dayName,
-  monthName,
-  dateToYMD,
-  formatShortDayDate,
-  formatTime12,
-} from '../../utils/dateUtils';
+import { dateToYMD, formatShortDayDate, formatTime12 } from '../../utils/dateUtils';
 import { EXTERNAL_BOOKING_DISCLAIMER } from '../bookings/externalBookings';
 import { readableSheet } from '../../constants/readableWidth';
 import { useTranslation } from '../../i18n';
+import { MonthDayGrid } from './MonthDayGrid';
+import { TimeWheel } from './TimeWheel';
+import {
+  DEFAULT_WHEEL_MINUTES,
+  minutesOnDay,
+  minutesToHHMM,
+  startOfDay,
+  startOfMonth,
+} from './whenIsItDates';
 
 export interface DidYouBookResult {
   bookingDate: string;
@@ -59,24 +61,7 @@ interface DidYouBookSheetProps {
   onClose: () => void;
 }
 
-const DAY_STRIP_LENGTH = 14;
 const SOMETHING_ELSE = '__something_else__';
-
-function startOfToday(): Date {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-function defaultTime(): Date {
-  const d = new Date();
-  d.setHours(10, 0, 0, 0);
-  return d;
-}
-
-function hhmm(date: Date): string {
-  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-}
 
 export const DidYouBookSheet: React.FC<DidYouBookSheetProps> = ({
   visible,
@@ -96,48 +81,28 @@ export const DidYouBookSheet: React.FC<DidYouBookSheetProps> = ({
   const onAccent = isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740';
 
   const [step, setStep] = useState<'ask' | 'details'>('ask');
-  const [day, setDay] = useState<Date>(startOfToday);
-  const [time, setTime] = useState<Date | null>(null);
+  // Fresh per open (the caller remounts with a new key), so "today" is the
+  // day the sheet opened.
+  const [today] = useState<Date>(() => startOfDay(new Date()));
+  const [day, setDay] = useState<Date>(today);
+  const [month, setMonth] = useState<Date>(() => startOfMonth(today));
+  const [minutes, setMinutes] = useState<number>(DEFAULT_WHEEL_MINUTES);
   // Fresh state per open: the caller remounts this sheet (a new `key`) each
   // time it shows it, rather than resetting state from an effect.
   const [service, setService] = useState<string | null>(() => (services.length === 1 ? services[0] ?? null : null));
   const [otherService, setOtherService] = useState('');
-  const [picker, setPicker] = useState<'date' | 'time' | null>(null);
   const [saving, setSaving] = useState(false);
 
-
-  const days = useMemo(() => {
-    const today = startOfToday();
-    return Array.from({ length: DAY_STRIP_LENGTH }, (_, index) => {
-      const d = new Date(today);
-      d.setDate(today.getDate() + index);
-      return d;
-    });
-  }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const dayIsInStrip = days.some(d => dateToYMD(d) === dateToYMD(day));
   const serviceLabel = service === SOMETHING_ELSE ? otherService.trim() : service ?? '';
-  const canSubmit = !!time && serviceLabel.length > 0 && serviceLabel.length <= 80 && !saving;
-
-  const handlePickerChange = (event: DateTimePickerEvent, value?: Date) => {
-    if (Platform.OS === 'android') setPicker(null);
-    if (event.type === 'dismissed' || !value) return;
-    if (picker === 'date') {
-      const d = new Date(value);
-      d.setHours(0, 0, 0, 0);
-      setDay(d);
-    } else {
-      setTime(value);
-    }
-  };
+  const canSubmit = serviceLabel.length > 0 && serviceLabel.length <= 80 && !saving;
 
   const handleSubmit = async () => {
-    if (!time || !canSubmit) return;
+    if (!canSubmit) return;
     setSaving(true);
     try {
       await onSubmit({
         bookingDate: dateToYMD(day),
-        startTime: hhmm(time),
+        startTime: minutesToHHMM(minutes),
         serviceLabel,
       });
     } catch {
@@ -230,124 +195,89 @@ export const DidYouBookSheet: React.FC<DidYouBookSheetProps> = ({
                 </TouchableOpacity>
               </>
             ) : (
-              <ScrollView
-                style={styles.detailsScroll}
-                contentContainerStyle={styles.detailsContent}
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-              >
-                <View style={styles.detailsHeader}>
-                  <Text style={[styles.detailsTitle, { color: tokens.text }]}>{t('providerProfile.didYouBook.whenTitle')}</Text>
-                  <TouchableOpacity
-                    onPress={onClose}
-                    style={[styles.closeButton, { borderColor: tokens.border, backgroundColor: tokens.surface }]}
-                    accessibilityLabel={t('providerProfile.didYouBook.close')}
-                    accessibilityRole="button"
-                  >
-                    <Ionicons name="close" size={18} color={tokens.text} />
-                  </TouchableOpacity>
-                </View>
-                <Text style={[styles.detailsProvider, { color: tokens.sub }]}>{providerName}</Text>
-
-                <Text style={[styles.label, { color: accentColor }]}>{t('providerProfile.didYouBook.day')}</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayStrip}>
-                  {days.map(d => {
-                    const selected = dateToYMD(d) === dateToYMD(day);
-                    return (
-                      <TouchableOpacity
-                        key={dateToYMD(d)}
-                        onPress={() => { Haptics.selectionAsync().catch(() => {}); setDay(d); }}
-                        activeOpacity={0.8}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                        accessibilityLabel={formatShortDayDate(d)}
-                        style={[
-                          styles.dayChip,
-                          { borderColor: tokens.border, backgroundColor: tokens.surface },
-                          selected && { backgroundColor: accentColor, borderColor: accentColor },
-                        ]}
-                      >
-                        <Text style={[styles.dayName, { color: selected ? onAccent : tokens.sub }]}>
-                          {dayName(d.getDay(), 'short').toUpperCase()}
-                        </Text>
-                        <Text style={[styles.dayNumber, { color: selected ? onAccent : tokens.text }]}>
-                          {d.getDate()}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
-                <TouchableOpacity onPress={() => setPicker('date')} style={styles.linkButton} activeOpacity={0.7}>
-                  <Text style={[styles.linkText, { color: accentColor }]}>
-                    {dayIsInStrip
-                      ? t('providerProfile.didYouBook.pickAnother')
-                      : t('providerProfile.didYouBook.changeDate', { date: `${dayName(day.getDay(), 'short')} ${day.getDate()} ${monthName(day.getMonth(), 'short')}` })}
-                  </Text>
-                </TouchableOpacity>
-
-                <Text style={[styles.label, { color: accentColor }]}>{t('providerProfile.didYouBook.time')}</Text>
-                <TouchableOpacity
-                  onPress={() => { if (!time) setTime(defaultTime()); setPicker('time'); }}
-                  style={[styles.timeButton, { borderColor: tokens.border, backgroundColor: tokens.surface }]}
-                  activeOpacity={0.8}
+              <View style={styles.detailsBody}>
+                <ScrollView
+                  style={styles.detailsScroll}
+                  contentContainerStyle={styles.detailsContent}
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}
                 >
-                  <Ionicons name="time-outline" size={18} color={tokens.sub} />
-                  <Text style={[styles.timeText, { color: time ? tokens.text : tokens.sub }]}>
-                    {time ? formatTime12(time) : t('providerProfile.didYouBook.chooseTime')}
-                  </Text>
-                </TouchableOpacity>
+                  <View style={styles.detailsHeader}>
+                    <View style={styles.detailsHeading}>
+                      <Text style={[styles.detailsTitle, { color: tokens.text }]}>{t('providerProfile.didYouBook.whenTitle')}</Text>
+                      <Text style={[styles.detailsProvider, { color: tokens.sub }]} numberOfLines={1}>
+                        {t('providerProfile.didYouBook.withName', { name: providerName })}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={onClose}
+                      style={[styles.closeButton, { borderColor: tokens.border, backgroundColor: tokens.surface }]}
+                      accessibilityLabel={t('providerProfile.didYouBook.close')}
+                      accessibilityRole="button"
+                    >
+                      <Ionicons name="close" size={18} color={tokens.text} />
+                    </TouchableOpacity>
+                  </View>
 
-                {picker && (
-                  <DateTimePicker
-                    value={picker === 'date' ? day : time ?? defaultTime()}
-                    mode={picker}
-                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                    minuteInterval={5}
-                    onChange={handlePickerChange}
-                    textColor={tokens.text}
+                  <MonthDayGrid
+                    month={month}
+                    selected={day}
+                    today={today}
+                    onSelect={setDay}
+                    onMonthChange={setMonth}
+                    colors={{ text: tokens.text, sub: tokens.sub, accent: accentColor, onAccent, card: tokens.surface }}
                   />
-                )}
-                {picker && Platform.OS === 'ios' && (
-                  <TouchableOpacity onPress={() => setPicker(null)} style={styles.linkButton} activeOpacity={0.7}>
-                    <Text style={[styles.linkText, { color: accentColor }]}>{t('providerProfile.didYouBook.done')}</Text>
-                  </TouchableOpacity>
-                )}
 
-                <Text style={[styles.label, { color: accentColor }]}>{t('providerProfile.didYouBook.whatService')}</Text>
-                <View style={styles.chipWrap}>
-                  {services.map(label => chip(label, service === label, () => setService(label)))}
-                  {chip(t('providerProfile.didYouBook.somethingElse'), service === SOMETHING_ELSE, () => setService(SOMETHING_ELSE), true)}
-                </View>
-                {service === SOMETHING_ELSE && (
-                  <TextInput
-                    value={otherService}
-                    onChangeText={setOtherService}
-                    placeholder={t('providerProfile.didYouBook.otherPlaceholder')}
-                    placeholderTextColor={tokens.sub}
-                    maxLength={80}
-                    autoFocus
-                    style={[styles.input, { borderColor: tokens.border, color: tokens.text, backgroundColor: tokens.surface }]}
-                  />
-                )}
+                  <View style={styles.timeRow}>
+                    <View style={styles.wheelBox}>
+                      <TimeWheel
+                        value={minutes}
+                        day={day}
+                        onChange={setMinutes}
+                        colors={{ text: tokens.text, sub: tokens.sub, line: tokens.border, card: tokens.surface }}
+                      />
+                    </View>
+                    <View style={styles.yourDay}>
+                      <Text style={[styles.label, styles.yourDayLabel, { color: tokens.sub }]}>{t('providerProfile.didYouBook.yourDay')}</Text>
+                      <Text style={[styles.yourDayDate, { color: tokens.text }]}>{formatShortDayDate(day)}</Text>
+                      <Text style={[styles.yourDayTime, { color: tokens.sub }]}>{formatTime12(minutesOnDay(day, minutes))}</Text>
+                    </View>
+                  </View>
 
-                <View style={[styles.note, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
-                  <Ionicons name="information-circle-outline" size={17} color={accentColor} />
-                  <Text style={[styles.noteText, { color: tokens.text }]}>{EXTERNAL_BOOKING_DISCLAIMER}</Text>
-                </View>
-
-                <TouchableOpacity
-                  style={[styles.primaryButton, { backgroundColor: accentColor }, !canSubmit && styles.disabled]}
-                  onPress={handleSubmit}
-                  disabled={!canSubmit}
-                  activeOpacity={0.85}
-                >
-                  {saving ? (
-                    <ActivityIndicator color={onAccent} />
-                  ) : (
-                    <Text style={[styles.primaryButtonText, { color: onAccent }]}>{t('providerProfile.didYouBook.add')}</Text>
+                  <Text style={[styles.label, { color: tokens.sub }]}>{t('providerProfile.didYouBook.whatService')}</Text>
+                  <View style={styles.chipWrap}>
+                    {services.map(label => chip(label, service === label, () => setService(label)))}
+                    {chip(t('providerProfile.didYouBook.somethingElse'), service === SOMETHING_ELSE, () => setService(SOMETHING_ELSE), true)}
+                  </View>
+                  {service === SOMETHING_ELSE && (
+                    <TextInput
+                      value={otherService}
+                      onChangeText={setOtherService}
+                      placeholder={t('providerProfile.didYouBook.otherPlaceholder')}
+                      placeholderTextColor={tokens.sub}
+                      maxLength={80}
+                      autoFocus
+                      style={[styles.input, { borderColor: tokens.border, color: tokens.text, backgroundColor: tokens.surface }]}
+                    />
                   )}
-                </TouchableOpacity>
-              </ScrollView>
+                </ScrollView>
+
+                <View style={styles.footer}>
+                  <TouchableOpacity
+                    style={[styles.primaryButton, { backgroundColor: accentColor }, !canSubmit && styles.disabled]}
+                    onPress={handleSubmit}
+                    disabled={!canSubmit}
+                    activeOpacity={0.85}
+                  >
+                    {saving ? (
+                      <ActivityIndicator color={onAccent} />
+                    ) : (
+                      <Text style={[styles.primaryButtonText, { color: onAccent }]}>{t('providerProfile.didYouBook.add')}</Text>
+                    )}
+                  </TouchableOpacity>
+                  <Text style={[styles.footerNote, { color: tokens.sub }]}>{EXTERNAL_BOOKING_DISCLAIMER}</Text>
+                </View>
+              </View>
             )}
           </Pressable>
         </KeyboardDismissView>
@@ -374,27 +304,27 @@ const styles = StyleSheet.create({
   primaryButtonText: { fontFamily: 'BakbakOne-Regular', fontSize: 15, letterSpacing: 1.5 },
   secondaryButton: { height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderWidth: 1, marginTop: 10 },
   secondaryButtonText: { fontFamily: 'BakbakOne-Regular', fontSize: 15, letterSpacing: 1.5 },
+  detailsBody: { flex: 1, minHeight: 0 },
   detailsScroll: { flex: 1, minHeight: 0 },
-  detailsContent: { paddingBottom: 8 },
-  detailsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  detailsTitle: { fontFamily: 'BakbakOne-Regular', fontSize: 28 },
-  closeButton: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  detailsProvider: { fontFamily: 'Jura-VariableFont_wght', fontSize: 14, fontWeight: '700', marginBottom: 18 },
-  label: { fontFamily: 'Jura-VariableFont_wght', fontSize: 12, fontWeight: '700', letterSpacing: 1.2, marginBottom: 8, marginTop: 6 },
-  dayStrip: { gap: 6, paddingRight: 8 },
-  dayChip: { width: 58, height: 64, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  dayName: { fontFamily: 'Jura-VariableFont_wght', fontSize: 11, fontWeight: '700' },
-  dayNumber: { fontFamily: 'BakbakOne-Regular', fontSize: 20 },
-  linkButton: { paddingVertical: 10, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
-  linkText: { fontFamily: 'Jura-VariableFont_wght', fontSize: 14, fontWeight: '700' },
-  timeButton: { height: 52, borderRadius: 16, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, marginBottom: 8 },
-  timeText: { fontFamily: 'Jura-VariableFont_wght', fontSize: 17, fontWeight: '700' },
+  detailsContent: { paddingBottom: 12 },
+  detailsHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 16 },
+  detailsHeading: { flex: 1, minWidth: 0 },
+  detailsTitle: { fontFamily: 'BakbakOne-Regular', fontSize: 28, lineHeight: 34 },
+  closeButton: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  detailsProvider: { fontFamily: 'Jura-VariableFont_wght', fontSize: 14, fontWeight: '700', marginTop: 2 },
+  label: { fontFamily: 'Jura-VariableFont_wght', fontSize: 12, fontWeight: '700', letterSpacing: 1.2, marginBottom: 8 },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 14, marginBottom: 18 },
+  wheelBox: { flex: 1 },
+  yourDay: { width: 118, gap: 4 },
+  yourDayLabel: { marginBottom: 2 },
+  yourDayDate: { fontFamily: 'BakbakOne-Regular', fontSize: 20, lineHeight: 25 },
+  yourDayTime: { fontFamily: 'Jura-VariableFont_wght', fontSize: 15, fontWeight: '700' },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
-  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  chip: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   chipDashed: { borderStyle: 'dashed' },
   chipText: { fontFamily: 'Jura-VariableFont_wght', fontSize: 13, fontWeight: '700' },
   input: { height: 48, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontSize: 15, marginBottom: 8 },
-  note: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, marginVertical: 14 },
-  noteText: { flex: 1, fontFamily: 'Jura-VariableFont_wght', fontSize: 13, lineHeight: 19 },
+  footer: { paddingTop: 10, gap: 10 },
+  footerNote: { fontFamily: 'Jura-VariableFont_wght', fontSize: 12, lineHeight: 17, textAlign: 'center' },
   disabled: { opacity: 0.45 },
 });
