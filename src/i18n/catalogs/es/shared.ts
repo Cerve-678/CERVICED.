@@ -19,7 +19,6 @@ export const shared: AreaCatalog<typeof en> = {
   "shared.nav.providerRegistration": "Registro de profesional",
   "shared.nav.portfolio": "Portfolio",
   "shared.nav.myServices": "Mis servicios",
-  "shared.nav.searchProvidersPlaceholder": "Buscar profesionales...",
   "shared.modeSwitch.leavingClient": "Saliendo del modo cliente",
   "shared.modeSwitch.leavingProvider": "Saliendo del modo profesional",
   "shared.modeSwitch.toProvider": "Cambiando al modo profesional",
