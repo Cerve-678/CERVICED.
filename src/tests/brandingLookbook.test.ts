@@ -2,12 +2,17 @@ import { getPageStyle } from '../constants/pageStyles';
 import { PROVIDER_FONTS, DEFAULT_PROVIDER_FONT } from '../constants/providerFonts';
 import { DEFAULT_HERO_MOTION, decodeCustomTheme, parseThemeKey } from '../constants/providerThemes';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
-import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, sampleFor, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
+import { motionShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
+import { LOOKBOOK_CLOSE_UPS, TRADE_CLOSE_UP_PARTS, closeUpsFor } from '../features/providers/lookbook/lookbookCloseUps';
+import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, sampleFor, samplePortfolio, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
   lookColourPick,
   lookThemeKey,
+  LOOK_RECIPES,
+  LOOKS_PER_STYLE,
   madeOwnColours,
+  photoShowsOnStyle,
   styleVariations,
 } from '../features/providers/lookbook/lookbookVariations';
 
@@ -17,31 +22,84 @@ describe('Get ideas: each template shown several ways', () => {
     expect(LOOKBOOK_TEMPLATES.some(s => s.key === 'custom')).toBe(false);
   });
 
-  it('gives every template at least four ways, each with its own id and label', () => {
+  it('gives every template how it comes then five designed looks, each with its own id, name and parts', () => {
     for (const style of LOOKBOOK_TEMPLATES) {
       const ways = styleVariations(style);
-      expect(ways.length).toBeGreaterThanOrEqual(5);
-      expect(ways[0]!.change).toBe('asItComes');
+      expect(ways.length).toBe(1 + LOOKS_PER_STYLE);
+      expect(ways[0]!.asItComes).toBe(true);
+      expect(ways.slice(1).every(w => !w.asItComes)).toBe(true);
       expect(new Set(ways.map(w => w.id)).size).toBe(ways.length);
+      expect(new Set(ways.map(w => w.label)).size).toBe(ways.length);
+      expect(new Set(ways.map(w => w.photoSeed)).size).toBe(ways.length);
       for (const w of ways) {
         expect(w.label.length).toBeGreaterThan(0);
+        expect(w.detail.length).toBeGreaterThan(0);
         expect(w.look.pageStyle).toBe(style.key);
       }
     }
   });
 
-  it('changes only one thing in each way', () => {
+  // Owner, 2026-12-30: one change per swipe, from the same short lists,
+  // was "basic ... reusing the same ideas".
+  it('changes several things at once in every look', () => {
     for (const style of LOOKBOOK_TEMPLATES) {
       const [base, ...rest] = styleVariations(style);
       for (const w of rest) {
         const changed = [
-          w.look.colours !== base!.look.colours,
+          JSON.stringify(w.look.colours) !== JSON.stringify(base!.look.colours),
           w.look.brandFont !== base!.look.brandFont,
+          w.look.nameCase !== base!.look.nameCase,
           JSON.stringify(w.look.sectionOrder) !== JSON.stringify(base!.look.sectionOrder),
           w.look.motion !== base!.look.motion,
           w.look.background !== base!.look.background,
         ].filter(Boolean).length;
-        expect(changed).toBe(1);
+        expect(changed).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('gives styles side by side different looks', () => {
+    for (let i = 1; i < LOOKBOOK_TEMPLATES.length; i++) {
+      const prev = new Set(styleVariations(LOOKBOOK_TEMPLATES[i - 1]!).slice(1).map(w => w.label));
+      const here = styleVariations(LOOKBOOK_TEMPLATES[i]!).slice(1).map(w => w.label);
+      expect(here.filter(l => prev.has(l)).length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('uses every look somewhere, and no two looks share a name, colours and font', () => {
+    const used = new Set(LOOKBOOK_TEMPLATES.flatMap(s => styleVariations(s).slice(1).map(w => w.label)));
+    expect(used.size).toBe(LOOK_RECIPES.length);
+    expect(new Set(LOOK_RECIPES.map(r => r.name)).size).toBe(LOOK_RECIPES.length);
+    expect(new Set(LOOK_RECIPES.map(r => r.colours.backdrop)).size).toBe(LOOK_RECIPES.length);
+    expect(new Set(LOOK_RECIPES.map(r => r.font)).size).toBe(LOOK_RECIPES.length);
+  });
+
+  // Owner, 2026-12-30: "sometime the background image chosen doesn't
+  // complement or even show that well ... choose ones that add something".
+  it('puts a photo behind only where it shows, and only beside colours of its own tone', () => {
+    const lightness = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => v / 255);
+      return (Math.max(...c) + Math.min(...c)) / 2;
+    };
+    let shown = 0;
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style).slice(1)) {
+        if (!w.look.background) continue;
+        shown++;
+        expect(photoShowsOnStyle(style)).toBe(true);
+        expect(Math.abs(lightness(w.look.background.tone) - lightness(w.look.colours.backdrop))).toBeLessThanOrEqual(0.35);
+      }
+    }
+    expect(shown).toBeGreaterThan(0);
+    expect(photoShowsOnStyle(getPageStyle('haze'))).toBe(false);
+    expect(LOOKBOOK_TEMPLATES.filter(s => s.barePage && s.key !== 'serenade').every(s => !photoShowsOnStyle(s))).toBe(true);
+  });
+
+  it('never names a moving background over a photo, which the page doesn’t draw', () => {
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style)) {
+        if (w.look.background) expect(w.look.motion).toBe('none');
       }
     }
   });
@@ -55,23 +113,16 @@ describe('Get ideas: each template shown several ways', () => {
     expect(glaze.look.background).toBeNull();
   });
 
-  it('shows every style over one of the background photos', () => {
-    for (const style of LOOKBOOK_TEMPLATES) {
-      const photo = styleVariations(style).find(w => w.change === 'background');
-      expect(photo?.look.background).toBeTruthy();
-      expect(photo?.label).toMatch(/photo behind$/);
-    }
-  });
-
-  it('uses real fonts and a reordering of the style’s own sections', () => {
+  it('uses real fonts, moving backgrounds the style shows, and a reordering of the style’s own sections', () => {
     const fontKeys = new Set(PROVIDER_FONTS.map(f => f.key));
     for (const style of LOOKBOOK_TEMPLATES) {
       for (const w of styleVariations(style)) {
         expect(fontKeys.has(w.look.brandFont)).toBe(true);
-        if (w.change === 'sections') {
+        expect(motionShowsOnStyle(w.look.motion, style)).toBe(true);
+        if (w.look.sectionOrder) {
           const own = styleBlockOrder(style);
-          expect([...w.look.sectionOrder!].sort()).toEqual([...own].sort());
-          expect(w.look.sectionOrder![0]).not.toBe(own[0]);
+          expect([...w.look.sectionOrder].sort()).toEqual([...own].sort());
+          expect(w.look.sectionOrder[0]).not.toBe(own[0]);
         }
       }
     }
@@ -94,6 +145,17 @@ describe('the made-up artist on the pages', () => {
       expect(content.services.length).toBeGreaterThan(0);
       for (const c of content.categories) expect(content.servicesByCategory?.[c]?.length).toBeGreaterThan(0);
     }
+  });
+
+  it('puts the example photos on the menu and in the work, never real photos', () => {
+    const uris = ['a.jpg', 'b.jpg'];
+    const content = samplePreviewContent(LOOKBOOK_SAMPLES.nails, uris);
+    const all = Object.values(content.servicesByCategory ?? {}).flat();
+    expect(all.every(s => s.imageUri && uris.includes(s.imageUri))).toBe(true);
+    expect(samplePreviewContent(LOOKBOOK_SAMPLES.nails).services.every(s => !s.imageUri)).toBe(true);
+    const work = samplePortfolio(uris);
+    expect(work.map(w => w.image_url)).toEqual(uris);
+    expect(work.every(w => w.provider_id === 'example')).toBe(true);
   });
 
   it('follows the provider’s own trade, or lashes when it can’t tell', () => {
@@ -143,5 +205,32 @@ describe('the list of styles', () => {
     const source = fs.readFileSync(path.join(__dirname, '../features/providers/lookbook/Lookbook.tsx'), 'utf8');
     expect(source).not.toMatch(/if \(open\) \{\s*return <TemplateWays/);
     expect(source).toMatch(/\{open && \(\s*<View style=\{StyleSheet\.absoluteFill\}>\s*<TemplateWays/);
+  });
+});
+
+describe('the close-ups on the example pages', () => {
+  // Owner, 2026-12-30: "use parts like the eyes etc or lips not the whole photo".
+  it('shows each trade its own kind of work first, four different photos a page', () => {
+    for (const trade of LOOKBOOK_TRADES) {
+      for (let seed = 0; seed < 12; seed++) {
+        const photos = closeUpsFor(trade, seed);
+        expect(photos).toHaveLength(4);
+        expect(new Set(photos.map(p => p.key)).size).toBe(4);
+        for (const p of photos) expect(TRADE_CLOSE_UP_PARTS[trade]).toContain(p.part);
+      }
+      expect(closeUpsFor(trade, 0)[0]!.part).toBe(TRADE_CLOSE_UP_PARTS[trade][0]);
+    }
+  });
+
+  it('opens two looks side by side on different photos', () => {
+    for (const trade of LOOKBOOK_TRADES) {
+      expect(closeUpsFor(trade, 1)[0]!.key).not.toBe(closeUpsFor(trade, 2)[0]!.key);
+    }
+  });
+
+  it('has a close-up of every part a trade asks for', () => {
+    for (const parts of Object.values(TRADE_CLOSE_UP_PARTS)) {
+      for (const part of parts) expect(LOOKBOOK_CLOSE_UPS.some(c => c.part === part)).toBe(true);
+    }
   });
 });

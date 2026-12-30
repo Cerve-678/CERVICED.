@@ -1,0 +1,104 @@
+/**
+ * Branding → Get ideas: close-ups for the example pages' photos (the top,
+ * the work, the menu), cut from the owner's own face photos (owner,
+ * 2026-12-30: "use parts like the eyes etc or lips not the whole photo";
+ * confirmed the photos are hers). Each example shows its trade's kind of
+ * close-up, so a lash tech sees lashes and a hairstylist sees hair. The
+ * originals are kept outside the repo, in
+ * ~/Developer/cerviced-import/2026-12-30/faces.
+ *
+ * These are only ever shown on the made-up example pages: taking a look
+ * never puts them on a provider's own page.
+ */
+import type { ImageSourcePropType } from 'react-native';
+import type { LookbookTrade } from './lookbookSamples';
+
+export type CloseUpPart = 'eyes' | 'lashes' | 'brows' | 'lips' | 'skin' | 'hair' | 'nails';
+
+/** A photo the example page shows. */
+export interface LookbookPhoto {
+  key: string;
+  source: ImageSourcePropType;
+}
+
+export interface LookbookCloseUp extends LookbookPhoto {
+  part: CloseUpPart;
+}
+
+export const LOOKBOOK_CLOSE_UPS: readonly LookbookCloseUp[] = [
+  { key: '1-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/1-eyes.jpg') },
+  { key: '1-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/1-hair.jpg') },
+  { key: '1-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/1-lips.jpg') },
+  { key: '2-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/2-eyes.jpg') },
+  { key: '2-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/2-hair.jpg') },
+  { key: '2-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/2-lips.jpg') },
+  { key: '3-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/3-eyes.jpg') },
+  { key: '3-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/3-hair.jpg') },
+  { key: '3-lashes-left', part: 'lashes', source: require('../../../../assets/lookbook/closeups/3-lashes-left.jpg') },
+  { key: '3-lashes-right', part: 'lashes', source: require('../../../../assets/lookbook/closeups/3-lashes-right.jpg') },
+  { key: '3-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/3-lips.jpg') },
+  { key: '4-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/4-eyes.jpg') },
+  { key: '4-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/4-lips.jpg') },
+  { key: '4-nails-left', part: 'nails', source: require('../../../../assets/lookbook/closeups/4-nails-left.jpg') },
+  { key: '4-nails-right', part: 'nails', source: require('../../../../assets/lookbook/closeups/4-nails-right.jpg') },
+  { key: '5-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/5-eyes.jpg') },
+  { key: '5-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/5-hair.jpg') },
+  { key: '5-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/5-lips.jpg') },
+  { key: '6-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/6-eyes.jpg') },
+  { key: '6-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/6-hair.jpg') },
+  { key: '6-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/6-lips.jpg') },
+  { key: '7-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/7-brows.jpg') },
+  { key: '7-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/7-lashes.jpg') },
+  { key: '7-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/7-lips.jpg') },
+  { key: '7-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/7-skin.jpg') },
+  { key: '8-clips-left', part: 'hair', source: require('../../../../assets/lookbook/closeups/8-clips-left.jpg') },
+  { key: '8-clips-right', part: 'hair', source: require('../../../../assets/lookbook/closeups/8-clips-right.jpg') },
+  { key: '8-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/8-eyes.jpg') },
+  { key: '8-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/8-skin.jpg') },
+  { key: '9-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/9-eyes.jpg') },
+  { key: '9-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/9-hair.jpg') },
+  { key: '9-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/9-lips.jpg') },
+  { key: '10-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/10-eyes.jpg') },
+  { key: '10-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/10-hair.jpg') },
+  { key: '10-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/10-lips.jpg') },
+  { key: '10-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/10-skin.jpg') },
+  { key: '11-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/11-brows.jpg') },
+  { key: '11-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/11-eyes.jpg') },
+  { key: '11-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/11-lips.jpg') },
+  { key: '12-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/12-eyes.jpg') },
+  { key: '12-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/12-lips.jpg') },
+  { key: '12-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/12-skin.jpg') },
+  { key: '13-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/13-eyes.jpg') },
+  { key: '13-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/13-lips.jpg') },
+  { key: '13-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/13-skin.jpg') },
+];
+
+/** The close-ups each trade's example shows, its own work first. There are
+ *  only two of nails, so nail pages fill in with lips and eyes. */
+export const TRADE_CLOSE_UP_PARTS: Record<LookbookTrade, readonly CloseUpPart[]> = {
+  lashes: ['lashes', 'eyes'],
+  brows: ['brows', 'eyes'],
+  makeup: ['lips', 'eyes'],
+  skin: ['skin', 'lips'],
+  hair: ['hair'],
+  nails: ['nails', 'lips', 'eyes'],
+};
+
+/** A trade's close-ups, its parts taken in turn (lashes, eyes, lashes…). */
+function tradeCloseUps(trade: LookbookTrade): LookbookCloseUp[] {
+  const byPart = TRADE_CLOSE_UP_PARTS[trade].map(p => LOOKBOOK_CLOSE_UPS.filter(c => c.part === p));
+  const longest = Math.max(...byPart.map(list => list.length));
+  const out: LookbookCloseUp[] = [];
+  for (let i = 0; i < longest; i++) for (const list of byPart) if (list[i]) out.push(list[i]!);
+  return out;
+}
+
+/** The photos one example page shows: `count` of its trade's close-ups,
+ *  starting somewhere different for each seed, so two looks side by side
+ *  don't open on the same photo. */
+export function closeUpsFor(trade: LookbookTrade, seed: number, count = 4): LookbookCloseUp[] {
+  const all = tradeCloseUps(trade);
+  const n = Math.min(count, all.length);
+  const start = (Math.max(0, Math.floor(seed)) * 3) % all.length;
+  return Array.from({ length: n }, (_, k) => all[(start + k) % all.length]!);
+}

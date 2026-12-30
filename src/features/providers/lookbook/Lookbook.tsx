@@ -13,10 +13,11 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { MiniProfile } from '../PageStylePicker';
-import { ProfileStylePreview, type PreviewContent } from '../ProfileStylePreview';
+import { ProfileStylePreview } from '../ProfileStylePreview';
 import type { PageStyle } from '../../../constants/pageStyles';
 import type { BrandingPreviewPalette } from '../BrandingPreviewFrame';
-import { samplePreviewContent, type LookbookSample } from './lookbookSamples';
+import { closeUpsFor } from './lookbookCloseUps';
+import { samplePortfolio, samplePreviewContent, type LookbookSample } from './lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
   comesInColours,
@@ -31,7 +32,7 @@ const MINI_WIDTH = 116;
 const MINI_HEIGHT = 180;
 const GRID_PAD = 16;
 const GRID_GAP = 12;
-const USE_BAR_HEIGHT = 84;
+const USE_BAR_HEIGHT = 100;
 
 interface LookbookProps {
   visible: boolean;
@@ -161,7 +162,6 @@ function TemplateWays({ style, sample, palette: P, onBack, onUse }: {
   const ways = useMemo(() => styleVariations(style), [style]);
   const [at, setAt] = useState(0);
   const current = ways[at] ?? ways[0]!;
-  const content = useMemo(() => samplePreviewContent(sample), [sample]);
   const labels = useMemo(() => [sample.kicker, sample.location], [sample.kicker, sample.location]);
 
   const onViewable = useCallback(({ viewableItems }: { viewableItems: ReadonlyArray<{ index?: number | null | undefined }> }) => {
@@ -172,9 +172,9 @@ function TemplateWays({ style, sample, palette: P, onBack, onUse }: {
 
   const renderWay = useCallback(({ item }: ListRenderItemInfo<LookbookVariation>) => (
     <View style={{ width }}>
-      <WayPage way={item} sample={sample} content={content} labels={labels} bottomRoom={USE_BAR_HEIGHT + insets.bottom} />
+      <WayPage way={item} sample={sample} labels={labels} bottomRoom={USE_BAR_HEIGHT + insets.bottom} />
     </View>
-  ), [width, sample, content, labels, insets.bottom]);
+  ), [width, sample, labels, insets.bottom]);
 
   return (
     <View style={[styles.root, { backgroundColor: P.bg }]}>
@@ -204,11 +204,12 @@ function TemplateWays({ style, sample, palette: P, onBack, onUse }: {
         <View style={styles.useBarWords}>
           <Text style={[styles.useBarOverline, { color: P.sub }]} numberOfLines={1}>{`${style.name} · ${at + 1} of ${ways.length}`}</Text>
           <Text style={[styles.useBarLabel, { color: P.text }]} numberOfLines={1}>{current.label}</Text>
+          <Text style={[styles.useBarDetail, { color: P.sub }]} numberOfLines={2}>{current.detail}</Text>
         </View>
         <TouchableOpacity
           onPress={() => {
             Haptics.selectionAsync().catch(() => {});
-            onUse(current.look, current.change === 'asItComes' ? style.name : `${style.name}, ${current.label.toLowerCase()}`);
+            onUse(current.look, current.asItComes ? style.name : `${style.name}, ${current.label}`);
           }}
           activeOpacity={0.85}
           accessibilityRole="button"
@@ -222,14 +223,21 @@ function TemplateWays({ style, sample, palette: P, onBack, onUse }: {
 }
 
 /** One way of a template, as a whole page. */
-const WayPage = React.memo(function WayPage({ way, sample, content, labels, bottomRoom }: {
+const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }: {
   way: LookbookVariation;
   sample: LookbookSample;
-  content: PreviewContent;
   labels: readonly string[];
   bottomRoom: number;
 }) {
   const { look } = way;
+  // Close-ups of the example's kind of work, at the top, in the work and on
+  // the menu, so the page reads as somebody's rather than empty shapes.
+  const photoUris = useMemo(
+    () => closeUpsFor(sample.trade, way.photoSeed).map(p => Image.resolveAssetSource(p.source)?.uri).filter((u): u is string => !!u),
+    [sample.trade, way.photoSeed],
+  );
+  const portfolio = useMemo(() => samplePortfolio(photoUris), [photoUris]);
+  const content = useMemo(() => samplePreviewContent(sample, photoUris), [sample, photoUris]);
   const themeKey = useMemo(() => lookThemeKey(look), [look]);
   const gradient = useMemo(() => [look.colours.backdrop, look.colours.sheet] as const, [look.colours.backdrop, look.colours.sheet]);
   const backgroundImage = useMemo(() => (look.background ? Image.resolveAssetSource(look.background.source)?.uri ?? null : null), [look.background]);
@@ -248,6 +256,8 @@ const WayPage = React.memo(function WayPage({ way, sample, content, labels, bott
       kicker={sample.kicker}
       location={sample.location}
       content={content}
+      photoUris={photoUris}
+      portfolio={portfolio}
       rating={sample.rating}
       sectionOrder={look.sectionOrder}
       pinnedBarBottom={bottomRoom + 8}
@@ -288,6 +298,7 @@ const styles = StyleSheet.create({
   useBarWords: { flex: 1, marginRight: 12 },
   useBarOverline: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
   useBarLabel: { fontFamily: 'BakbakOne-Regular', fontSize: 17, marginTop: 2 },
+  useBarDetail: { fontSize: 12, lineHeight: 16, marginTop: 2 },
   useButton: { borderRadius: 22, paddingHorizontal: 20, height: 44, alignItems: 'center', justifyContent: 'center' },
   useButtonText: { fontSize: 15, fontWeight: '700' },
 });

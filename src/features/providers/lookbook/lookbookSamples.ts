@@ -5,6 +5,7 @@
  * and none should be renamed to look like one.
  */
 import type { PreviewContent, PreviewService } from '../ProfileStylePreview';
+import type { DbPortfolioItem } from '../../../types/database';
 
 export const LOOKBOOK_TRADES = ['lashes', 'nails', 'hair', 'brows', 'skin', 'makeup'] as const;
 export type LookbookTrade = typeof LOOKBOOK_TRADES[number];
@@ -120,14 +121,42 @@ export function sampleFor(kicker: string | null | undefined): LookbookSample {
   return LOOKBOOK_SAMPLES[tradeFromKicker(kicker) ?? 'lashes'];
 }
 
-/** What the example page shows below its top: the About and the menu. */
-export function samplePreviewContent(sample: LookbookSample): PreviewContent {
+/** What the example page shows below its top: the About and the menu, each
+ *  service with one of the example's photos when there are some. */
+export function samplePreviewContent(sample: LookbookSample, photoUris: readonly string[] = []): PreviewContent {
   const servicesByCategory: Record<string, readonly PreviewService[]> = {};
-  for (const m of sample.menu) servicesByCategory[m.category] = m.services;
+  let at = 0;
+  const withPhoto = (s: PreviewService): PreviewService =>
+    photoUris.length ? { ...s, imageUri: photoUris[at++ % photoUris.length] ?? null } : s;
+  const menu = sample.menu.map(m => ({ category: m.category, services: m.services.map(withPhoto) }));
+  for (const m of menu) servicesByCategory[m.category] = m.services;
   return {
     about: sample.about,
     categories: sample.menu.map(m => m.category),
-    services: sample.menu[0]?.services ?? [],
+    services: menu[0]?.services ?? [],
     servicesByCategory,
   };
+}
+
+/** The example's photos as a page's work, for the sections that show it. */
+export function samplePortfolio(photoUris: readonly string[]): DbPortfolioItem[] {
+  return photoUris.map((uri, i) => ({
+    id: `example-${i}`,
+    provider_id: 'example',
+    service_id: null,
+    image_url: uri,
+    caption: null,
+    category: null,
+    tags: null,
+    price: null,
+    aspect_ratio: 1,
+    is_featured: i === 0,
+    hero_frame: null,
+    created_at: '2026-01-01T00:00:00Z',
+    vibe_tags: null,
+    occasion_tags: null,
+    trend_names: null,
+    hair_type_shown: null,
+    skin_tone_shown: null,
+  }));
 }
