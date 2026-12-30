@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -78,14 +78,17 @@ export function FullImageViewer({ uris, visible, onClose, label }: FullImageView
       {/* A Modal is outside the app's root gesture view, so it needs its own. */}
       <GestureHandlerRootView style={styles.backdrop}>
         <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            { minHeight: height, paddingTop: insets.top + 64, paddingBottom: insets.bottom + 56 },
-          ]}
+          contentContainerStyle={styles.scrollContent}
           scrollEnabled={!anyZoomed}
           showsVerticalScrollIndicator
           indicatorStyle="white"
         >
+          {/* A tap anywhere off the pages closes the viewer (owner,
+              2026-12-30: "allow tap out"); each page takes its own touches. */}
+          <Pressable
+            onPress={close}
+            style={[styles.content, { minHeight: height, paddingTop: insets.top + 64, paddingBottom: insets.bottom + 56 }]}
+          >
           {pages.map((uri, index) => (
             <View key={`${resetKey}:${uri}`}>
               {multiple && (
@@ -100,6 +103,7 @@ export function FullImageViewer({ uris, visible, onClose, label }: FullImageView
               />
             </View>
           ))}
+          </Pressable>
         </ScrollView>
 
         <View pointerEvents="none" style={[styles.hint, { bottom: insets.bottom + 16 }]}>
@@ -235,7 +239,12 @@ function ZoomablePage({ uri, width, fallbackHeight, label, onZoomChange }: Zooma
     // around the page instead. Native ignores this prop.
     <GestureDetector gesture={gesture} touchAction={zoomed ? 'none' : 'pan-y'}>
       {/* Not transformed itself, so finger positions are measured on the page. */}
-      <View style={{ width, height: pageHeight, overflow: 'hidden' }} collapsable={false}>
+      <View
+        style={{ width, height: pageHeight, overflow: 'hidden' }}
+        collapsable={false}
+        // Takes the touch, so a tap on the page doesn't close the viewer.
+        onStartShouldSetResponder={() => true}
+      >
         <ReAnimated.View style={[{ width, height: pageHeight }, imageStyle]}>
           <Image
             source={{ uri }}
@@ -258,7 +267,8 @@ function ZoomablePage({ uri, width, fallbackHeight, label, onZoomChange }: Zooma
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)' },
-  content: { justifyContent: 'center', gap: 20 },
+  scrollContent: { flexGrow: 1 },
+  content: { flexGrow: 1, justifyContent: 'center', gap: 20 },
   pageLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '600', textAlign: 'center', marginBottom: 8 },
   hint: {
     position: 'absolute',

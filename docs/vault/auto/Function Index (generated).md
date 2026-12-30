@@ -5,9 +5,9 @@
 
 #generated
 
-**6158 functions** across **923 files**.
+**6160 functions** across **924 files**.
 
-### `src/components/` (37)
+### `src/components/` (38)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
@@ -40,6 +40,7 @@
 - `SlidingTabs.tsx` — handleLayout · handleNaturalLayout · row · slideTo · SlidingTabs · spring
 - `SpecialityMultiSelect.tsx` — addCustom · close · customCandidate · filtered · **SpecialityMultiSelect** · toggle
 - `TabIcon.tsx` — renderIcon · TabIcon
+- `TapOutPhotoPage.tsx` — **fitInside** · **TapOutPhotoPage**
 - `TapToEditTextInput.tsx` — **TapToEditTextInput**
 - `ThemedBackground.tsx` — **ThemedBackground**
 - `TodoMark.tsx` — **TodoMark**
