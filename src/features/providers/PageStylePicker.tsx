@@ -28,6 +28,7 @@ import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
 import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
 import { PARLOUR_CAPS, parlourColours } from './heroes/ParlourHero';
 import { LINEN_SERIF, linenColours } from './heroes/LinenHero';
+import { SPINE_FONT, spineColours } from './heroes/SpineHero';
 import { salonColours } from './heroes/SalonHero';
 import { teahouseColours } from './heroes/TeahouseHero';
 import { brandBoardColours } from './heroes/brandBoardColours';
@@ -245,6 +246,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   parlour: { text: 'POLICIES' },
   linen: { lead: 'Pick your', text: 'next look.' },
   reel: { lead: 'Recent', text: 'WORK' },
+  spine: { get text() { return tr('shared.newc.services'); } },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -530,6 +532,24 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={[mini.teahouseRow, { backgroundColor: t.panel }]}>
             <View style={[mini.bar, { flex: 1, backgroundColor: t.onPanel.name }]} />
             <View style={[mini.teahousePrice, { backgroundColor: t.onPanel.price }]} />
+          </View>
+        );
+      }
+      case 'spineRows': {
+        // Spine: a line down the middle, a photo one side and capitals over a rule the other.
+        const sp = spineColours(accent, sheet);
+        return (
+          <View style={mini.spineRows}>
+            <View style={[mini.spineLine, { backgroundColor: sp.rule }]} />
+            {[0, 1].map(i => (
+              <View key={i} style={[mini.spineRow, i === 1 && mini.spineRowReversed]}>
+                <View style={[mini.spinePhoto, { backgroundColor: blend(sp.ink, sheet, 0.35) }]} />
+                <View style={[mini.spineWords, { borderTopColor: sp.rule }]}>
+                  <View style={[mini.bar, { width: '70%', height: 4, backgroundColor: sp.ink }]} />
+                  <View style={[mini.bar, { width: '45%', backgroundColor: withAlpha(sp.text, 0.4) }]} />
+                </View>
+              </View>
+            ))}
           </View>
         );
       }
@@ -1110,6 +1130,15 @@ export const MiniProfile = React.memo(function MiniProfile({
           </Text>
         );
       }
+      case 'spineCaps': {
+        // Spine: heavy condensed capitals in their colour over a rule.
+        const sp = spineColours(accent, sheet);
+        return (
+          <View style={[mini.spineTitleWrap, { borderBottomColor: sp.rule }]}>
+            <Text style={[mini.spineTitle, { color: sp.ink }]} numberOfLines={1}>{heading.text.toUpperCase()}</Text>
+          </View>
+        );
+      }
       case 'linenPair': {
         // Linen: two light serif lines, the second in their colour.
         const l = linenColours(accent, sheet);
@@ -1611,6 +1640,12 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.zineDot, { backgroundColor: zineColours(accent, sheet).second }]} />
             <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'spineTop' ? (
+          // Spine: their photo, the name huge and pale over it, a white box to book.
+          <View style={[mini.spineHero, { backgroundColor: blend(spineColours(accent, sheet).ink, '#000000', 0.2) }]}>
+            <Text style={mini.spineName} numberOfLines={1}>NAME</Text>
+            <View style={mini.spineBook} />
           </View>
         ) : style.hero === 'linenTop' ? (
           // Linen: centred, their logo, the name in light serif small capitals, its second half in their colour, a glossy pill.
@@ -2542,6 +2577,17 @@ const mini = StyleSheet.create({
   linenSwipe: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: 40 },
   linenSide: { width: 10, height: 28, borderRadius: 4, opacity: 0.7 },
   linenCard: { width: 36, height: 40, borderRadius: 6, borderWidth: 2 },
+  spineRows: { alignSelf: 'stretch', gap: 4 },
+  spineLine: { position: 'absolute', top: 0, bottom: 0, left: '50%', width: 1 },
+  spineRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  spineRowReversed: { flexDirection: 'row-reverse' },
+  spinePhoto: { flex: 1, height: 18, borderRadius: 3 },
+  spineWords: { flex: 1, gap: 2, borderTopWidth: 1, paddingTop: 2 },
+  spineTitleWrap: { alignSelf: 'stretch', borderBottomWidth: 1.5, paddingBottom: 1 },
+  spineTitle: { fontFamily: SPINE_FONT, fontSize: 12, lineHeight: 16 },
+  spineHero: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', height: 70, gap: 6, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
+  spineName: { fontFamily: SPINE_FONT, fontSize: 24, lineHeight: 30, color: 'rgba(255,255,255,0.55)' },
+  spineBook: { width: 30, height: 8, backgroundColor: '#FFFFFF' },
   linenTitle: { fontFamily: LINEN_SERIF, fontSize: 15, lineHeight: 16 },
   linenHero: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', height: 70, gap: 6 },
   linenLogo: { width: 14, height: 14, borderRadius: 7, borderWidth: 1, marginBottom: 3 },

@@ -57,6 +57,7 @@ import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/AfterglowHero";
 import { ParlourPolicies, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
 import { LinenFolds, LinenTitle, linenColours } from "./heroes/LinenHero";
+import { SpineGrid, SpineTitle, spineColours } from "./heroes/SpineHero";
 import { salonColours } from "./heroes/SalonHero";
 import { TeahousePolicies, teahouseColours, teahousePolicyBox } from "./heroes/TeahouseHero";
 import { BILLBOARD_PAGE, BillboardCircles, BillboardTitle, billboardColours } from "./heroes/BillboardHero";
@@ -243,6 +244,12 @@ function boardRowsPalette(palette: PageStylePalette): PageStylePalette {
     border: colours.line,
     separator: withAlpha(colours.ink, 0.2),
   };
+}
+
+/** Spine's colours for a palette, from its accent and page (each read as a
+ *  plain hex, the page's own fallback otherwise). */
+export function spineColoursFor(palette: PageStylePalette) {
+  return spineColours(isSolidHex(palette.accent) ? palette.accent : "#84596A", isSolidHex(palette.background) ? palette.background : "#F4EDEF");
 }
 
 /** Linen: whether this palette is one of its band sections'. */
@@ -958,6 +965,9 @@ export function PageSectionHeading({
     case "zineCaps":
       // Zine: heavy capitals, the last word in their colour.
       return <ZineTitle section={section} custom={custom} title={title} colours={zineColours(accentFillOf(palette), palette.background)} />;
+    case "spineCaps":
+      // Spine: heavy condensed capitals in their colour over a rule.
+      return <SpineTitle title={title} colours={spineColoursFor(palette)} />;
     case "linenPair":
       // Linen: a small spaced label over two light serif lines, the second in their colour.
       return <LinenTitle section={section} custom={custom} title={title} colours={linenColours(palette.accent, palette.background)} />;
@@ -2358,6 +2368,10 @@ function styleServiceCardSurface(
     // Brand board: ruled rows in the services' outlined tile.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: brandBoardColours(colours.sheet, colours.card, colours.accent).line, borderRadius: 0, marginBottom: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "spineRows") {
+    // Spine: no box; each row hangs off the line down the middle of the page.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 };
+  }
   if (style.serviceLayout === "linenSwipe") {
     // Linen: no box of its own; the framed photo and the words sit on the band.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 };
@@ -2783,7 +2797,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "teahouseRows" || layout === "brandTiles" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "spineGrid" || layout === "teahouseRows" || layout === "brandTiles" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2919,6 +2933,16 @@ function PolicyRowsLayout({
     // Colour Tiles (Custom, from the Brand board style): tiles two across in
     // five colours worked out from theirs, in turn.
     return <BrandBoardPolicies rows={rows} colours={brandBoardColoursOf(palette)} />;
+  }
+
+  if (layout === "spineGrid") {
+    // Spine: cells two across split by fine rules.
+    return (
+      <SpineGrid
+        rows={rows.map(row => ({ key: row.label, label: row.label, value: row.value, notes: row.notes }))}
+        colours={{ ...spineColoursFor(palette), text: ink.text }}
+      />
+    );
   }
 
   if (layout === "linenFolds") {

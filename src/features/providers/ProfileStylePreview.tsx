@@ -531,7 +531,7 @@ export function ProfileStylePreview({
   // Signpost: no photos, each name in capitals; Book a cream pill.
   const signposts = pageStyle.serviceLayout === "signposts";
   // Custom's Zigzag: a bigger photo, swapping sides row by row.
-  const zigzag = pageStyle.serviceLayout === "zigzag";
+  const zigzag = pageStyle.serviceLayout === "zigzag" || pageStyle.serviceLayout === "spineRows";
   // Custom's Table: no photos, the name, time and price in columns under headings.
   const priceTable = pageStyle.serviceLayout === "priceTable";
   // Custom's Letter Board: Table's columns without the headings, in white

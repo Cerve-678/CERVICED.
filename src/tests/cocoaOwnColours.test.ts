@@ -72,7 +72,7 @@ describe('Cocoa opens in its own colours', () => {
     expect(own).toEqual([
       'afterDark', 'afterglow', 'arc', 'backdrop', 'bentoBox', 'billboard', 'blur', 'blush', 'bulletin', 'cocoa', 'collage',
       'crossover', 'embossed', 'established', 'glam', 'glaze', 'haze', 'linen', 'maison', 'mosaic', 'parlour', 'pinstripe', 'plush',
-      'reel', 'signpost', 'spotlight', 'statement', 'tonal', 'tornPaper', 'velvet', 'zebra', 'zine',
+      'reel', 'signpost', 'spine', 'spotlight', 'statement', 'tonal', 'tornPaper', 'velvet', 'zebra', 'zine',
     ]);
   });
 
