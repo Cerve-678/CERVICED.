@@ -220,6 +220,20 @@ interface ProviderCardProps {
   P: AppTheme;
   dark: boolean;
   widthStyle?: ViewStyle | undefined;
+  /** The search as typed (or corrected), for tinting its words in the match line. */
+  highlightQuery: string;
+}
+
+/** Text with the searched words tinted, the same way a service card tints its
+ *  description, so a listing's matching menu item reads as a match too. */
+function Highlighted({ text, query, P }: { text: string; query: string; P: AppTheme }) {
+  return (
+    <>
+      {highlightSearchTerms(text, query).map((part, i) => (part.match
+        ? <Text key={i} style={[styles.serviceCardMatch, { color: P.text, backgroundColor: `${P.accent}1F` }]}>{part.text}</Text>
+        : part.text))}
+    </>
+  );
 }
 
 // A real provider tag/speciality is often stored lowercase-hyphenated
@@ -420,7 +434,7 @@ function useListingSearch() {
 }
 
 // ── Provider Card — vertical, sits two-up (three-up on iPad) in the results grid ──────────────────
-const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dark, widthStyle }) => {
+const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dark, widthStyle, highlightQuery }) => {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const slideAnim = useRef(new Animated.Value(24)).current;
@@ -471,16 +485,19 @@ const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dar
               <Text style={[styles.specialtiesText, { color: P.sub }]} numberOfLines={2}>
                 {provider.matchingServiceCount} matching {provider.matchingServiceCount === 1 ? 'service' : 'services'}
                 {provider.discoveryHit?.amount != null ? ' · from £' + provider.discoveryHit.amount : ''}
-                {provider.discoveryHit?.match_label ? '\n' + provider.discoveryHit.match_label : provider.matchedSpeciality ? '\n' + provider.matchedSpeciality : ''}
+                {provider.discoveryHit?.match_label || provider.matchedSpeciality ? '\n' : ''}
+                {provider.discoveryHit?.match_label
+                  ? <Highlighted text={provider.discoveryHit.match_label} query={highlightQuery} P={P} />
+                  : provider.matchedSpeciality ? <Highlighted text={provider.matchedSpeciality} query={highlightQuery} P={P} /> : null}
               </Text>
             ) : provider.discoveryHit?.match_label ? (
               <Text style={[styles.specialtiesText,{color:P.sub}]} numberOfLines={2}>
-                {provider.discoveryHit.match_kind==='alias' ? 'Also known as ' : ''}{provider.discoveryHit.match_label}
+                {provider.discoveryHit.match_kind==='alias' ? 'Also known as ' : ''}<Highlighted text={provider.discoveryHit.match_label} query={highlightQuery} P={P} />
                 {provider.discoveryHit.amount != null ? ' · from £'+provider.discoveryHit.amount : ''}
               </Text>
             ) : provider.matchedSpeciality ? (
               <Text style={[styles.specialtiesText, { color: P.sub }]} numberOfLines={2}>
-                {provider.matchedSpeciality}
+                <Highlighted text={provider.matchedSpeciality} query={highlightQuery} P={P} />
               </Text>
             ) : provider.isListing && provider.listingInstagram ? (
               <Text style={[styles.specialtiesText, { color: P.sub }]} numberOfLines={1}>
@@ -1813,6 +1830,7 @@ export default function SearchScreen({ navigation, route }: Props) {
             P={P}
             dark={isDarkMode}
             widthStyle={cardWidthStyle}
+            highlightQuery={highlightQuery}
           />
         ))}
       </View>

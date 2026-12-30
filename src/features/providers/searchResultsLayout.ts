@@ -55,8 +55,9 @@ export interface HighlightSegment {
 /**
  * Splits `text` so the words that matched the search can be shown in bold.
  * A term matches at the start of a word and the highlight runs to the end of
- * that word, so "tip" lights up "tips". Terms of two letters or fewer are
- * ignored — "in" from "nails in Manchester" would otherwise light up
+ * that word, so "tip" lights up "tips". A term typed as one word also
+ * matches across a space or hyphen, so "knotlessbraids" lights up "Knotless
+ * braids". Terms of two letters or fewer are ignored — "in" from "nails in Manchester" would otherwise light up
  * "included".
  */
 export function highlightSearchTerms(text: string, query: string | null | undefined): HighlightSegment[] {
@@ -78,9 +79,14 @@ export function highlightSearchTerms(text: string, query: string | null | undefi
   let i = 0;
   while (i < text.length) {
     const startsWord = i === 0 || !isWordChar(lower[i - 1]);
-    const term = startsWord ? terms.find(t => lower.startsWith(t, i)) : undefined;
-    if (!term) { i += 1; continue; }
-    let end = i + term.length;
+    let end = -1;
+    if (startsWord) {
+      for (const term of terms) {
+        end = matchJoined(lower, i, term);
+        if (end >= 0) break;
+      }
+    }
+    if (end < 0) { i += 1; continue; }
     while (end < text.length && isWordChar(lower[end])) end += 1;
     if (i > last) segments.push({ text: text.slice(last, i), match: false });
     segments.push({ text: text.slice(i, end), match: true });
@@ -89,6 +95,18 @@ export function highlightSearchTerms(text: string, query: string | null | undefi
   }
   if (last < text.length) segments.push({ text: text.slice(last), match: false });
   return segments;
+}
+
+/** Where `term` ends if it starts at `start`, letting a space or hyphen in the
+ *  text sit between two of its letters; -1 when it doesn't match there. */
+function matchJoined(lower: string, start: number, term: string): number {
+  let j = start;
+  for (let k = 0; k < term.length; k += 1) {
+    if (k > 0 && (lower[j] === ' ' || lower[j] === '-') && lower[j + 1] === term[k]) j += 1;
+    if (lower[j] !== term[k]) return -1;
+    j += 1;
+  }
+  return j;
 }
 
 function isWordChar(ch: string | undefined): boolean {
