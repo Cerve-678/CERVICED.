@@ -26,6 +26,7 @@ import { HomeStackParamList } from '../../navigation/types';
 // Import your icons from IconLibrary
 import { BellIcon, SearchIcon } from '../../components/IconLibrary';
 import { growSearchFromIcon } from '../../features/search/SearchGrowOverlay';
+import { PopPressable } from '../../components/PopPressable';
 import { SearchGrowBlur } from '../../features/search/SearchGrowBlur';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useBooking } from '../../contexts/BookingContext';
@@ -1312,13 +1313,13 @@ export default function HomeScreen() {
     navigation.navigate('Search', {});
   }, [navigation]);
 
+  // Both header buttons pop on the tap (PopPressable, which also gives the
+  // haptic), then open.
   const navigateToSearch = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     growSearchFromIcon(searchIconRef, P, tr('discover.search.placeholder'), openSearch);
   }, [openSearch, P]);
 
   const navigateToNotifications = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     navigation.navigate('Notifications');
   }, [navigation]);
 
@@ -1706,23 +1707,19 @@ export default function HomeScreen() {
             <Text style={[styles.brandText, { color: P.text }]}>CERVICED</Text>
           </View>
           <View style={styles.headerIcons}>
-            <TouchableOpacity
+            <PopPressable
               ref={searchIconRef}
               style={[styles.iconBtn, { backgroundColor: P.iconBg }]}
               onPress={navigateToSearch}
-              activeOpacity={0.7}
               accessibilityLabel={tr('discover.home.searchA11y')}
-              accessibilityRole="button"
             >
               <SearchIcon size={18} color={P.sub} />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </PopPressable>
+            <PopPressable
               ref={bellIconRef}
               style={[styles.iconBtn, { backgroundColor: P.iconBg }]}
               onPress={navigateToNotifications}
-              activeOpacity={0.7}
               accessibilityLabel={tr('discover.home.notificationsA11y')}
-              accessibilityRole="button"
             >
               <BellIcon size={18} color={P.sub} />
               {unreadCount > 0 && (
@@ -1730,7 +1727,7 @@ export default function HomeScreen() {
                   <Text style={styles.notificationBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
                 </View>
               )}
-            </TouchableOpacity>
+            </PopPressable>
             <TouchableOpacity
               ref={bookingsChipRef}
               style={[styles.bookingsChip, { backgroundColor: P.accent }]}
