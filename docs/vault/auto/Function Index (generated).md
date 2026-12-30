@@ -5,7 +5,7 @@
 
 #generated
 
-**6231 functions** across **940 files**.
+**6234 functions** across **940 files**.
 
 ### `src/components/` (38)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -489,7 +489,7 @@
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `PlushHero.tsx` — fit · **FurHeart** · **FurRing** · onLayout · **PlushAbout** · **PlushCells** · **plushColours** · **plushFilled** · **plushFirstName** · **PlushHero** · **plushNameType** · **PlushReviews** · **plushServiceInk** · **plushServiceSurface** · **PlushSteps** · **PlushTagMe** · **PlushTitle** · set · thinCapsWidth
 - `ReelHero.tsx` — onColumn · PaperPlane · **ReelAbout** · **reelAboutName** · **reelAboutSize** · **ReelBox** · **reelColours** · **ReelContactLine** · **ReelCross** · **ReelHero** · **reelName** · **reelScriptSize** · **reelScriptType** · **ReelStrip** · **ReelThankYou** · **ReelTitle** · solid · Sprockets
-- `SalonHero.tsx` — inkOn · NoteLine · RestTitle · SalonArrow · SalonCard · **salonColours** · SalonRow · **SalonServices** · **SalonServicesOutline**
+- `SalonHero.tsx` — inkOn · NoteLine · RestTitle · SalonArrow · SalonCard · **salonColours** · SalonRow · **SalonServices** · **SalonServicesOutline** · tagInkOn · tone · tonesFrom
 - `scriptRoom.ts` — edgeValue · **scriptLineLift** · **scriptRoom** · scriptSlack · **withScriptRoom** · **withScriptRoomOnLine**
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `SignpostHero.tsx` — fit · inkOn · onLayout · **SignpostAbout** · **signpostColours** · **SignpostHero** · **SignpostLine** · **signpostNameLines** · **SignpostPolicies** · **signpostSub** · **SignpostTitle**

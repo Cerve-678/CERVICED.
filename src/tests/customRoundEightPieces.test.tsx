@@ -255,3 +255,51 @@ describe('The Teahouse colour set', () => {
     expect(PROVIDER_THEMES.filter(t => t.collection !== 'classics' && t.key !== 'teahouse').every(t => t.tokens.card === NEUTRAL_CARD)).toBe(true);
   });
 });
+
+// Owner, 2026-12-30: "panel backdrop and or text colour isnt adapt properly",
+// "from category tags in tagged cards". The tags kept the Salon reference's
+// fixed nude, taupe and copper whatever colours the page was in; and the
+// Panel Rows panel went a flat dark grey on any light page, with the
+// section's own words left dark on it.
+describe('Tagged Cards and Panel Rows follow their colours', () => {
+  const { DEFAULT_POLICY_PICTURE_LOOK } = jest.requireActual('../constants/pageStyles');
+  const { DEFAULT_CARD_SHAPE, DEFAULT_HERO_FINISH, encodeThemeKey } = jest.requireActual('../constants/providerThemes');
+  const { samplePageProvider } = jest.requireActual('../web/dev/samplePageProvider');
+  const { buildProviderPagePalette } = jest.requireActual('../features/providers/page/providerPagePalette');
+
+  const pageIn = (theme: string, sheet: string, services: string, surface = 'open') => {
+    const provider = samplePageProvider('custom');
+    const choices = withPart(withPart(DEFAULT_CUSTOM_CHOICES, 'services', services), 'surface', surface);
+    return buildProviderPagePalette({
+      ...provider,
+      profileTheme: encodeThemeKey(theme, sheet, DEFAULT_HERO_FINISH, DEFAULT_CARD_SHAPE, 'custom', DEFAULT_POLICY_PICTURE_LOOK, choices),
+    });
+  };
+
+  it('colours the tags from their own colour, one of them exactly as picked, each with words that read on it', () => {
+    for (const [accent, page] of [['#1B6B5A', '#FFFFFF'], ['#E0458F', '#F8ECF0'], ['#E7C4C5', '#2B1A11'], ['#000000', '#FBF6EC']] as const) {
+      const c = salonColours(accent, page);
+      const tags = c.tones.map(tone => tone.tag);
+      expect(tags).toContain(accent);
+      expect(new Set(tags).size).toBe(3);
+      for (const tone of c.tones) expect(contrastRatio(tone.tagInk, tone.tag)).toBeGreaterThanOrEqual(4.5);
+    }
+    // Not the same three for every artist.
+    expect(salonColours('#1B6B5A', '#FFFFFF').tones.map(t => t.tag)).not.toEqual(salonColours('#E0458F', '#FFFFFF').tones.map(t => t.tag));
+  });
+
+  it('draws the Panel Rows panel in a tint of their colours on a light page, not grey, with every word on it readable', () => {
+    for (const surface of ['open', 'cards']) {
+      const palette = pageIn('blush', '#F8ECF0', 'panelRows', surface);
+      const panel = pourPalette(palette.sectionPalette, 'services').background;
+      expect(toHsl(panel)[1]).toBeGreaterThan(0.15);
+      expect(contrastRatio(palette.SV.text, panel)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(palette.SV.sub, panel)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('draws the panel in the Teahouse set\'s own brown card', () => {
+    const palette = pageIn('teahouse', '#2B1A11', 'panelRows');
+    expect(pourPalette(palette.sectionPalette, 'services').background).toBe('#482B2B');
+  });
+});

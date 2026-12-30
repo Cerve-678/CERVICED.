@@ -24,9 +24,20 @@ describe('the occasion calendar', () => {
   });
 
   it('shows every occasion that is on, each its own panel, the soonest day first', () => {
-    expect(idsAt('2026-12-30T12:00:00Z')).toEqual(['new-years-eve-2026', 'back-to-school-jan-2027']);
+    expect(idsAt('2026-12-30T12:00:00Z')).toEqual(['new-years-eve-2026']);
+    expect(idsAt('2027-01-01T12:00:00Z')).toEqual(['back-to-school-jan-2027']);
     expect(idsAt('2027-01-04T12:00:00Z')).toEqual(['back-to-school-jan-2027']);
     expect(idsAt('2027-03-07T12:00:00Z')).toEqual(['mothers-day-2027', 'eid-al-fitr-2027']);
+  });
+
+  it('never shows Back to school on the same day as New Year\'s Eve (owner, 2026-12-30)', () => {
+    const school = OCCASIONS.filter(occasion => occasion.nameKey === 'discover.occasion.backToSchool');
+    const newYear = OCCASIONS.filter(occasion => occasion.nameKey === 'discover.occasion.newYearsEve');
+    for (const a of school) {
+      for (const b of newYear) {
+        expect(a.start > b.end || a.end < b.start).toBe(true);
+      }
+    }
   });
 
   it('finds the occasion on a day inside its window, both ends included', () => {
