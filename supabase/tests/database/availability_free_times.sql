@@ -1,6 +1,7 @@
--- get_providers_availability gives the next three free start times in each
--- window, for the boxes under each name in Home's Available this week (owner,
--- 2026-12-30), and still only for live providers.
+-- get_providers_availability gives the boxes under each name in Home's
+-- Available this week (owner, 2026-12-30): the next three free starts today
+-- and tomorrow, one start a day on up to five days this week, and still only
+-- for live providers.
 -- Run by scripts/sql-harness.sh.
 BEGIN;
 \ir _helpers/setup.sql
@@ -47,8 +48,14 @@ BEGIN
   SELECT * INTO v_row FROM public.get_providers_availability(ARRAY[v_slug]);
   PERFORM tests.is(v_row.times_tomorrow, tests.at(1, '09:00', '10:00', '11:00'),
     'tomorrow''s first three free starts, earliest first, each once');
-  PERFORM tests.ok(cardinality(v_row.times_this_week) = 3 AND v_row.times_this_week[1] <= v_row.times_tomorrow[1],
-    'this week gives three too, never later than tomorrow''s');
+  -- This week: the first free start on each of up to five different days
+  -- (owner, 2026-12-30), so tomorrow's box says 9:00 and no day repeats.
+  PERFORM tests.ok(cardinality(v_row.times_this_week) BETWEEN 4 AND 5,
+    'this week gives up to five boxes');
+  PERFORM tests.is((SELECT count(DISTINCT t::date)::integer FROM unnest(v_row.times_this_week) AS t),
+    cardinality(v_row.times_this_week), 'each box on this week is a different day');
+  PERFORM tests.ok((current_date + 1) + time '09:00' = ANY(v_row.times_this_week),
+    'tomorrow''s box is its first free start');
   PERFORM tests.ok(v_row.available_tomorrow, 'the flags still come back as before');
   PERFORM tests.sign_out();
 
