@@ -2347,26 +2347,34 @@ export default function HomeScreen() {
                   <ProviderRail providers={providersData.yourProviders.slice(0, 15)} keyPrefix="your" onProviderPress={navigateToProvider} cardStyle={railCards.smallCard} blurStyle={railCards.smallBlur} logoSlot="small" />
                 </View>
               );
-              if (homeReady && collections.length > 0) sections['collections'] = (
+              const collectionsSection = homeReady && collections.length > 0 ? (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.collections')} P={P} />
                   <HomeCollections collections={collections} onOpen={openCollection} />
                 </View>
-              );
-              if (homeReady && (profileStats || maintenancePills.length > 0)) sections[MIX_PROFILE] = (
-                <View style={styles.section}>
-                  <SectionHead title={tr('discover.home.profileAndUpkeep')} P={P} />
-                  <ProfileUpkeepPair
-                    stats={profileStats}
-                    upkeep={maintenancePills}
-                    onOpenProfile={openBeautyProfile}
-                    onOpenItem={openMaintenanceItem}
-                    onOpenMaintenance={openMaintenance}
-                    P={P}
-                    urgentColour={semanticColors(isDarkMode).bad}
-                    ringColour={isDarkMode ? '#CDBCE7' : '#7A4A6C'}
-                    isDark={isDarkMode}
-                  />
+              ) : null;
+              const profileShown = homeReady && (profileStats || maintenancePills.length > 0);
+              // Collections sits right under Beauty Profile & Maintenance, as
+              // one section in the mix, so the two always come together
+              // (owner, 2026-12-30). On its own when there's no profile pair.
+              if (collectionsSection && !profileShown) sections['collections'] = collectionsSection;
+              if (profileShown) sections[MIX_PROFILE] = (
+                <View>
+                  <View style={styles.section}>
+                    <SectionHead title={tr('discover.home.profileAndUpkeep')} P={P} />
+                    <ProfileUpkeepPair
+                      stats={profileStats}
+                      upkeep={maintenancePills}
+                      onOpenProfile={openBeautyProfile}
+                      onOpenItem={openMaintenanceItem}
+                      onOpenMaintenance={openMaintenance}
+                      P={P}
+                      urgentColour={semanticColors(isDarkMode).bad}
+                      ringColour={isDarkMode ? '#CDBCE7' : '#7A4A6C'}
+                      isDark={isDarkMode}
+                    />
+                  </View>
+                  {collectionsSection}
                 </View>
               );
               if (homeReady && recentlyViewed.length > 0) sections['recentlyViewed'] = (
