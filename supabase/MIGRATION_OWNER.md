@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/the-weekly-admin-preview (20261230160000_the_weekly_issues.sql), 2026-12-30
 ```
 
 ### APPLIED 2026-12-30 (The Weekly on by default, with a record of every change)

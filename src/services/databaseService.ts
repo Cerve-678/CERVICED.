@@ -559,6 +559,18 @@ export type {
   AdminListingNudge,
 } from "./database/analytics";
 export {
+  getAdminTheWeekly,
+  saveAdminTheWeekly,
+  sendTheWeeklyPreview,
+  TheWeeklyRefused,
+} from "./database/theWeekly";
+export type {
+  AdminTheWeekly,
+  TheWeeklyPhoto,
+  TheWeeklyProvider,
+  TheWeeklyPicks,
+} from "./database/theWeekly";
+export {
   getUserProfileById,
   getSeenTours,
   markTourSeen,

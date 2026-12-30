@@ -2207,3 +2207,145 @@ export function feePaymentRequestEmail(params: {
     }),
   };
 }
+
+// ---------------------------------------------------------------------------
+// The Weekly
+// ---------------------------------------------------------------------------
+// The once-a-week client email (owner, 2026-12-30: design A, "black edition"
+// in the app's email look). An admin picks the looks and new artists in Admin
+// → The Weekly; the "you're due" and "free this week" parts are the reader's
+// own, and either is left out when there's nothing to show. See
+// LEGAL-COMPLIANCE-NOTES §35 before changing who it goes to or what it uses.
+
+const PAGE_URL = 'https://www.cerviced.co/@';
+
+export interface TheWeeklyLook {
+  imageUrl: string;
+  caption: string | null;
+  providerName: string;
+  slug: string;
+}
+export interface TheWeeklyArtist {
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+  area: string | null;
+}
+export interface TheWeeklyFree {
+  providerName: string;
+  slug: string;
+  /** Already worded, e.g. "thu 2:30". */
+  times: string[];
+}
+export interface TheWeeklyDue {
+  title: string;
+  providerName: string | null;
+  /** Already worded, e.g. "9 jan". */
+  dueOn: string;
+}
+
+/** A small lowercase label over a section, left-aligned. */
+function sectionLabel(P: EmailPalette, label: string) {
+  return `
+      <p style="font-family:${BODY};color:${P.sub};font-size:10.5px;font-weight:700;letter-spacing:2.2px;text-transform:lowercase;line-height:1.4;padding:30px 2px 10px;">${label}</p>`;
+}
+
+/** A rectangular photo with soft corners, cropped to size, or '' if it can't load here. */
+function photo(url: string, width: number, height: number, radius: number) {
+  const src = croppedImage(url, width, height);
+  if (!src) return '';
+  return `<img src="${esc(src)}" alt="" width="${width}" style="display:block;width:100%;max-width:${width}px;height:auto;border-radius:${radius}px;border:0;" />`;
+}
+
+function pageUrl(slug: string): string {
+  return `${PAGE_URL}${encodeURIComponent(slug)}`;
+}
+
+export function theWeeklyEmail(params: {
+  /** e.g. "4 jan". */
+  dateLabel: string;
+  hero: TheWeeklyLook;
+  looks: TheWeeklyLook[];
+  due: TheWeeklyDue | null;
+  free: TheWeeklyFree[];
+  newArtists: TheWeeklyArtist[];
+}) {
+  const P = PLATINUM;
+  const hero = params.hero;
+  const heroPhoto = photo(hero.imageUrl, 408, 480, 22);
+  const heroLine = hero.caption?.trim()
+    ? `${esc(hero.caption.trim())}, by ${esc(hero.providerName)}.`
+    : `By ${esc(hero.providerName)}.`;
+
+  const looks = params.looks
+    .map((l) => ({ l, img: photo(l.imageUrl, 128, 170, 14) }))
+    .filter((x) => x.img)
+    .slice(0, 3);
+  const looksHtml = looks.length
+    ? sectionLabel(P, 'three more to save') + `
+      <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="table-layout:fixed;"><tr>${looks
+        .map(({ l, img }, i) => `${i > 0 ? '<td width="8" style="font-size:0;line-height:0;">&nbsp;</td>' : ''}
+        <td valign="top" width="${Math.floor(100 / looks.length)}%"><a href="${pageUrl(l.slug)}" style="text-decoration:none;">${img}</a>
+          <p style="font-family:${BODY};color:${P.text};font-size:12px;font-weight:700;line-height:1.4;padding-top:7px;">${esc(l.providerName)}</p>
+        </td>`)
+        .join('')}
+      </tr></table>`
+    : '';
+
+  const due = params.due;
+  const dueHtml = due
+    ? tiles(P, [[{
+        tone: 'key',
+        label: "you're due",
+        html:
+          tileMid(P, 'same time next month?') +
+          tileText(P, `Your ${esc(due.title.toLowerCase())}${due.providerName ? ` with ${esc(due.providerName)}` : ''} is due around ${esc(due.dueOn)}.`) +
+          tileLink(P, OPEN_APP_HOME, 'book again'),
+      }]])
+    : '';
+
+  const freeHtml = params.free.length
+    ? sectionLabel(P, 'free this week') + `
+      <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="border-top:1px solid ${P.border};">${params.free
+        .slice(0, 3)
+        .map((f) => `
+        <tr>
+          <td valign="top" style="border-bottom:1px solid ${P.border};padding:12px 10px 12px 0;"><a href="${pageUrl(f.slug)}" style="font-family:${BODY};color:${P.text};font-size:14px;font-weight:700;text-decoration:none;line-height:1.45;">${esc(f.providerName)}</a></td>
+          <td valign="top" align="right" style="border-bottom:1px solid ${P.border};padding:12px 0;font-family:${BODY};color:${P.body};font-size:13px;font-weight:600;line-height:1.45;">${f.times.slice(0, 3).map(esc).join(' &middot; ')}</td>
+        </tr>`)
+        .join('')}
+      </table>`
+    : '';
+
+  const artists = params.newArtists.slice(0, 2);
+  const newHtml = artists.length
+    ? sectionLabel(P, 'new on cerviced') + tiles(P, [artists.map((a) => ({
+        tone: 'soft' as const,
+        label: a.area ? esc(a.area.toLowerCase()) : 'new',
+        html:
+          (a.logoUrl && ovalPhoto(a.logoUrl, 64, 64, true) ? `
+              <div style="padding-top:10px;">${ovalPhoto(a.logoUrl, 64, 64, true)}</div>` : '') +
+          tileText(P, esc(a.name), true) +
+          tileLink(P, pageUrl(a.slug), `cerviced.co/@${esc(a.slug)}`),
+      }))])
+    : '';
+
+  return {
+    subject: 'The Weekly: the look of the week',
+    html: letter(P, {
+      preview: 'The look of the week, and who does it.',
+      reason: "You're getting The Weekly because it's on in your CERVICED notification settings. Switch it off there any time.",
+      content:
+        eyebrow(P, `the weekly &middot; ${esc(params.dateLabel)}`) +
+        (heroPhoto ? `
+      <div style="padding-top:18px;"><a href="${pageUrl(hero.slug)}" style="text-decoration:none;">${heroPhoto}</a></div>` : '') +
+        headline(P, 'The look of the week') +
+        standfirst(P, heroLine) +
+        button(P, pageUrl(hero.slug), 'see the look') +
+        looksHtml +
+        dueHtml +
+        freeHtml +
+        newHtml,
+    }),
+  };
+}

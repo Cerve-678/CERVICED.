@@ -21,6 +21,7 @@ import AdminLiveScreen from '../../../screens/shared/AdminLiveScreen';
 import AdminCreateAccountScreen from '../../../screens/shared/AdminCreateAccountScreen';
 import AdminCreatedAccountsScreen from '../../../screens/shared/AdminCreatedAccountsScreen';
 import AdminListingNudgesScreen from '../../../screens/shared/AdminListingNudgesScreen';
+import AdminTheWeeklyScreen from '../../../screens/shared/AdminTheWeeklyScreen';
 import ProviderAnalyticsScreen from '../../../screens/provider/ProviderAnalyticsScreen';
 import ProviderPromotionsScreen from '../../../screens/provider/ProviderPromotionsScreen';
 import ProviderLoyaltyCardScreen from '../../../screens/provider/ProviderLoyaltyCardScreen';
@@ -332,6 +333,11 @@ export default function ProviderAccountNavigator() {
       <ProviderAccountStack.Screen
         name="AdminListingNudges"
         component={AdminListingNudgesScreen}
+        options={{ headerShown: false }}
+      />
+      <ProviderAccountStack.Screen
+        name="AdminTheWeekly"
+        component={AdminTheWeeklyScreen}
         options={{ headerShown: false }}
       />
 

@@ -223,6 +223,8 @@ export type ProfileStackParamList = {
   AdminCreatedAccounts: undefined;
   /** Admin accounts only: "Not on CERVICED yet" listings clients nudged to join. */
   AdminListingNudges: undefined;
+  /** Admin accounts only: pick what goes in The Weekly email. */
+  AdminTheWeekly: undefined;
   Points: undefined;
   /** CERVICED Wrapped: the client's year of completed appointments. */
   Wrapped: { side: 'client' };
@@ -463,6 +465,8 @@ export type ProviderAccountStackParamList = {
   AdminCreatedAccounts: undefined;
   /** Admin accounts only: "Not on CERVICED yet" listings clients nudged to join. */
   AdminListingNudges: undefined;
+  /** Admin accounts only: pick what goes in The Weekly email. */
+  AdminTheWeekly: undefined;
   DevSettings: undefined;
 };
 

@@ -6189,10 +6189,20 @@ export type Database = {
       }
       admin_money_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_retry_payout: { Args: { p_payout_id: string | null }; Returns: undefined }
+      admin_save_the_weekly: {
+        Args: {
+          p_hero_item_id: string | null
+          p_look_item_ids: string[] | null
+          p_new_provider_ids: string[] | null
+          p_week: string | null
+        }
+        Returns: undefined
+      }
       admin_set_directory_listing_visibility: {
         Args: { p_id: string | null; p_visible: boolean | null }
         Returns: undefined
       }
+      admin_the_weekly: { Args: { p_week: string | null }; Returns: Json }
       admin_upsert_directory_listing: {
         Args: {
           p_display_name: string | null

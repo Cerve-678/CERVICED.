@@ -49,6 +49,7 @@ import {
   mapsUrl,
   supportRequestEmail,
   waitlistSignupEmail,
+  theWeeklyEmail,
 } from './emailTemplates.ts';
 import { formatUkMoment } from './bookingDates.ts';
 import { EMAILED_REMINDER_TIMING, dayBeforeReminderComing, londonToday, reminderIsDue } from './reminderEmailTiming.ts';
@@ -79,6 +80,17 @@ const every = () => [
   ['clientHatAddedEmail', clientHatAddedEmail({ name: HOSTILE })],
   ['providerHatAddedEmail', providerHatAddedEmail({ name: HOSTILE, businessName: HOSTILE })],
   ['passwordChangedEmail', passwordChangedEmail({ name: HOSTILE })],
+  [
+    'theWeeklyEmail',
+    theWeeklyEmail({
+      dateLabel: HOSTILE,
+      hero: { imageUrl: HOSTILE, caption: HOSTILE, providerName: HOSTILE, slug: HOSTILE },
+      looks: [{ imageUrl: HOSTILE, caption: HOSTILE, providerName: HOSTILE, slug: HOSTILE }],
+      due: { title: HOSTILE, providerName: HOSTILE, dueOn: HOSTILE },
+      free: [{ providerName: HOSTILE, slug: HOSTILE, times: [HOSTILE] }],
+      newArtists: [{ name: HOSTILE, slug: HOSTILE, logoUrl: HOSTILE, area: HOSTILE }],
+    }),
+  ],
   [
     'addressSharedEmail',
     addressSharedEmail({ providerName: HOSTILE, service: HOSTILE, date: HOSTILE, time: HOSTILE, address: HOSTILE, directions: HOSTILE }),
@@ -958,5 +970,37 @@ describe('the welcome logo', () => {
     expect(html).toContain('logo.png?width=420&amp;height=420');
     expect(html).not.toContain('By name, area and speciality');
     expect(html.indexOf('logo.png')).toBeLessThan(html.indexOf('Step 1'));
+  });
+});
+
+describe('theWeeklyEmail', () => {
+  const STORAGE = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/portfolio/a.jpg';
+  const look = { imageUrl: STORAGE, caption: 'Glazed chrome', providerName: 'Nails by Ria', slug: 'nailsbyria' };
+
+  it('leaves out every section it has nothing for', () => {
+    const { html } = theWeeklyEmail({ dateLabel: '4 jan', hero: look, looks: [], due: null, free: [], newArtists: [] });
+    expect(html).toContain('Glazed chrome, by Nails by Ria.');
+    expect(html).not.toContain('three more to save');
+    expect(html).not.toContain("you're due");
+    expect(html).not.toContain('free this week');
+    expect(html).not.toContain('new on cerviced');
+  });
+
+  it("never says the reader said yes to it", () => {
+    const { html } = theWeeklyEmail({ dateLabel: '4 jan', hero: look, looks: [look], due: null, free: [], newArtists: [] });
+    expect(html).not.toMatch(/said yes/i);
+    expect(html).toContain('notification settings');
+  });
+
+  it('links to the artist page and only loads photos from our own storage', () => {
+    const { html } = theWeeklyEmail({
+      dateLabel: '4 jan',
+      hero: look,
+      looks: [{ ...look, imageUrl: 'https://elsewhere.example/a.jpg' }],
+      due: null, free: [], newArtists: [],
+    });
+    expect(html).toContain('https://www.cerviced.co/@nailsbyria');
+    expect(html).not.toContain('elsewhere.example');
+    expect(html).not.toContain('three more to save');
   });
 });
