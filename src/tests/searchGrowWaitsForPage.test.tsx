@@ -33,10 +33,10 @@ describe("Home's search grow waits for Search's page", () => {
 
     expect(open).toHaveBeenCalledTimes(1);
     expect(searchBarCovered.value).toBe(1);
-    expect(tree.queryByText('Search')).toBeNull();
+    expect(tree.queryByPlaceholderText('Search', { includeHiddenElements: true })).toBeNull();
 
     act(() => searchPageMounted());
-    expect(tree.queryByText('Search')).not.toBeNull();
+    expect(tree.queryByPlaceholderText('Search', { includeHiddenElements: true })).not.toBeNull();
     tree.unmount();
   });
 
@@ -44,9 +44,9 @@ describe("Home's search grow waits for Search's page", () => {
     const tree = render(<SearchGrowLayer />);
     act(() => growSearchFromIcon(fakeIcon(), colours, 'Search', jest.fn()));
     act(() => { jest.advanceTimersByTime(249); });
-    expect(tree.queryByText('Search')).toBeNull();
+    expect(tree.queryByPlaceholderText('Search', { includeHiddenElements: true })).toBeNull();
     act(() => { jest.advanceTimersByTime(1); });
-    expect(tree.queryByText('Search')).not.toBeNull();
+    expect(tree.queryByPlaceholderText('Search', { includeHiddenElements: true })).not.toBeNull();
     tree.unmount();
   });
 
