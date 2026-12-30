@@ -1259,13 +1259,13 @@ export default function HomeScreen() {
   );
 
   // The search icon grows into Search's bar, then Search fades in over it
-  // (SearchGrowOverlay); coming back, the bar shrinks into the icon again.
+  // (SearchGrowOverlay); coming back, Home is just there, with no animation.
   const openSearch = useCallback(() => {
     navigation.navigate('Search', {});
   }, [navigation]);
   const searchGrowRef = useRef<SearchGrowHandle>(null);
   useFocusEffect(useCallback(() => {
-    searchGrowRef.current?.shrinkBack();
+    searchGrowRef.current?.clear();
   }, []));
 
   const navigateToSearch = useCallback(() => {
