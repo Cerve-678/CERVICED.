@@ -66,6 +66,7 @@ export function CollageHero({
   renderLogo,
   tick,
   details,
+  photosOff = false,
 }: {
   name: string;
   /** What they do as a phrase ("Lashes & brows"). */
@@ -84,11 +85,13 @@ export function CollageHero({
   renderLogo: (size: number) => React.ReactNode;
   tick: React.ReactNode;
   details: React.ReactNode;
+  /** Branding → Your Photos switched off: one block of the deep accent under the name, not four empty tiles. */
+  photosOff?: boolean;
 }) {
   const nameCase = useHeroNameCase();
-  const uris = photoUris.slice(0, 4);
+  const uris = photosOff ? [] : photoUris.slice(0, 4);
   // Without photos the tiles are shades of the accent, deep enough for white type.
-  const tiles = collageTiles(uris.length || 4);
+  const tiles = collageTiles(photosOff ? 1 : uris.length || 4);
   const tints = [0.45, 0.6, 0.52, 0.68].map(amount => blend(accent, "#000000", amount));
   const nameSize = name.length <= 10 ? 30 : name.length <= 16 ? 25 : 21;
   const tagline = collageTagline(phrase, location).toUpperCase();

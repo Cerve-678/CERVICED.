@@ -57,12 +57,16 @@ export function toggleHeroPhotoPick(picked: readonly string[], id: string, limit
  * pick (heroPhotoPickLimit > 0) opens on their picks topped up with the
  * newest; any other style takes the newest three. One rule for the app's
  * profile, its InfoReg preview and the website, so none of them shows a
- * different set.
+ * different set. A provider who turned photos off at the top (Branding →
+ * Your Photos, `topPhotos` false) gets none on a style that picks them, and
+ * the style draws its top without them.
  */
 export function heroPhotosForPage<T extends { is_featured?: boolean | null; hero_order?: number | null; in_portfolio?: boolean | null | undefined; image_url?: string | null }>(
   items: readonly T[],
   pickLimit: number,
+  topPhotos = true,
 ): T[] {
+  if (pickLimit > 0 && !topPhotos) return [];
   const shown = items.filter(item => item.in_portfolio !== false);
   return (pickLimit > 0 ? heroPhotos(items, pickLimit) : shown.slice(0, 3)).filter(item => !!item.image_url);
 }

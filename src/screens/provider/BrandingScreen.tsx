@@ -231,6 +231,9 @@ export default function BrandingScreen({ navigation }: any) {
   // 2026-12-08: "add selfie stuff to all layouts"). It stays as it is when
   // the provider changes style.
   const [selfies, setSelfies]               = useState(false);
+  // Your Photos: the style's top with their photos (the default) or without
+  // (owner, 2026-12-30). One setting for every style, like the picks.
+  const [topPhotos, setTopPhotos]           = useState(true);
   // Branding → Layout: the intro the page opens with and how the rest of it
   // arrives (owner's picks, 2026-12-09). Both start off. introPlaying is the
   // "Watch it" replay over the full-screen preview.
@@ -341,7 +344,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies, intro: cachedIntro, reveal: cachedReveal } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies, intro: cachedIntro, reveal: cachedReveal, topPhotos: cachedTopPhotos } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
@@ -350,6 +353,7 @@ export default function BrandingScreen({ navigation }: any) {
         setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setNameCase(cachedNameCase);
         setSelfies(cachedSelfies);
+        setTopPhotos(cachedTopPhotos);
         setPageIntro(cachedIntro);
         setPageReveal(cachedReveal);
         setSectionOrder(cached.sectionOrder ?? null);
@@ -385,7 +389,7 @@ export default function BrandingScreen({ navigation }: any) {
           setPortraitUrl(data.portrait_url ?? null);
           setCutoutUrl(data.cutout_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, intro: savedIntro, reveal: savedReveal } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, intro: savedIntro, reveal: savedReveal, topPhotos: savedTopPhotos } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
@@ -394,6 +398,7 @@ export default function BrandingScreen({ navigation }: any) {
           setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setNameCase(savedNameCase);
           setSelfies(savedSelfies);
+          setTopPhotos(savedTopPhotos);
           setPageIntro(savedIntro);
           setPageReveal(savedReveal);
           setSectionOrder(normalizeSectionOrder(data.section_order));
@@ -648,11 +653,12 @@ export default function BrandingScreen({ navigation }: any) {
     [addedItems, topOnlyItems, portfolioItems, inPortfolio],
   );
   // The photos the hero shows with these picks, in its order.
+  // None when they turned photos off at the top (heroPhotosForPage's rule).
   const shownHeroPhotos = useMemo(
     () => (picksHeroPhotos
-      ? heroPhotos(markHeroPicks(topPhotoItems, heroPicked), heroPickLimit)
+      ? (topPhotos ? heroPhotos(markHeroPicks(topPhotoItems, heroPicked), heroPickLimit) : [])
       : portfolioItems.slice(0, 3)),
-    [picksHeroPhotos, topPhotoItems, portfolioItems, heroPicked, heroPickLimit],
+    [picksHeroPhotos, topPhotos, topPhotoItems, portfolioItems, heroPicked, heroPickLimit],
   );
   // A photo from their phone for the top: uploaded straight away like the
   // portfolio's own uploads, picked if there's room, and ticked to show in
@@ -760,7 +766,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies, pageIntro, pageReveal);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies, pageIntro, pageReveal, topPhotos);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -827,7 +833,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, ownSectionNames, pagePhotoPicks, brandFont, heroPicked, heroFrames, inPortfolio, portraitUrl, cutoutUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, topPhotos, sectionOrder, ownSectionNames, pagePhotoPicks, brandFont, heroPicked, heroFrames, inPortfolio, portraitUrl, cutoutUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -872,6 +878,7 @@ export default function BrandingScreen({ navigation }: any) {
     selfies,
     pageIntro,
     pageReveal,
+    topPhotos,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -1069,38 +1076,58 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
   ) : null;
   // Your Photos (Editorial, Bow, Snapshot, Hush…): the photos their hero opens on.
+  // Photos at the top are on to start with; off, the style draws its top
+  // without them and the picker steps aside (owner, 2026-12-30).
   const heroPhotosSection = picksHeroPhotos ? (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-      <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.yourPhotos')}</Text>
+      <View style={styles.switchRow}>
+        <Text style={[styles.sectionTitle, styles.switchText, { color: P.text }]}>{tr('providerProfile.ui.yourPhotos')}</Text>
+        <Switch
+          value={topPhotos}
+          onValueChange={on => {
+            Haptics.selectionAsync().catch(() => {});
+            setTopPhotos(on);
+          }}
+          trackColor={{ false: isDarkMode ? '#3A3A3C' : '#D1D1D6', true: P.accent }}
+          thumbColor={topPhotos ? '#fff' : isDarkMode ? '#E5E5EA' : '#f4f3f4'}
+          accessibilityLabel="Photos at the top"
+        />
+      </View>
       <Text style={[styles.sectionSub, { color: P.sub }]}>
-        {heroPickLimit === 1
+        {!topPhotos
+          ? `${getPageStyle(pageStyle).name}'s top shows without photos. Switch this on to show yours.`
+          : heroPickLimit === 1
           ? `${getPageStyle(pageStyle).name} shows one of your photos at the top. Tap the one you want. Nothing picked? Your newest shows.`
           : `${getPageStyle(pageStyle).name} shows ${heroPickLimit} of your photos at the top. Tap the ones you want. Pick fewer and your newest fill the rest.`}
       </Text>
-      <HeroPhotoPicker
-        items={topPhotoItems}
-        picked={heroPicked}
-        onChange={setHeroPicked}
-        limit={heroPickLimit}
-        accent={accentColor}
-        subColor={P.sub}
-        textColor={P.text}
-        onAddPhoto={addTopPhoto}
-        adding={addingTopPhoto}
-        inPortfolio={inPortfolio}
-        onToggleInPortfolio={toggleInPortfolio}
-        onRemove={removeTopPhoto}
-      />
-      <HeroPhotoAdjustRow
-        photos={shownHeroPhotos}
-        frames={heroFrames}
-        onChange={setHeroFrame}
-        hero={getPageStyle(pageStyle, customChoices).hero}
-        accent={accentColor}
-        textColor={P.text}
-        subColor={P.sub}
-        borderColor={P.border}
-      />
+      {topPhotos ? (
+        <>
+          <HeroPhotoPicker
+            items={topPhotoItems}
+            picked={heroPicked}
+            onChange={setHeroPicked}
+            limit={heroPickLimit}
+            accent={accentColor}
+            subColor={P.sub}
+            textColor={P.text}
+            onAddPhoto={addTopPhoto}
+            adding={addingTopPhoto}
+            inPortfolio={inPortfolio}
+            onToggleInPortfolio={toggleInPortfolio}
+            onRemove={removeTopPhoto}
+          />
+          <HeroPhotoAdjustRow
+            photos={shownHeroPhotos}
+            frames={heroFrames}
+            onChange={setHeroFrame}
+            hero={getPageStyle(pageStyle, customChoices).hero}
+            accent={accentColor}
+            textColor={P.text}
+            subColor={P.sub}
+            borderColor={P.border}
+          />
+        </>
+      ) : null}
     </View>
   ) : null;
   // The photo spots further down this style (After Dark's and Linen's About, Glaze's

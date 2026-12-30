@@ -102,8 +102,8 @@ export function InfoRegPagePreview({
   const heroColours = provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg];
 
   const heroItems = useMemo(
-    () => heroPhotosForPage([...topOnlyPhotos, ...portfolio], heroPhotoPickLimit(pageStyle)),
-    [topOnlyPhotos, portfolio, pageStyle],
+    () => heroPhotosForPage([...topOnlyPhotos, ...portfolio], heroPhotoPickLimit(pageStyle), theme.topPhotos),
+    [topOnlyPhotos, portfolio, pageStyle, theme.topPhotos],
   );
   const heroPhotoUris = useMemo(() => heroItems.map(item => item.image_url), [heroItems]);
   const heroPhotoCaptions = useMemo(() => heroItems.map(item => item.caption ?? ''), [heroItems]);

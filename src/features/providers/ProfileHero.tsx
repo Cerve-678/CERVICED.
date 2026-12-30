@@ -402,6 +402,9 @@ function ProfileHeroLayoutBody({
   // with, at that style's own size (heroes/pickedFace, owner 2026-12-24).
   const face = (base: StyleProp<TextStyle>): TextStyle | null => pickedFace(base, pickedNameFont);
   const shadow = heroIsDark ? layout.shadow : null;
+  // Branding → Your Photos switched off: the tops that frame photos leave
+  // the frames out, rather than drawing them empty (owner, 2026-12-30).
+  const photosOff = !!pageStyle.topPhotosOff;
   const tick = isVerified ? (
     <Ionicons name="checkmark-circle" size={18} color={heroIsDark ? "#FFFFFF" : "#007AFF"} accessibilityLabel={tr('discover.page.verified')} />
   ) : null;
@@ -464,6 +467,7 @@ function ProfileHeroLayoutBody({
           pickedNameStyle={pickedName(76)}
           photos={photoUris ?? []}
           captions={photoCaptions ?? []}
+          photosOff={photosOff}
           renderLogo={renderLogo}
           tick={tick}
           details={details}
@@ -527,6 +531,7 @@ function ProfileHeroLayoutBody({
       const frames = [photoUris?.[0], photoUris?.[1]];
       return (
         <View style={{ paddingHorizontal: 18, paddingTop: 20, paddingBottom: 25 }}>
+          {photosOff ? null : (
           <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: withAlpha(heroText, 0.65), paddingVertical: 7 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 7 }}>
               <Text style={{ color: heroText, fontFamily: "Manrope-Bold", fontSize: 10, letterSpacing: 2 }}>SELECTED WORK</Text>
@@ -543,7 +548,8 @@ function ProfileHeroLayoutBody({
               <Text style={{ color: heroSub, fontSize: 10 }}>FRAME 01</Text><Text style={{ color: heroSub, fontSize: 10 }}>FRAME 02</Text>
             </View>
           </View>
-          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 19, gap: 13 }}>
+          )}
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: photosOff ? 0 : 19, gap: 13 }}>
             {renderLogo(54)}
             <View style={{ flex: 1 }} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={withScriptRoom([{ color: heroText, fontFamily: "TenorSans_400Regular", fontSize: 27, lineHeight: 35 }, pickedName(27), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.65}>{name}</Text>
@@ -740,17 +746,19 @@ function ProfileHeroLayoutBody({
               </TouchableOpacity>
             ) : null}
           </View>
-          <TouchableOpacity
-            style={[layout.rawPhoto, { backgroundColor: blend(accent, "#FFFFFF", 0.5), borderColor: heroText }]}
-            disabled={!photo || !onOpenHeroPhoto}
-            onPress={() => onOpenHeroPhoto?.(0)}
-            accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
-            accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
-            activeOpacity={0.9}
-          >
-            {photo ? <HeroPhoto uri={photo} /> : null}
-            <Text style={[layout.rawMono, layout.rawFig]}>FIG. 01</Text>
-          </TouchableOpacity>
+          {photosOff ? null : (
+            <TouchableOpacity
+              style={[layout.rawPhoto, { backgroundColor: blend(accent, "#FFFFFF", 0.5), borderColor: heroText }]}
+              disabled={!photo || !onOpenHeroPhoto}
+              onPress={() => onOpenHeroPhoto?.(0)}
+              accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
+              accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
+              activeOpacity={0.9}
+            >
+              {photo ? <HeroPhoto uri={photo} /> : null}
+              <Text style={[layout.rawMono, layout.rawFig]}>FIG. 01</Text>
+            </TouchableOpacity>
+          )}
           <View style={layout.storeFoot}>{details}</View>
         </View>
       );
@@ -764,8 +772,8 @@ function ProfileHeroLayoutBody({
       const tints = [0.35, 0.5, 0.6, 0.45].map(amount => blend(accent, "#FFFFFF", amount));
       return (
         <View style={layout.lookWrap}>
-          <View style={layout.lookGrid}>
-            {[0, 1, 2, 3].map(index => {
+          <View style={photosOff ? layout.lookPlateAlone : layout.lookGrid}>
+            {(photosOff ? [] : [0, 1, 2, 3]).map(index => {
               const photo = photoUris?.[index];
               return (
                 <TouchableOpacity
@@ -781,7 +789,7 @@ function ProfileHeroLayoutBody({
                 </TouchableOpacity>
               );
             })}
-            <View style={layout.lookPlateWrap} pointerEvents="none">
+            <View style={photosOff ? null : layout.lookPlateWrap} pointerEvents="none">
               <View style={[layout.lookPlate, { backgroundColor: plate }]} accessible accessibilityRole="header" accessibilityLabel={name}>
                 <Text style={withScriptRoom([layout.lookName, { color: plateInk }, pickedName(26)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(name, "upper")}</Text>
                 {location ? <Text style={[layout.lookArea, { color: withAlpha(plateInk, 0.6) }]} numberOfLines={2}>{location.toUpperCase()}</Text> : null}
@@ -868,18 +876,23 @@ function ProfileHeroLayoutBody({
       const phrase = kickerPhrase(kicker);
       return (
         <View style={layout.storeWrap}>
-          <TouchableOpacity
-            style={[layout.storePhoto, { backgroundColor: blend(heroColour, "#FFFFFF", 0.45) }]}
-            disabled={!photo || !onOpenHeroPhoto}
-            onPress={() => onOpenHeroPhoto?.(0)}
-            accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
-            accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
-            activeOpacity={0.9}
-          >
-            {photo ? <HeroPhoto uri={photo} /> : null}
-            <LinearGradient colors={["rgba(0,0,0,0.28)", "transparent"]} style={layout.storeShade} pointerEvents="none" />
-            <View style={layout.storeLogo}>{renderLogo(52)}</View>
-          </TouchableOpacity>
+          {photosOff ? (
+            // No photo: the logo stands over the band on its own.
+            <View style={layout.storeLogoAlone}>{renderLogo(52)}</View>
+          ) : (
+            <TouchableOpacity
+              style={[layout.storePhoto, { backgroundColor: blend(heroColour, "#FFFFFF", 0.45) }]}
+              disabled={!photo || !onOpenHeroPhoto}
+              onPress={() => onOpenHeroPhoto?.(0)}
+              accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
+              accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
+              activeOpacity={0.9}
+            >
+              {photo ? <HeroPhoto uri={photo} /> : null}
+              <LinearGradient colors={["rgba(0,0,0,0.28)", "transparent"]} style={layout.storeShade} pointerEvents="none" />
+              <View style={layout.storeLogo}>{renderLogo(52)}</View>
+            </TouchableOpacity>
+          )}
           <View style={[layout.storeBand, { backgroundColor: band }]}>
             {phrase ? <Text style={[layout.storeOver, { color: isSolidHex(band) ? slantOverInk(bandInk, band) : withAlpha(bandInk, 0.6) }]} numberOfLines={1}>{phrase.toUpperCase()}</Text> : null}
             <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
@@ -964,19 +977,21 @@ function ProfileHeroLayoutBody({
       const cover = photoUris?.[0];
       return (
         <View style={layout.portfolioFront}>
-          <TouchableOpacity
-            activeOpacity={cover && onOpenHeroPhoto ? 0.88 : 1}
-            disabled={!cover || !onOpenHeroPhoto}
-            onPress={() => onOpenHeroPhoto?.(0)}
-            accessibilityRole={cover && onOpenHeroPhoto ? "imagebutton" : undefined}
-            accessibilityLabel={cover ? tr('discover.page.coverPhoto', { name }) : undefined}
-            style={[layout.portfolioCover, { backgroundColor: blend(heroColour, "#282322", 0.45) }]}
-          >
-            {cover ? <HeroPhoto uri={cover} /> : null}
-            <LinearGradient colors={["transparent", "rgba(0,0,0,0.42)"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-            <Text style={layout.portfolioCoverLabel}>SELECTED WORK</Text>
-          </TouchableOpacity>
-          <View style={layout.portfolioIdentity}>
+          {photosOff ? null : (
+            <TouchableOpacity
+              activeOpacity={cover && onOpenHeroPhoto ? 0.88 : 1}
+              disabled={!cover || !onOpenHeroPhoto}
+              onPress={() => onOpenHeroPhoto?.(0)}
+              accessibilityRole={cover && onOpenHeroPhoto ? "imagebutton" : undefined}
+              accessibilityLabel={cover ? tr('discover.page.coverPhoto', { name }) : undefined}
+              style={[layout.portfolioCover, { backgroundColor: blend(heroColour, "#282322", 0.45) }]}
+            >
+              {cover ? <HeroPhoto uri={cover} /> : null}
+              <LinearGradient colors={["transparent", "rgba(0,0,0,0.42)"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+              <Text style={layout.portfolioCoverLabel}>SELECTED WORK</Text>
+            </TouchableOpacity>
+          )}
+          <View style={[layout.portfolioIdentity, photosOff ? layout.portfolioIdentityAlone : null]}>
             <View style={layout.portfolioLogo}>{renderLogo(70)}</View>
             <Text style={[layout.portfolioEyebrow, { color: heroSub }, shadow]}>THE ARTIST & THE WORK</Text>
           </View>
@@ -1133,11 +1148,13 @@ function ProfileHeroLayoutBody({
               </View>
             </View>
             <View style={layout.edCards}>
-              <View style={[layout.edBack, { backgroundColor: blend(accent, "#FFFFFF", 0.45) }]}>
-                {photoUris?.[0] ? (
-                  <HeroPhoto uri={photoUris[0]} />
-                ) : null}
-              </View>
+              {photosOff ? null : (
+                <View style={[layout.edBack, { backgroundColor: blend(accent, "#FFFFFF", 0.45) }]}>
+                  {photoUris?.[0] ? (
+                    <HeroPhoto uri={photoUris[0]} />
+                  ) : null}
+                </View>
+              )}
               <View style={layout.edFront}>{renderLogo(86)}</View>
             </View>
           </View>
@@ -1350,8 +1367,8 @@ function ProfileHeroLayoutBody({
       const tags = kicker.split("·").map(part => part.trim()).filter(Boolean);
       return (
         <View style={layout.blockWrap}>
-          <View style={layout.blockPhotos}>
-            {(["left", "middle", "right"] as const).map((slot, i) => (
+          <View style={photosOff ? layout.blockPhotosOff : layout.blockPhotos}>
+            {(photosOff ? [] : (["left", "middle", "right"] as const)).map((slot, i) => (
               <View key={slot} style={[layout.blockPhoto, { backgroundColor: blend(accent, "#FFFFFF", i === 1 ? 0.4 : 0.6) }]}>
                 {photoUris?.[i] ? (
                   <HeroPhoto uri={photoUris[i]} />
@@ -1720,6 +1737,7 @@ function ProfileHeroLayoutBody({
           shadow={shadow}
           accent={accent}
           photoUri={photoUris?.[0]}
+          photosOff={photosOff}
           renderLogo={renderLogo}
           details={details}
           tick={tick}
@@ -1951,6 +1969,7 @@ function ProfileHeroLayoutBody({
           heroText={heroText}
           heroSub={heroSub}
           photoUri={photoUris?.[0]}
+          photosOff={photosOff}
           caption={photoCaptions?.[0] || undefined}
           onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           renderLogo={renderLogo}
@@ -2242,6 +2261,7 @@ function ProfileHeroLayoutBody({
           accent={accent}
           page={sheetColour ?? cardColour}
           photoUris={photoUris ?? []}
+          photosOff={photosOff}
           onOpenPhoto={onOpenHeroPhoto}
           tick={tick}
           details={details}
@@ -2337,6 +2357,7 @@ function ProfileHeroLayoutBody({
           accent={accent}
           heroText={heroText}
           photoUris={photoUris ?? []}
+          photosOff={photosOff}
           onOpenPhoto={onOpenHeroPhoto}
           tabs={sectionTabs}
           sectionTitles={sectionTitles}
@@ -2358,6 +2379,7 @@ function ProfileHeroLayoutBody({
           heroText={heroText}
           heroSub={heroSub}
           photoUris={photoUris ?? []}
+          photosOff={photosOff}
           onOpenPhoto={onOpenHeroPhoto}
           tabs={sectionTabs}
           sectionTitles={sectionTitles}
@@ -2377,6 +2399,7 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={fill}
           photoUri={photoUris?.[0]}
+          photosOff={photosOff}
           onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           tabs={sectionTabs}
           sectionTitles={sectionTitles}
@@ -2428,6 +2451,7 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           photoUris={photoUris ?? []}
+          photosOff={photosOff}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(30)}
           pickedNameScript={isScriptFont(pickedNameFont)}
@@ -2826,6 +2850,8 @@ const layout = StyleSheet.create({
   lookWrap: { paddingBottom: 22 },
   lookGrid: { flexDirection: "row", flexWrap: "wrap", gap: 3, height: 423 },
   lookCell: { width: "49.6%", height: 210, overflow: "hidden" },
+  storeLogoAlone: { alignItems: "center", paddingTop: 22, paddingBottom: 16 },
+  lookPlateAlone: { alignItems: "center", paddingTop: 28, paddingBottom: 6 },
   lookPlateWrap: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   lookPlate: { paddingHorizontal: 22, paddingVertical: 16, alignItems: "center", maxWidth: "72%" },
   lookName: { fontFamily: "Bellefair-Regular", fontSize: 26, lineHeight: 31, letterSpacing: 4, textAlign: "center" },
@@ -2898,6 +2924,7 @@ const layout = StyleSheet.create({
   portfolioCover: { height: 230, borderRadius: 18, overflow: "hidden", justifyContent: "flex-end", padding: 18 },
   portfolioCoverLabel: { color: "#FFFFFF", fontFamily: "HankenGrotesk-Medium", fontSize: 10, letterSpacing: 2.6 },
   portfolioIdentity: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: -12 },
+  portfolioIdentityAlone: { marginTop: 18 },
   portfolioLogo: { width: 74, alignItems: "center", justifyContent: "center" },
   portfolioEyebrow: { fontFamily: "HankenGrotesk-Medium", fontSize: 9, letterSpacing: 2, flexShrink: 1 },
   portfolioName: { alignItems: "center", paddingHorizontal: 8, marginTop: -2 },
@@ -3090,6 +3117,7 @@ const layout = StyleSheet.create({
   galleryArt: { alignItems: "center", marginTop: 26 },
   // Snapshot
   blockWrap: { marginBottom: 26 },
+  blockPhotosOff: { height: 24 },
   blockPhotos: { flexDirection: "row" },
   blockPhoto: { flex: 1, height: 220, overflow: "hidden" },
   blockBox: {

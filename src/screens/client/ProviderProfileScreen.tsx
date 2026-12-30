@@ -1458,10 +1458,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // on the ones picked in Branding → Your Photos, topped up with the newest.
   // Bow, which has nothing to pick, keeps its newest photo.
   const heroPickLimit = heroPhotoPickLimit(pageStyle);
+  // Off when the provider turned photos off at the top (Branding → Your Photos).
+  const topPhotos = parseThemeKey(provider?.profileTheme).topPhotos;
   const heroPhotoItems = useMemo(
     // A photo added for the top only shows there when picked (heroPhotos).
-    () => heroPhotosForPage([...topOnlyPortfolio, ...workPortfolio], heroPickLimit),
-    [heroPickLimit, topOnlyPortfolio, workPortfolio],
+    () => heroPhotosForPage([...topOnlyPortfolio, ...workPortfolio], heroPickLimit, topPhotos),
+    [heroPickLimit, topOnlyPortfolio, workPortfolio, topPhotos],
   );
   const heroPhotoUris = useMemo(() => heroPhotoItems.map((item) => item.image_url), [heroPhotoItems]);
   const heroPhotoCaptions = useMemo(() => heroPhotoItems.map((item) => item.caption ?? ""), [heroPhotoItems]);

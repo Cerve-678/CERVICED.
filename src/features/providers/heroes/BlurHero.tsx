@@ -214,6 +214,7 @@ export function BlurHero({
   onBookNow,
   tick,
   details,
+  photosOff = false,
 }: {
   /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
   pickedFont?: string | null;
@@ -234,6 +235,8 @@ export function BlurHero({
   onBookNow?: (() => void) | undefined;
   tick: React.ReactNode;
   details: React.ReactNode;
+  /** Branding → Your Photos switched off: the word they do stands without the photo beside it. */
+  photosOff?: boolean;
 }) {
   const nameCase = useHeroNameCase();
   const still = useReducedMotion();
@@ -330,6 +333,7 @@ export function BlurHero({
         {after.map(link)}
       </View>
       <View style={styles.feature}>
+        {photosOff ? null : (
         <TouchableOpacity
           activeOpacity={0.9}
           disabled={count === 0 || !onOpenPhoto}
@@ -342,6 +346,7 @@ export function BlurHero({
             <BlurCyclePhoto key={`${index}-${uri}`} uri={uri} showing={index === current} still={still} />
           ))}
         </TouchableOpacity>
+        )}
         {feature ? (
           <Text style={[styles.featureWord, { color: heroText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
             {feature}

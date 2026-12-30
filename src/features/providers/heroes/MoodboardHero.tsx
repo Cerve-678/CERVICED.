@@ -93,6 +93,7 @@ export function MoodboardHero({
   details,
   onBookNow,
   onOpenPhoto,
+  photosOff = false,
 }: {
   name: string;
   /** What they do, "LASHES · BROWS": the italic line, and the captions a photo without its own falls back to. */
@@ -114,6 +115,8 @@ export function MoodboardHero({
   /** Jumps to Services. Left out for a link-only provider, and then there's no button. */
   onBookNow?: (() => void) | undefined;
   onOpenPhoto?: ((index: number) => void) | undefined;
+  /** Branding → Your Photos switched off: only the round print, with the logo. */
+  photosOff?: boolean;
 }) {
   const nameCase = useHeroNameCase();
   // Re-render when the language changes (the text below uses tr()).
@@ -141,6 +144,7 @@ export function MoodboardHero({
         {PRINTS.map((print, index) => {
           const photo = photos[index];
           const round = index === 3;
+          if (photosOff && !round) return null;
           const place = print.side === "left" ? { left: print.inset } : { right: print.inset };
           return (
             <TouchableOpacity

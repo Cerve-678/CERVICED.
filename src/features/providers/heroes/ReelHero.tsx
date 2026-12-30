@@ -171,6 +171,7 @@ export function ReelHero({
   tick,
   details,
   pickedNameStyle,
+  photosOff = false,
 }: {
   name: string;
   location: string;
@@ -185,6 +186,8 @@ export function ReelHero({
   details: React.ReactNode;
   /** The Business Name Font they picked, which replaces the script. */
   pickedNameStyle: TextStyle | null;
+  /** Branding → Your Photos switched off: no strip of film, the name takes the width. */
+  photosOff?: boolean;
 }) {
   useTranslation();
   const nameCase = useHeroNameCase();
@@ -203,7 +206,8 @@ export function ReelHero({
   const frames = [photoUris[0], photoUris[1]];
   const tone = withAlpha(colours.onFilm, 0.18);
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, photosOff ? styles.wrapNoPhotos : null]}>
+      {photosOff ? null : (
       <View style={styles.strip} pointerEvents="box-none">
         <View style={[styles.film, { backgroundColor: colours.film }]}>
           <View style={styles.holesLeft}><Sprockets count={22} colour={colours.hole} /></View>
@@ -223,7 +227,8 @@ export function ReelHero({
           ))}
         </View>
       </View>
-      <View style={styles.column} onLayout={onColumn}>
+      )}
+      <View style={[styles.column, photosOff ? styles.columnWide : null]} onLayout={onColumn}>
         <Text style={[styles.welcome, { color: heroText }]}>{tr("discover.page.reelWelcome").toUpperCase()}</Text>
         <View style={styles.nameBlock} accessible accessibilityRole="header" accessibilityLabel={name}>
           <View style={styles.scriptRow}>
@@ -544,6 +549,8 @@ const styles = StyleSheet.create({
   holeAcross: { width: 7, height: 6, borderRadius: 1 },
   frame: { width: STRIP_FRAME.width, height: STRIP_FRAME.height, overflow: "hidden" },
   column: { width: "64%", marginTop: 40 },
+  wrapNoPhotos: { minHeight: 0 },
+  columnWide: { width: "88%", marginTop: 24 },
   welcome: { fontFamily: REEL_BODY, fontSize: 10, lineHeight: 14, letterSpacing: 3.2 },
   nameBlock: { marginTop: 4 },
   scriptRow: { flexDirection: "row", alignItems: "flex-start" },
