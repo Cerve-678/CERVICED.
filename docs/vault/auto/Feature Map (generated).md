@@ -44,6 +44,7 @@ Curated: [[Availability & Slots]] · **347 files**
 - `src/services/AvailabilityService.ts` _(317)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(169)_
 - `src/screens/provider/AddBookingScreen.tsx` _(157)_
 - `src/screens/client/SearchScreen.tsx` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(106)_
@@ -53,7 +54,6 @@ Curated: [[Availability & Slots]] · **347 files**
 - `src/services/database/providers.ts` _(70)_
 - `src/screens/client/HomeScreen.tsx` _(65)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(65)_
-- `supabase/import_listings_muse_2026-12-29.sql` _(63)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(57)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(56)_
@@ -75,7 +75,7 @@ Curated: [[Availability & Slots]] · **347 files**
 
 ## Payments
 Curated: [[Payments]] · **309 files**
-- `supabase/import_listings_muse_2026-12-29.sql` _(741)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(1946)_
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -118,6 +118,7 @@ Curated: [[Booking Flow]] · **609 files**
 - `src/screens/client/BookingsScreen.tsx` _(430)_
 - `src/types/supabase.ts` _(317)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(272)_
 - `src/services/becca/capabilities/provider.ts` _(261)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
 - `src/services/database/bookings.ts` _(239)_
@@ -138,7 +139,6 @@ Curated: [[Booking Flow]] · **609 files**
 - `supabase/phase1_schema.sql` _(125)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
-- `supabase/booking_flow_fixes.sql` _(116)_
 - … +579 more
 
 ## Notifications
@@ -284,6 +284,7 @@ Curated: [[Contexts]] · **304 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
 - `src/screens/auth/LoginScreen.tsx` _(146)_
 - `src/services/biometricService.ts` _(105)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(87)_
 - `src/screens/shared/BeccaScreen.tsx` _(77)_
 - `supabase/storage_policies.sql` _(63)_
 - `src/screens/shared/AdminCreateAccountScreen.tsx` _(52)_
@@ -308,7 +309,6 @@ Curated: [[Contexts]] · **304 files**
 - `src/services/database/adminMoney.ts` _(23)_
 - `src/services/databaseService.ts` _(23)_
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
-- `src/lib/supabase.ts` _(21)_
 - … +274 more
 
 ## Becca / AI
