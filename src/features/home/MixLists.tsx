@@ -1,6 +1,6 @@
 // Home's list-shaped sections, drawn to the "the mix" mockup (owner,
 // 2026-12-29): Available this week (a sliding Today / Tomorrow / This week
-// switch over cards that also swipe sideways), Book again (a card of rows,
+// switch in a grey track, over cards that also swipe sideways), Book again (a card of rows,
 // each with its own button) and Top rated (one card at a time, with dots).
 
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
@@ -101,19 +101,20 @@ export function AvailableList<T extends MixProvider>({
 
   return (
     <View onLayout={event => setPageWidth(event.nativeEvent.layout.width)}>
-      <SlidingTabs
-        tabs={tabs}
-        activeKey={window}
-        onPress={pick}
-        accentColor={P.accent}
-        activeTextColor={P.onAccent}
-        inactiveTextColor={P.text}
-        inactiveBackgroundColor={P.iconBg}
-        scrollable={false}
-        height={34}
-        gap={8}
-        containerStyle={styles.freeSwitch}
-      />
+      {/* The switch sits in its own track (owner, 2026-12-29: "keep the
+          container"), with the accent capsule sliding inside it. */}
+      <View style={[styles.freeSwitch, { backgroundColor: P.iconBg }]}>
+        <SlidingTabs
+          tabs={tabs}
+          activeKey={window}
+          onPress={pick}
+          accentColor={P.accent}
+          activeTextColor={P.onAccent}
+          inactiveTextColor={P.text}
+          scrollable={false}
+          height={34}
+        />
+      </View>
       {pageWidth > 0 && (
         <FlatList
           ref={pagerRef}
@@ -305,6 +306,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   freeSwitch: {
+    // A row, so the switch's flex: 1 wrapper fills the track's width.
+    flexDirection: 'row',
+    padding: 3,
+    borderRadius: 20,
     marginBottom: 12,
   },
   freePager: {
