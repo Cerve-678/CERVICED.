@@ -470,6 +470,7 @@ export function TeahouseFoot({ name, colours, onBook }: {
   onBook?: (() => void) | undefined;
 }) {
   useTranslation();
+  const picked = useHeroNameCase();
   if (!onBook) return null;
   return (
     <TouchableOpacity
@@ -480,7 +481,7 @@ export function TeahouseFoot({ name, colours, onBook }: {
       style={[styles.footBook, { backgroundColor: colours.pink }]}
     >
       <Text style={[styles.footBookText, { color: colours.onPink }]} numberOfLines={2}>
-        {tr("discover.page.teahouseBookWith", { name: name.toLowerCase() })}
+        {tr("discover.page.teahouseBookWith", { name: letterName(name, "lower", picked) })}
       </Text>
     </TouchableOpacity>
   );
