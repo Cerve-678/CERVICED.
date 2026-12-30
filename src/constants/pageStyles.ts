@@ -140,6 +140,8 @@ export type PageStyleKey =
   | 'parlour'
   // 2026-12-24: after an ivory nail-studio site (smbtouch.com).
   | 'linen'
+  // 2026-12-30, round eight: a brand identity board made from what the app knows.
+  | 'brandBoard'
   // 2026-12-22: after the musebylove Acuity booking page.
   | 'billboard'
   // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
@@ -213,6 +215,7 @@ export type PageHeading =
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
   | 'zineCaps' // heavy capitals, the last word in their colour ("THE MENU") (Zine)
   | 'parlourCaps' // tall light serif capitals on the left in their colour (Parlour)
+  | 'brandLabel' // the section's name in small spaced capitals in their colour, as a board labels its tiles (Brand board)
   | 'linenPair' // the section's name as a small spaced label over two lines of a light serif, the second in their colour ("Pick your" / "next look.") (Linen)
   | 'billboardCaps' // heavy capitals, centred, "ALL ABOUT MY" in thin capitals over the policies' (Billboard)
   | 'pinstripePair' // tall thin serif capitals with a signature script word beside them on the same line, never crossing ("BOOKING Policies"), centred (Pinstripe)
@@ -270,6 +273,7 @@ export type PageCards =
   | 'window' // each section a computer window: a silver ring, a dark frame, a chrome title bar named like a file, the content on their card colour (Desktop)
   | 'rail' // straight on the page beside a solid rail in the page's ink, the section's title turned on its side up it (Stepped)
   | 'thickRule' // straight on the page, a thick ink rule across the top of each section (Raw)
+  | 'brandTiles' // each section on a rounded tile in one of the board's five colours, its title and words inside in the ink that reads on it (Brand board)
   | 'pour'; // each section on a full-width band a shade deeper than the one above (milk to espresso, the other way on a dark page), its rounded top lapping over the band above, the ink light on the deep ones (Latte)
 
 /** How the policy rows are drawn. */
@@ -314,6 +318,7 @@ export type PagePolicies =
   | 'dieCutNumbered' // two across on die-cut white stickers tilting in turn, each numbered in a circle of their colour (Custom's Numbered Stickers)
   | 'zineNotes' // notes two across, outlined in white and taped on, the name in felt-tip over its words (Zine)
   | 'parlourRadios' // a filled-in form: each policy beside a drawn round button, filled (Parlour)
+  | 'brandTiles' // tiles two across, each in the next of the board's five colours, the label in small capitals over its words (Brand board)
   | 'linenFolds' // ruled rows numbered 01, 02…, each open with its words, no plus or minus (Linen)
   | 'billboardCircles' // two across, each under a round circle of the ink with its icon, the label in heavy capitals (Billboard)
   | 'pinstripeBoxes' // the first three as outlined boxes three across, any more under "FINAL Policies" as centred italic lines (Pinstripe)
@@ -422,6 +427,7 @@ export type PageHero =
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
   | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
   | 'parlourTop' // the head of the page's one fine-edged panel: their logo, the name in tall light serif capitals, what they do and where in italic, and a flat Book now the panel's width (Parlour)
+  | 'brandBoardTop' // a tall rounded tile of their photo with the name centred over it in their font, what they do and where and Book at its foot; their five colours with hex codes beside a type sample; their logo, a round stamp and their photo as three squares (Brand board)
   | 'linenTop' // centred: what they do and where in small spaced capitals, the name in light serif small capitals with its second half in their colour, their logo over it, two of their photos tilted at the edges, their round photo and a glossy Book pill (Linen)
   | 'billboardTop' // a grey strip "WELCOME TO MY BOOKING PAGE", the name huge in heavy white capitals, what they do and where, a Book now block, their cut-out standing on a second strip that says when bookings open (Billboard)
   | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script beside them, what they do and where, and a dashed Book pill (Pinstripe)
@@ -628,6 +634,11 @@ export interface PageStyle {
    *  hours and contact as two columns, and a sand card asking if they're
    *  ready before the name large in lowercase (Linen). */
   linenPage?: boolean;
+  /** A bento of rounded tiles on the page in five colours worked out from
+   *  theirs (heroes/brandBoardColours): About, Reviews and their own lists on
+   *  tiles, the services in an outlined tile, Hours and Find me side by side
+   *  on the deep tile, and a Book pill the page's width at the foot (Brand board). */
+  brandBoardPage?: boolean;
   /** Their About as their photo beside "MEET YOUR ARTIST" and their name
    *  in a script; the menu's categories as ink pills three across; the
    *  photos and "Before your appointment" on a grey band the page's width,
@@ -708,6 +719,7 @@ export type ServiceLayout =
   | 'zineStrips' // no photos: torn paper strips tilting in turn, the name in heavy capitals over its length and price (Zine)
   | 'parlourRadios' // no photos: rows on the panel, a drawn round button beside the name, its length in italic under it and the price on the right (Parlour)
   | 'photoWheel' // Custom only: every service's photo on a wheel that turns under a finger, the middle one's card centred and still under it
+  | 'brandRows' // no photos: ruled rows in an outlined tile, the name in their font, the length, the price and an arrow to book (Brand board)
   | 'linenSwipe' // one photo at a time, the next leaning in either side, swinging round under a finger, the middle one's card under it: the name big in a light serif, the length and price in one capsule, its own Book (Linen)
   | 'pinstripeRows' // no photos: outlined boxes, the name in spaced serif capitals over its length in italic, the price in the serif (Pinstripe)
   | 'afterglowCards' // no photos: soft raised cards, the name in chunky lowercase over its length and price (Afterglow)
@@ -760,6 +772,7 @@ export type PhotoLayout =
   | 'tiltCards' // one row that swipes, each photo square on a tilted dark card (Afterglow)
   | 'paperClips' // two across as plain square photos with room round them, each held by a silver paperclip (Planner, and Custom's Paper Clips)
   | 'squares' // two across as plain square photos with a fine edge (Parlour)
+  | 'brandBento' // one big rounded photo beside two small ones, then two across under them (Brand board)
   | 'linenCaptions' // the first wide, then two across, each a rounded photo with its caption under it on the page colour (Linen)
   | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
   | 'files'    // three across as square files in a white and dark ring, a file name under each (Desktop)
@@ -803,6 +816,7 @@ export type ButtonShape =
   | 'glazePlus' // a round + in their ink beside the price (Glaze)
   | 'zineSticker' // a round sticker in the second colour, BOOK in heavy capitals, tilted (Zine)
   | 'parlourLink' // BOOK in small spaced serif capitals, underlined, in their colour (Parlour)
+  | 'brandArrow' // an arrow in their colour at the end of the row (Brand board)
   | 'linenPill' // a glossy pill in their colour, the word with an arrow up and out (Linen)
   | 'pinstripeDashed' // a dashed outlined pill, BOOK in spaced capitals (Pinstripe)
   | 'afterglowPill' // a pill outlined in their colour (Afterglow)
@@ -1690,6 +1704,19 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // The page it's after: charcoal chalk with a cyan.
     ownColours: { backdrop: '#29292B', card: '#323234', accent: '#5FE1E8', sheet: '#29292B' },
   },
+  // Brand board (owner 2026-12-30, round eight, after brand identity boards):
+  // built from its mockup (heroes/BrandBoardHero), every tile in five colours
+  // worked out from theirs (heroes/brandBoardColours).
+  {
+    key: 'brandBoard', name: 'Brand board', description: 'Your page as a brand board: your photo and name, five colours made from yours, your font, a stamp, and a tile for everything else',
+    heading: 'brandLabel', cards: 'brandTiles', policies: 'brandTiles', logo: 'rounded',
+    hero: 'brandBoardTop', aboutInHero: false, barePage: true, photoLayout: 'brandBento',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'brandRows', buttonShape: 'brandArrow', brandBoardPage: true,
+    // The mockup's nails board: burgundy and cream with a cherry; the peach,
+    // blush and deep burgundy are worked out from them.
+    ownColours: { backdrop: '#6B0F22', card: '#4A0A18', accent: '#C8173E', sheet: '#6B0F22' },
+  },
   // Linen (owner 2026-12-24, after an ivory nail-studio site): built from
   // its mockup (heroes/LinenHero).
   {
@@ -1819,6 +1846,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
     case 'reelTop': return 2; // Reel's two frames of film
+    case 'brandBoardTop': return 1; // Brand board's tall photo tile
     case 'linenTop': return 2; // Linen's two little tilted cards
     case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'pinstripeTop': return 1; // Pinstripe's photo, washed pale behind the name

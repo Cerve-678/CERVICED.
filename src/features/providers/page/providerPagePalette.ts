@@ -144,6 +144,8 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     // The provider's own section names (Branding → Layout), for every heading.
     sectionTitles: provider?.sectionTitles ?? null,
     roleCard,
+    // Brand board works its five colours out from the card (heroes/brandBoardColours).
+    themeCard: OP.card,
   };
 
   // A style that draws sections straight on the page (Cover, Spa, Framed)
