@@ -741,3 +741,28 @@ DO $$ DECLARE n int; t int := 0; BEGIN
   IF n<>10 THEN RAISE EXCEPTION 'GUARD details %', n; END IF;
 END $$;
 COMMIT;
+
+-- 16. Clearer logos (Muse, 2026-12-30): 12 files in logos-clear-12.zip, each matched to exactly one listing by Instagram handle.
+--   Filled 8 blanks: bydiannn_, doubleanails, hairbyes_, jaelaced, lbe.hair, naesaestheticss, pelzgalore (cut-off letter at the
+--   right edge painted out), theehairrcornerr. Stored files checked byte-for-byte, then read back from live.
+--   Held 4: beautyybyo and thetechuk (the same artwork as their blurry live logos, at 150px; not clearer, so the live logos stay),
+--   styledbybritsuk (Christmas wreath version), kimoracolours (neon script over a paint splash, name lost at small size).
+-- Clearer-logos batch (Muse, 2026-12-30): 8 of 12 filled, blanks only; 4 held (see decisions.json).
+-- Rollback: UPDATE public.providers SET logo_url = NULL WHERE id IN ('48941d9a-de34-5ba9-b42f-3df3e659052e','83c8ea3a-19d1-5c59-a564-4232eb5e6c52','6f45203e-b47e-5f50-8365-a7f5d30756c1','26afe885-4781-5a5f-8eda-ff26a439e19c','d618125d-3274-5bfd-9f7d-408e8f2481a1','f055ddae-baa6-5f6c-8d6b-99153554a530','2215fe16-942b-56cd-9502-56b4dcc93a04','1de96e40-f046-5c8d-8835-484f600034c3') AND logo_url LIKE '%/directory/20261230-%';
+DO $$ DECLARE n int; BEGIN
+  WITH v(id, name, url) AS (VALUES
+    ('48941d9a-de34-5ba9-b42f-3df3e659052e'::uuid, 'ByDian', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/48941d9a-de34-5ba9-b42f-3df3e659052e/directory/20261230-ea1ef4f2cc8a.jpeg'),
+    ('83c8ea3a-19d1-5c59-a564-4232eb5e6c52'::uuid, 'doubleanails', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/83c8ea3a-19d1-5c59-a564-4232eb5e6c52/directory/20261230-b8697a6bb7d7.jpeg'),
+    ('6f45203e-b47e-5f50-8365-a7f5d30756c1'::uuid, 'HairbyEs_', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/6f45203e-b47e-5f50-8365-a7f5d30756c1/directory/20261230-53e4788dbb46.jpeg'),
+    ('26afe885-4781-5a5f-8eda-ff26a439e19c'::uuid, 'jaelaced', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/26afe885-4781-5a5f-8eda-ff26a439e19c/directory/20261230-24925f70b3b0.jpeg'),
+    ('d618125d-3274-5bfd-9f7d-408e8f2481a1'::uuid, 'LBE Hair', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d618125d-3274-5bfd-9f7d-408e8f2481a1/directory/20261230-62406e7d7b0c.jpeg'),
+    ('f055ddae-baa6-5f6c-8d6b-99153554a530'::uuid, 'NAESAESTHETICS', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f055ddae-baa6-5f6c-8d6b-99153554a530/directory/20261230-1b012cdb11ec.jpeg'),
+    ('2215fe16-942b-56cd-9502-56b4dcc93a04'::uuid, 'PelzGalore', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/2215fe16-942b-56cd-9502-56b4dcc93a04/directory/20261230-cf34338e0a15.jpeg'),
+    ('1de96e40-f046-5c8d-8835-484f600034c3'::uuid, 'Theehaircorner', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1de96e40-f046-5c8d-8835-484f600034c3/directory/20261230-4e6cf170ef57.jpeg'))
+  UPDATE public.providers p SET logo_url = v.url
+  FROM v WHERE p.id = v.id AND p.display_name = v.name
+    AND p.is_claimed = false AND p.is_active = true
+    AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 8 THEN RAISE EXCEPTION 'expected 8 logos filled, got %', n; END IF;
+END $$;
