@@ -2421,8 +2421,11 @@ export default function HomeScreen() {
                   <BookAgainList rows={bookAgain} buttonLabel={tr('discover.home.bookAgain')} onOpen={navigateToProvider} onBook={bookWithProvider} P={P} isDark={isDarkMode} />
                 </View>
               );
+              // Your providers sits a little closer under Choose a service than
+              // the other sections do (owner, 2026-12-30). It's always first in
+              // the mix when it shows.
               if (homeReady && providersData.yourProviders.length > 0) sections['yourProviders'] = (
-                <View style={styles.section}>
+                <View style={styles.yourProvidersSection}>
                   <SectionHead title={tr('discover.home.yourProviders')} link={tr('discover.home.viewAll')} onLink={navigateToBookmarks} P={P} />
                   <ProviderRail providers={providersData.yourProviders.slice(0, 15)} keyPrefix="your" onProviderPress={navigateToProvider} cardStyle={railCards.smallCard} blurStyle={railCards.smallBlur} logoSlot="small" />
                 </View>
@@ -2639,6 +2642,9 @@ const styles = StyleSheet.create({
   // The mockup's spacing: 30pt above each section, no rule between them.
   section: {
     marginTop: MIX_SECTION_GAP,
+  },
+  yourProvidersSection: {
+    marginTop: 16,
   },
   sectionHeader: {
     flexDirection: 'row',
