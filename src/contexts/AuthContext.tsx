@@ -30,6 +30,7 @@ import { STORAGE_KEYS as LOCATION_STORAGE_KEYS } from '../utils/storage';
 import { logger } from '../utils/logger';
 import { momentsMemoryStorageKey } from '../features/social/momentsMemory';
 import { homeSnapshotKey } from '../features/home/homeSnapshot';
+import { forgetLastShown } from '../stores/lastShown';
 import { useSocialSettingsStore } from '../stores/useSocialSettingsStore';
 import { withTimeout } from '../utils/withTimeout';
 import { toPickColumn } from '../features/beauty-profile/pickList';
@@ -400,6 +401,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           profileLoadVersion.current += 1;
           intentionalLogoutRef.current = true;
           await signOutCurrentSession().catch(() => {});
+          forgetLastShown();
           setUser(null);
           setIsLoggedIn(false);
           setSession(null);
@@ -429,6 +431,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // revoked): the saved profile copy goes with the session.
         profileConfirmedRef.current = false;
         void clearAuthProfileSnapshot();
+        // And the lists screens remembered for this account (stores/lastShown).
+        forgetLastShown();
         setUser(null);
         setIsLoggedIn(false);
         setSession(null);
@@ -454,6 +458,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         startupRestorePendingRef.current = false;
         profileConfirmedRef.current = false;
         void clearAuthProfileSnapshot();
+        // And the lists screens remembered for this account (stores/lastShown).
+        forgetLastShown();
         setUser(null);
         setIsLoggedIn(false);
         setIsLoading(false);
@@ -965,6 +971,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setActiveMode('client');
     // Clear all user-specific AsyncStorage keys so they don't bleed into the next account
     resetExploreSeen();
+    // The lists screens remembered in memory for this account (stores/lastShown).
+    forgetLastShown();
     await AsyncStorage.multiRemove([
       '@app_notifications',
       '@user_learning_data',
@@ -1047,6 +1055,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const declineReactivation = useCallback(async () => {
     intentionalLogoutRef.current = true;
     setPendingReactivation(null);
+    forgetLastShown();
     setUser(null);
     setSession(null);
     setIsLoggedIn(false);

@@ -22,6 +22,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { HomeStackParamList } from '../../navigation/types';
 import { useBooking, BookingStatus } from '../../contexts/BookingContext';
 import { useBookmarkStore } from '../../stores/useBookmarkStore';
+import { peekLastShown, rememberLastShown } from '../../stores/lastShown';
+import { useAuth } from '../../contexts/AuthContext';
 import { getBookmarkedProviders, getBookmarkedListings, removeBookmark as dbRemoveBookmark, getProviderIdsWithActivePromotions, type DirectoryListingRow } from '../../services/databaseService';
 import type { PublicProviderSummary } from '../../types/database';
 import Icon from '../../components/IconLibrary';
@@ -112,6 +114,12 @@ const skeletonStyles = StyleSheet.create({
   line: { height: 10, borderRadius: 5 },
 });
 
+/** What lastShown keeps for this screen. */
+interface SavedProvidersShown {
+  providers: Provider[];
+  offerIds: string[];
+}
+
 // ── Main ─────────────────────────────────────────────────────────────────────
 export default function BookmarkedProvidersScreen({ navigation }: Props) {
   // Re-render when the language changes (the text below uses tr()).
@@ -122,10 +130,25 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
 
   const { removeBookmark, loadBookmarks } = useBookmarkStore();
   const { bookings } = useBooking();
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const userId = user?.id;
+  // What this list showed last time it was open, so it opens on that instead
+  // of a loader; the fresh read below still runs and replaces it.
+  const [seed] = useState(() => peekLastShown<SavedProvidersShown>('savedProviders', userId));
+  const [loading, setLoading] = useState(!seed);
   const [selectedService, setSelectedService] = useState<ServiceType>('ALL');
-  const [savedProviders, setSavedProviders] = useState<Provider[]>([]);
-  const [providerIdsWithOffers, setProviderIdsWithOffers] = useState<Set<string>>(new Set());
+  const [savedProviders, setSavedProviders] = useState<Provider[]>(seed?.providers ?? []);
+  const [providerIdsWithOffers, setProviderIdsWithOffers] = useState<Set<string>>(() => new Set(seed?.offerIds ?? []));
+
+  // Remembered whenever it changes, removals included, so the next open
+  // never shows a provider this one just took off.
+  useEffect(() => {
+    if (loading) return;
+    rememberLastShown<SavedProvidersShown>('savedProviders', userId, {
+      providers: savedProviders,
+      offerIds: [...providerIdsWithOffers],
+    });
+  }, [loading, providerIdsWithOffers, savedProviders, userId]);
 
   // Category-pill (service tabs) entrance — matches the fade+slide-up every
   // other card/pill row in the app already does on mount.
@@ -202,9 +225,11 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
 
   useFocusEffect(
     useCallback(() => {
+      // Coming back to this list (from a provider's page, say) keeps what's
+      // on screen and refreshes it quietly; only a list with nothing to show
+      // yet starts on the loader.
       const load = async () => {
         try {
-          setLoading(true);
           const [, supabaseData, listingData] = await Promise.all([
             loadBookmarks(),
             getBookmarkedProviders(),
