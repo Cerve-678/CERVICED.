@@ -292,7 +292,7 @@ const SEARCH_CARD_MAX_SPECIALITIES = 4;
 // underneath while more are still to come.
 const SEARCH_INITIAL_ROWS = 10;
 // Longest the results grid waits for Search's opening to finish.
-const RESULTS_WAIT_MS = 450;
+const RESULTS_WAIT_MS = 350;
 const NO_ROWS: never[] = [];
 const SEARCH_ROW_BATCH = 10;
 
@@ -884,7 +884,7 @@ export default function SearchScreen({ navigation, route }: Props) {
   }, []);
   const gridOpacity = useSharedValue(0);
   React.useEffect(() => {
-    if (resultsReady) gridOpacity.value = withTiming(1, { duration: 180, easing: Easing.out(Easing.cubic) });
+    if (resultsReady) gridOpacity.value = withTiming(1, { duration: 150, easing: Easing.out(Easing.cubic) });
   }, [resultsReady, gridOpacity]);
 
   // Hidden while Home's search icon is still growing into this spot.

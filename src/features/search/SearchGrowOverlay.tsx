@@ -43,7 +43,7 @@ import { searchBarTarget, type ScreenRect } from './searchBarRect';
 import { searchBarCovered, searchGrowProgress } from './searchBarCover';
 import { OPEN_STARTS, searchGrowFrame } from './searchGrowFrame';
 
-const SEARCH_GROW_MS = 420;
+const SEARCH_GROW_MS = 300;
 // An even ease in and out: the bar gathers, stretches, and settles, rather
 // than shooting out of the icon.
 const GROW_EASING = Easing.bezier(0.45, 0, 0.2, 1);
@@ -87,7 +87,7 @@ let clearRun: (() => void) | null = null;
 let fallback: ReturnType<typeof setTimeout> | null = null;
 // If Search never says it has finished fading in, show its bar anyway this
 // long after the grow lands.
-const PAGE_WAIT_MS = 400;
+const PAGE_WAIT_MS = 300;
 
 // Who wants to know when a grow starts and ends (SearchGrowBlur).
 const growListeners = new Set<(growing: boolean) => void>();
