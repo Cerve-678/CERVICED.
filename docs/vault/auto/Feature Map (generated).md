@@ -42,7 +42,7 @@ Curated: [[Address Release]] · **198 files**
 ## Availability & slots
 Curated: [[Availability & Slots]] · **347 files**
 - `src/services/AvailabilityService.ts` _(317)_
-- `supabase/import_listings_muse_2026-12-29.sql` _(192)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(208)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
 - `src/screens/provider/AddBookingScreen.tsx` _(157)_
@@ -75,7 +75,7 @@ Curated: [[Availability & Slots]] · **347 files**
 
 ## Payments
 Curated: [[Payments]] · **309 files**
-- `supabase/import_listings_muse_2026-12-29.sql` _(2395)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(2424)_
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -116,7 +116,7 @@ Curated: [[Booking Flow]] · **609 files**
 - `src/screens/client/BookingDetailScreen.tsx` _(562)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
-- `supabase/import_listings_muse_2026-12-29.sql` _(320)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(323)_
 - `src/types/supabase.ts` _(317)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
 - `src/services/becca/capabilities/provider.ts` _(261)_
