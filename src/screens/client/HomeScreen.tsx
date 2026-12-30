@@ -2359,11 +2359,11 @@ export default function HomeScreen() {
                 );
               }
               // On CERVICED: only artists who take bookings in the app (owner,
-              // 2026-12-30), in Your providers' small rectangles.
+              // 2026-12-30), in the large cards Trending uses (owner asked for bigger).
               if (homeReady && onCerviced.length > 0) sections['onCerviced'] = (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.onCerviced')} P={P} />
-                  <ProviderRail providers={onCerviced} keyPrefix="onCerviced" onProviderPress={navigateToProvider} cardStyle={railCards.smallCard} blurStyle={railCards.smallBlur} logoSlot="small" />
+                  <ProviderRail providers={onCerviced} keyPrefix="onCerviced" onProviderPress={navigateToProvider} cardStyle={railCards.largeCard} blurStyle={railCards.largeBlur} logoSlot="large" />
                 </View>
               );
               if (homeReady && artistsToKnow.length > 0) sections['artists'] = (
