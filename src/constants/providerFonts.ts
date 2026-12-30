@@ -87,6 +87,13 @@ export const PROVIDER_FONTS: ProviderFontOption[] = [
   { key: 'hurricane',        name: 'Hurricane',        fontFamily: 'Hurricane-Regular',       collection: 'signature', sizeScale: 1.25, nameLineRatio: 1.7 },
   { key: 'splash',           name: 'Splash',           fontFamily: 'Splash-Regular',          collection: 'signature', nameLineRatio: 1.7 },
   { key: 'lavishly-yours',   name: 'Lavishly Yours',   fontFamily: 'LavishlyYours-Regular',   collection: 'signature', sizeScale: 1.25, nameLineRatio: 1.7 },
+  // 2026-12-30, the rest of the owner's picks from those rounds: C3, C17, E4,
+  // E14 and E15 (all OFL).
+  { key: 'cherry-bomb-one',  name: 'Cherry Bomb',      fontFamily: 'CherryBombOne-Regular',   collection: 'soft' },
+  { key: 'climate-crisis',   name: 'Climate Crisis',   fontFamily: 'ClimateCrisis-Regular',   collection: 'statement' },
+  { key: 'hachi-maru-pop',   name: 'Hachi Maru Pop',   fontFamily: 'HachiMaruPop-Regular',    collection: 'soft' },
+  { key: 'fraunces-soft',    name: 'Fraunces',         fontFamily: 'Fraunces-SoftWonkBlack',  collection: 'editorial' },
+  { key: 'sour-gummy',       name: 'Sour Gummy',       fontFamily: 'SourGummy-ExtraBold',     collection: 'soft' },
   { key: 'default', name: 'Classic', fontFamily: 'Prata-Regular', collection: 'classics' },
   { key: 'lobster', name: 'Rounded Script', fontFamily: 'Lobster_400Regular', collection: 'classics', nameLineRatio: 1.55 },
   { key: 'dancing-script', name: 'Elegant Script', fontFamily: 'DancingScript_700Bold', collection: 'classics', nameLineRatio: 1.55 },
