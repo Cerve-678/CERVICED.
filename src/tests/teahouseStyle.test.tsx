@@ -146,9 +146,9 @@ describe('Teahouse (owner, 2026-12-30, round eight, after a brown and pink brand
     const top = render(
       <TeahouseHero pickedFont="syne" name="Mira" phrase="" location="" accent={TEAHOUSE_PINK} page={TEAHOUSE_GROUND} logo={() => null} photoUris={[]} tick={null} details={null} />,
     );
-    const header = top.getByLabelText('Mira');
-    const words = header.findAll(node => typeof node.props.style !== 'undefined' && node.type === 'Text');
-    expect(JSON.stringify(words[0]?.props.style)).toContain('Syne_700Bold');
+    expect(top.getByLabelText('Mira')).toBeTruthy();
+    // The visible lettering is the header's; the tile's copy is hidden.
+    expect(JSON.stringify(top.getByText('mira').props['style'])).toContain('Syne_700Bold');
   });
 
   it('titles each section in lowercase, the provider\'s own name too', () => {
