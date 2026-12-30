@@ -3,6 +3,7 @@ import { PROVIDER_FONTS, DEFAULT_PROVIDER_FONT } from '../constants/providerFont
 import { DEFAULT_HERO_MOTION, decodeCustomTheme, parseThemeKey } from '../constants/providerThemes';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { motionShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
+import { LOOKBOOK_CLOSE_UPS, TRADE_CLOSE_UP_PARTS, closeUpsFor } from '../features/providers/lookbook/lookbookCloseUps';
 import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, sampleFor, samplePortfolio, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
@@ -29,11 +30,11 @@ describe('Get ideas: each template shown several ways', () => {
       expect(ways.slice(1).every(w => !w.asItComes)).toBe(true);
       expect(new Set(ways.map(w => w.id)).size).toBe(ways.length);
       expect(new Set(ways.map(w => w.label)).size).toBe(ways.length);
+      expect(new Set(ways.map(w => w.photoSeed)).size).toBe(ways.length);
       for (const w of ways) {
         expect(w.label.length).toBeGreaterThan(0);
         expect(w.detail.length).toBeGreaterThan(0);
         expect(w.look.pageStyle).toBe(style.key);
-        expect(w.photos.length).toBeGreaterThanOrEqual(3);
       }
     }
   });
@@ -204,5 +205,32 @@ describe('the list of styles', () => {
     const source = fs.readFileSync(path.join(__dirname, '../features/providers/lookbook/Lookbook.tsx'), 'utf8');
     expect(source).not.toMatch(/if \(open\) \{\s*return <TemplateWays/);
     expect(source).toMatch(/\{open && \(\s*<View style=\{StyleSheet\.absoluteFill\}>\s*<TemplateWays/);
+  });
+});
+
+describe('the close-ups on the example pages', () => {
+  // Owner, 2026-12-30: "use parts like the eyes etc or lips not the whole photo".
+  it('shows each trade its own kind of work first, four different photos a page', () => {
+    for (const trade of LOOKBOOK_TRADES) {
+      for (let seed = 0; seed < 12; seed++) {
+        const photos = closeUpsFor(trade, seed);
+        expect(photos).toHaveLength(4);
+        expect(new Set(photos.map(p => p.key)).size).toBe(4);
+        for (const p of photos) expect(TRADE_CLOSE_UP_PARTS[trade]).toContain(p.part);
+      }
+      expect(closeUpsFor(trade, 0)[0]!.part).toBe(TRADE_CLOSE_UP_PARTS[trade][0]);
+    }
+  });
+
+  it('opens two looks side by side on different photos', () => {
+    for (const trade of LOOKBOOK_TRADES) {
+      expect(closeUpsFor(trade, 1)[0]!.key).not.toBe(closeUpsFor(trade, 2)[0]!.key);
+    }
+  });
+
+  it('has a close-up of every part a trade asks for', () => {
+    for (const parts of Object.values(TRADE_CLOSE_UP_PARTS)) {
+      for (const part of parts) expect(LOOKBOOK_CLOSE_UPS.some(c => c.part === part)).toBe(true);
+    }
   });
 });

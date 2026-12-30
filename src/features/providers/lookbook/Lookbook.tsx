@@ -16,6 +16,7 @@ import { MiniProfile } from '../PageStylePicker';
 import { ProfileStylePreview } from '../ProfileStylePreview';
 import type { PageStyle } from '../../../constants/pageStyles';
 import type { BrandingPreviewPalette } from '../BrandingPreviewFrame';
+import { closeUpsFor } from './lookbookCloseUps';
 import { samplePortfolio, samplePreviewContent, type LookbookSample } from './lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
@@ -229,11 +230,11 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
   bottomRoom: number;
 }) {
   const { look } = way;
-  // The example's photos, at the top, in the work and on the menu, so the
-  // page reads as somebody's rather than empty shapes.
+  // Close-ups of the example's kind of work, at the top, in the work and on
+  // the menu, so the page reads as somebody's rather than empty shapes.
   const photoUris = useMemo(
-    () => way.photos.map(p => Image.resolveAssetSource(p.source)?.uri).filter((u): u is string => !!u),
-    [way.photos],
+    () => closeUpsFor(sample.trade, way.photoSeed).map(p => Image.resolveAssetSource(p.source)?.uri).filter((u): u is string => !!u),
+    [sample.trade, way.photoSeed],
   );
   const portfolio = useMemo(() => samplePortfolio(photoUris), [photoUris]);
   const content = useMemo(() => samplePreviewContent(sample, photoUris), [sample, photoUris]);
