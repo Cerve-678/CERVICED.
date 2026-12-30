@@ -32,7 +32,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { ExploreStackParamList } from '../../navigation/types';
 import { useTheme } from '../../contexts/ThemeContext';
 import type { AppTheme } from '../../constants/theme';
-import { SearchIcon } from '../../components/IconLibrary';
 import TabIcon from '../../components/TabIcon';
 import { rememberSearchBarRect } from '../../features/search/searchBarRect';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
@@ -1907,6 +1906,12 @@ export default function SearchScreen({ navigation, route }: Props) {
   // 'minimal' drops the adjacent back title text, leaving just the arrow.
   // headerRight is a single filters icon (matches OffersScreen) that opens
   // the filter sheet below, rather than an always-visible pill row.
+  // Search is registered in two different navigator stacks (HomeNavigator
+  // and ExploreNavigator) with divergent static header config — Home's
+  // entry sets headerTransparent + a native headerSearchBarOptions field,
+  // Explore's sets its own title and back title. Every option below is set
+  // explicitly (not left to inherit) so this screen looks and behaves the
+  // same regardless of which stack it was opened from.
   // Both stacks now push this screen as a plain 'card', so the native back
   // chevron is always present and is the only back control this screen
   // needs. It used to be a fullScreenModal on the Explore side (which draws
@@ -1921,6 +1926,13 @@ export default function SearchScreen({ navigation, route }: Props) {
     navigation.setOptions({
       headerShown: true,
       headerTransparent: false,
+      // Cancels HomeNavigator's static headerSearchBarOptions (a native
+      // iOS search field baked into the header) — this screen has its own
+      // custom search bar below the header, so a second one must not show.
+      // exactOptionalPropertyTypes rejects `undefined` on a prop typed
+      // without `| undefined`, hence the cast — the runtime effect (clearing
+      // the field via setOptions' merge) is what's needed here.
+      headerSearchBarOptions: undefined as any,
       headerBackVisible: true,
       headerTitle: tr('discover.search.title'),
       headerTitleAlign: 'center',
@@ -1993,7 +2005,7 @@ export default function SearchScreen({ navigation, route }: Props) {
       {/* ── Search bar — filled card style, matching ExploreScreen's search bar. ── */}
       <View style={[styles.searchWrap, { backgroundColor: P.bg }]}>
         <ReAnimated.View ref={searchBarRef} onLayout={rememberBarSpot} style={[styles.searchBar, { backgroundColor: P.card, transformOrigin: 'center' }, barAnimatedStyle]}>
-          <SearchIcon size={16} color={P.sub} />
+          <TabIcon name="magnifying-glass" size={16} color={P.sub} />
           <TextInput
             style={[styles.searchInput, { color: P.text, fontFamily: 'Jura-VariableFont_wght' }]}
             placeholder={tr('discover.search.placeholder')}
