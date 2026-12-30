@@ -1385,17 +1385,6 @@ export default function HomeScreen() {
   }, []);
 
   // ── The mix, drawn to the mockup (owner, 2026-12-29) ──────────────────
-  // Where each section sits in the page, for the jump buttons under the header.
-  const sectionYRef = useRef<Record<string, number>>({});
-  const noteSectionY = useCallback((key: string, y: number) => {
-    sectionYRef.current[key] = y;
-  }, []);
-  const jumpTo = useCallback((key: string) => {
-    const y = sectionYRef.current[key];
-    if (y == null) return;
-    Haptics.selectionAsync().catch(() => {});
-    scrollViewRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
-  }, []);
   // "Hair · ★ 4.8" on a provider's card, "Not on CERVICED yet" on a listing's.
   const categoryOf = useCallback((provider: Provider): string | null => {
     const key = SERVICE_LABEL_KEYS[provider.service?.toUpperCase?.() ?? ''];
@@ -1531,13 +1520,6 @@ export default function HomeScreen() {
       : locationIsCoarse
         ? `${tr('discover.home.approximate')} · ${tr('discover.home.change')}`
         : tr('discover.home.change');
-  // The jump buttons, for the sections that are on the page.
-  const hasFreeThisWeek = homeReady && availableThisWeekProviders.length > 0;
-  const jumps = useMemo(() => [
-    { key: 'services', label: tr('discover.home.jump.services') },
-    ...(hasFreeThisWeek ? [{ key: 'available', label: tr('discover.home.jump.free') }] : []),
-    { key: 'nearYou', label: tr('discover.home.jump.near') },
-  ], [hasFreeThisWeek]);
 
   // Rendered at one of two JSX positions depending on maleSectionRelevant /
   // kidsSectionRelevant (see above) — the normal early slot, or pushed down
@@ -1731,28 +1713,6 @@ export default function HomeScreen() {
         </View>
 
 
-        {/* Buttons that jump down the page (the mix mockup). The date and
-            greeting above them were taken off (owner, 2026-12-29). */}
-        {!selectedService && (
-          <View style={styles.jumpBlock}>
-            {jumps.length > 0 && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.jumpScroll} contentContainerStyle={styles.jumpRow}>
-                {jumps.map(jump => (
-                  <TouchableOpacity
-                    key={jump.key}
-                    style={[styles.jumpChip, { borderColor: P.border }]}
-                    onPress={() => jumpTo(jump.key)}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                  >
-                    <Text style={[styles.jumpText, { color: P.text }]}>{jump.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            )}
-          </View>
-        )}
-
         {/* After a recent visit that wasn't rated: ask to Recommend (circleMoments.ts). */}
         {!selectedService && circleMoment.moment?.kind === 'recommend' && (
           <RecommendHomeCard
@@ -1777,7 +1737,7 @@ export default function HomeScreen() {
         )}
 
         {/* Choose Service Section */}
-        <View style={styles.chooseSection} onLayout={event => noteSectionY('services', event.nativeEvent.layout.y)}>
+        <View style={styles.chooseSection}>
           <View style={styles.sectionHeader}>
             <View style={styles.titleRow}>
               {selectedService ? (
@@ -2445,7 +2405,7 @@ export default function HomeScreen() {
               const order = previous && previous.seed === mixSeed && previous.rules === rules ? keepMixOrder(previous.order, fresh) : fresh;
               mixOrderRef.current = { seed: mixSeed, rules, order };
               return order.map(key => (
-                <View key={key} onLayout={event => noteSectionY(key, event.nativeEvent.layout.y)}>
+                <View key={key}>
                   {sections[key]}
                 </View>
               ));
@@ -2509,28 +2469,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  // The jump buttons, under the header.
-  jumpBlock: {
-    paddingTop: 16,
-  },
-  jumpScroll: {
-    marginHorizontal: -MIX_PAGE_INSET,
-  },
-  jumpRow: {
-    gap: 8,
-    paddingHorizontal: MIX_PAGE_INSET,
-  },
-  jumpChip: {
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    borderWidth: 1,
-    justifyContent: 'center',
-  },
-  jumpText: {
-    fontSize: 15,
-    fontWeight: '600',
   },
   comingUp: {
     marginTop: 16,

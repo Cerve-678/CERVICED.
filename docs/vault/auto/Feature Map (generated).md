@@ -50,7 +50,7 @@ Curated: [[Availability & Slots]] · **350 files**
 - `src/services/becca/capabilities/client.ts` _(97)_
 - `src/screens/provider/InfoRegScreen.tsx` _(94)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(82)_
-- `src/screens/client/HomeScreen.tsx` _(76)_
+- `src/screens/client/HomeScreen.tsx` _(74)_
 - `src/services/database/providers.ts` _(70)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(65)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
