@@ -867,3 +867,37 @@ END $$;
 --   GET DIAGNOSTICS n = ROW_COUNT;
 --   IF n <> 5 THEN RAISE EXCEPTION 'expected 5 logos restored, got %', n; END IF;
 -- END $$;
+
+-- 21. Logo rework batch 3 of 11 (2026-12-30, Glo's yes): worklist rows 51-75 of the 256.
+--   7 replaced, 18 held unchanged (logo-rework-b03-2026-12-30.csv).
+-- Logo rework batch 3 (2026-12-30): 7 live logos replaced by our crop/contrast rework of the same live file.
+DO $$ DECLARE n int; BEGIN
+  WITH v(id, name, old_url, new_url) AS (VALUES
+    ('7dda4c4b-b249-43fb-b387-cf578870d69c'::uuid, 'Hive Nails & Beauty', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/7dda4c4b-b249-43fb-b387-cf578870d69c/directory/20261219-87b226c01c11.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/7dda4c4b-b249-43fb-b387-cf578870d69c/directory/20261230-fb7c6d8e890e.jpeg'),
+    ('044a5e0f-0c93-424d-86a2-110ac45fbffb'::uuid, 'Jess Beauty', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/044a5e0f-0c93-424d-86a2-110ac45fbffb/directory/20261219-20b4b434432e.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/044a5e0f-0c93-424d-86a2-110ac45fbffb/directory/20261230-e99ec1c3da6f.jpeg'),
+    ('0afc3dce-33c5-419b-bcd7-f413951d3a45'::uuid, 'JESSILOXHAIR', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/0afc3dce-33c5-419b-bcd7-f413951d3a45/directory/20261219-c7b76880e448.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/0afc3dce-33c5-419b-bcd7-f413951d3a45/directory/20261230-900baf0ff528.jpeg'),
+    ('8dd74335-978a-4e13-86ba-309ed9fe0b52'::uuid, 'Joyce K Artistry', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8dd74335-978a-4e13-86ba-309ed9fe0b52/directory/20261219-9ee929e3e112.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8dd74335-978a-4e13-86ba-309ed9fe0b52/directory/20261230-8c37e66b4629.jpeg'),
+    ('d60f73c8-3a15-43ca-abe4-88e9ceb720e5'::uuid, 'KBL.UK', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d60f73c8-3a15-43ca-abe4-88e9ceb720e5/directory/20261219-9cfc41031247.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d60f73c8-3a15-43ca-abe4-88e9ceb720e5/directory/20261230-39f57e60921d.jpeg'),
+    ('722aa405-dd2d-49a4-94e3-310a7b335a19'::uuid, 'Kelly''s Nails', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/722aa405-dd2d-49a4-94e3-310a7b335a19/directory/20261219-d47ad5d376a4.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/722aa405-dd2d-49a4-94e3-310a7b335a19/directory/20261230-501ee6147ac6.jpeg'),
+    ('d5334b77-bd47-5ffc-98ff-f608b1c0d143'::uuid, 'KR Studio', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d5334b77-bd47-5ffc-98ff-f608b1c0d143/directory/20261219-0f14a8c6cea2.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d5334b77-bd47-5ffc-98ff-f608b1c0d143/directory/20261230-0122cd01f7a1.jpeg'))
+  UPDATE public.providers p SET logo_url = v.new_url
+  FROM v WHERE p.id = v.id AND p.display_name = v.name AND p.logo_url = v.old_url
+    AND p.is_claimed = false AND p.is_active = true;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 7 THEN RAISE EXCEPTION 'expected 7 logos replaced, got %', n; END IF;
+END $$;
+-- Rollback (not run): the original files are still in storage.
+-- -- Rollback for logo rework batch 3: puts back the 7 original logos (their files were never deleted).
+-- DO $$ DECLARE n int; BEGIN
+--   WITH v(id, old_url, new_url) AS (VALUES
+--     ('7dda4c4b-b249-43fb-b387-cf578870d69c'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/7dda4c4b-b249-43fb-b387-cf578870d69c/directory/20261219-87b226c01c11.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/7dda4c4b-b249-43fb-b387-cf578870d69c/directory/20261230-fb7c6d8e890e.jpeg'),
+--     ('044a5e0f-0c93-424d-86a2-110ac45fbffb'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/044a5e0f-0c93-424d-86a2-110ac45fbffb/directory/20261219-20b4b434432e.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/044a5e0f-0c93-424d-86a2-110ac45fbffb/directory/20261230-e99ec1c3da6f.jpeg'),
+--     ('0afc3dce-33c5-419b-bcd7-f413951d3a45'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/0afc3dce-33c5-419b-bcd7-f413951d3a45/directory/20261219-c7b76880e448.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/0afc3dce-33c5-419b-bcd7-f413951d3a45/directory/20261230-900baf0ff528.jpeg'),
+--     ('8dd74335-978a-4e13-86ba-309ed9fe0b52'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8dd74335-978a-4e13-86ba-309ed9fe0b52/directory/20261219-9ee929e3e112.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8dd74335-978a-4e13-86ba-309ed9fe0b52/directory/20261230-8c37e66b4629.jpeg'),
+--     ('d60f73c8-3a15-43ca-abe4-88e9ceb720e5'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d60f73c8-3a15-43ca-abe4-88e9ceb720e5/directory/20261219-9cfc41031247.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d60f73c8-3a15-43ca-abe4-88e9ceb720e5/directory/20261230-39f57e60921d.jpeg'),
+--     ('722aa405-dd2d-49a4-94e3-310a7b335a19'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/722aa405-dd2d-49a4-94e3-310a7b335a19/directory/20261219-d47ad5d376a4.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/722aa405-dd2d-49a4-94e3-310a7b335a19/directory/20261230-501ee6147ac6.jpeg'),
+--     ('d5334b77-bd47-5ffc-98ff-f608b1c0d143'::uuid, 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d5334b77-bd47-5ffc-98ff-f608b1c0d143/directory/20261219-0f14a8c6cea2.jpeg', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d5334b77-bd47-5ffc-98ff-f608b1c0d143/directory/20261230-0122cd01f7a1.jpeg'))
+--   UPDATE public.providers p SET logo_url = v.old_url FROM v WHERE p.id = v.id AND p.logo_url = v.new_url;
+--   GET DIAGNOSTICS n = ROW_COUNT;
+--   IF n <> 7 THEN RAISE EXCEPTION 'expected 7 logos restored, got %', n; END IF;
+-- END $$;
