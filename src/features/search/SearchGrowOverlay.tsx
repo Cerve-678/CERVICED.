@@ -163,6 +163,9 @@ export function SearchGrowLayer() {
         landed = false;
         pageShown = false;
         searchGrowProgress.value = 0;
+        // Set before the bar is drawn, so its very first frame shows (it
+        // takes its opacity from this) instead of blinking in a frame late.
+        searchBarCovered.value = 1;
         tellGrowing(true);
         setRun({
           from: { x, y, width, height },
@@ -202,7 +205,6 @@ function GrowingBar({ run }: { run: Run }) {
   // the animation, not a point partway through it. Search opens on the next
   // frame, once the clock is already running on the UI thread.
   useEffect(() => {
-    searchBarCovered.value = 1;
     progress.value = withTiming(1, { duration: SEARCH_GROW_MS, easing: GROW_EASING }, () => {
       runOnJS(growLanded)();
     });
