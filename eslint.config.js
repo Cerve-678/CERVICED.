@@ -29,13 +29,17 @@ module.exports = [
       // existing memoized leaf components.
       'react/display-name': 'warn',
       // eslint-plugin-react-hooks 7 ships the React Compiler's analysis as
-      // lint rules and enables them as ERRORS. This app does not use the React
-      // Compiler, and the patterns they flag are the ordinary ones here:
+      // lint rules and enables them as ERRORS. The compiler runs only on
+      // src/features and src/components (babel.config.js), and where a
+      // component breaks one of these rules it simply skips that component,
+      // so they are not bugs today. The patterns they flag are the ordinary
+      // ones here:
       // Animated.Value / gesture state held in useRef and read while rendering
       // (383 of the 472 hits are `refs`), setState inside an effect to sync
       // from props. They are advisory until the compiler is adopted, so they
       // stay visible as warnings rather than failing every PR on code that
-      // predates them. `rules-of-hooks` is untouched and still enforced.
+      // predates them. Clearing them is how a component (and later a screen)
+      // gets compiled. `rules-of-hooks` is untouched and still enforced.
       'react-hooks/refs': 'warn',
       'react-hooks/set-state-in-effect': 'warn',
       'react-hooks/preserve-manual-memoization': 'warn',

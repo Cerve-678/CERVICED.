@@ -4,6 +4,9 @@
     "slug": "cerviced",
     "version": "1.0.0",
     "orientation": "portrait",
+    "experiments": {
+      "reactCompiler": true
+    },
     "userInterfaceStyle": "light",
     "scheme": "cerviced",
     "icon": "./assets/icon.png",
