@@ -35,11 +35,11 @@ export const HOME_ORDER: readonly string[] = [
   // school beside New Year's Eve): here, apart from it (owner, 2026-12-30).
   MORE_OCCASIONS,
   'recommended',
-  // Collections, then Beauty Profile & maintenance straight under it (owner,
+  // Beauty Profile & maintenance, then Collections straight under it (owner,
   // 2026-12-30). Home draws the two as one section when the pair shows; this
   // spot is for Collections on its own, so it never joins the shuffle.
-  'collections',
   MIX_PROFILE,
+  'collections',
   'nearYou',
   // Around London, for everyone, under Near you (owner, 2026-12-30).
   'aroundLondon',

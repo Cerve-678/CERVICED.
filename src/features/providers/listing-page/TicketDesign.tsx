@@ -97,10 +97,14 @@ export function TicketDesign({
           <View
             style={[
               styles.ticket,
-              { backgroundColor: P.card, shadowColor: isDarkMode ? '#000000' : '#3F1E36', shadowOpacity: isDarkMode ? 0.4 : 0.08 },
+              { shadowColor: isDarkMode ? '#000000' : '#3F1E36', shadowOpacity: isDarkMode ? 0.4 : 0.08 },
             ]}
           >
-            <View style={styles.ticketBody}>
+            {/* The ticket has no fill of its own: the body, the tear line and
+                the stub each paint the card colour, so the notches are real
+                holes the page and the shadow show through, not discs of the
+                page colour laid over the card's edge. */}
+            <View style={[styles.ticketBody, !hasActions && styles.ticketBodyAlone, { backgroundColor: P.card }]}>
               <View style={styles.ticketTop}>
                 <Text style={[styles.kicker, { color: P.sub, flexShrink: 1 }]}>{tr('discover.notOnCerviced').toUpperCase()}</Text>
                 {category ? (
@@ -134,7 +138,10 @@ export function TicketDesign({
             {hasActions ? (
               <>
                 <TearLine P={P} />
-                <View style={styles.stub}>{actions}</View>
+                <View style={styles.stub}>
+                  <View style={[styles.stubFill, { backgroundColor: P.card }]} />
+                  {actions}
+                </View>
               </>
             ) : null}
           </View>
@@ -248,18 +255,33 @@ export function TicketDesign({
   );
 }
 
-/** The ticket's tear line: a half-circle bitten out of each side, in the
- *  page colour, and a dashed line between them. */
+/** The ticket's tear line: a band of the card colour with a half-circle
+ *  bitten out of each side, and a dashed line between them. */
 function TearLine({ P }: { P: AppTheme }) {
+  const [width, setWidth] = useState(0);
   return (
-    <View style={styles.tear} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={[styles.notch, { left: -NOTCH, backgroundColor: P.bg }]} />
-      <View style={[styles.notch, { right: -NOTCH, backgroundColor: P.bg }]} />
+    <View
+      style={styles.tear}
+      onLayout={e => setWidth(Math.round(e.nativeEvent.layout.width))}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {width > 0 ? (
+        <Svg width={width} height={NOTCH * 2} style={StyleSheet.absoluteFill}>
+          <Path d={tearBand(width)} fill={P.card} />
+        </Svg>
+      ) : null}
       <Svg height={2} style={styles.tearDash}>
         <Line x1="0" y1="1" x2="100%" y2="1" stroke={P.border} strokeWidth={2} strokeDasharray="6 5" />
       </Svg>
     </View>
   );
+}
+
+/** The tear line's band: the full width, less a half-circle at each end. */
+export function tearBand(width: number): string {
+  const h = NOTCH * 2;
+  return `M0 0 H${width} A${NOTCH} ${NOTCH} 0 0 0 ${width} ${h} H0 A${NOTCH} ${NOTCH} 0 0 0 0 0 Z`;
 }
 
 /** The receipt's torn bottom edge: a row of teeth in the card colour. */
@@ -373,14 +395,15 @@ const styles = StyleSheet.create({
   kicker: { fontFamily: BAKBAK, fontSize: 11, letterSpacing: 1.6 },
 
   // Ticket
+  // iOS casts the shadow from the pieces' own shape, holes included. Android's
+  // elevation needs a fill on the view itself, so the ticket sits flat there.
   ticket: {
     marginHorizontal: 18,
-    borderRadius: 24,
     shadowOffset: { width: 0, height: 10 },
     shadowRadius: 26,
-    elevation: 4,
   },
-  ticketBody: { paddingTop: 24, paddingHorizontal: 22, paddingBottom: 20 },
+  ticketBody: { paddingTop: 24, paddingHorizontal: 22, paddingBottom: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  ticketBodyAlone: { borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   ticketTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   pill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, maxWidth: '55%' },
   pillText: { fontFamily: BAKBAK, fontSize: 11, letterSpacing: 1.4 },
@@ -391,9 +414,11 @@ const styles = StyleSheet.create({
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   place: { fontFamily: JURA, fontWeight: '500', fontSize: 14, flexShrink: 1 },
   tear: { height: NOTCH * 2, justifyContent: 'center' },
-  notch: { position: 'absolute', top: 0, width: NOTCH * 2, height: NOTCH * 2, borderRadius: NOTCH },
   tearDash: { marginHorizontal: 20 },
+  // The stub's content tucks 6 up under the tear line, but its fill starts
+  // below it, so it never fills in the bottom of the notches.
   stub: { paddingHorizontal: 22, paddingBottom: 22, marginTop: -6 },
+  stubFill: { position: 'absolute', top: 6, left: 0, right: 0, bottom: 0, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
 
   // Receipt
   receiptWrap: { marginTop: 32, marginHorizontal: 18 },

@@ -5,7 +5,7 @@
 
 #generated
 
-**6255 functions** across **943 files**.
+**6256 functions** across **943 files**.
 
 ### `src/components/` (39)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -512,7 +512,7 @@
 - `ListingMenuParts.tsx` — Kicker · **ListingDetail** · **OpeningHours** · **PriceNote** · **PricesOnTheirPage**
 - `listingPage.ts` — flush · **listingAboutText** · **listingHours** · **listingMenuReadDate** · **listingMenuSections** · **listingOpeningHoursRows** · **listingPlaceLine** · **listingServiceDuration** · **listingServicePrice** · **listingSummaryLine**
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · nudge · openInstagram · openLink
-- `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · TearLine · **TicketDesign** · TornEdge
+- `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · **tearBand** · TearLine · **TicketDesign** · TornEdge
 
 ### `src/features/providers/page/` (25)
 - `AboutPortrait.tsx` — **AboutWithPortrait**

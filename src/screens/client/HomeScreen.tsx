@@ -2453,13 +2453,13 @@ export default function HomeScreen() {
                 </View>
               ) : null;
               const profileShown = homeReady && (profileStats || maintenancePills.length > 0);
-              // Collections, then Beauty Profile & Maintenance straight under
+              // Beauty Profile & Maintenance, then Collections straight under
               // it, as one section in the mix, so the two always come together
-              // (owner, 2026-12-30). On its own when there's no profile pair.
+              // (owner, 2026-12-30: Collections had been above). On its own
+              // when there's no profile pair.
               if (collectionsSection && !profileShown) sections['collections'] = collectionsSection;
               if (profileShown) sections[MIX_PROFILE] = (
                 <View>
-                  {collectionsSection}
                   <View style={styles.section}>
                     <SectionHead title={tr('discover.home.profileAndMaintenance')} P={P} />
                     <ProfileUpkeepPair
@@ -2475,6 +2475,7 @@ export default function HomeScreen() {
                       isDark={isDarkMode}
                     />
                   </View>
+                  {collectionsSection}
                 </View>
               );
               if (homeReady && recentlyViewed.length > 0) sections['recentlyViewed'] = (
