@@ -52,7 +52,10 @@ BEGIN
   PERFORM tests.is(jsonb_array_length(v_result->'issue'->'new_provider_ids'), 1, 'the new artist is saved');
 
   PERFORM public.admin_save_the_weekly(v_monday, v_photo2, '{}', '{}');
+  -- Counted as the table's owner: nobody signed in can read it directly, admins included.
+  PERFORM tests.sign_out();
   PERFORM tests.is((SELECT count(*)::int FROM public.the_weekly_issues), 1, 'saving again changes the same week');
+  PERFORM tests.sign_in(v_admin);
 
   PERFORM tests.refuses(format('SELECT public.admin_save_the_weekly(%L, %L, %L, %L)', v_monday, v_off, '{}', '{}'),
     'no longer on a live page', 'a photo from a provider who isn''t live is refused');
