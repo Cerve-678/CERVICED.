@@ -53,6 +53,7 @@ Curated: [[Availability & Slots]] · **347 files**
 - `src/services/database/providers.ts` _(70)_
 - `src/screens/client/HomeScreen.tsx` _(65)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(65)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(63)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(57)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(56)_
@@ -61,7 +62,6 @@ Curated: [[Availability & Slots]] · **347 files**
 - `src/contexts/BookingContext.tsx` _(52)_
 - `src/types/supabase.ts` _(50)_
 - `src/i18n/catalogs/en/discover.ts` _(49)_
-- `supabase/import_listings_muse_2026-12-29.sql` _(47)_
 - `src/screens/client/CartScreen.tsx` _(46)_
 - `supabase/waitlist_holds.sql` _(43)_
 - `src/screens/client/RescheduleScreen.tsx` _(41)_
@@ -75,7 +75,7 @@ Curated: [[Availability & Slots]] · **347 files**
 
 ## Payments
 Curated: [[Payments]] · **309 files**
-- `supabase/import_listings_muse_2026-12-29.sql` _(659)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(741)_
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
