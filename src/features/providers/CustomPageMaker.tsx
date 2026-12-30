@@ -7,8 +7,8 @@
 // Layout switches it back. The name font is the same Business Name Font that
 // Branding → Name sets, and the corners are the same Card Shape as Layout's.
 
-import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -304,6 +304,43 @@ export function CustomPageMaker({
 }
 
 /**
+ * Keeps the picked item of a sideways row in view: centred, and never past
+ * either end. The first move happens without animation (the row opens on the
+ * pick); after that, `follow` rows glide to each new pick, so tapping a part
+ * of the page brings its tab into view.
+ */
+function useScrollToPicked(pickedKey: string | null, follow: boolean) {
+  const ref = useRef<ScrollViewInstance>(null);
+  const items = useRef(new Map<string, { x: number; width: number }>());
+  const viewWidth = useRef(0);
+  const contentWidth = useRef(0);
+  const shownKey = useRef<string | null>(null);
+
+  const scroll = useCallback(() => {
+    if (!pickedKey || viewWidth.current === 0 || contentWidth.current === 0) return;
+    if (shownKey.current === pickedKey) return;
+    if (shownKey.current !== null && !follow) return;
+    const item = items.current.get(pickedKey);
+    if (!item) return;
+    const max = Math.max(0, contentWidth.current - viewWidth.current);
+    const x = Math.min(max, Math.max(0, item.x - (viewWidth.current - item.width) / 2));
+    ref.current?.scrollTo({ x, animated: shownKey.current !== null });
+    shownKey.current = pickedKey;
+  }, [pickedKey, follow]);
+
+  useEffect(() => { scroll(); }, [scroll]);
+
+  const onRowLayout = (e: LayoutChangeEvent) => { viewWidth.current = e.nativeEvent.layout.width; scroll(); };
+  const onContentSizeChange = (width: number) => { contentWidth.current = width; scroll(); };
+  const onItemLayout = (key: string) => (e: LayoutChangeEvent) => {
+    const { x, width } = e.nativeEvent.layout;
+    items.current.set(key, { x, width });
+    if (key === pickedKey) scroll();
+  };
+  return { ref, onRowLayout, onContentSizeChange, onItemLayout };
+}
+
+/**
  * One part's choices in a row you swipe through, in the preview's Tap Your
  * Page panel. `bleed` is the padding of whatever it sits in, so the row runs
  * edge to edge.
@@ -324,9 +361,14 @@ function CustomPartPicker({
   bleed?: number;
 }) {
   const config = CUSTOM_PARTS.find(p => p.key === part);
+  // Opens on what's picked; a tap here doesn't move the row under the finger.
+  const row = useScrollToPicked(active ? choices[part] ?? null : null, false);
   if (!config) return null;
   return (
     <ScrollView
+      ref={row.ref}
+      onLayout={row.onRowLayout}
+      onContentSizeChange={row.onContentSizeChange}
       horizontal
       showsHorizontalScrollIndicator={false}
       style={{ marginHorizontal: -bleed }}
@@ -337,6 +379,7 @@ function CustomPartPicker({
         return (
           <TouchableOpacity
             key={option.key}
+            onLayout={row.onItemLayout(option.key)}
             style={[styles.partChip, { backgroundColor: P.surface, borderColor: selected ? P.text : P.border }, selected && styles.selectedBorder]}
             onPress={() => { tap(); onPick(part, option.key); }}
             activeOpacity={0.8}
@@ -386,15 +429,25 @@ export function CustomTapPanel({
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const onAccent = isDarkColor(accent) ? '#FFFFFF' : '#1F1A18';
+  // Tapping a part of the page picks its tab: bring that tab into view.
+  const tabs = useScrollToPicked(part, true);
   return (
     <View style={[styles.panel, { paddingBottom: bottomInset + 12 }]}>
       <Text style={styles.panelHint}>{tr('discover.page.tapAPartOfYourPage')}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.panelTabs}>
+      <ScrollView
+        ref={tabs.ref}
+        onLayout={tabs.onRowLayout}
+        onContentSizeChange={tabs.onContentSizeChange}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.panelTabs}
+      >
         {CUSTOM_PARTS.map(p => {
           const selected = p.key === part;
           return (
             <TouchableOpacity
               key={p.key}
+              onLayout={tabs.onItemLayout(p.key)}
               style={[styles.panelTab, selected && { backgroundColor: accent, borderColor: accent }]}
               onPress={() => { tap(); onPartChange(p.key); }}
               activeOpacity={0.85}
@@ -406,7 +459,8 @@ export function CustomTapPanel({
           );
         })}
       </ScrollView>
-      <CustomPartPicker part={part} choices={choices} active onPick={onPick} P={PANEL_P} bleed={0} />
+      {/* Keyed by part, so each part's row opens fresh on its own pick. */}
+      <CustomPartPicker key={part} part={part} choices={choices} active onPick={onPick} P={PANEL_P} bleed={0} />
     </View>
   );
 }
