@@ -151,6 +151,19 @@ export function PressScale({
 
 // ── Animated number ───────────────────────────────────────────────────────────
 
+/** How often a counting AnimatedNumber redraws its text: about 20 times a
+ *  second, which still reads as a smooth count. */
+export const NUMBER_TICK_MS = 50;
+
+/** Whether a counting AnimatedNumber should hand this frame's text to JS:
+ *  only a new text, and only once NUMBER_TICK_MS has passed since the last,
+ *  except the figure it lands on, which is always shown. */
+export function shouldShowCountText(text: string, landed: boolean, shownText: string, now: number, lastShownAt: number): boolean {
+  'worklet';
+  if (text === shownText) return false;
+  return landed || now - lastShownAt >= NUMBER_TICK_MS;
+}
+
 export function AnimatedNumber({ value, prefix = '', suffix = '', style }: {
   value: number; prefix?: string; suffix?: string; style?: StyleProp<TextStyle>;
 }) {
@@ -163,14 +176,30 @@ export function AnimatedNumber({ value, prefix = '', suffix = '', style }: {
     anim.set(withSpring(value, { stiffness: 257, damping: 25, mass: 1 }));
   }, [anim, value]);
 
-  // The spring runs on the UI thread; the text only re-renders when the
-  // number it shows actually changes, not on every frame.
+  // The spring runs on the UI thread. The text it shows is a JS render, so
+  // it is handed over at most every NUMBER_TICK_MS while counting rather than
+  // on every frame: a figure like £1,234.56 (or any large whole number)
+  // changes on nearly every frame, which kept the JS thread busy for the
+  // whole count. The figure it lands on is always shown, exactly.
   const whole = Number.isInteger(value);
+  const shown = useSharedValue('');
+  const lastTick = useSharedValue(0);
   useAnimatedReaction(
-    () => prefix + (whole ? Math.round(anim.get()).toString() : anim.get().toFixed(2)) + suffix,
-    (text, prev) => {
-      if (text !== prev) runOnJS(setDisplay)(text);
+    () => {
+      const current = anim.get();
+      return {
+        text: prefix + (whole ? Math.round(current).toString() : current.toFixed(2)) + suffix,
+        landed: current === value,
+      };
     },
+    ({ text, landed }) => {
+      const now = Date.now();
+      if (!shouldShowCountText(text, landed, shown.get(), now, lastTick.get())) return;
+      lastTick.set(now);
+      shown.set(text);
+      runOnJS(setDisplay)(text);
+    },
+    [value, prefix, suffix, whole],
   );
 
   return <Text style={style}>{display}</Text>;
