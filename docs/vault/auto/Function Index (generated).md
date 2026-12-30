@@ -5,7 +5,7 @@
 
 #generated
 
-**6246 functions** across **942 files**.
+**6247 functions** across **943 files**.
 
 ### `src/components/` (39)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -193,7 +193,7 @@
 - `moreLikeThis.ts` — **buildMoreLikeThis**
 - `PortfolioCard.tsx` — handleBookmark · PortfolioCardInner
 
-### `src/features/explore/collections/` (9)
+### `src/features/explore/collections/` (10)
 - `AddToCollectionSheet.tsx` — **AddToCollectionSheet** · ensureSaved · handleCreate · handleToggle · SheetFolder
 - `CollectionEditorSheet.tsx` — **CollectionEditorSheet** · handleDelete · handleSave
 - `CollectionFolder.tsx` — animatePress · **CollectionFolder** · handlePress · Paper
@@ -202,6 +202,7 @@
 - `CollectionOpenFlight.tsx` — **CollectionFlightTarget** · **CollectionOpenFlight** · FlyingLook · handleFinished · handleLanded · land · launch · measure · subscribeToNothing
 - `CollectionSheetFrame.tsx` — **CollectionSheetFrame**
 - `CollectionsRow.tsx` — **CollectionsRow** · handleLongPress · handlePress · RowFolder · tap
+- `folderPhotos.ts` — **savedLookPhotos**
 - `OpenCollectionHeader.tsx` — **OpenCollectionHeader** · tap
 
 ### `src/features/help/` (1)

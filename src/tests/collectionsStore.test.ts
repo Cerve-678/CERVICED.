@@ -8,6 +8,7 @@ const mockUpdate = jest.fn();
 const mockDelete = jest.fn();
 const mockAdd = jest.fn();
 const mockRemoveItem = jest.fn();
+const mockSavedDetails = jest.fn();
 jest.mock('../services/databaseService', () => ({
   getMyCollections: (...a: unknown[]) => mockGetMine(...a),
   createCollection: (...a: unknown[]) => mockCreate(...a),
@@ -15,6 +16,7 @@ jest.mock('../services/databaseService', () => ({
   deleteCollection: (...a: unknown[]) => mockDelete(...a),
   addItemToCollection: (...a: unknown[]) => mockAdd(...a),
   removeItemFromCollection: (...a: unknown[]) => mockRemoveItem(...a),
+  getSavedPortfolioDetails: (...a: unknown[]) => mockSavedDetails(...a),
 }));
 jest.mock('../utils/logger', () => ({ logger: { error: jest.fn(), log: jest.fn(), warn: jest.fn() } }));
 
@@ -33,6 +35,7 @@ describe('collections store', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
     mockGetMine.mockResolvedValue([nails()]);
+    mockSavedDetails.mockResolvedValue({ portfolioItems: [], services: [] });
     await useCollectionsStore.getState().load(null);
     await useCollectionsStore.getState().load('user-1');
   });
@@ -44,6 +47,32 @@ describe('collections store', () => {
     const after = useCollectionsStore.getState();
     expect(after.collections).toEqual([]);
     expect(after.photos).toEqual({});
+  });
+
+  it("fetches the folders' photos when they load, so Home shows them before Explore has", async () => {
+    mockGetMine.mockResolvedValue([{ ...nails(), itemIds: ['p1', 'service-s1__1'] }]);
+    mockSavedDetails.mockResolvedValue({
+      portfolioItems: [{ id: 'p1', image_url: 'https://x/p1.jpg' }],
+      services: [{ id: 's1', service_images: [
+        { url: 'https://x/s1-b.jpg', sort_order: 1 },
+        { url: 'https://x/s1-a.jpg', sort_order: 0 },
+      ] }],
+    });
+    await useCollectionsStore.getState().load(null);
+    await useCollectionsStore.getState().load('user-1');
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockSavedDetails).toHaveBeenLastCalledWith(['p1', 'service-s1__1']);
+    expect(useCollectionsStore.getState().photos).toEqual({
+      p1: 'https://x/p1.jpg',
+      'service-s1__1': 'https://x/s1-b.jpg',
+    });
+  });
+
+  it('only fetches photos no screen has shown yet', async () => {
+    useCollectionsStore.getState().rememberPhotos([{ id: 'p1', uri: 'https://x/p1.jpg' }]);
+    mockSavedDetails.mockClear();
+    await useCollectionsStore.getState().loadFolderPhotos();
+    expect(mockSavedDetails).not.toHaveBeenCalled();
   });
 
   it('adds a look straight away and keeps it when the save works', async () => {
