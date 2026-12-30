@@ -60,7 +60,7 @@ import type { PublicProviderSummary, PublicPromotionWithProvider, DiscoverServic
 import { HOME_SECTIONS } from '../../config/homeSections';
 import { logger } from '../../utils/logger';
 import { getDistanceKm, formatMiles, KM_PER_MILE } from '../../utils/distance';
-import { aroundCity, areaFor, homeAreaByKey, isInArea, type HomeArea } from '../../features/home/homeAreas';
+import { aroundLondon, aroundOwnCity, areaFor, homeAreaByKey, isInArea, type AroundSection, type HomeArea } from '../../features/home/homeAreas';
 import { shuffle, shuffleWithDifferentFirst } from '../../utils/shuffle';
 import { useNewOrderEachVisit } from '../../features/home/useNewOrderEachVisit';
 import { keepShownOrder, updateShownInPlace } from '../../utils/keepShownOrder';
@@ -73,7 +73,7 @@ import { NextAppointmentCard } from '../../features/home/NextAppointmentCard';
 import { ProfileUpkeepPair } from '../../features/home/ProfileUpkeepPair';
 import { ProviderRail, providerRailStyles as railCards } from '../../features/home/ProviderRail';
 import { KidsServicesPanel, type AudienceItem } from '../../features/home/AudienceSections';
-import { MIX_KIDS, MIX_MALE, MIX_PROFILE, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
+import { MIX_KIDS, MIX_MALE, MIX_OCCASION, MIX_PROFILE, MORE_OCCASIONS, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
 import { OccasionPanel } from '../../features/home/OccasionPanel';
 import { OCCASION_SERVICE_LIMIT, pickOccasionCards, type OccasionLook } from '../../features/home/occasionLooks';
 import { activeOccasions, type Occasion } from '../../config/occasions';
@@ -1120,10 +1120,15 @@ export default function HomeScreen() {
   // london, west london", "south can be under braids"). Listings on the map
   // inside each area, marked Not on CERVICED yet. The own area isn't shown
   // twice.
-  // Around <city> is the client's own city (owner, 2026-12-30): London's
-  // parts in London, or the client's own area elsewhere (aroundCity).
-  const around = useMemo(() => aroundCity(homeArea), [homeArea]);
-  const areasToRead: HomeArea[] = around.areas;
+  // Two Around sections (owner, 2026-12-30): the client's own city when it
+  // isn't London (Around Manchester), and Around London for everyone, further
+  // down. In London there's only the one.
+  const aroundOwn = useMemo(() => aroundOwnCity(homeArea), [homeArea]);
+  const aroundLdn = useMemo(() => aroundLondon(homeArea), [homeArea]);
+  const areasToRead: HomeArea[] = useMemo(() => {
+    const all = [...(aroundOwn?.areas ?? []), ...aroundLdn.areas];
+    return all.filter((area, index) => all.findIndex(other => other.key === area.key) === index);
+  }, [aroundOwn, aroundLdn]);
   // Each area is read once per visit to Home. The London rows used to be
   // read again (and reshuffled) the moment the client's own area was known.
   const areaReadsRef = useRef(new Map<string, Promise<void>>());
@@ -1496,7 +1501,7 @@ export default function HomeScreen() {
     week: tr('discover.home.free.noneWeek'),
   }), []);
 
-  // Popular treatments and Around <city>: one section each, switched by buttons.
+  // Popular treatments and each Around <city>: one section each, switched by buttons.
   const [popularTreatment, setPopularTreatment] = useState<HomeTreatment>(HOME_TREATMENT_ROWS[0]!.treatment);
   const treatmentOptions = useMemo(
     () => HOME_TREATMENT_ROWS
@@ -1504,13 +1509,16 @@ export default function HomeScreen() {
       .map(row => ({ key: row.treatment, label: tr(row.titleKey) })),
     [treatmentRows],
   );
-  const [aroundArea, setAroundArea] = useState<string | null>(null);
-  const areaOptions = useMemo(
-    () => areasToRead
+  const [ownCityArea, setOwnCityArea] = useState<string | null>(null);
+  const [londonArea, setLondonArea] = useState<string | null>(null);
+  const optionsFor = useCallback(
+    (section: AroundSection | null) => (section?.areas ?? [])
       .filter(area => (areaListings[area.key] ?? []).length > 0)
       .map(area => ({ key: area.key, label: area.name })),
-    [areasToRead, areaListings],
+    [areaListings],
   );
+  const ownCityOptions = useMemo(() => optionsFor(aroundOwn), [optionsFor, aroundOwn]);
+  const londonOptions = useMemo(() => optionsFor(aroundLdn), [optionsFor, aroundLdn]);
 
   // Book again: who the client has been to, most recent first.
   const bookAgain = useMemo(() => bookAgainRows(previouslyBookedProviders, pastBookings), [previouslyBookedProviders, pastBookings]);
@@ -2222,11 +2230,6 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
-            {/* The occasion panels (owner, 2026-12-30): the soonest straight
-                under Choose a service, outside the mix; any other that's on at
-                the same time further down, never beside it ('moreOccasions'
-                in homeMix.ts: "not together, separated"). */}
-            {homeReady && occasionPanels.slice(0, 1).map(renderOccasionPanel)}
             {/* The mix (owner, 2026-12-29): every section below Choose a service.
                 The owner's order first and Browse by provider last (2026-12-30),
                 the rest in a new order each time Home opens (homeMix.ts), and
@@ -2334,12 +2337,18 @@ export default function HomeScreen() {
                   />
                 </View>
               );
-              if (homeReady && areaOptions.length > 0) {
-                const picked = areaOptions.some(option => option.key === aroundArea) ? aroundArea! : areaOptions[0]!.key;
-                sections['around'] = (
+              // Both Around sections are drawn the same way.
+              const aroundSection = (
+                section: AroundSection,
+                options: { key: string; label: string }[],
+                selected: string | null,
+                onSelect: (key: string) => void,
+              ) => {
+                const picked = options.some(option => option.key === selected) ? selected! : options[0]!.key;
+                return (
                   <View style={styles.section}>
                     <SectionHead
-                      title={tr('discover.home.aroundCity', { city: around.city })}
+                      title={tr('discover.home.aroundCity', { city: section.city })}
                       link={tr('discover.home.seeMore')}
                       onLink={() => {
                         Haptics.selectionAsync().catch(() => {});
@@ -2348,14 +2357,20 @@ export default function HomeScreen() {
                       P={P}
                     />
                     {/* A city of one area (Manchester, Birmingham) needs no buttons. */}
-                    {around.areas.length > 1 && (
-                      <PillRow options={areaOptions} selected={picked} onSelect={setAroundArea} P={P} isDark={isDarkMode} />
+                    {section.areas.length > 1 && (
+                      <PillRow options={options} selected={picked} onSelect={onSelect} P={P} isDark={isDarkMode} />
                     )}
                     <View style={styles.underPills}>
                       <AreaTileRail providers={areaListings[picked] ?? []} keyPrefix={picked} onProviderPress={navigateToProvider} from={userCoords} />
                     </View>
                   </View>
                 );
+              };
+              if (homeReady && aroundOwn && ownCityOptions.length > 0) {
+                sections['around'] = aroundSection(aroundOwn, ownCityOptions, ownCityArea, setOwnCityArea);
+              }
+              if (homeReady && londonOptions.length > 0) {
+                sections['aroundLondon'] = aroundSection(aroundLdn, londonOptions, londonArea, setLondonArea);
               }
               if (OFFERS_ENABLED && currentOffers.length > 0) sections['offers'] = (
 <View style={styles.section}>
@@ -2419,12 +2434,13 @@ export default function HomeScreen() {
                 </View>
               ) : null;
               const profileShown = homeReady && (profileStats || maintenancePills.length > 0);
-              // Collections sits right under Beauty Profile & Maintenance, as
-              // one section in the mix, so the two always come together
+              // Collections, then Beauty Profile & Maintenance straight under
+              // it, as one section in the mix, so the two always come together
               // (owner, 2026-12-30). On its own when there's no profile pair.
               if (collectionsSection && !profileShown) sections['collections'] = collectionsSection;
               if (profileShown) sections[MIX_PROFILE] = (
                 <View>
+                  {collectionsSection}
                   <View style={styles.section}>
                     <SectionHead title={tr('discover.home.profileAndMaintenance')} P={P} />
                     <ProfileUpkeepPair
@@ -2439,7 +2455,6 @@ export default function HomeScreen() {
                       isDark={isDarkMode}
                     />
                   </View>
-                  {collectionsSection}
                 </View>
               );
               if (homeReady && recentlyViewed.length > 0) sections['recentlyViewed'] = (
@@ -2471,7 +2486,11 @@ export default function HomeScreen() {
               );
               if (homeReady && hasMaleSectionData) sections[MIX_MALE] = renderMaleSection();
               if (homeReady && hasKidsSectionData) sections[MIX_KIDS] = renderKidsSection();
-              if (homeReady && occasionPanels.length > 1) sections['moreOccasions'] = (
+              // The occasion panels (owner, 2026-12-30): the soonest under Your
+              // providers; any other that's on at the same time further down,
+              // never beside it (homeMix.ts: "not together, separated").
+              if (homeReady && occasionPanels.length > 0) sections[MIX_OCCASION] = renderOccasionPanel(occasionPanels[0]!);
+              if (homeReady && occasionPanels.length > 1) sections[MORE_OCCASIONS] = (
                 <View>{occasionPanels.slice(1).map(renderOccasionPanel)}</View>
               );
               const keys = Object.keys(sections);

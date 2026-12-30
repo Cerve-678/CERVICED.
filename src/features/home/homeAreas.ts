@@ -34,18 +34,31 @@ export const HOME_AREAS: readonly HomeArea[] = [
 export const LONDON_ROW_KEYS: readonly string[] = ['east-london', 'south-london', 'north-london', 'west-london'];
 export const DEFAULT_HOME_CITY = 'London';
 
+export interface AroundSection {
+  city: string;
+  areas: HomeArea[];
+}
+
 /**
- * The city Home's Around section is about, and the areas it shows: the
- * client's own city (owner, 2026-12-30: "around london or manchester or where
- * the user is from"). London, with its parts, when they're in London, outside
- * every area, or their place isn't known yet; the area they're in, if it's in
- * London but not one of the parts (Central), comes first.
+ * Home's Around section for the client's own city (owner, 2026-12-30:
+ * "around london or manchester or where the user is from"), when it isn't
+ * London: Manchester, Birmingham. Null in London, outside every area, or
+ * before their place is known; London has its own section (aroundLondon).
  */
-export function aroundCity(homeArea: HomeArea | null): { city: string; areas: HomeArea[] } {
-  if (homeArea && homeArea.city !== DEFAULT_HOME_CITY) return { city: homeArea.city, areas: [homeArea] };
+export function aroundOwnCity(homeArea: HomeArea | null): AroundSection | null {
+  if (!homeArea || homeArea.city === DEFAULT_HOME_CITY) return null;
+  return { city: homeArea.city, areas: [homeArea] };
+}
+
+/**
+ * Around London, shown to everyone further down Home, beside the client's
+ * own city (owner, 2026-12-30). London's parts; the area the client is in
+ * comes first when it's in London but not one of them (Central).
+ */
+export function aroundLondon(homeArea: HomeArea | null): AroundSection {
   const parts = HOME_AREAS.filter(area => LONDON_ROW_KEYS.includes(area.key));
-  const areas = homeArea && !LONDON_ROW_KEYS.includes(homeArea.key) ? [homeArea, ...parts] : parts;
-  return { city: DEFAULT_HOME_CITY, areas };
+  const own = homeArea && homeArea.city === DEFAULT_HOME_CITY && !LONDON_ROW_KEYS.includes(homeArea.key) ? [homeArea] : [];
+  return { city: DEFAULT_HOME_CITY, areas: [...own, ...parts] };
 }
 
 /** The area a Home row's See more hands to Search, by its key. */
