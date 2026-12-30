@@ -72,33 +72,38 @@ function LookbookBody({ onClose, sample, onUseLook, palette: P }: Omit<LookbookP
     />
   ), [columnWidth, P]);
 
-  if (open) {
-    return <TemplateWays style={open} sample={sample} palette={P} onBack={() => setOpen(null)} onUse={onUseLook} />;
-  }
-
+  // The opened style sits over the list rather than replacing it, so the list
+  // keeps its place and Back lands where the provider left it.
   return (
-    <View style={[styles.root, { backgroundColor: P.bg, paddingTop: insets.top }]}>
-      <FlatList
-        data={LOOKBOOK_TEMPLATES}
-        keyExtractor={s => s.key}
-        numColumns={2}
-        columnWrapperStyle={styles.gridRow}
-        contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 24 }]}
-        initialNumToRender={6}
-        windowSize={5}
-        renderItem={renderTemplate}
-        ListHeaderComponent={(
-          <View style={styles.header}>
-            <TouchableOpacity onPress={onClose} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Close" style={styles.close}>
-              <Ionicons name="close" size={24} color={P.text} />
-            </TouchableOpacity>
-            <Text style={[styles.title, { color: P.text }]}>Get ideas</Text>
-            <Text style={[styles.sub, { color: P.sub }]}>
-              Every style, shown a few different ways. Open one and swipe to see what you can change, then take the one you like.
-            </Text>
-          </View>
-        )}
-      />
+    <View style={[styles.root, { backgroundColor: P.bg }]}>
+      <View style={[styles.root, { paddingTop: insets.top }]}>
+        <FlatList
+          data={LOOKBOOK_TEMPLATES}
+          keyExtractor={s => s.key}
+          numColumns={2}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 24 }]}
+          initialNumToRender={6}
+          windowSize={5}
+          renderItem={renderTemplate}
+          ListHeaderComponent={(
+            <View style={styles.header}>
+              <TouchableOpacity onPress={onClose} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Close" style={styles.close}>
+                <Ionicons name="close" size={24} color={P.text} />
+              </TouchableOpacity>
+              <Text style={[styles.title, { color: P.text }]}>Get ideas</Text>
+              <Text style={[styles.sub, { color: P.sub }]}>
+                Every style, shown a few different ways. Open one and swipe to see what you can change, then take the one you like.
+              </Text>
+            </View>
+          )}
+        />
+      </View>
+      {open && (
+        <View style={StyleSheet.absoluteFill}>
+          <TemplateWays style={open} sample={sample} palette={P} onBack={() => setOpen(null)} onUse={onUseLook} />
+        </View>
+      )}
     </View>
   );
 }
