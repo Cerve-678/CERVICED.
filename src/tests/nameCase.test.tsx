@@ -40,14 +40,19 @@ describe('letterName', () => {
     expect(letterName('TKB Beauty', 'upper', 'asWritten')).toBe('TKB Beauty');
   });
 
-  it('sets a name typed in capitals as a name under Aa, and leaves every other spelling as typed', () => {
+  it('sets any name as a name under Aa, however it was typed', () => {
     expect(letterName('HAIR BY LISA', 'upper', 'normal')).toBe('Hair by Lisa');
     expect(letterName('A TOUCH OF GLAM', 'upper', 'normal')).toBe('A Touch of Glam');
     expect(letterName("JO'S LASH-LOUNGE", 'upper', 'normal')).toBe("Jo's Lash-Lounge");
     expect(letterName('TKB LASHES', 'upper', 'normal')).toBe('TKB Lashes');
     expect(letterName('TKB Beauty', 'upper', 'normal')).toBe('TKB Beauty');
     expect(letterName('McKenzie Lashes', 'upper', 'normal')).toBe('McKenzie Lashes');
-    expect(letterName('nailsbyjo', 'upper', 'normal')).toBe('nailsbyjo');
+    expect(letterName('nailsbyjo', 'upper', 'normal')).toBe('Nailsbyjo');
+    expect(letterName('hair BY lisa', 'upper', 'normal')).toBe('Hair by Lisa');
+    expect(letterName('hAiR bY lIsA', 'upper', 'normal')).toBe('Hair by Lisa');
+    expect(letterName('LaShEs By Jo', 'upper', 'normal')).toBe('Lashes by Jo');
+    expect(letterName('the glow room', 'upper', 'normal')).toBe('The Glow Room');
+    expect(letterName('DeLuxe Nails', 'upper', 'normal')).toBe('DeLuxe Nails');
     expect(letterName('J', 'upper', 'normal')).toBe('J');
   });
 
