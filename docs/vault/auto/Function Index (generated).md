@@ -5,7 +5,7 @@
 
 #generated
 
-**6247 functions** across **943 files**.
+**6252 functions** across **943 files**.
 
 ### `src/components/` (39)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -228,7 +228,7 @@
 - `OccasionPanel.tsx` — LookCell · **OccasionPanel** · open
 - `ProfileUpkeepPair.tsx` — **ProfileUpkeepPair** · Ring
 - `ProviderRail.tsx` — ProviderRailInner
-- `SkeletonSection.tsx` — **SkeletonSection**
+- `SkeletonSection.tsx` — block · **HomeMixSkeleton** · row · **SkeletonSection** · title · useShimmer
 - `useNewOrderEachVisit.ts` — **createNewVisitClock** · **useNewOrderEachVisit**
 - `useRevealTogether.ts` — **allPartsDone** · markDone · **useRevealTogether**
 
