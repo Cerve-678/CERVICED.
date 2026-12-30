@@ -20,6 +20,7 @@ import AdminLiveScreen from '../../../screens/shared/AdminLiveScreen';
 import AdminCreateAccountScreen from '../../../screens/shared/AdminCreateAccountScreen';
 import AdminCreatedAccountsScreen from '../../../screens/shared/AdminCreatedAccountsScreen';
 import AdminListingNudgesScreen from '../../../screens/shared/AdminListingNudgesScreen';
+import AdminTheWeeklyScreen from '../../../screens/shared/AdminTheWeeklyScreen';
 import PointsScreen from '../../../screens/client/PointsScreen';
 import WrappedScreen from '../../../screens/shared/WrappedScreen';
 import BookingsScreen from '../../../screens/client/BookingsScreen';
@@ -142,6 +143,11 @@ export default function ProfileNavigator() {
       <ProfileStack.Screen
         name="AdminListingNudges"
         component={AdminListingNudgesScreen}
+        options={{ headerShown: false }}
+      />
+      <ProfileStack.Screen
+        name="AdminTheWeekly"
+        component={AdminTheWeeklyScreen}
         options={{ headerShown: false }}
       />
       <ProfileStack.Screen

@@ -70,6 +70,7 @@ Curated overview: [[Screens & Navigation]].
 - `AdminCreateAccount`
 - `AdminCreatedAccounts`
 - `AdminListingNudges`
+- `AdminTheWeekly`
 - `Points`
 - `Wrapped`
 - `Messages`

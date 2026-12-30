@@ -5,7 +5,7 @@
 
 #generated
 
-**82 service modules.** Curated overview: [[Services]].
+**83 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -201,6 +201,9 @@ _no named exports_
 
 ### `src/services/database/spacingFilters.ts`
 `spacingFilters`
+
+### `src/services/database/theWeekly.ts`
+`getAdminTheWeekly` · `saveAdminTheWeekly` · `sendTheWeeklyPreview`
 
 ### `src/services/database/users.ts`
 `clearSeenTours` · `getSeenTours` · `getUserBasicInfo` · `getUserBeautyProfile` · `getUserBusinessInfo` · `getUserDisplayName` · `getUserProfileById` · `getUserSignupPrefillInfo` · `markTourSeen` · `updateMyStagedProviderAnswers` · `updateUserBeautyProfile` · `updateUserBusinessInfo` · `updateUserContactDetails` · `updateUserDob` · `upgradeUserToProvider`

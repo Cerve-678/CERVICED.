@@ -5,7 +5,7 @@
 
 #generated
 
-**86 screens.** Curated overview: [[Screens & Navigation]].
+**87 screens.** Curated overview: [[Screens & Navigation]].
 
 ## Provider (37)
 - `src/screens/client/ProviderChatScreen.tsx`
@@ -46,7 +46,7 @@
 - `src/screens/provider/ServicesPricingScreen.tsx`
 - `src/screens/provider/SetupChecklistScreen.tsx`
 
-## Client / shared (49)
+## Client / shared (50)
 - `src/screens/auth/AuthScreen.tsx`
 - `src/screens/auth/ClaimProviderScreen.tsx`
 - `src/screens/auth/EmailVerificationScreen.tsx`
@@ -87,6 +87,7 @@
 - `src/screens/shared/AdminListingNudgesScreen.tsx`
 - `src/screens/shared/AdminLiveScreen.tsx`
 - `src/screens/shared/AdminMoneyScreen.tsx`
+- `src/screens/shared/AdminTheWeeklyScreen.tsx`
 - `src/screens/shared/BeccaScreen.tsx`
 - `src/screens/shared/ChangePasswordScreen.tsx`
 - `src/screens/shared/DevSettingsScreen.tsx`
