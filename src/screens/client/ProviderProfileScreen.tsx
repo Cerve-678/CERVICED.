@@ -53,6 +53,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from "../../features/providers/ProfileHeroBackdrop";
 import { useSheetTop } from "../../features/providers/page/useSheetTop";
 import { FullImageViewer } from "../../components/FullImageViewer";
+import { TapOutPhotoPage } from "../../components/TapOutPhotoPage";
 import { LogoZoomViewer, type LogoOrigin } from "../../features/providers/LogoZoomViewer";
 import { policyImageEdges, policyImageUrls } from "../../features/providers/policyImages";
 import { PolicyStoryViewer, usePolicyEdgeColours } from "../../features/providers/PolicyPages";
@@ -3503,11 +3504,11 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           })}
           keyExtractor={(_, i) => `modal-img-${i}`}
           renderItem={({ item }) => (
-            <Image
+            <TapOutPhotoPage
               source={item}
-              style={{ width: screenWidth, height: screenHeight * 0.85 }}
-              contentFit="contain"
-              transition={0}
+              width={screenWidth}
+              height={screenHeight * 0.85}
+              onTapOut={closeImageViewer}
             />
           )}
           style={{ width: screenWidth, flexGrow: 0, zIndex: 1 }}
