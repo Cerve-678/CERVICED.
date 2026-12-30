@@ -1289,13 +1289,6 @@ export default function ProviderHomeScreen({ navigation, route }: Props) {
     })();
   }, [user?.id, tourSteps]);
 
-  // Only the steps this account is actually owed; filtered from tourSteps so
-  // the live element refs inside each step stay the ones this render measures.
-  const visibleTourSteps = useMemo(
-    () => (tourStepKeys ? tourSteps.filter(step => tourStepKeys.includes(step.key)) : []),
-    [tourSteps, tourStepKeys],
-  );
-
   // Add-action sheet
   const [showAddSheet, setShowAddSheet] = useState(false);
   // Use the viewport height, rather than the sheet's approximate height, so
@@ -2247,7 +2240,7 @@ export default function ProviderHomeScreen({ navigation, route }: Props) {
         <Ionicons name="add" size={26} color={P.onAccent} />
       </TouchableOpacity>
 
-      <CoachMarkTour visible={showTour && isFocused} steps={visibleTourSteps} onFinish={finishTour} />
+      <CoachMarkTour visible={showTour && isFocused} steps={tourSteps} only={tourStepKeys} onFinish={finishTour} />
 
       {/* ── Go-live celebration ──────────────────────────────────── */}
       <Modal visible={showGoLiveCelebration} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={() => setShowGoLiveCelebration(false)}>

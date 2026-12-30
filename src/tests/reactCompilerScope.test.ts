@@ -1,6 +1,7 @@
-// The React Compiler is on for src/features and src/components only (see
-// babel.config.js). These check that the app and the tests both compile
-// exactly those folders, so the suite exercises the same code the app runs.
+// The React Compiler is on for src/features, src/components and the screens
+// babel.config.js lists. These check that the app and the tests both compile
+// exactly those, so the suite exercises the same code the app runs, and that
+// every listed screen still compiles in full.
 import * as fs from 'fs';
 import * as path from 'path';
 import { transformSync } from '@babel/core';
@@ -37,5 +38,38 @@ describe('React Compiler scope', () => {
 
   it('leaves screens as they are until they are brought into line', () => {
     expect(usesCompiler(compileForTest('src/screens/client/PointsScreen.tsx'))).toBe(false);
+  });
+
+  // The compiler skips a component it can't prove safe without a word, so a
+  // listed screen that stops compiling would quietly lose the benefit. The
+  // usual causes: reading or writing a ref's .current while drawing, an
+  // eslint-disable for a react-hooks rule, or an inline condition (?:, &&,
+  // ?.) inside a try block.
+  const { COMPILED_SCREENS } = require(path.join(root, 'babel.config.js')) as { COMPILED_SCREENS: string[] };
+
+  it.each(COMPILED_SCREENS)('compiles all of %s', rel => {
+    expect(usesCompiler(compileForTest(rel))).toBe(true);
+    const skipped: string[] = [];
+    const filename = path.join(root, rel);
+    transformSync(fs.readFileSync(filename, 'utf8'), {
+      filename,
+      cwd: root,
+      configFile: false,
+      babelrc: false,
+      presets: [['babel-preset-expo', {}]],
+      plugins: [['babel-plugin-react-compiler', {
+        target: '19',
+        panicThreshold: 'none',
+        logger: {
+          logEvent: (_file: string, event: { kind: string; detail?: { options?: { reason?: string; details?: { loc?: { start?: { line?: number } } }[] }; reason?: string } }) => {
+            if (event.kind !== 'CompileError' && event.kind !== 'PipelineError') return;
+            const detail = event.detail?.options ?? event.detail;
+            const line = event.detail?.options?.details?.[0]?.loc?.start?.line;
+            skipped.push(`${detail?.reason ?? event.kind}${line ? ` (line ${line})` : ''}`);
+          },
+        },
+      }]],
+    });
+    expect(skipped).toEqual([]);
   });
 });

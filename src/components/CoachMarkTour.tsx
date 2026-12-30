@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   Modal,
@@ -72,6 +72,12 @@ export interface CoachMarkStep {
 interface CoachMarkTourProps {
   visible: boolean;
   steps: CoachMarkStep[];
+  /** The keys of the steps this account is owed (resolveTourForUser), or null
+   *  while that is still being worked out, which shows none. Leave it out to
+   *  show every step. Filtered here, not by the screen: the steps hold element
+   *  refs, and a screen that filters them while it draws can't be compiled by
+   *  the React Compiler ("Cannot access refs during render"). */
+  only?: readonly string[] | null;
   onFinish: () => void;
 }
 
@@ -94,7 +100,11 @@ const measureStep = (step: CoachMarkStep): Promise<Rect | null> => {
  * at it via a beak. Steps whose target fails to measure — not rendered, or
  * scrolled out of view — are skipped rather than blocking the tour.
  */
-export const CoachMarkTour: React.FC<CoachMarkTourProps> = ({ visible, steps, onFinish }) => {
+export const CoachMarkTour: React.FC<CoachMarkTourProps> = ({ visible, steps: allSteps, only, onFinish }) => {
+  const steps = useMemo(
+    () => (only === undefined ? allSteps : only === null ? [] : allSteps.filter(step => only.includes(step.key))),
+    [allSteps, only],
+  );
   const { palette: P } = useTheme();
   const { t } = useTranslation();
   // Measured per render, not captured at module load: the spotlight mask and
