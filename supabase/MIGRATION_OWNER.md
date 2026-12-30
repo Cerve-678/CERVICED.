@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/the-weekly-admin-preview (20261230160000_the_weekly_issues.sql), 2026-12-30
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-30 (The Weekly: the week's picks, chosen in Admin)
+
+20261230160000_the_weekly_issues.sql: new table `the_weekly_issues` (one row per week keyed by its Monday; RLS on, no policies, revoked from anon/authenticated) and `admin_the_weekly(date)` / `admin_save_the_weekly(date, uuid, uuid[], uuid[])` (definer; refuse non-admins via `is_cerviced_admin()`; save refuses photos/artists that aren't live; revoked from PUBLIC/anon, granted to authenticated). No function redefined, so no md5 guard. Lock taken on feat/the-weekly-admin-preview; live max `20261230150000`; no open PR above it. Forced-rollback dry run on live first (objects created, anon can't run them, live unchanged). `supabase/tests/database/the_weekly_issues.sql` pins it in CI. Applied 2026-12-30 with the owner's permission via `supabase db query --linked -f` with its ledger row. Verified live: ledger at 20261230160000 (live max), table with RLS on, authenticated can't select it, anon can't run either function, authenticated can. Lock released.
 
 ### APPLIED 2026-12-30 (The Weekly on by default, with a record of every change)
 
