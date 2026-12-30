@@ -1328,7 +1328,7 @@ export default function HomeScreen() {
   }, [navigation]);
 
   // Both header buttons pop on the tap (PopPressable, which also gives the
-  // haptic), then open.
+  // haptic) and open as the finger lifts, while the pop plays.
   const navigateToSearch = useCallback(() => {
     growSearchFromIcon(searchIconRef, P, tr('discover.search.placeholder'), openSearch);
   }, [openSearch, P]);

@@ -1,10 +1,10 @@
 // A round button that pops when tapped: it squeezes in the moment a finger
-// touches it, bounces back a touch bigger on release, then settles, and what
-// it opens starts at the top of the bounce (owner, 2026-12-30: Home's search
-// and notification buttons should "pop or bounce" rather than drop, and the
-// bounce wasn't "reacting quick enough to the tap" while it waited for the
-// finger to lift before moving at all). The light haptic fires on release.
-// With Reduce Motion on it just opens.
+// touches it, then bounces back a touch bigger and settles as the finger
+// lifts, and what it opens starts on that same release, with the bounce
+// playing underneath (owner, 2026-12-30: Home's search and notification
+// buttons should "pop or bounce" rather than drop; the tap still didn't
+// "feel quick enough" while opening waited for the top of the bounce). The
+// light haptic fires on release. With Reduce Motion it just opens.
 //
 // The ref lands on an outer view that never scales, so anything measuring
 // the button (the coach-mark tour, Search's grow from the icon) gets its
@@ -24,8 +24,7 @@ import ReAnimated, {
   withTiming,
 } from 'react-native-reanimated';
 
-// Squeeze under the finger, then overshoot and settle once it lifts. Opens
-// 80 ms after release.
+// Squeeze under the finger, then overshoot and settle once it lifts.
 const SQUEEZE = 0.86;
 const OVERSHOOT = 1.07;
 const SQUEEZE_MS = 60;
@@ -47,10 +46,9 @@ export const PopPressable = forwardRef<ViewInstance, Props>(function PopPressabl
   const busyRef = useRef(false);
   const reduceMotion = useReducedMotion();
 
-  const finish = useCallback(() => {
+  const done = useCallback(() => {
     busyRef.current = false;
-    onPress();
-  }, [onPress]);
+  }, []);
 
   // Squeezes as soon as the finger lands, so the button answers the touch
   // itself rather than the release.
@@ -69,21 +67,21 @@ export const PopPressable = forwardRef<ViewInstance, Props>(function PopPressabl
   const handlePress = useCallback(() => {
     if (busyRef.current) return;
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    if (reduceMotion) {
-      onPress();
-      return;
+    if (!reduceMotion) {
+      // A second tap during the bounce is ignored, so it can't open twice.
+      busyRef.current = true;
+      // Bounces from wherever the squeeze has got to, even on a tap quicker
+      // than the squeeze.
+      scale.value = withSequence(
+        withTiming(OVERSHOOT, { duration: OVERSHOOT_MS, easing: Easing.out(Easing.quad) }),
+        withTiming(1, { duration: SETTLE_MS, easing: Easing.inOut(Easing.quad) }, () => {
+          runOnJS(done)();
+        }),
+      );
     }
-    busyRef.current = true;
-    // What it opens starts at the top of the bounce; the settle back to full
-    // size plays underneath, so nothing waits on it. Bounces from wherever
-    // the squeeze has got to, even on a tap quicker than the squeeze.
-    scale.value = withSequence(
-      withTiming(OVERSHOOT, { duration: OVERSHOOT_MS, easing: Easing.out(Easing.quad) }, () => {
-        runOnJS(finish)();
-      }),
-      withTiming(1, { duration: SETTLE_MS, easing: Easing.inOut(Easing.quad) }),
-    );
-  }, [finish, onPress, reduceMotion, scale]);
+    // Opens on the release itself; nothing waits on the bounce.
+    onPress();
+  }, [done, onPress, reduceMotion, scale]);
 
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 

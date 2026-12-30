@@ -9,11 +9,13 @@ jest.mock('expo-haptics', () => ({
 }));
 
 describe('PopPressable', () => {
-  it('opens what it was tapped for once the pop has played, once per tap', async () => {
+  it('opens what it was tapped for on the release itself, once per tap', async () => {
     jest.useFakeTimers();
     const onPress = jest.fn();
     render(<PopPressable onPress={onPress} accessibilityLabel="Search"><Text>icon</Text></PopPressable>);
     fireEvent.press(screen.getByLabelText('Search'));
+    // No waiting on the bounce (owner, 2026-12-30: the tap didn't "feel quick enough").
+    expect(onPress).toHaveBeenCalledTimes(1);
     await act(async () => { jest.advanceTimersByTime(1000); });
     expect(onPress).toHaveBeenCalledTimes(1);
     jest.useRealTimers();

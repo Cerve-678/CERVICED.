@@ -33,7 +33,7 @@
 - `memoWhileHidden.ts` — **memoWhileHidden**
 - `ModalSafeAreaProvider.tsx` — **ModalSafeAreaProvider**
 - `PasswordRequirements.tsx` — **PasswordRequirements**
-- `PopPressable.tsx` — finish · handlePress · handlePressIn · handlePressOut · **PopPressable**
+- `PopPressable.tsx` — done · handlePress · handlePressIn · handlePressOut · **PopPressable**
 - `SafeArea.tsx` — **SafeAreaView** · value · **WindowControlsInsetProvider**
 - `SheetBackdrop.tsx` — **SheetBackdrop**
 - `SignUpHeader.tsx` — SignUpHeader
