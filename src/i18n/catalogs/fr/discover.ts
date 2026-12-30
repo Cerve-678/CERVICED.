@@ -746,12 +746,9 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.parlourThankYou': 'Merci pour votre confiance',
   'discover.page.linenTopPhoto': 'Une photo de mon travail',
   'discover.page.salonRestOfMenu': 'Le reste de la carte',
-  'discover.page.salonSeeYouSoon': 'À bientôt',
   'discover.page.linenEndLabel': 'Votre prochain rendez-vous',
   'discover.page.linenEndFirst': 'Envie de',
   'discover.page.linenEndSecond': 'votre prochain look ?',
-  // Teahouse's Book pill at the page's foot, all lowercase.
-  'discover.page.teahouseBookWith': 'réserver avec {name}',
   'discover.page.pinstripeWelcome': 'Bienvenue chez',
   'discover.page.pinstripeReadFirst': 'Lis tout avant de réserver',
   'discover.page.pinstripeFinal': 'Dernières',

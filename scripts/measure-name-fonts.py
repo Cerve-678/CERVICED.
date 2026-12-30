@@ -29,7 +29,7 @@ OUT = os.path.join(ROOT, "src/features/providers/heroes/nameFontWidths.ts")
 # and Monsieur La Doulaise; Parlour, Linen: Cormorant Light; Spotlight: DM
 # Serif Display and Parisienne; Letterhead: Gilda Display; Glaze: Fraunces
 # Soft Black; Billboard: Archivo Expanded ExtraBold; Reel: Mrs Saint
-# Delafield; Teahouse: Kufam ExtraBold; the rest are name fonts already).
+# Delafield; the rest are name fonts already).
 OWN_FACES = [
     "Anton-Regular",
     "ArchivoExpanded-ExtraBold",
@@ -38,7 +38,6 @@ OWN_FACES = [
     "GildaDisplay-Regular",
     "InstrumentSerif-Regular",
     "Jost-Light",
-    "Kufam-ExtraBold",
     "LeagueGothic-Regular",
     "LeagueSpartan-ExtraBold",
     "MonsieurLaDoulaise-Regular",

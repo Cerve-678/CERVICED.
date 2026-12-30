@@ -508,7 +508,9 @@ const GRADIENT_DEFS: { key: string; name: string; description: string; from: str
 // small text as well as buttons. Sapphire & Blush, Plum & Champagne and
 // Cobalt & Blush were darkened to about 5:1 at the owner's request
 // (2026-11-03); their first, lighter accents sat near 2:1.
-const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
+// A set with its own card (Teahouse) boxes its sections in that colour; the
+// rest keep the shared pale card (NEUTRAL_CARD).
+const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; card?: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
   // 2026-12-20, owner: periwinkle, olive and chocolate as the base, first on
   // the board so they show without swiping. The pink
   // (#FACBDA) and sky blue (#CAE7F7) are deepened to #CC5683 and #5590B5 so
@@ -571,6 +573,11 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   // the Palette Board to the front of After Dark on 2026-12-24 (owner: "black
   // and pink colour should be in after dark"). The pink is deep enough to
   // hold 3:1 as small text on the Blush content area and the cards.
+  // 2026-12-30, owner: the Teahouse page style's colours, kept as a set when
+  // the style was removed: near-black brown into its brown panel, the cards
+  // the panel's brown, a soft pink and a brown content area. First in After
+  // Dark, so it shows without swiping.
+  { key: 'teahouse', name: 'Teahouse', get description() { return tr('providerProfile.ui.nearBlackBrownWithASoftPink'); }, from: '#231509', to: '#482B2B', card: '#482B2B', accent: '#E7C4C5', suggestedSheet: 'brown', collection: 'afterdark' },
   { key: 'blackpink', name: 'Black & Pink', get description() { return tr('providerProfile.ui.jetBlackWithAHotPink'); }, from: '#0D0D0D', to: '#221E20', accent: '#E0458F', suggestedSheet: 'blush', collection: 'afterdark' },
   { key: 'emeraldgold',   name: 'Emerald & Gold',    get description() { return tr('providerProfile.ui.bottleGreenWithAnAntiqueGold'); },                 from: '#1D4A3C', to: '#2E6A54', accent: '#A98235', suggestedSheet: 'ivory',    collection: 'afterdark' },
   { key: 'sapphireblush', name: 'Sapphire & Blush',  get description() { return tr('providerProfile.ui.midnightSapphireWithADeepRose'); },                from: '#1D2C52', to: '#3A4B78', accent: '#B04A68', suggestedSheet: 'blush',    collection: 'afterdark' },
@@ -606,7 +613,7 @@ export const PROVIDER_THEMES: ProviderThemePreset[] = [
     key: d.key,
     name: d.name,
     description: d.description,
-    tokens: buildThemeTokens(d.from, NEUTRAL_CARD, d.accent, SHEET_BG, [d.from, d.to]),
+    tokens: buildThemeTokens(d.from, d.card ?? NEUTRAL_CARD, d.accent, SHEET_BG, [d.from, d.to]),
     suggestedSheet: d.suggestedSheet,
     collection: d.collection,
   })),

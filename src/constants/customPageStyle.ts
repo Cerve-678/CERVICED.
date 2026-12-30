@@ -93,8 +93,8 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
   | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate'
   | 'blur' | 'arc' | 'letterhead' | 'headline' | 'glaze';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
-export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes' | 'plush' | 'table' | 'dieCut';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches' | 'wheel' | 'billboard';
+export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes' | 'plush' | 'table' | 'dieCut' | 'colourTiles' | 'mintRows';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches' | 'wheel' | 'billboard' | 'boardRows' | 'taggedCards' | 'panelRows';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints' | 'moodboard' | 'looks' | 'swipe' | 'taped' | 'paperClips';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -201,6 +201,10 @@ export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] 
   { key: 'table', name: 'Ruled Table', description: 'Your policies, hours and contact in tables three across, fine rules between' },
   // Owner, 2026-12-19: "its deposit section" (the Sticker mockup's policies, round five).
   { key: 'dieCut', name: 'Numbered Stickers', description: 'Two across on white die-cut stickers, each numbered in your colour' },
+  // Owner, 2026-12-30: Brand board's and Teahouse's policies, kept for Custom
+  // when those styles were removed.
+  { key: 'colourTiles', name: 'Colour Tiles', description: 'Two across on tiles in five colours made from yours' },
+  { key: 'mintRows', name: 'Mint Rows', description: 'Soft mint rows, each title in a column on the left' },
 ];
 
 export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[] = [
@@ -244,6 +248,11 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'fineArches', name: 'Fine Arches', description: 'Two across in arches drawn as fine outlines, an underlined Book' },
   // Owner, 2026-12-29: "add the service section from billboard to custom".
   { key: 'billboard', name: 'Posters', description: 'Ink tabs for your groups, each service a poster: its name big, its photo, a square Book' },
+  // Owner, 2026-12-30: the services of Brand board, Salon and Teahouse, kept
+  // for Custom when those styles were removed.
+  { key: 'boardRows', name: 'Board Rows', description: 'No photos: ruled rows in an outlined tile, each name in your font, an arrow to book' },
+  { key: 'taggedCards', name: 'Tagged Cards', description: 'On a soft band: your first three as photo cards with coloured tags, the rest in rows' },
+  { key: 'panelRows', name: 'Panel Rows', description: 'No photos: rows on a deep panel, the price in your colour to book' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -490,7 +499,7 @@ const SURFACE_CARDS: Record<CustomSurface, PageCards> = {
 };
 
 const POLICY_LAYOUTS: Record<CustomPolicies, PagePolicies> = {
-  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion', questions: 'arcQuestions', squareBoxes: 'glamBoxes', plush: 'plushCells', table: 'mosaicTable', dieCut: 'dieCutNumbered',
+  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion', questions: 'arcQuestions', squareBoxes: 'glamBoxes', plush: 'plushCells', table: 'mosaicTable', dieCut: 'dieCutNumbered', colourTiles: 'brandTiles', mintRows: 'teahouseRows',
 };
 
 /** The page switches each service layout sets: the layout, and the Book
@@ -521,6 +530,9 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   fineArches: { serviceLayout: 'afterDarkArches', buttonShape: 'afterDarkLine' }, // After Dark
   wheel: { serviceLayout: 'photoWheel' }, // Linen's wheel (#1439), kept for Custom
   billboard: { serviceLayout: 'billboardList', buttonShape: 'square' }, // Billboard, its ink tabs come with it
+  boardRows: { serviceLayout: 'brandRows', buttonShape: 'brandArrow' }, // Brand board (removed 2026-12-30), in its outlined tile
+  taggedCards: { serviceLayout: 'salonCards', buttonShape: 'outline' }, // Salon (removed 2026-12-30), on its band
+  panelRows: { serviceLayout: 'teahouseRows', buttonShape: 'teahouseRow' }, // Teahouse (removed 2026-12-30), on its panel
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {

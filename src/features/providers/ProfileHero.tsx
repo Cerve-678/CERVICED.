@@ -56,9 +56,6 @@ import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ParlourHero } from "./heroes/ParlourHero";
 import { LinenHero } from "./heroes/LinenHero";
-import { SalonHero } from "./heroes/SalonHero";
-import { TeahouseHero } from "./heroes/TeahouseHero";
-import { BrandBoardHero } from "./heroes/BrandBoardHero";
 import { BillboardHero } from "./heroes/BillboardHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
 import { ZineHero } from "./heroes/ZineHero";
@@ -2125,30 +2122,6 @@ function ProfileHeroLayoutBody({
         />
       );
 
-    case "brandBoardTop":
-      // Brand board: their photo as a tall tile with the name over it in
-      // their font, their five colours and a type sample, then their logo, a
-      // stamp and their photo as three squares (heroes/BrandBoardHero).
-      return (
-        <BrandBoardHero pickedFont={pickedNameFont}
-          name={name}
-          ringName={cased(name, "upper")}
-          kicker={kicker}
-          location={location}
-          accent={fill}
-          page={sheetColour ?? cardColour}
-          card={cardColour}
-          hasLogo={hasLogo}
-          logo={renderLogo}
-          photoUri={photoUris?.[0]}
-          portraitUri={portraitUri}
-          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
-          onBookNow={onBookNow}
-          tick={tick}
-          details={details}
-        />
-      );
-
     case "linenTop":
       // Linen: centred on ivory, their logo, the name in light serif small
       // capitals with its second half in their colour, two photos tilted at
@@ -2165,44 +2138,6 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           onBookNow={onBookNow}
-          tick={tick}
-          details={details}
-        />
-      );
-
-    case "salonTop":
-      // Salon: a slim row of the name and an outlined Book, their photo with
-      // what they do in huge outlined lowercase off its foot and the name in
-      // a tilted script, then what they do as a phrase (heroes/SalonHero).
-      return (
-        <SalonHero pickedFont={pickedNameFont}
-          name={name}
-          kicker={kicker}
-          phrase={kickerPhrase(kicker)}
-          location={location}
-          accent={accent}
-          page={sheetColour ?? cardColour}
-          photoUri={photoUris?.[0]}
-          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
-          onBookNow={onBookNow}
-          tick={tick}
-          details={details}
-        />
-      );
-
-    case "teahouseTop":
-      // Teahouse: a wide photo with the name in big lowercase over it, six
-      // tiles three across, then a strip of the five colours (heroes/TeahouseHero).
-      return (
-        <TeahouseHero pickedFont={pickedNameFont}
-          name={typedName}
-          phrase={kickerPhrase(kicker)}
-          location={location}
-          accent={fill}
-          page={sheetColour ?? cardColour}
-          logo={renderLogo}
-          photoUris={photoUris ?? []}
-          onOpenPhoto={onOpenHeroPhoto}
           tick={tick}
           details={details}
         />

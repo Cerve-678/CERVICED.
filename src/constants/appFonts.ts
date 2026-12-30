@@ -138,8 +138,9 @@ export const APP_FONTS: Record<string, FontSource> = {
   'Splash-Regular': require('../../assets/fonts/Splash-Regular.ttf'),
   'LavishlyYours-Regular': require('../../assets/fonts/LavishlyYours-Regular.ttf'),
   'BricolageGrotesque-ExtraBold': require('../../assets/fonts/BricolageGrotesque-ExtraBold.ttf'),
-  // Teahouse (2026-12-30): Kufam for the name and titles, Encode Sans for
-  // the words, static instances from Google Fonts (OFL).
+  // Custom's Panel Rows and Mint Rows (from the Teahouse style, 2026-12-30):
+  // Kufam for the names, Encode Sans for the words, static instances from
+  // Google Fonts (OFL).
   'Kufam-Medium': require('../../assets/fonts/Kufam-Medium.ttf'),
   'Kufam-ExtraBold': require('../../assets/fonts/Kufam-ExtraBold.ttf'),
   'EncodeSans-Regular': require('../../assets/fonts/EncodeSans-Regular.ttf'),
