@@ -28,7 +28,7 @@ import { beautyOptionLabel } from '../features/beauty-profile/options';
 import { tr, trp } from '../i18n/translate';
 import type { PluralKey, TranslationKey, TranslationParams } from '../i18n/types';
 import type { BeautyData } from '../types/beautyProfile';
-import { hasHairFamily } from '../constants/hairTypes';
+import { hairTypeLabel, hasHairFamily } from '../constants/hairTypes';
 import { formatPickList } from '../features/beauty-profile/pickList';
 import type {
   MaintenanceItem,
@@ -52,9 +52,20 @@ export interface MaintenanceSuggestion {
   eventOn: string | null;
   /** The answer this came from, e.g. "Hair type: Coily". */
   answer: string;
+  /** Broad matches are opt-in when the client wants a simpler routine. */
+  optional?: boolean;
 }
 
-/** Hair types whose usual salon routine includes the textured-hair services. */
+function hasCurlsOrCoils(profile: BeautyData): boolean {
+  return hasHairFamily(profile.hairType, 'Curly') || hasHairFamily(profile.hairType, 'Coily');
+}
+
+/** A saved style must stay editable even if the client's profile changes. */
+export function shouldAskProtectiveStyle(profile: BeautyData, savedStyle?: ProtectiveStyle | null): boolean {
+  return !!savedStyle || hasCurlsOrCoils(profile)
+    || profile.hairGoals.some(goal => ['Protective styling', 'Starting or keeping locs'].includes(goal))
+    || profile.treatmentHistory.some(value => ['Braids / twists', 'Locs', 'Wigs / units'].includes(value));
+}
 
 /** Setup answers before the client has given any: what "Picked for you"
  *  uses after setup, when only the Beauty Profile is in play. */
@@ -118,7 +129,7 @@ export function buildMaintenanceSuggestions(
   const out: MaintenanceSuggestion[] = [];
   const offered = new Set<MaintenanceTypeKey>();
 
-  const offer = (key: MaintenanceTypeKey, answer: string) => {
+  const offer = (key: MaintenanceTypeKey, answer: string, title?: string) => {
     if (covered.has(key) || offered.has(key)) return;
     const type = getMaintenanceServiceType(key);
     if (!type) return;
@@ -127,7 +138,7 @@ export function buildMaintenanceSuggestions(
       id: `type:${key}`,
       kind: 'service',
       typeKey: key,
-      title: maintenanceTypeLabel(type, t),
+      title: title ?? maintenanceTypeLabel(type, t),
       repeatWeeks: type.defaultWeeks,
       dueOn: dateToYMD(addDays(today, type.defaultWeeks * 7)),
       eventOn: null,
@@ -136,25 +147,63 @@ export function buildMaintenanceSuggestions(
   };
 
   // ── Hair ──────────────────────────────────────────────────────────────────
-  // Hair type is multi-pick (e.g. 4B and 4C); any textured pick counts.
-  const hairAnswer = profile.hairType.length ? `Hair type: ${formatPickList(profile.hairType)}` : null;
-  const texturedHair = hasHairFamily(profile.hairType, 'Curly') || hasHairFamily(profile.hairType, 'Coily');
-  if (texturedHair) {
-    offer('wash_and_go', hairAnswer!);
-    offer('silk_press', hairAnswer!);
-    offer('deep_conditioning', hairAnswer!);
+  // Give explicit goals priority over defaults, including the reason shown.
+  const goals = new Set(profile.hairGoals);
+  const history = new Set(profile.treatmentHistory);
+  const goalAnswer = (goal: string) => said('clientAccount.suggest.answer.hairGoal', goal);
+  const treatmentAnswer = (value: string) => said('clientAccount.suggest.answer.treatment', value);
+  const textured = hasCurlsOrCoils(profile);
+  const wavy = hasHairFamily(profile.hairType, 'Wavy');
+  const simple = profile.styleRoutine === 'Quick & easy' || profile.styleVibe.includes('Low-maintenance')
+    || goals.has('Low-maintenance styles');
+  const locs = answers.protectiveStyle === 'locs';
+  const heatFree = goals.has('Heat-free styling') || locs;
+  const blowDry = (answer: string) => offer('hair_general', answer, t('maintenance.add.pick.washBlowDry'));
+
+  const trimGoal = ['Healthy ends', 'Length retention', 'Growing out a relaxer'].find(g => goals.has(g));
+  if (trimGoal) offer('trim', goalAnswer(trimGoal));
+  const conditioningGoal = ['Moisture', 'Repairing damage', 'Growing out a relaxer', 'Length retention'].find(g => goals.has(g));
+  if (conditioningGoal) offer('deep_conditioning', goalAnswer(conditioningGoal));
+  if (!locs && (wavy || textured) && goals.has('Definition')) offer('wash_and_go', goalAnswer('Definition'));
+  if (!heatFree) {
+    if (textured && goals.has('Silk press / sleek looks')) {
+      offer('silk_press', goalAnswer('Silk press / sleek looks'));
+    } else if (!textured) {
+      const stylingGoal = ['Volume', 'Thicker-looking hair', 'Frizz control', 'Silk press / sleek looks'].find(g => goals.has(g));
+      if (stylingGoal) blowDry(goalAnswer(stylingGoal));
+    }
   }
-  if (profile.hairGoals.includes('Moisture')) offer('deep_conditioning', said('clientAccount.suggest.answer.hairGoal', 'Moisture'));
-  if (profile.treatmentHistory.includes('Relaxed / permed')) {
-    offer('relaxer_touch_up', said('clientAccount.suggest.answer.treatment', 'Relaxed / permed'));
+  if (history.has('Relaxed / permed') && !goals.has('Growing out a relaxer')) {
+    offer('relaxer_touch_up', treatmentAnswer('Relaxed / permed'));
   }
-  const colourAnswer =
-    profile.treatmentHistory.includes('Coloured') ? said('clientAccount.suggest.answer.treatment', 'Coloured')
-    : profile.treatmentHistory.includes('Bleached / lightened') ? said('clientAccount.suggest.answer.treatment', 'Bleached / lightened')
-    : profile.hairGoals.includes('Colour / highlights') ? said('clientAccount.suggest.answer.hairGoal', 'Colour / highlights')
-    : null;
-  if (colourAnswer) offer('root_colour', colourAnswer);
-  if (hairAnswer) offer('trim', hairAnswer);
+  if (!goals.has('Growing out colour')) {
+    const colourGoal = ['Colour / highlights', 'Covering or blending greys'].find(g => goals.has(g));
+    const colourHistory = ['Coloured', 'Bleached / lightened'].find(value => history.has(value));
+    if (colourGoal) offer('root_colour', goalAnswer(colourGoal));
+    else if (colourHistory) offer('root_colour', treatmentAnswer(colourHistory));
+  }
+
+  // Type alone is weaker evidence than a current service or a stated goal.
+  const inferred = new Set<MaintenanceSuggestion>();
+  const beforeDefaults = out.length;
+  if (profile.hairType.length && !locs) {
+    const types = formatPickList(profile.hairType.map(value => hairTypeLabel(value, t)));
+    const hairAnswer = `${t('beautyProfile.todo.hairType')}: ${types}`;
+    if (textured) {
+      offer('wash_and_go', hairAnswer);
+      if (!heatFree) offer('silk_press', hairAnswer);
+      offer('deep_conditioning', hairAnswer);
+    } else if (wavy || hasHairFamily(profile.hairType, 'Straight')) {
+      // Same type and title as the manual wash and blow-dry reminder.
+      if (!heatFree) blowDry(hairAnswer);
+      if (wavy) offer('wash_and_go', hairAnswer);
+    }
+    offer('trim', hairAnswer);
+  }
+
+  for (const suggestion of out.slice(beforeDefaults)) {
+    if (suggestion.typeKey !== 'trim') inferred.add(suggestion);
+  }
 
   // ── Protective style ──────────────────────────────────────────────────────
   const style = answers.protectiveStyle;
@@ -180,11 +229,15 @@ export function buildMaintenanceSuggestions(
   // told us they've stopped.
   if (profile.lashStatus === 'Currently have extensions') {
     offer('lash_infill', said('clientAccount.suggest.answer.lashes', 'Currently have extensions'));
-  } else if (profile.lashStatus !== 'No extensions' && profile.treatmentHistory.includes('Lash extensions')) {
+  } else if (profile.lashStatus === 'Lash lift & tint') {
+    offer('lash_lift', said('clientAccount.suggest.answer.lashes', profile.lashStatus));
+  } else if (!profile.lashStatus && history.has('Lash extensions')) {
     offer('lash_infill', 'Treatment history: Lash extensions');
-  } else if (profile.lashStatus === 'No extensions' && profile.lashStyle.includes('Natural')) {
+  } else if (profile.lashStatus === 'No extensions' && (profile.lashStyle.includes('Natural') || profile.lashStyle.includes('Lifted natural lashes'))) {
     // Natural lashes, no extensions: a lift is the bookable lash service.
-    offer('lash_lift', t('clientAccount.suggest.answer.lashesNatural'));
+    offer('lash_lift', profile.lashStyle.includes('Lifted natural lashes')
+      ? said('clientAccount.suggest.answer.lashes', 'Lifted natural lashes')
+      : t('clientAccount.suggest.answer.lashesNatural'));
   }
   // What they get done decides the reminder: gel and builder gel need redoing
   // every few weeks, acrylic needs infills, a pedicure is its own.
@@ -192,17 +245,35 @@ export function buildMaintenanceSuggestions(
   const gel = ['Gel polish', 'BIAB / builder gel', 'Gel extensions (Gel-X)', 'Hard gel'].find(s => services.has(s));
   if (gel) offer('gel_nails', `Nails: ${gel}`);
   if (services.has('Acrylic')) offer('acrylic_infill', 'Nails: Acrylic');
-  if (services.has('Pedicure')) offer('pedicure', 'Nails: Pedicure');
-  const nailAnswer = profile.nailShape.length ? `Nails: ${formatPickList(profile.nailShape)}`
-    : profile.nailLength.length ? `Nails: ${formatPickList(profile.nailLength)}`
-    : null;
-  if (nailAnswer && !gel && !services.has('Acrylic')) {
-    offer('nails_general', nailAnswer);
-    if (!services.has('Pedicure')) offer('pedicure', nailAnswer);
+  const pedi = ['Gel pedicure', 'Pedicure'].find(value => services.has(value));
+  if (pedi) offer('pedicure', `Nails: ${pedi}`, pedi === 'Gel pedicure' ? opt(pedi) : undefined);
+  const manicure = ['Natural manicure', 'Russian manicure', 'Japanese manicure', 'Dip powder', 'Polygel']
+    .find(value => services.has(value));
+  if (!gel && !services.has('Acrylic')) {
+    if (manicure) {
+      offer('nails_general', `Nails: ${manicure}`, opt(manicure));
+    } else if (!services.has('Press-ons')) {
+      const preference = [profile.nailShape, profile.nailLength, profile.nailStyle, profile.nailColours].find(values => values.length);
+      if (preference) {
+        const reason = `Nails: ${formatPickList(preference)}`;
+        const french = profile.nailStyle.includes('French tip');
+        offer('nails_general', french ? 'Nails: French tip' : reason, french ? t('maintenance.add.pick.frenchTips') : undefined);
+        if (!pedi && services.size === 0 && profile.nailShape.length) {
+          offer('pedicure', reason);
+          const extra = out.find(s => s.typeKey === 'pedicure');
+          if (extra) extra.optional = true;
+        }
+      }
+    }
   }
-  if (profile.browStyle.includes('Laminated')) offer('brow_lamination', 'Brows: Laminated');
-  else if (profile.browStyle.length) offer('brows_general', `Brows: ${formatPickList(profile.browStyle)}`);
-  else if (profile.browCondition.length) offer('brows_general', `Brows: ${formatPickList(profile.browCondition)}`);
+  const laminated = profile.browStyle.includes('Laminated');
+  const tinted = profile.browStyle.includes('Tinted');
+  if (laminated) offer('brow_lamination', 'Brows: Laminated');
+  if (tinted) offer('brow_tint', 'Brows: Tinted');
+  if (!laminated && !tinted) {
+    if (profile.browStyle.length) offer('brows_general', `Brows: ${formatPickList(profile.browStyle)}`);
+    else if (profile.browCondition.length) offer('brows_general', `Brows: ${formatPickList(profile.browCondition)}`);
+  }
   // Waxing is never suggested: the only related answer, "Sensitive areas", is
   // about skin sensitivity, and a treatment offered because of it is advice.
   // Clients add waxing themselves from "Add your own".
@@ -226,7 +297,11 @@ export function buildMaintenanceSuggestions(
     });
   });
 
-  return out;
+  if (simple) {
+    for (const suggestion of inferred) suggestion.optional = true;
+  }
+  // Keep direct matches first, preserving the order within each group.
+  return out.sort((a, b) => Number(!!a.optional) - Number(!!b.optional));
 }
 
 /** How a reminder the client adds themselves is timed. */

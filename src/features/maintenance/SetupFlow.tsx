@@ -23,7 +23,8 @@ import type { BeautyData } from '../../types/beautyProfile';
 import type { MaintenanceSettings, MaintenanceSetupAnswers, NewMaintenanceItem, ProtectiveStyle } from '../../types/maintenance';
 import { dateToYMD, formatShortDayDate, toLocalDate } from '../../utils/dateUtils';
 import { toUserMessage } from '../../utils/userFacingError';
-import { buildMaintenanceSuggestions, EMPTY_SETUP_ANSWERS, PROTECTIVE_STYLE_LABELS, type MaintenanceSuggestion } from '../../utils/maintenanceSuggestions';
+import { shouldAskProtectiveStyle, buildMaintenanceSuggestions, EMPTY_SETUP_ANSWERS, PROTECTIVE_STYLE_LABELS, type MaintenanceSuggestion } from '../../utils/maintenanceSuggestions';
+import { YourLook } from './YourLook';
 import type { MaintenanceState } from './useMaintenance';
 import {
   Chip, FONT_BODY, FONT_DISPLAY, GhostButton, Note, PrimaryButton, WeekStepper,
@@ -65,7 +66,7 @@ export function SetupFlow({ profile, state, onClose, onDone, startStep, backRef 
   const [eventPicker, setEventPicker] = useState<number | null>(null);
   const [patchDate, setPatchDate] = useState<string | null>(state.settings?.lastPatchTestOn ?? null);
   const [patchPicker, setPatchPicker] = useState(false);
-  const [off, setOff] = useState<ReadonlySet<string>>(new Set());
+  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
   const [optIn, setOptIn] = useState(false); // explicit opt-in: starts unticked
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,18 +82,19 @@ export function SetupFlow({ profile, state, onClose, onDone, startStep, backRef 
 
   // Step 1 shows exactly the profile answers the rules will use.
   const profileAnswers = useMemo(() => {
-    return [...new Set(buildMaintenanceSuggestions(profile, EMPTY_SETUP_ANSWERS, [], today, { t, tp }).map(s => s.answer))];
-  }, [profile, today, t, tp]);
+    return [...new Set(buildMaintenanceSuggestions(profile, { ...EMPTY_SETUP_ANSWERS, protectiveStyle: style }, [], today, { t, tp }).map(s => s.answer))];
+  }, [profile, style, today, t, tp]);
 
   const suggestions = useMemo(
     () => buildMaintenanceSuggestions(profile, answers, state.items, today, { t, tp }),
     [profile, answers, state.items, today, t, tp],
   );
-  const chosen = suggestions.filter(s => !off.has(s.id));
+  const selected = (s: MaintenanceSuggestion) => toggled.has(s.id) ? !!s.optional : !s.optional;
+  const chosen = suggestions.filter(selected);
 
   const toggle = (s: MaintenanceSuggestion) => {
     hapticSelection();
-    setOff(prev => {
+    setToggled(prev => {
       const next = new Set(prev);
       if (next.has(s.id)) next.delete(s.id); else next.add(s.id);
       return next;
@@ -209,6 +211,7 @@ export function SetupFlow({ profile, state, onClose, onDone, startStep, backRef 
             ))}
             {steps}
             <Text style={[styles.h1, { color: P.text }]}>{t('maintenance.setup.s1.title')}</Text>
+            <YourLook profile={profile} items={state.items} suggestions={suggestions} />
             <Text style={[ui.body, { color: P.sub, fontSize: 14 }]}>{t('maintenance.setup.s1.body')}</Text>
             <View style={[ui.card, styles.pad, { backgroundColor: P.card, borderColor: P.border }]}>
               <Text style={[ui.label, { color: P.sub, marginTop: 0 }]}>{t('maintenance.setup.s1.weUse').toUpperCase()}</Text>
@@ -240,15 +243,17 @@ export function SetupFlow({ profile, state, onClose, onDone, startStep, backRef 
             ))}
             {steps}
 
-            <View style={styles.field}>
-              {question(t('maintenance.setup.q.style'))}
-              <View style={ui.chips}>
-                {STYLES.map(s => (
-                  <Chip key={s} label={t(PROTECTIVE_STYLE_LABELS[s])} on={style === s} onPress={() => setStyle(style === s ? null : s)} P={P} />
-                ))}
-                <Chip label={t('maintenance.setup.q.styleNo')} on={style === null} onPress={() => setStyle(null)} P={P} />
+            {shouldAskProtectiveStyle(profile, state.settings?.protectiveStyle) && (
+              <View style={styles.field}>
+                {question(t('maintenance.setup.q.style'))}
+                <View style={ui.chips}>
+                  {STYLES.map(s => (
+                    <Chip key={s} label={t(PROTECTIVE_STYLE_LABELS[s])} on={style === s} onPress={() => setStyle(style === s ? null : s)} P={P} />
+                  ))}
+                  <Chip label={t('maintenance.setup.q.styleNo')} on={style === null} onPress={() => setStyle(null)} P={P} />
+                </View>
               </View>
-            </View>
+            )}
 
             {style && style !== 'locs' && (
               <>
@@ -344,7 +349,7 @@ export function SetupFlow({ profile, state, onClose, onDone, startStep, backRef 
               </View>
             )}
             {suggestions.map(s => {
-              const on = !off.has(s.id);
+              const on = selected(s);
               return (
                 <View key={s.id} style={[ui.card, styles.sug, { backgroundColor: P.card, borderColor: P.border, opacity: on ? 1 : 0.6 }]}>
                   <View style={styles.sugTop}>

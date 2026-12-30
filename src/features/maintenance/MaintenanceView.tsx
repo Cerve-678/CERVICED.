@@ -26,6 +26,9 @@ import {
   categoryOf, doneOutcome, groupMaintenanceItems, isAwaitingAnswer, keepPatch, nextUpFrom, presentMaintenanceItem,
   snoozedDueOn, type PresentedItem,
 } from './presentation';
+import type { BeautyData } from '../../types/beautyProfile';
+import type { MaintenanceSuggestion } from '../../utils/maintenanceSuggestions';
+import { YourLook } from './YourLook';
 import { AskCard } from './AskCard';
 import { MaintenanceItemCard, primaryActionFor, type ItemAction } from './MaintenanceItemCard';
 import { NextUpCard } from './NextUpCard';
@@ -94,14 +97,15 @@ interface Props {
   onItemAction: (item: MaintenanceItem, action: ItemAction) => void;
   onOpenSetup: () => void;
   /** Profile-based suggestions not yet added; shown once setup is done. */
-  pickedCount: number;
+  picked: MaintenanceSuggestion[];
+  profile: BeautyData;
   onOpenPicked: () => void;
   onMessageProviders: () => void;
   onViewBooking: (bookingId: string) => void;
 }
 
 export function MaintenanceView({
-  userId, state, focusItemId, busyItemId, onBack, onItemAction, onOpenSetup, pickedCount, onOpenPicked,
+  userId, state, focusItemId, busyItemId, onBack, onItemAction, onOpenSetup, picked, profile, onOpenPicked,
   onMessageProviders, onViewBooking,
 }: Props) {
   const { theme, isDarkMode, palette: P } = useTheme();
@@ -354,6 +358,7 @@ export function MaintenanceView({
                 <GhostButton small P={P} label={t('maintenance.turnOn')} onPress={turnOnReminders} />
               </View>
             )}
+            <YourLook profile={profile} items={visibleItems} suggestions={picked} />
             {!state.settings?.setupCompletedAt && (
               <TouchableOpacity
                 style={[styles.banner, { backgroundColor: P.surface, borderColor: P.border }]}
@@ -366,7 +371,7 @@ export function MaintenanceView({
                 <Ionicons name="chevron-forward" size={16} color={P.sub} />
               </TouchableOpacity>
             )}
-            {state.settings?.setupCompletedAt && pickedCount > 0 && (
+            {state.settings?.setupCompletedAt && picked.length > 0 && (
               <TouchableOpacity
                 style={[styles.banner, { backgroundColor: P.accentDim, borderColor: P.border }]}
                 onPress={() => { hapticLight(); onOpenPicked(); }}
@@ -375,7 +380,7 @@ export function MaintenanceView({
               >
                 <Ionicons name="sparkles-outline" size={18} color={P.accentText} />
                 <Text style={[ui.body, { color: P.text, flex: 1 }]}>
-                  {tp('maintenance.picked', pickedCount)}
+                  {tp('maintenance.picked', picked.length)}
                 </Text>
                 <Ionicons name="chevron-forward" size={16} color={P.sub} />
               </TouchableOpacity>
