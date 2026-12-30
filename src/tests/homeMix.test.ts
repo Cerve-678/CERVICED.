@@ -31,7 +31,7 @@ describe('orderHomeMix', () => {
       const order = run(seed);
       expect(order.slice(0, HOME_ORDER.length)).toEqual([
         'yourProviders', MIX_OCCASION, 'popular', 'artists', 'recentlyViewed', 'around',
-        MIX_KIDS, 'moreOccasions', 'recommended', 'collections', MIX_PROFILE, 'nearYou', 'aroundLondon', MIX_MALE,
+        MIX_KIDS, 'moreOccasions', 'recommended', MIX_PROFILE, 'collections', 'nearYou', 'aroundLondon', MIX_MALE,
       ]);
       expect(order.slice(HOME_ORDER.length, -1).sort()).toEqual(SHUFFLED.slice().sort());
       expect(order[order.length - 1]).toBe('browse');
@@ -84,10 +84,10 @@ describe('orderHomeMix', () => {
     expect(run(1, false, ALL).indexOf(MORE_OCCASIONS)).toBe(HOME_ORDER.indexOf(MORE_OCCASIONS));
   });
 
-  it('keeps Collections above Beauty Profile and Around London under Near you, never shuffled (owner, 2026-12-30)', () => {
+  it('keeps Collections under Beauty Profile and Around London under Near you, never shuffled (owner, 2026-12-30)', () => {
     for (let seed = 0; seed < 50; seed++) {
       const order = run(seed);
-      expect(order.indexOf(MIX_PROFILE)).toBe(order.indexOf('collections') + 1);
+      expect(order.indexOf('collections')).toBe(order.indexOf(MIX_PROFILE) + 1);
       expect(order.indexOf('aroundLondon')).toBe(order.indexOf('nearYou') + 1);
       // Without the profile pair, Collections still takes its spot.
       const noProfile = run(seed, false, ALL.filter(key => key !== MIX_PROFILE));
