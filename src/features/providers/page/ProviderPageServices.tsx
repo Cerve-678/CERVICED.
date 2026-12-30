@@ -466,7 +466,7 @@ function ProviderPageServicesInner({
   // does the row's name.
   const serviceTeahouse = pageStyle.serviceLayout === "teahouseRows";
   const teahouseRowButtons = pageStyle.buttonShape === "teahouseRow";
-  const teahouse = serviceTeahouse || teahouseRowButtons ? teahouseColours(accentFill, OP.bg, roleCard).onPanel : null;
+  const teahouse = serviceTeahouse || teahouseRowButtons ? teahouseColours(accentFill, OP.bg, roleCard, palette.sectionPalette.themeCard).onPanel : null;
   const linenPillButtons = pageStyle.buttonShape === "linenPill";
   // Salon: the first three as outlined photo cards with coloured tags, the
   // rest as ruled rows under a script; a tap anywhere on one books it. While

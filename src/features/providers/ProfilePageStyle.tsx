@@ -210,7 +210,7 @@ function teahousePanelPalette(palette: PageStylePalette, section: PageSectionKey
   if (section !== "services") return palette;
   const sheet = palette.pourSheet ?? palette.background;
   if (!isSolidHex(sheet)) return palette;
-  const panel = teahouseColours(palette.accent, sheet, palette.roleCard).panel;
+  const panel = teahouseColours(palette.accentFill ?? palette.accent, sheet, palette.roleCard, palette.themeCard).panel;
   const ink = readableInk(panel);
   return { ...palette, pourSheet: sheet, background: panel, text: ink.text, sub: ink.sub, border: ink.border, separator: ink.separator, cardBackground: panel, roleCard: null };
 }

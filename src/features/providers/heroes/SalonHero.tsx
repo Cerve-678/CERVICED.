@@ -57,12 +57,25 @@ export interface SalonColours {
   tones: readonly [SalonTone, SalonTone, SalonTone];
 }
 
-/** The reference's nude, taupe and copper, as the three cards' tags and photo sides. */
-const TONES: readonly [SalonTone, SalonTone, SalonTone] = [
-  { tag: "#F1DDD2", tagInk: "#2B2421", tint: ["#E3D2C3", "#B89A84"] },
-  { tag: "#6B5A4E", tagInk: "#FFFFFF", tint: ["#7A5A47", "#3E2A1F"] },
-  { tag: "#9A4426", tagInk: "#FFFFFF", tint: ["#C96B47", "#7E2F1F"] },
-];
+/** The words on a tag: black or white, whichever reads better (always 4.5:1 or more). */
+function tagInkOn(tag: string): string {
+  return contrastRatio("#FFFFFF", tag) >= contrastRatio("#000000", tag) ? "#FFFFFF" : "#000000";
+}
+
+function tone(tag: string): SalonTone {
+  return { tag, tagInk: tagInkOn(tag), tint: [blend(tag, "#FFFFFF", 0.15), blend(tag, "#000000", 0.3)] };
+}
+
+/** The three cards' tags and photo sides from their colour, as the
+ *  reference's nude, taupe and copper were from its red: a pale tint, a deep
+ *  shade and their colour itself. */
+function tonesFrom(theirs: string): readonly [SalonTone, SalonTone, SalonTone] {
+  const dark = isDarkColor(theirs);
+  let pale = blend(theirs, "#FFFFFF", 0.75);
+  if (contrastRatio(pale, theirs) < 1.2) pale = blend(theirs, "#000000", 0.15);
+  const deep = dark ? blend(theirs, "#FFFFFF", 0.4) : blend(theirs, "#000000", 0.45);
+  return [tone(pale), tone(deep), tone(theirs)];
+}
 
 /** The ink that reads on `ground` at 4.5:1, the near-black or a pale cream. */
 function inkOn(ground: string): { ink: string; soft: string; rule: string } {
@@ -96,7 +109,7 @@ export function salonColours(accent: string, page: string, cardColour?: string |
     bandScript: accentOnSheet(theirs, band, 3),
     card: ground,
     arrow: cardColour && HEX.test(cardColour) ? accentOnSheet(theirs, ground, 3) : onPage.ink,
-    tones: TONES,
+    tones: tonesFrom(theirs),
   };
 }
 
