@@ -5,7 +5,7 @@
 
 #generated
 
-**6175 functions** across **927 files**.
+**6184 functions** across **928 files**.
 
 ### `src/components/` (38)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -254,7 +254,7 @@
 - `loyaltyPresentation.ts` — **loyaltyCardColours** · **loyaltyMarkInitial** · **loyaltyOfferLine** · **loyaltyProgressLine** · **loyaltyRewardPhrase** · money · readableText · worst
 - `rewardLimitHint.ts` — **rewardLimitHint**
 
-### `src/features/maintenance/` (13)
+### `src/features/maintenance/` (14)
 - `AddReminderSheet.tsx` — **AddReminderSheet** · addWeeksFromToday · chipFor · datePill · onPickDate · pick · submit
 - `AskCard.tsx` — AskCardImpl
 - `ItemMenuSheet.tsx` — **ItemMenuSheet** · markDone · onPickDate · run · saveChanges
@@ -263,11 +263,12 @@
 - `MaintenanceView.tsx` — allGroups · answerAsk · book · declineAsk · filterCounts · groups · keepAsk · **MaintenanceView** · markDone · nextUp · NoteText · onPickPatch · openMenu · renderItems · renderNote · S · scheduleItems · snooze · tryScroll · turnOnReminders · visibleItems
 - `NextUpCard.tsx` — DueBody · header · **intervalText** · **NextUpCard** · shell · solid · weeksText
 - `presentation.ts` — **addWeeksYMD** · **askTimingLine** · byDue · **canSnoozeItem** · **categoryOf** · **countAsks** · **countdownFor** · **countDueItems** · dayDiff · **doneOutcome** · due · **groupMaintenanceItems** · **homeMaintenanceItems** · **isAwaitingAnswer** · **isCoveredByUpcomingBooking** · **keepPatch** · **landingStubs** · **learnedWeeks** · **needsAttention** · **nextUpFrom** · **presentMaintenanceItem** · **rhythmLineFor** · **snoozedDueOn**
-- `SetupFlow.tsx` — datePill · finish · goBack · header · onPickEvent · onPickPatch · profileAnswers · question · S · **SetupFlow** · suggestions · today · toggle
+- `SetupFlow.tsx` — datePill · finish · goBack · header · onPickEvent · onPickPatch · profileAnswers · question · S · selected · **SetupFlow** · suggestions · today · toggle
 - `TapMark.tsx` — **TapMark**
 - `ui.tsx` — **Chip** · **countedLabel** · **GhostButton** · **hapticError** · **hapticLight** · **hapticMedium** · **hapticSelection** · **hapticSuccess** · **Note** · **Pill** · **PrimaryButton** · **ProgressBar** · **SectionLabel** · **semanticColors** · **Sheet** · step · **SwitchRow** · **WeekStepper**
 - `useMaintenance.ts` — addItems · deleteItem · reload · saveSettings · setRemindersOn · updateItem · **useMaintenance**
 - `useMaintenanceSummary.ts` — **useMaintenanceSummary**
+- `YourLook.tsx` — Illustration · words · **YourLook**
 
 ### `src/features/messaging/` (8)
 - `chatContext.ts` — **chatAnswersFor** · **hasChatInfo** · mentions · **nextChatBooking** · policyText · **pounds** · **servicePriceLine** · startsAt
@@ -622,7 +623,7 @@
 
 ### `src/screens/client/` (22)
 - `ActivityCentreScreen.tsx` — ActivityCentreScreen · doneSection · onRefresh · openItem · pillMessages · renderList · sectionHead · tile · timeline
-- `BeautyProfileScreen.tsx` — BeautyProfileScreen · circle · closeCategory · findProvider · handleCancel · handleItemAction · handleSave · loadProfile · openCategory · openCategoryFromLanding · openSetup · openTodoField · pickedCount · stats · stepBack · todo · toggleEdit
+- `BeautyProfileScreen.tsx` — BeautyProfileScreen · circle · closeCategory · findProvider · handleCancel · handleItemAction · handleSave · loadProfile · openCategory · openCategoryFromLanding · openSetup · openTodoField · picked · stats · stepBack · todo · toggleEdit
 - `BookingDetailScreen.tsx` — addRebookToCart · agreedTerms · booking · BookingDetailScreen · cancelConfirm · cancelRefund · canDispute · canMarkProviderNoShow · confirmRebook · getStatusColor · handleCancelBooking · handleMarkProviderNoShow · handleRatingSubmit · handleRebook · handleReschedulePress · handleSubmitDispute · handleSubmitSupport · handleTipSubmit · hasStarted · isMobile · isPastCancellationWindow · noticeWindowText · openContactSheet · openInMaps · openProviderChat · openSupportForm · policyRows · refundOutcome · refundScopeCopy · refundTimeline · shareReceipt · showRecommendError · tick
 - `BookingsScreen.tsx` — applyLocation · bookingIdsForReviewState · bookingListKeyExtractor · BookingsScreen · closeWaitlistTicket · confirmRebook · createStyles · endLeftoverHold · externalSplit · filteredPastBookings · filteredUpcomingBookings · focusMapOnLocation · handleBookingPress · handledFromWaitlist · handleDismissWaitlist · handleExternalBookingPress · handleLeaveFromDatesSheet · handleOpenWaitlistDates · handleRatingSubmit · handleRebook · handleRejoinWaitlist · handleSaveWaitlistDates · handleTicketConfirmAndPay · handleTicketPass · handleTipSubmit · handleWaitlistHoldEnded · hasBookingBeenRated · hasBookingBeenTipped · heldWaitlistPlaces · isMessagingAvailable · isTipClosed · leaveFor · listItems · loadWaitlist · mapBookings · onRefresh · openActivityCentre · openCart · openContactSheet · openInMaps · openPastFilterMenu · openProviderChat · openWaitlistTicket · otherWaitlistPlaces · pastBookingsFiltered · pastCategories · refreshUserLocation · renderBookingsListRow · renderPastBookingRow · renderServiceCategoryRow · renderWaitlistPlace · resolveMissingPins · retryLoadBookings · routeCoordinates · sortedWaitlistPlaces · startLocationUpdates · styles · ticketPlace · to · toggleFilter · virtualizedListRows
 - `BookmarkedProvidersScreen.tsx` — appointmentCounts · BookmarkedProvidersScreen · BookmarkGridCard · filteredProviders · handleRemoveBookmark · handleServicePress · handleViewProfile · load · mapDbProvider · mapListing · renderEmptyState · SkeletonProviderCard
@@ -833,7 +834,7 @@
 - `legalPage.ts` — **legalPageUrl** · **openLegalPage**
 - `logger.ts` — **clearLogBuffer** · formatArgs · **getLogBuffer** · **installAuthErrorFilter** · noop · pushToBuffer · **reportError** · **setErrorReporter** · **subscribeToLogBuffer**
 - `logoFraming.ts` — **clampLogoFrame** · **logoFrameLayout** · **minLogoZoom**
-- `maintenanceSuggestions.ts` — addDays · **buildMaintenanceSuggestions** · offer · opt · said · **scheduleNewReminder**
+- `maintenanceSuggestions.ts` — addDays · blowDry · **buildMaintenanceSuggestions** · goalAnswer · hasCurlsOrCoils · offer · opt · said · **scheduleNewReminder** · **shouldAskProtectiveStyle** · treatmentAnswer
 - `mapsLink.ts` — **directionsUrlFor** · **mapsUrlFor**
 - `masonryHeight.ts` — **getMasonryItemHeight** · hashToUnit
 - `mergeSavedExploreCards.ts` — **mergeSavedExploreCards**

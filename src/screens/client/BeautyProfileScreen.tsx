@@ -47,7 +47,7 @@ type BeautyView = 'landing' | 'maintenance' | 'setup' | 'profile';
 export default function BeautyProfileScreen({ navigation, route }: ProfileScreenProps<'BeautyProfile'>) {
   const { user } = useAuth();
   const { palette: P } = useTheme();
-  const { t } = useTranslation();
+  const { t, tp } = useTranslation();
   const { showAlert, showConfirm, DialogHost } = useAppDialog();
 
   const [fetching, setFetching] = useState(true);
@@ -100,9 +100,9 @@ export default function BeautyProfileScreen({ navigation, route }: ProfileScreen
   // Setup opens on step 1, or straight on the suggestions from "Picked for you".
   const [setupStart, setSetupStart] = useState<Step>(1);
   const openSetup = (start: Step) => { setSetupStart(start); setView('setup'); };
-  const pickedCount = useMemo(
-    () => buildMaintenanceSuggestions(saved, EMPTY_SETUP_ANSWERS, maintenance.items, new Date()).length,
-    [saved, maintenance.items],
+  const picked = useMemo(
+    () => buildMaintenanceSuggestions(saved, { ...EMPTY_SETUP_ANSWERS, protectiveStyle: maintenance.settings?.protectiveStyle ?? null }, maintenance.items, new Date(), { t, tp }),
+    [saved, maintenance.items, maintenance.settings?.protectiveStyle, t, tp],
   );
 
   // A notification tap while this screen is already mounted re-sends params.
@@ -480,7 +480,8 @@ export default function BeautyProfileScreen({ navigation, route }: ProfileScreen
           onBack={stepBack}
           onItemAction={(item, action) => { void handleItemAction(item, action); }}
           onOpenSetup={() => openSetup(1)}
-          pickedCount={pickedCount}
+          profile={saved}
+          picked={picked}
           onOpenPicked={() => openSetup(3)}
           onMessageProviders={() => navigation.navigate('Messages')}
           onViewBooking={bookingId => navigation.navigate('Bookings', { openBookingId: bookingId, highlightBookingId: bookingId })}

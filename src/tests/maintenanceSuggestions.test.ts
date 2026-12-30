@@ -1,4 +1,4 @@
-import { buildMaintenanceSuggestions, scheduleNewReminder } from '../utils/maintenanceSuggestions';
+import { shouldAskProtectiveStyle, buildMaintenanceSuggestions, scheduleNewReminder } from '../utils/maintenanceSuggestions';
 import { MAINTENANCE_SERVICE_TYPES } from '../constants/maintenanceServiceTypes';
 import { EMPTY_BEAUTY_DATA, type BeautyData } from '../types/beautyProfile';
 import type { MaintenanceItem, MaintenanceSetupAnswers } from '../types/maintenance';
@@ -23,7 +23,96 @@ function item(p: Partial<MaintenanceItem>): MaintenanceItem {
   };
 }
 
+describe('protective style setup question', () => {
+  it('skips the question without a relevant profile answer', () => {
+    for (const hairType of [[], ['Straight'], ['Wavy', '2C']]) {
+      expect(shouldAskProtectiveStyle(profile({ hairType }))).toBe(false);
+    }
+  });
+
+  it('recognises mixed curl codes, direct interest, history and saved styles', () => {
+    const straight = profile({ hairType: ['Straight'] });
+    expect(shouldAskProtectiveStyle(profile({ hairType: ['2B', '3A'] }))).toBe(true);
+    expect(shouldAskProtectiveStyle(profile({ hairType: ['4C'] }))).toBe(true);
+    expect(shouldAskProtectiveStyle({ ...straight, hairGoals: ['Protective styling'] })).toBe(true);
+    expect(shouldAskProtectiveStyle({ ...straight, treatmentHistory: ['Wigs / units'] })).toBe(true);
+    expect(shouldAskProtectiveStyle(straight, 'braids')).toBe(true);
+  });
+});
+
+describe('hair routine suggestions', () => {
+  const suggest = (data: Partial<BeautyData>) => buildMaintenanceSuggestions(profile(data), NO_ANSWERS, [], TODAY);
+
+  it('offers a wash and blow-dry and trim for straight hair', () => {
+    const result = suggest({ hairType: ['Straight'] });
+    expect(result.map(s => s.typeKey)).toEqual(['hair_general', 'trim']);
+    expect(result[0]).toMatchObject({ title: 'Wash and blow-dry', answer: 'Hair type: Straight' });
+  });
+
+  it('prioritises stated goals and avoids duplicates and paused reminders', () => {
+    const data = profile({ hairType: ['Straight'], hairGoals: ['Volume', 'Moisture'] });
+    expect(suggest(data).map(s => s.answer)).toEqual(['Hair goal: Moisture', 'Hair goal: Volume', 'Hair type: Straight']);
+    const results = buildMaintenanceSuggestions(data, NO_ANSWERS, [item({ typeKey: 'hair_general', paused: true })], TODAY);
+    expect(results.map(s => s.typeKey)).toEqual(['deep_conditioning', 'trim']);
+  });
+
+  it('respects heat-free styling for waves and mixed curls', () => {
+    const hairGoals = ['Heat-free styling', 'Volume'];
+    expect(suggest({ hairType: ['2B'], hairGoals }).map(s => s.typeKey)).toEqual(['wash_and_go', 'trim']);
+    expect(suggest({ hairType: ['2C', '3A'], hairGoals }).map(s => s.typeKey))
+      .toEqual(['wash_and_go', 'deep_conditioning', 'trim']);
+  });
+
+  it('respects grow-out goals over past treatments', () => {
+    expect(suggest({
+      hairGoals: ['Growing out colour', 'Growing out a relaxer'],
+      treatmentHistory: ['Coloured', 'Relaxed / permed'],
+    }).map(s => s.typeKey)).toEqual(['trim', 'deep_conditioning']);
+  });
+});
+
 describe('buildMaintenanceSuggestions', () => {
+  it('keeps stated preferences ahead of opt-in extras for a quick routine', () => {
+    const result = buildMaintenanceSuggestions(profile({
+      styleRoutine: 'Quick & easy', hairType: ['Straight'], browStyle: ['Tinted'],
+      lashStatus: 'Lash lift & tint', nailService: ['Gel pedicure', 'Japanese manicure'],
+    }), NO_ANSWERS, [], TODAY);
+    expect(result.filter(s => !s.optional).map(s => s.typeKey)).toEqual([
+      'trim', 'lash_lift', 'pedicure', 'nails_general', 'brow_tint',
+    ]);
+    expect(result.filter(s => s.optional).map(s => s.title)).toEqual(['Wash and blow-dry']);
+    expect(result.find(s => s.typeKey === 'nails_general')?.title).toBe('Japanese manicure');
+  });
+
+  it('keeps an explicit volume goal even with a low-maintenance style', () => {
+    const result = buildMaintenanceSuggestions(profile({
+      styleVibe: ['Low-maintenance'], hairType: ['Straight'], hairGoals: ['Volume'],
+    }), NO_ANSWERS, [], TODAY);
+    expect(result[0]).toMatchObject({ title: 'Wash and blow-dry', answer: 'Hair goal: Volume' });
+    expect(result[0]?.optional).toBeFalsy();
+  });
+
+  it('uses current locs instead of loose-hair styling defaults', () => {
+    const result = buildMaintenanceSuggestions(profile({ hairType: ['4C'] }),
+      { ...NO_ANSWERS, protectiveStyle: 'locs' }, [], TODAY);
+    expect(result.map(s => s.typeKey)).toEqual(['loc_retwist']);
+  });
+
+  it('respects press-ons and growing out extensions over older history', () => {
+    expect(buildMaintenanceSuggestions(profile({
+      nailService: ['Press-ons'], nailShape: ['Square'], lashStatus: 'Growing out',
+      treatmentHistory: ['Lash extensions'],
+    }), NO_ANSWERS, [], TODAY)).toEqual([]);
+  });
+
+  it('suggests French tips from the selected look and leaves an inferred pedicure off', () => {
+    const result = buildMaintenanceSuggestions(profile({
+      nailShape: ['Almond'], nailStyle: ['French tip'],
+    }), NO_ANSWERS, [], TODAY);
+    expect(result[0]).toMatchObject({ title: 'French tips', answer: 'Nails: French tip' });
+    expect(result[1]).toMatchObject({ typeKey: 'pedicure', optional: true });
+  });
+
   it('suggests nothing for an empty profile with no answers', () => {
     expect(buildMaintenanceSuggestions(EMPTY_BEAUTY_DATA, NO_ANSWERS, [], TODAY)).toEqual([]);
   });

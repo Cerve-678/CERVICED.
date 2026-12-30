@@ -15,6 +15,7 @@ import {
 import type { ViewInstance } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { Image } from 'expo-image';
+import ReAnimated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
@@ -1263,6 +1264,10 @@ export default function HomeScreen() {
   const openSearch = useCallback(() => {
     navigation.navigate('Search', {});
   }, [navigation]);
+  const searchProgress = useSharedValue(0);
+  const searchButtonStyle = useAnimatedStyle(() => ({
+    opacity: searchProgress.value > 0 ? 0 : 1,
+  }));
   const searchGrowRef = useRef<SearchGrowHandle>(null);
   useFocusEffect(useCallback(() => {
     searchGrowRef.current?.shrinkBack();
@@ -1667,16 +1672,18 @@ export default function HomeScreen() {
             <Text style={[styles.brandText, { color: P.text }]}>CERVICED</Text>
           </View>
           <View style={styles.headerIcons}>
-            <TouchableOpacity
-              ref={searchIconRef}
-              style={[styles.iconBtn, { backgroundColor: P.iconBg }]}
-              onPress={navigateToSearch}
-              activeOpacity={0.7}
-              accessibilityLabel={tr('discover.home.searchA11y')}
-              accessibilityRole="button"
-            >
-              <SearchIcon size={18} color={P.sub} />
-            </TouchableOpacity>
+            <ReAnimated.View style={searchButtonStyle}>
+              <TouchableOpacity
+                ref={searchIconRef}
+                style={[styles.iconBtn, { backgroundColor: P.iconBg }]}
+                onPress={navigateToSearch}
+                activeOpacity={1}
+                accessibilityLabel={tr('discover.home.searchA11y')}
+                accessibilityRole="button"
+              >
+                <SearchIcon size={18} color={P.sub} />
+              </TouchableOpacity>
+            </ReAnimated.View>
             <TouchableOpacity
               ref={bellIconRef}
               style={[styles.iconBtn, { backgroundColor: P.iconBg }]}
@@ -2254,7 +2261,8 @@ export default function HomeScreen() {
               if (homeReady && artistsToKnow.length > 0) sections['artists'] = (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.artistsToKnow')} P={P} />
-                  <LogoRail items={artistsToKnow} keyPrefix="artists" size={88} shape="circle" gap={18} subOf={categoryOrListing} onPress={navigateToProvider} P={P} />
+                  {/* Artists to know keeps its old 100pt circles, like New on CERVICED (owner, 2026-12-30). */}
+                  <LogoRail items={artistsToKnow} keyPrefix="artists" size={100} shape="circle" gap={15} ring={false} subOf={categoryOrListing} onPress={navigateToProvider} P={P} />
                 </View>
               );
               if (homeReady && topRated.length > 0) sections['topRated'] = (
@@ -2347,26 +2355,34 @@ export default function HomeScreen() {
                   <ProviderRail providers={providersData.yourProviders.slice(0, 15)} keyPrefix="your" onProviderPress={navigateToProvider} cardStyle={railCards.smallCard} blurStyle={railCards.smallBlur} logoSlot="small" />
                 </View>
               );
-              if (homeReady && collections.length > 0) sections['collections'] = (
+              const collectionsSection = homeReady && collections.length > 0 ? (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.collections')} P={P} />
                   <HomeCollections collections={collections} onOpen={openCollection} />
                 </View>
-              );
-              if (homeReady && (profileStats || maintenancePills.length > 0)) sections[MIX_PROFILE] = (
-                <View style={styles.section}>
-                  <SectionHead title={tr('discover.home.profileAndUpkeep')} P={P} />
-                  <ProfileUpkeepPair
-                    stats={profileStats}
-                    upkeep={maintenancePills}
-                    onOpenProfile={openBeautyProfile}
-                    onOpenItem={openMaintenanceItem}
-                    onOpenMaintenance={openMaintenance}
-                    P={P}
-                    urgentColour={semanticColors(isDarkMode).bad}
-                    ringColour={isDarkMode ? '#CDBCE7' : '#7A4A6C'}
-                    isDark={isDarkMode}
-                  />
+              ) : null;
+              const profileShown = homeReady && (profileStats || maintenancePills.length > 0);
+              // Collections sits right under Beauty Profile & Maintenance, as
+              // one section in the mix, so the two always come together
+              // (owner, 2026-12-30). On its own when there's no profile pair.
+              if (collectionsSection && !profileShown) sections['collections'] = collectionsSection;
+              if (profileShown) sections[MIX_PROFILE] = (
+                <View>
+                  <View style={styles.section}>
+                    <SectionHead title={tr('discover.home.profileAndUpkeep')} P={P} />
+                    <ProfileUpkeepPair
+                      stats={profileStats}
+                      upkeep={maintenancePills}
+                      onOpenProfile={openBeautyProfile}
+                      onOpenItem={openMaintenanceItem}
+                      onOpenMaintenance={openMaintenance}
+                      P={P}
+                      urgentColour={semanticColors(isDarkMode).bad}
+                      ringColour={isDarkMode ? '#CDBCE7' : '#7A4A6C'}
+                      isDark={isDarkMode}
+                    />
+                  </View>
+                  {collectionsSection}
                 </View>
               );
               if (homeReady && recentlyViewed.length > 0) sections['recentlyViewed'] = (
@@ -2439,6 +2455,7 @@ export default function HomeScreen() {
       />
       <SearchGrowOverlay
         ref={searchGrowRef}
+        progress={searchProgress}
         colours={P}
         placeholder={tr('discover.search.placeholder')}
       />
