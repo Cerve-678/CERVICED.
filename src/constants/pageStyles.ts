@@ -1717,7 +1717,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'salon', name: 'Salon', description: 'An editorial hair-studio page: your photo with what you do in huge outlined letters and your name in a script, your services as photo cards with coloured tags, and a dark foot to book',
     heading: 'salonLabel', cards: 'open', policies: 'salonLines', logo: 'circle',
-    hero: 'salonTop', aboutInHero: false, barePage: true, photoLayout: 'squares',
+    hero: 'salonTop', aboutInHero: false, barePage: true, photoLayout: 'swipe',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'salonCards', buttonShape: 'outline', salonPage: true,
     // The site it's after: white with a red script.
