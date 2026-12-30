@@ -6943,6 +6943,9 @@ export type Database = {
           available_today: boolean
           available_tomorrow: boolean
           hair_match: boolean
+          next_this_week: string | null
+          next_today: string | null
+          next_tomorrow: string | null
           slug: string
           status: string
         }[]

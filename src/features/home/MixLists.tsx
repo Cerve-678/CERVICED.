@@ -39,6 +39,7 @@ export function AvailableList<T extends MixProvider>({
   labels,
   noneLabels,
   metaOf,
+  timeOf,
   onPress,
   P,
   isDark,
@@ -48,6 +49,8 @@ export function AvailableList<T extends MixProvider>({
   /** "None today": what a day with nobody free says, instead of an empty card. */
   noneLabels: Record<FreeWindow, string>;
   metaOf: (item: T) => string | null;
+  /** When they're next free in this tab's window ("2:30pm", "Fri 10:00am"). */
+  timeOf: (item: T, window: FreeWindow) => string | null;
   onPress: (item: T) => void;
   P: AppTheme;
   isDark: boolean;
@@ -79,7 +82,9 @@ export function AvailableList<T extends MixProvider>({
             <View style={styles.freeNone}>
               <Text style={[styles.freeNoneText, { color: P.sub }]}>{noneLabels[key]}</Text>
             </View>
-          ) : rows.map((item, i) => (
+          ) : rows.map((item, i) => {
+            const time = timeOf(item, key);
+            return (
             <TouchableOpacity
               key={item.id}
               style={[styles.freeRow, i < rows.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: P.border }]}
@@ -92,12 +97,14 @@ export function AvailableList<T extends MixProvider>({
                 <Text style={[styles.rowName, { color: P.text }]} numberOfLines={1}>{item.name}</Text>
                 {metaOf(item) ? <Text style={[styles.rowMeta, { color: P.sub }]} numberOfLines={1}>{metaOf(item)}</Text> : null}
               </View>
+              {time ? <Text style={[styles.freeTime, { color: P.text }]} numberOfLines={1}>{time}</Text> : null}
             </TouchableOpacity>
-          ))}
+            );
+          })}
         </View>
       </View>
     );
-  }, [byWindow, isDark, metaOf, noneLabels, onPress, P, pageWidth]);
+  }, [byWindow, isDark, metaOf, noneLabels, onPress, P, pageWidth, timeOf]);
 
   return (
     <View onLayout={event => setPageWidth(event.nativeEvent.layout.width)}>
@@ -349,6 +356,12 @@ const styles = StyleSheet.create({
   rowMeta: {
     fontSize: 13,
     marginTop: 1,
+  },
+  freeTime: {
+    fontSize: 14,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+    flexShrink: 0,
   },
   againRow: {
     height: 72,

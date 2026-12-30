@@ -40,6 +40,8 @@ import { LogoCircle } from '../../components/FramedLogo';
 import { ServiceButton, SERVICE_LABEL_KEYS } from '../../features/home/ServiceButton';
 import { LogoRail, PictureCardRail, PillRow, SectionHead, TwoRowLogoRail } from '../../features/home/MixParts';
 import { AvailableList, BookAgainList, TopRatedPager, ratingLine, type FreeWindow } from '../../features/home/MixLists';
+import { freeTimeLabel } from '../../features/home/freeTime';
+import { ukTodayYmd } from '../../utils/ukDays';
 import { MIX_PAGE_INSET, MIX_SECTION_GAP, mixCardShadow, mixText } from '../../features/home/mixStyles';
 import { bookAgainRows } from '../../features/home/bookAgain';
 import { HomeCollections } from '../../features/home/HomeCollections';
@@ -1477,6 +1479,12 @@ export default function HomeScreen() {
       : null;
     return [categoryOf(provider), distance].filter(Boolean).join(' · ') || null;
   }, [categoryOf, userCoords]);
+  // When each one in Available this week is next free (owner, 2026-12-30).
+  const nextFreeTime = useCallback((provider: Provider, window: FreeWindow): string | null => {
+    const info = availabilityBySlug.get(provider.slug);
+    const wallTime = window === 'today' ? info?.nextToday : window === 'tomorrow' ? info?.nextTomorrow : info?.nextThisWeek;
+    return freeTimeLabel(window, wallTime, ukTodayYmd());
+  }, [availabilityBySlug]);
   const topRatedLine = useCallback((provider: Provider) => ({
     fact: [categoryOf(provider), provider.place?.trim() || null].filter(Boolean).join(' · ') || null,
     rating: ratingLine(provider.rating, provider.reviewCount),
@@ -2253,7 +2261,7 @@ export default function HomeScreen() {
               if (homeReady && availableByWindow.week.length > 0) sections['available'] = (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.availableThisWeek')} P={P} />
-                  <AvailableList byWindow={availableByWindow} labels={freeLabels} noneLabels={freeNoneLabels} metaOf={categoryAndDistance} onPress={navigateToProvider} P={P} isDark={isDarkMode} />
+                  <AvailableList byWindow={availableByWindow} labels={freeLabels} noneLabels={freeNoneLabels} metaOf={categoryAndDistance} timeOf={nextFreeTime} onPress={navigateToProvider} P={P} isDark={isDarkMode} />
                 </View>
               );
               // Held with the rest like every section, or it shows alone at the
