@@ -5,7 +5,7 @@
 
 #generated
 
-**6333 functions** across **955 files**.
+**6336 functions** across **954 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -171,7 +171,7 @@
 ### `src/features/business-details/` (7)
 - `bookingInstructions.ts` — **selectedBookingInstructions** · **toggleBookingInstruction**
 - `BusinessDetailsKit.tsx` — **Card** · **ChipGroup** · **Field** · **MinusButton** · **RadioGroup** · **SaveButton** · **SectionLabel** · **Toast** · **ToggleRow** · **useBusinessPalette**
-- `options.ts` — **appointmentVenue** · **businessTypeLabel** · **isAddressReleaseAllowed** · **localizeOptions** · **optionText** · **providerTravelsToClient** · **reconcileAddressReleasePolicy** · **styleAestheticOptions**
+- `options.ts` — **appointmentVenue** · **businessTypeLabel** · **isAddressReleaseAllowed** · **localizeOptions** · **maxPerDayChoice** · **maxPerDayToSave** · **optionText** · **providerTravelsToClient** · **reconcileAddressReleasePolicy** · **styleAestheticOptions**
 - `OwnSectionsCard.tsx` — add · GrowingBox · hasContent · **OwnSectionsCard** · remove · setCustom · setFaq · shows · **toOwnDraft**
 - `productBrands.ts` — brandKey · **joinProductsUsed** · **productBrandSections** · **splitProductsUsed**
 - `ReleaseDayPicker.tsx` — **ReleaseDayPicker**
@@ -361,7 +361,7 @@
 - `ColourWheelPicker.tsx` — ColourWheelPicker · commit · onBar · onHexText · onSquare
 - `contactOptions.ts` — **providerContactOptions**
 - `conversionSteps.ts` — **buildConversionSteps** · **countLeftToGoLive**
-- `CustomPageMaker.tsx` — **CustomPageMaker** · CustomPartPicker · **CustomTapPanel** · FontRow · guard · LayoutSketch · set · tap
+- `CustomPageMaker.tsx` — **CustomPageMaker** · CustomPartPicker · **CustomTapPanel** · FontRow · guard · LayoutSketch · onContentSizeChange · onItemLayout · onRowLayout · scroll · set · tap · useScrollToPicked
 - `descriptionTopics.ts` — **learnDescriptionTopics** · meaningful
 - `DiaryCard.tsx` — createStyles · daySummary · **DiaryCard** · disconnect · load · openChooser · saveChoice · styles · toggleCalendar · week · weekRangeLabel
 - `diaryDays.ts` — **buildDashboardWeek** · **diaryEventMinutes** · **hoursFor** · **startOfDay**
@@ -402,7 +402,7 @@
 - `ProfileHeroCartoons.tsx` — Bee · **beeAt** · Bird · BIRD_HOPS · BIRD_WING · Cat · ch · **channels** · cloud · darken · DoodleFrame · DoodleLine · Doodles · dust · **edgeRestSpans** · Eyes · Grounded · heartPath · hop · num · Part · **pathLength** · Polish · POLISH_WALK · Puff · shrink · Snail · **track** · useBlink · useClock · usePose · useTurn · walk · **wobbled** · Zed
 - `ProfileHeroMotion.tsx` — Bokeh · BokehLight · Bubble · Bubbles · Butterfly · ease · **flightProgress** · Flow · Lava · LavaBlob · onLayout · ProfileHeroMotion · rgba · **seededRandoms** · SoftDisc · Sparkle · Star · useLoop
 - `profileMapper.ts` — **mapProviderProfileData**
-- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · **accentFillOf** · **accentOnPage** · AccordionPolicies · **bandEdge** · bandSectionPalette · **barePageLineAccent** · boardRowsPalette · **bookByRole** · **boxesServices** · **brandBoardColoursOf** · **capsuleServiceSurface** · **customTextStyle** · fold · **framesOwnSections** · **GlossShine** · HeadingLine · **headingSitsInBoxLine** · **inkRowBookWord** · **inkRowBox** · **inRoleBoxes** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · isGreyAccent · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **onBillboardBand** · **onLinenBand** · **onSalonBand** · **onTeahousePanel** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · PolicyRowsLayout · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · **spineColoursFor** · Squiggle · **StyledPolicyList** · styleServiceCardSurface · teahousePanelPalette · text · **usePourPalette** · **WaveEdge**
+- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · **accentFillOf** · **accentOnPage** · AccordionPolicies · **bandEdge** · bandSectionPalette · **barePageLineAccent** · boardRowsPalette · **bookByRole** · **boxesServices** · **brandBoardColoursOf** · **capsuleServiceSurface** · **customTextStyle** · fold · **framesOwnSections** · **GlossShine** · HeadingLine · **headingSitsInBoxLine** · **inkRowBookWord** · **inkRowBox** · **inRoleBoxes** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · isGreyAccent · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **onBillboardBand** · **onLinenBand** · **onSalonBand** · **onTeahousePanel** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · PolicyRowsLayout · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · Squiggle · **StyledPolicyList** · styleServiceCardSurface · teahousePanelPalette · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
 - `ProfileStylePreview.tsx` — aboutBody · categories · heroAbout · lines · list · maisonFactList · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · serviceTypes · spotSet · typeCounts · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
@@ -439,7 +439,7 @@
 - `whenIsItDates.ts` — addDays · **addMonths** · **canShowMonth** · **isInEntryWindow** · **isSameDay** · **minutesToHHMM** · **monthGrid** · **startOfDay** · **startOfMonth** · **wheelIndexForOffset**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (72)
+### `src/features/providers/heroes/` (71)
 - `AfterDarkHero.tsx` — **AfterDarkAbout** · **AfterDarkBackdrop** · **afterDarkColours** · **AfterDarkGrid** · **AfterDarkHero** · **afterDarkLeadSize** · **afterDarkName** · **afterDarkScriptSize** · **afterDarkScriptWidth** · **AfterDarkTagMe** · **AfterDarkTitle** · **afterDarkTitleParts** · **afterDarkTrade** · glowShadow · GlowWords · onLayout · TapedPrint
 - `AfterglowHero.tsx` — **AfterglowAbout** · **afterglowColours** · **AfterglowHero** · **AfterglowPolicies** · **AfterglowScript** · **AfterglowThankYou** · **AfterglowTitle** · **afterglowTitleParts** · AfterglowWords · **AfterglowWork** · heavyType · onLayout · Pair
 - `afterglowType.ts` — **afterglowBeside** · **afterglowCross** · **afterglowHeavyType** · **afterglowHeavyWidth** · **afterglowIsPerson** · **afterglowLower** · **afterglowName** · **afterglowPerson** · **afterglowScriptSize** · **afterglowScriptWidth** · **afterglowTitleScript** · fit · **nameAtBy** · outOfCapitals · splitAtBy · twoLines
@@ -499,7 +499,6 @@
 - `scriptRoom.ts` — edgeValue · **scriptLineLift** · **scriptRoom** · scriptSlack · **withScriptRoom** · **withScriptRoomOnLine**
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `SignpostHero.tsx` — fit · inkOn · onLayout · **SignpostAbout** · **signpostColours** · **SignpostHero** · **SignpostLine** · **signpostNameLines** · **SignpostPolicies** · **signpostSub** · **SignpostTitle**
-- `SpineHero.tsx` — fit · lineUnits · onLayout · readableOn · **spineColours** · **SpineGrid** · **SpineHero** · **SpineLine** · **spineNameLines** · **SpineTitle**
 - `SpotlightHero.tsx` — balancedHalves · onLayout · onScroll · onStageLayout · pad · progress · **spotlightAccent** · **spotlightCapsLines** · **spotlightCapsSize** · **spotlightCount** · **SpotlightHero** · **spotlightName** · **spotlightPrice** · **SpotlightRail** · **SpotlightSatin** · **SpotlightTitle** · **spotlightWords** · upper
 - `StatementHero.tsx` — onLayout · **StatementAbout** · **statementArtistTitle** · **StatementHero** · **statementName** · **statementNameSize** · **statementTagline** · **StatementTitle** · upper
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
@@ -520,9 +519,9 @@
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · **tearBand** · TearLine · **TicketDesign** · TornEdge
 
 ### `src/features/providers/lookbook/` (3)
-- `Lookbook.tsx` — backgroundImage · content · gradient · labels · **Lookbook** · LookbookBody · onViewable · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
-- `lookbookSamples.ts` — **sampleFor** · **samplePreviewContent** · **tradeFromKicker**
-- `lookbookVariations.ts` — **comesInColours** · fontName · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionName · same · **styleVariations**
+- `Lookbook.tsx` — backgroundImage · content · gradient · labels · **Lookbook** · LookbookBody · onViewable · photoUris · portfolio · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
+- `lookbookSamples.ts` — **sampleFor** · **samplePortfolio** · **samplePreviewContent** · **tradeFromKicker**
+- `lookbookVariations.ts` — **comesInColours** · comesInPhotos · fontName · **lookColourPick** · **looksForStyle** · **lookThemeKey** · **madeOwnColours** · motionName · orderLeadingWith · **photoShowsOnStyle** · same · **styleVariations**
 
 ### `src/features/providers/page/` (25)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
