@@ -99,6 +99,9 @@ export const discover = {
   "discover.saved.title": "YOUR PROVIDERS",
   "discover.saved.emptyTitle": "No Saved Providers",
   "discover.saved.emptySub": "Save providers you love to find them quickly here",
+  "discover.saved.loadFailed": "We couldn't load your providers just now.",
+  "discover.saved.loadErrorTitle": "Couldn't load your providers",
+  "discover.saved.outOfDate": "This list may be out of date.",
   "discover.saved.explore": "Explore Providers",
 
   // Explore (ExploreScreen)

@@ -33,6 +33,7 @@ import { ThemedBackground } from '../../components/ThemedBackground';
 import SlidingTabs from '../../components/SlidingTabs';
 import { masonryColumnsForWidth } from '../../features/explore/MasonryGrid';
 import { logger } from '../../utils/logger';
+import { toUserMessage } from '../../utils/userFacingError';
 import { tr, useTranslation } from '../../i18n';
 
 
@@ -139,6 +140,11 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
   const [selectedService, setSelectedService] = useState<ServiceType>('ALL');
   const [savedProviders, setSavedProviders] = useState<Provider[]>(seed?.providers ?? []);
   const [providerIdsWithOffers, setProviderIdsWithOffers] = useState<Set<string>>(() => new Set(seed?.offerIds ?? []));
+  // Why the last read failed, in plain words, or null. A failed read keeps
+  // whatever is on screen (still the latest we know) and says it may be out
+  // of date; with nothing on screen it takes the empty state's place, so "no
+  // saved providers" never stands in for "we couldn't check".
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Remembered whenever it changes, removals included, so the next open
   // never shows a provider this one just took off.
@@ -223,35 +229,37 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
     });
   }, [navigation, P, savedProviders.length]);
 
+  // Coming back to this list (from a provider's page, say) keeps what's on
+  // screen and refreshes it quietly; only a list with nothing to show yet
+  // starts on the loader.
+  const loadSaved = useCallback(async () => {
+    try {
+      const [, supabaseData, listingData] = await Promise.all([
+        loadBookmarks(),
+        getBookmarkedProviders(),
+        // A listing failing to load shouldn't take the live ones with it.
+        getBookmarkedListings().catch(error => {
+          logger.warn('Failed to load bookmarked listings:', error);
+          return [] as DirectoryListingRow[];
+        }),
+      ]);
+      setSavedProviders([...supabaseData.map(mapDbProvider), ...listingData.map(mapListing)]);
+      setLoadError(null);
+      setLoading(false);
+      void getProviderIdsWithActivePromotions()
+        .then(ids => setProviderIdsWithOffers(new Set(ids)))
+        .catch(() => {});
+    } catch (error) {
+      setLoadError(toUserMessage(error, tr('discover.saved.loadFailed'), '[YourProviders] load saved providers failed'));
+    } finally {
+      setLoading(false);
+    }
+  }, [loadBookmarks]);
+
   useFocusEffect(
     useCallback(() => {
-      // Coming back to this list (from a provider's page, say) keeps what's
-      // on screen and refreshes it quietly; only a list with nothing to show
-      // yet starts on the loader.
-      const load = async () => {
-        try {
-          const [, supabaseData, listingData] = await Promise.all([
-            loadBookmarks(),
-            getBookmarkedProviders(),
-            // A listing failing to load shouldn't take the live ones with it.
-            getBookmarkedListings().catch(error => {
-              logger.warn('Failed to load bookmarked listings:', error);
-              return [] as DirectoryListingRow[];
-            }),
-          ]);
-          setSavedProviders([...supabaseData.map(mapDbProvider), ...listingData.map(mapListing)]);
-          setLoading(false);
-          void getProviderIdsWithActivePromotions()
-            .then(ids => setProviderIdsWithOffers(new Set(ids)))
-            .catch(() => {});
-        } catch (error) {
-          logger.error('Failed to load bookmarks:', error);
-        } finally {
-          setLoading(false);
-        }
-      };
-      load();
-    }, [loadBookmarks])
+      void loadSaved();
+    }, [loadSaved])
   );
 
   const handleRemoveBookmark = useCallback(async (provider: Provider) => {
@@ -288,7 +296,24 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
     />
   ), [P, appointmentCounts, gridCardWidth, handleRemoveBookmark, handleViewProfile, providerIdsWithOffers]);
 
-  const renderEmptyState = useCallback(() => (
+  const renderEmptyState = useCallback(() => (loadError && savedProviders.length === 0 ? (
+    <View style={styles.emptyState}>
+      <View style={[styles.emptyCard, { backgroundColor: P.card, borderColor: P.border, borderWidth: StyleSheet.hairlineWidth }]}>
+        <View style={[styles.emptyIconCircle, { backgroundColor: P.surface }]}>
+          <Icon name="bookmark" size={26} color={P.accentText} />
+        </View>
+        <Text style={[styles.emptyTitle, { color: P.text }]}>{tr('discover.saved.loadErrorTitle')}</Text>
+        <Text style={[styles.emptySubtitle, { color: P.sub }]}>{loadError}</Text>
+        <TouchableOpacity
+          style={[styles.exploreButton, { backgroundColor: P.accent }]}
+          onPress={() => { void loadSaved(); }}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.exploreButtonText, { color: P.onAccent }]}>{tr('common.tryAgain')}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  ) : (
     <View style={styles.emptyState}>
       <View style={[styles.emptyCard, { backgroundColor: P.card, borderColor: P.border, borderWidth: StyleSheet.hairlineWidth }]}>
         <View style={[styles.emptyIconCircle, { backgroundColor: P.surface }]}>
@@ -313,7 +338,7 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
         ) : null}
       </View>
     </View>
-  ), [P, savedProviders.length, navigation, selectedService]);
+  )), [P, savedProviders.length, navigation, selectedService, loadError, loadSaved]);
 
   if (loading) {
     return (
@@ -375,6 +400,16 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
           windowSize={7}
           updateCellsBatchingPeriod={50}
           ListEmptyComponent={renderEmptyState}
+          ListHeaderComponent={loadError && savedProviders.length > 0 ? (
+            <View style={[styles.errorBanner, { backgroundColor: P.card, borderColor: P.border }]}>
+              <Text style={[styles.errorBannerText, { color: P.text }]}>
+                {loadError} {tr('discover.saved.outOfDate')}
+              </Text>
+              <TouchableOpacity onPress={() => { void loadSaved(); }} activeOpacity={0.7}>
+                <Text style={[styles.errorRetry, { color: P.accentText }]}>{tr('common.retry')}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : undefined}
         />
       </SafeAreaView>
     </ThemedBackground>
@@ -683,6 +718,21 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: '700',
   },
+
+  // Over the grid when a refresh fails but the last list is still shown.
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginBottom: 12,
+  },
+  errorBannerText: { fontFamily: 'Jura-VariableFont_wght', fontSize: 12, flex: 1, lineHeight: 17 },
+  errorRetry: { fontFamily: 'BakbakOne-Regular', fontSize: 13 },
 
   emptyState: {
     flex: 1,
