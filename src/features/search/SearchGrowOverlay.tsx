@@ -35,7 +35,7 @@
 // its path and so draws a dot, and the glass turned into it on landing.
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ReAnimated, {
@@ -288,12 +288,21 @@ function Bar({ progress, from, to, colours, placeholder }: {
   }));
 
   return (
-    <ReAnimated.View style={[styles.bar, barStyle]}>
+    <ReAnimated.View style={[styles.bar, barStyle]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <ReAnimated.View style={[styles.slot, iconStyle]}>
           <SearchIcon size={HOME_ICON} color={colours.sub} />
         </ReAnimated.View>
         <ReAnimated.View style={[styles.slot, { left: BAR_TEXT_LEFT, width: to.width - BAR_TEXT_LEFT - BAR_ICON_LEFT }, placeholderStyle]}>
-          <Text numberOfLines={1} style={[styles.placeholderText, { color: colours.sub }]}>{placeholder}</Text>
+          {/* A text box's placeholder, styled as Search's own, not plain Text:
+              the two sit a little differently, so the words used to shift
+              once the bars swapped (owner, 2026-12-30: "the text in the
+              search bar adjusts after landing"). */}
+          <TextInput
+            editable={false}
+            placeholder={placeholder}
+            placeholderTextColor={colours.sub}
+            style={styles.placeholderInput}
+          />
         </ReAnimated.View>
     </ReAnimated.View>
   );
@@ -302,5 +311,6 @@ function Bar({ progress, from, to, colours, placeholder }: {
 const styles = StyleSheet.create({
   bar: { position: 'absolute', overflow: 'hidden' },
   slot: { position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' },
-  placeholderText: { fontSize: 15, fontFamily: 'Jura-VariableFont_wght' },
+  // Matches SearchScreen's searchInput (fontSize 15) plus its inline Jura.
+  placeholderInput: { fontSize: 15, fontFamily: 'Jura-VariableFont_wght' },
 });
