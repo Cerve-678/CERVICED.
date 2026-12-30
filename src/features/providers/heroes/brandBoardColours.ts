@@ -1,7 +1,9 @@
 // src/features/providers/heroes/brandBoardColours.ts
 //
-// Brand board's five colours (owner, 2026-12-30: "these designs were
-// supposed to use multiple colours like the inspos"). The references are
+// Five colours worked out from a provider's own, first made for the Brand
+// board page style (owner, 2026-12-30: "these designs were supposed to use
+// multiple colours like the inspos") and kept, when that style was removed the
+// same day, for Custom's Colour Tiles policies and Board Rows services. The references are
 // brand identity boards with a real five-colour palette (warm cream, peach
 // nude, rose blush, cherry red, deep burgundy), and every tile on the board
 // sits on one of them. A provider never picks the five: they are worked out
@@ -23,9 +25,8 @@
 // or the light one where they read, else black or white.
 
 import { accentOnSheet, blend, contrastRatio, fromHsl, isDarkColor, toHsl, withAlpha } from "../../../constants/providerThemes";
-import type { PageSectionKey } from "../../../constants/pageStyles";
 
-/** Brand board opens on the mockup's burgundy page, its deep burgundy (the
+/** Without solid colours of their own: the Brand board mockup's burgundy page, its deep burgundy (the
  *  card, so words on the page read in cream, as the mockup's do) and a cherry. */
 export const BRAND_BOARD_PAGE = "#6B0F22";
 export const BRAND_BOARD_CARD = "#4A0A18";
@@ -113,29 +114,6 @@ export function brandBoardColours(page: string | null | undefined, card: string 
     deep,
     five: [light, warm, blush, accentSwatch, deep],
   };
-}
-
-/** The tile a section sits on: one of the five, or null for a section
- *  straight on the page (the services in their outlined tile, the photos
- *  that are tiles themselves, the policies on tiles of their own). */
-export function brandBoardTile(colours: BrandBoardColours, section: PageSectionKey): BoardSwatch | null {
-  switch (section) {
-    case "about": return colours.warm;
-    case "reviews": return colours.light;
-    case "info": return colours.blush;
-    case "policyPages": return colours.blush;
-    case "hours":
-    case "contact": return colours.deep;
-    case "keyInfo":
-    case "faq":
-    case "aftercare":
-    case "custom":
-    case "disclaimer": return colours.light;
-    case "services":
-    case "portfolio":
-    case "policies":
-    case "specialities": return null;
-  }
 }
 
 /** The policy tiles take the five in turn. */

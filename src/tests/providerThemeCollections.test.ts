@@ -6,7 +6,6 @@ import {
   DEFAULT_PROVIDER_THEME,
   HERO_FINISHES,
   LINK_ONLY_HERO_FINISHES,
-  NEUTRAL_CARD,
   PROVIDER_THEMES,
   SHEET_BG,
   SHEET_OPTIONS,
@@ -64,14 +63,15 @@ describe('theme collections', () => {
     expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(0, 3).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
   });
 
-  it('puts Black & Pink first in After Dark, black as the base', () => {
+  it('puts Black & Pink in After Dark, black as the base, just after Teahouse', () => {
     // Owner, 2026-12-23: a black and pink combination; 2026-12-24: "should be
     // in after dark", off the Palette Board.
     const theme = PROVIDER_THEMES.find(t => t.key === 'blackpink');
     expect(theme?.collection).toBe('afterdark');
     expect(theme?.tokens.gradient[0]).toBe('#0D0D0D');
     expect(resolveProviderTheme('blackpink').accent).toBe('#E0458F');
-    expect(PROVIDER_THEMES.find(t => t.collection === 'afterdark')?.key).toBe('blackpink');
+    // First in After Dark until Teahouse went in front of it (owner, 2026-12-30).
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'afterdark').slice(0, 2).map(t => t.key)).toEqual(['teahouse', 'blackpink']);
     expect(PROVIDER_THEMES.filter(t => t.collection === 'board').map(t => t.key)).not.toContain('blackpink');
   });
 
@@ -133,8 +133,9 @@ describe('theme collections', () => {
     // Grey & Black moved in to Atelier. Six more Terra sets the same day, then Adobe removed.
     // Marigold & Black, Forest & Pink and Cream & Teal 2026-12-20, then
     // Periwinkle & Wine, Olive & Pink and Chocolate & Sky the same day, then
-    // Vanilla Dust (Lime & Plum added and taken off), then Black & Pink 2026-12-23.
-    expect(picked).toHaveLength(62);
+    // Vanilla Dust (Lime & Plum added and taken off), then Black & Pink 2026-12-23,
+    // then Teahouse 2026-12-30.
+    expect(picked).toHaveLength(63);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
@@ -216,9 +217,9 @@ describe('theme collections', () => {
     }
   });
 
-  it('keeps every collection accent readable as small text on the pale cards', () => {
+  it('keeps every collection accent readable as small text on its cards: the pale ones, or Teahouse\'s own brown', () => {
     for (const theme of PROVIDER_THEMES.filter(t => t.collection !== 'classics')) {
-      expect({ theme: theme.key, ok: contrast(theme.tokens.accent, NEUTRAL_CARD) >= 3 }).toEqual({ theme: theme.key, ok: true });
+      expect({ theme: theme.key, ok: contrast(theme.tokens.accent, theme.tokens.card) >= 3 }).toEqual({ theme: theme.key, ok: true });
     }
   });
 

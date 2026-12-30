@@ -26,7 +26,6 @@ import { AfterglowAbout, afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY } from "../heroes/ParlourHero";
 import { LINEN_SANS, LinenAboutPhotos, linenAboutPair, linenColours } from "../heroes/LinenHero";
 import { ZineAbout, zineColours } from "../heroes/ZineHero";
-import { TEAHOUSE_BODY, TeahouseAbout, teahouseColours } from "../heroes/TeahouseHero";
 import { sectionLabel } from "./sectionTitles";
 import { ReelAbout, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
@@ -367,30 +366,6 @@ export function ProviderPageStyleAbout({
       </StatementAbout>
       {pageStyle.signOff && hasAbout ? <AboutSignOff name={name} palette={aboutPalette} /> : null}
     </View>
-  ) : pageStyle.teahousePage ? (
-    // Teahouse: a big panel of their colour, their initials huge on the left,
-    // the About's label and their words beside them, with no title above.
-    <View ref={containerRef} collapsable={false}>
-      <TeahouseAbout
-        name={name}
-        label={sectionLabel(aboutPalette.sectionTitles, "about")}
-        colours={teahouseColours(accentFill, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg)}
-      >
-        {hasAbout ? (
-          <ExpandableAboutText
-            text={aboutText}
-            translate
-            textStyle={[styles.aboutText, styles.teahouseAboutText, { color: teahouseColours(accentFill, pageBg).onPink }, bodyFont]}
-            linkStyle={styles.moreButton}
-            linkTextStyle={[styles.moreButtonText, { color: teahouseColours(accentFill, pageBg).onPink }]}
-            onCollapse={onCollapse}
-          />
-        ) : (
-          placeholder
-        )}
-      </TeahouseAbout>
-      {pageStyle.signOff && hasAbout ? <AboutSignOff name={name} palette={aboutPalette} /> : null}
-    </View>
   ) : pageStyle.linenPage ? (
     // Linen: a big rounded photo with a second over its corner, then the
     // title and their words. Both can be picked (Preview → Options); unpicked,
@@ -472,7 +447,6 @@ const styles = StyleSheet.create({
   plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
-  teahouseAboutText: { fontFamily: TEAHOUSE_BODY, fontWeight: "400", fontSize: 14, lineHeight: 22 },
   linenAboutText: { fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 16, lineHeight: 27 },
   parlourAboutText: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 16, lineHeight: 25 },
   centredAbout: { textAlign: "center" },

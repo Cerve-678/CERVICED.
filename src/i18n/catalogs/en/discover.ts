@@ -756,12 +756,9 @@ export const discover = {
   'discover.page.parlourThankYou': 'Thank you for choosing me',
   'discover.page.linenTopPhoto': 'A photo of my work',
   'discover.page.salonRestOfMenu': 'The rest of the menu',
-  'discover.page.salonSeeYouSoon': 'See you soon',
   'discover.page.linenEndLabel': 'Your next appointment',
   'discover.page.linenEndFirst': 'Ready for',
   'discover.page.linenEndSecond': 'your next look?',
-  // Teahouse's Book pill at the page's foot, all lowercase.
-  'discover.page.teahouseBookWith': 'book with {name}',
   'discover.page.pinstripeWelcome': 'Welcome to',
   'discover.page.pinstripeReadFirst': 'Please read all info before booking',
   'discover.page.pinstripeFinal': 'Final',

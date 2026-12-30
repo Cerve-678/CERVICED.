@@ -57,8 +57,8 @@ import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/AfterglowHero";
 import { ParlourPolicies, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
 import { LinenFolds, LinenTitle, linenColours } from "./heroes/LinenHero";
-import { SalonPolicies, SalonTitle, salonColours } from "./heroes/SalonHero";
-import { TeahousePolicies, TeahouseTitle, teahouseColours, teahousePolicyBox } from "./heroes/TeahouseHero";
+import { salonColours } from "./heroes/SalonHero";
+import { TeahousePolicies, teahouseColours, teahousePolicyBox } from "./heroes/TeahouseHero";
 import { BILLBOARD_PAGE, BillboardCircles, BillboardTitle, billboardColours } from "./heroes/BillboardHero";
 import { PinstripePolicies, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
 import { ZineNotes, ZineTitle, zineColours } from "./heroes/ZineHero";
@@ -80,8 +80,8 @@ import { ownSectionTitle, sectionLabel, type SectionTitles } from "./page/sectio
 import { useTranslation } from '../../i18n';
 
 import { withScriptRoom, withScriptRoomOnLine } from './heroes/scriptRoom';
-import { BrandBoardPolicies, BrandBoardTitle, BOARD_RADIUS } from './heroes/BrandBoardHero';
-import { boardLabelOn, brandBoardColours, brandBoardTile, type BrandBoardColours } from './heroes/brandBoardColours';
+import { BrandBoardPolicies, BOARD_RADIUS } from './heroes/BrandBoardHero';
+import { brandBoardColours, type BrandBoardColours } from './heroes/brandBoardColours';
 export interface PageStylePalette {
   /** Text and lines for content on a card. */
   text: string;
@@ -132,9 +132,9 @@ export function slotOf(palette: PageStylePalette, section: PageSectionKey): Page
  *  on the band) turns light on the deep bands. Every other style gets its
  *  palette back unchanged. */
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
-  if (palette.pageStyle?.brandBoardPage) return brandBoardSectionPalette(palette, section);
-  if (palette.pageStyle?.billboardPage || palette.pageStyle?.linenPage || palette.pageStyle?.salonPage) return bandSectionPalette(palette, section);
-  if (palette.pageStyle?.teahousePage) return teahousePanelPalette(palette, section);
+  if (palette.pageStyle?.serviceLayout === "brandRows" && section === "services") return boardRowsPalette(palette);
+  if (palette.pageStyle?.billboardPage || palette.pageStyle?.linenPage || palette.pageStyle?.serviceLayout === "salonCards") return bandSectionPalette(palette, section);
+  if (palette.pageStyle?.serviceLayout === "teahouseRows") return teahousePanelPalette(palette, section);
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
   const band = sectionBand(palette.pageStyle, palette.accent, sheet, slotOf(palette, section));
@@ -162,8 +162,8 @@ export function usePourPalette(palette: PageStylePalette, section: PageSectionKe
 export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
   if (palette.pageStyle?.billboardPage) return onBillboardBand(palette) ? { ...surfaceStyles.billboardBand, backgroundColor: palette.background } : null;
   if (palette.pageStyle?.linenPage) return onLinenBand(palette) ? { ...surfaceStyles.linenBand, backgroundColor: palette.background, borderColor: palette.separator } : null;
-  if (palette.pageStyle?.salonPage) return onSalonBand(palette) ? { ...surfaceStyles.salonBand, backgroundColor: palette.background } : null;
-  if (palette.pageStyle?.teahousePage) return onTeahousePanel(palette) ? { ...surfaceStyles.teahousePanel, backgroundColor: palette.background } : null;
+  if (palette.pageStyle?.serviceLayout === "salonCards") return onSalonBand(palette) ? { ...surfaceStyles.salonBand, backgroundColor: palette.background } : null;
+  if (palette.pageStyle?.serviceLayout === "teahouseRows") return onTeahousePanel(palette) ? { ...surfaceStyles.teahousePanel, backgroundColor: palette.background } : null;
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return null;
   const shape = palette.pageStyle.cards === "torn" || palette.pageStyle.cards === "cocoa" ? surfaceStyles.torn : surfaceStyles.pour;
   return { ...shape, backgroundColor: palette.background };
@@ -178,15 +178,15 @@ const BILLBOARD_BAND_SECTIONS: ReadonlySet<PageSectionKey> = new Set<PageSection
 /** Linen: the sections on its sand band the page's width (the services and the work). */
 const LINEN_BAND_SECTIONS: ReadonlySet<PageSectionKey> = new Set<PageSectionKey>(["services", "portfolio"]);
 
-/** Salon: the section on its nude band the page's width (the services). */
+/** Tagged Cards (Custom, from the Salon style): the section on its nude band the page's width (the services). */
 const SALON_BAND_SECTIONS: ReadonlySet<PageSectionKey> = new Set<PageSectionKey>(["services"]);
 
-/** Billboard, Linen and Salon: a band section's palette, the band in place
+/** Billboard, Linen and Tagged Cards: a band section's palette, the band in place
  *  of the page and the ink that reads on it (white on Billboard's grey);
  *  every other section gets its palette back unchanged. */
 function bandSectionPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
   const linen = !!palette.pageStyle?.linenPage;
-  const salon = !!palette.pageStyle?.salonPage;
+  const salon = palette.pageStyle?.serviceLayout === "salonCards";
   if (!(salon ? SALON_BAND_SECTIONS : linen ? LINEN_BAND_SECTIONS : BILLBOARD_BAND_SECTIONS).has(section)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
   if (!isSolidHex(sheet)) return palette;
@@ -203,8 +203,8 @@ function bandSectionPalette(palette: PageStylePalette, section: PageSectionKey):
   return { ...palette, pourSheet: sheet, background: band, text: ink.text, sub: ink.sub, border: ink.border, separator: ink.separator, cardBackground: band, roleCard: salon ? roleBand : null };
 }
 
-/** Teahouse: the services on its brown panel, a step in from the page's
- *  sides, in the words that read on it. With make-your-own colours the panel
+/** Panel Rows (Custom, from the Teahouse style): the services on a brown
+ *  panel, a step in from the page's sides, in the words that read on it. With make-your-own colours the panel
  *  is their Card colour, as every box is (colourParts.spreadsColoursByRole). */
 function teahousePanelPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
   if (section !== "services") return palette;
@@ -215,9 +215,9 @@ function teahousePanelPalette(palette: PageStylePalette, section: PageSectionKey
   return { ...palette, pourSheet: sheet, background: panel, text: ink.text, sub: ink.sub, border: ink.border, separator: ink.separator, cardBackground: panel, roleCard: null };
 }
 
-/** Teahouse: whether this palette is its services panel's. */
+/** Panel Rows: whether this palette is its services panel's. */
 export function onTeahousePanel(palette: PageStylePalette): boolean {
-  return !!palette.pageStyle?.teahousePage && !!palette.pourSheet && palette.pourSheet !== palette.background;
+  return palette.pageStyle?.serviceLayout === "teahouseRows" && !!palette.pourSheet && palette.pourSheet !== palette.background;
 }
 
 /** Brand board's five colours for this page (heroes/brandBoardColours):
@@ -227,39 +227,21 @@ export function brandBoardColoursOf(palette: PageStylePalette): BrandBoardColour
   return brandBoardColours(palette.pourSheet ?? palette.background, palette.roleCard ?? palette.themeCard ?? null, accentFillOf(palette));
 }
 
-/** Brand board: a section's palette on its tile, the tile's colour in place
- *  of the page and the ink that reads on it; a section straight on the page
- *  (the services' outlined tile, the photos, the policies) is unchanged. */
-function brandBoardSectionPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
+/** Board Rows (Custom, from the Brand board style): the services in their
+ *  outlined tile straight on the page, in the page's own ink, since the
+ *  theme's words follow the card, and a pale card on a dark page would leave
+ *  them dark. */
+function boardRowsPalette(palette: PageStylePalette): PageStylePalette {
   const sheet = palette.pourSheet ?? palette.background;
   if (!isSolidHex(sheet)) return palette;
   const colours = brandBoardColoursOf(palette);
-  const tile = brandBoardTile(colours, section);
-  const theirCard = palette.roleCard ?? palette.themeCard;
-  // Straight on the page: the page's own ink, since the theme's words follow
-  // the card, and a pale card on a dark page would leave them dark.
-  if (!tile) {
-    return {
-      ...palette,
-      pourSheet: sheet,
-      text: colours.ink,
-      sub: colours.soft,
-      border: colours.line,
-      separator: withAlpha(colours.ink, 0.2),
-    };
-  }
   return {
     ...palette,
     pourSheet: sheet,
-    ...(theirCard ? { themeCard: theirCard } : {}),
-    background: tile.hex,
-    cardBackground: tile.hex,
-    text: tile.ink,
-    sub: tile.ink,
-    border: withAlpha(tile.ink, 0.3),
-    separator: withAlpha(tile.ink, 0.2),
-    // The tile is the box: what's on it isn't boxed again in the card colour.
-    roleCard: null,
+    text: colours.ink,
+    sub: colours.soft,
+    border: colours.line,
+    separator: withAlpha(colours.ink, 0.2),
   };
 }
 
@@ -268,9 +250,9 @@ export function onLinenBand(palette: PageStylePalette): boolean {
   return !!palette.pageStyle?.linenPage && !!palette.pourSheet && palette.pourSheet !== palette.background;
 }
 
-/** Salon: whether this palette is its services band's. */
+/** Tagged Cards: whether this palette is its services band's. */
 export function onSalonBand(palette: PageStylePalette): boolean {
-  return !!palette.pageStyle?.salonPage && !!palette.pourSheet && palette.pourSheet !== palette.background;
+  return palette.pageStyle?.serviceLayout === "salonCards" && !!palette.pourSheet && palette.pourSheet !== palette.background;
 }
 
 /** Billboard: whether this palette is one of its band sections'. */
@@ -338,8 +320,6 @@ export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
     || style?.cards === "velvetTab"
     // Latte and Torn Paper: straight on their band.
     || style?.cards === "pour" || style?.cards === "torn" || style?.cards === "cocoa"
-    // Brand board: straight on its tile.
-    || style?.cards === "brandTiles"
     // Riviera: content straight on its strip, with no box.
     || (style?.cards === "stripes" && !!style.openStrips);
 }
@@ -978,19 +958,6 @@ export function PageSectionHeading({
     case "zineCaps":
       // Zine: heavy capitals, the last word in their colour.
       return <ZineTitle section={section} custom={custom} title={title} colours={zineColours(accentFillOf(palette), palette.background)} />;
-    case "salonLabel":
-      // Salon: small spaced capitals on the left, in a soft ink.
-      // With make-your-own colours every title is their accent, as on every bare style.
-      return <SalonTitle section={section} custom={custom} title={title} colours={{ soft: palette.roleCard ? accent : salonColours(palette.accent, palette.background).soft }} />;
-    case "teahouseLower":
-      // Teahouse: lowercase rounded type in their colour.
-      return <TeahouseTitle section={section} custom={custom} title={title} colours={teahouseColours(palette.accent, palette.background)} />;
-    case "brandLabel": {
-      // Brand board: small spaced capitals in their colour, as it reads on the tile.
-      const colours = brandBoardColoursOf(palette);
-      const onTile = palette.background !== colours.page && isSolidHex(palette.background);
-      return <BrandBoardTitle section={section} custom={custom} title={title} colour={color ?? boardLabelOn(colours, onTile ? { hex: palette.background, ink: palette.text } : null)} />;
-    }
     case "linenPair":
       // Linen: a small spaced label over two light serif lines, the second in their colour.
       return <LinenTitle section={section} custom={custom} title={title} colours={linenColours(palette.accent, palette.background)} />;
@@ -1582,20 +1549,12 @@ function PageSectionSurface({
     );
   }
 
-  if (pageStyle.cards === "brandTiles" && !bare) {
-    // Brand board: the section on its tile in one of the five colours, the
-    // title and words inside it in the tile's ink. A section with no colour
-    // of its own (the services) is outlined on the page.
+  if (section === "services" && pageStyle.serviceLayout === "brandRows" && !bare) {
+    // Board Rows (Custom, from the Brand board style): the services in a
+    // rounded tile outlined on the page, the title inside it.
     const tile = pourPalette(palette, section);
-    const onPage = tile.background === (palette.pourSheet ?? palette.background);
     return (
-      <View
-        style={[
-          surfaceStyles.brandTile,
-          onPage ? { borderWidth: 1, borderColor: brandBoardColoursOf(palette).line } : { backgroundColor: tile.background },
-          style,
-        ]}
-      >
+      <View style={[surfaceStyles.brandTile, { borderWidth: 1, borderColor: brandBoardColoursOf(palette).line }, style]}>
         <HeadingLine headingRight={headingRight}>
           <PageSectionHeading section={section} palette={tile} title={title} />
         </HeadingLine>
@@ -1938,8 +1897,8 @@ export function framesOwnSections(style: PageStyle | undefined): boolean {
 /** Velvet frames the price list; Serenade places it straight on the page. */
 export function boxesServices(style: PageStyle | undefined): boolean {
   // Outline frames its price list like every other section (owner, 2026-12-08).
-  // Brand board: in its outlined tile, like every other section's tile.
-  return (style?.cards === "velvetTab" && style.key !== "serenade") || style?.key === "outline" || !!style?.brandBoardPage;
+  // Board Rows (Custom): in its outlined tile.
+  return (style?.cards === "velvetTab" && style.key !== "serenade") || style?.key === "outline" || style?.serviceLayout === "brandRows";
 }
 
 /**
@@ -2824,7 +2783,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "teahouseRows" || layout === "salonLines" || layout === "brandTiles" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "teahouseRows" || layout === "brandTiles" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2951,17 +2910,14 @@ function PolicyRowsLayout({
     return <ZineNotes rows={rows} colours={zineColours(accentFillOf(palette), palette.background)} />;
   }
 
-  if (layout === "salonLines") {
-    // Salon: plain lines, the label in a medium weight, then its words.
-    return <SalonPolicies rows={rows} colours={salonColours(palette.accent, palette.background)} />;
-  }
   if (layout === "teahouseRows") {
-    // Teahouse: mint rows stacked, the name in a fixed column; their Card
+    // Mint Rows (Custom, from the Teahouse style): mint rows stacked, the name in a fixed column; their Card
     // colour with make-your-own colours.
     return <TeahousePolicies rows={rows} box={inRoleBoxes(teahousePolicyBox(teahouseColours(palette.accent, palette.background)), palette.roleCard)} />;
   }
   if (layout === "brandTiles") {
-    // Brand board: tiles two across in the five colours in turn.
+    // Colour Tiles (Custom, from the Brand board style): tiles two across in
+    // five colours worked out from theirs, in turn.
     return <BrandBoardPolicies rows={rows} colours={brandBoardColoursOf(palette)} />;
   }
 

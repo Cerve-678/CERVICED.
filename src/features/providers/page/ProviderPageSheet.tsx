@@ -945,7 +945,6 @@ function ProviderPageSheetInner({
       <ProviderPageHoursContact
         pageStyle={pageStyle}
         name={provider.displayName}
-        area={provider.location}
         contact={contactDetails}
         openingHours={openingHours}
         openingHoursLoading={openingHoursLoading}
@@ -955,7 +954,6 @@ function ProviderPageSheetInner({
         onOpenLink={onContactLink}
         onOpenPublicLink={onPublicContactLink}
         onGetInTouch={onGetInTouch}
-        onBookNow={isLinkOnly ? undefined : () => onScrollToSection(servicesSectionRef.current)}
       />
     ),
     photos: portfolio,

@@ -912,6 +912,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.deepForestGreenWithABrightPink': "Verde bosque profundo con un rosa vivo",
   'providerProfile.ui.warmCreamWithADeepTeal': "Crema cálida con un verde azulado profundo",
   'providerProfile.ui.jetBlackWithAHotPink': "Negro azabache con un rosa intenso",
+  'providerProfile.ui.nearBlackBrownWithASoftPink': "Marrón casi negro con un rosa suave",
   'providerProfile.ui.periwinkleBlueWithADeepWine': "Azul pervinca con un vino profundo",
   'providerProfile.ui.oliveGreenWithASoftPink': "Verde oliva con un rosa suave",
   'providerProfile.ui.darkChocolateWithASkyBlue': "Chocolate oscuro con un azul cielo",

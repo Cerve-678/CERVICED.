@@ -28,9 +28,8 @@ import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
 import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
 import { PARLOUR_CAPS, parlourColours } from './heroes/ParlourHero';
 import { LINEN_SERIF, linenColours } from './heroes/LinenHero';
-import { SALON_SCRIPT, salonColours } from './heroes/SalonHero';
-import { TEAHOUSE_HEAVY, TEAHOUSE_MEDIUM, teahouseColours } from './heroes/TeahouseHero';
-import { BOARD_SANS_MEDIUM } from './heroes/BrandBoardHero';
+import { salonColours } from './heroes/SalonHero';
+import { teahouseColours } from './heroes/TeahouseHero';
 import { brandBoardColours } from './heroes/brandBoardColours';
 import { reelColours } from './heroes/ReelHero';
 import { BILLBOARD_HEAVY, billboardColours } from './heroes/BillboardHero';
@@ -245,9 +244,6 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   zine: { lead: 'THE', text: 'MENU' },
   parlour: { text: 'POLICIES' },
   linen: { lead: 'Pick your', text: 'next look.' },
-  salon: { text: 'POLICIES' },
-  teahouse: { text: 'services' },
-  brandBoard: { text: 'SERVICES' },
   reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
@@ -1114,12 +1110,6 @@ export const MiniProfile = React.memo(function MiniProfile({
           </Text>
         );
       }
-      case 'salonLabel':
-        // Salon: small spaced capitals on the left, in a soft ink.
-        return <Text style={[mini.salonLabel, { color: salonColours(accent, sheet).soft }]} numberOfLines={1}>{heading.text}</Text>;
-      case 'teahouseLower':
-        // Teahouse: lowercase rounded type in their colour.
-        return <Text style={[mini.teahouseTitle, { color: teahouseColours(accent, sheet).title }]} numberOfLines={1}>{heading.text}</Text>;
       case 'linenPair': {
         // Linen: two light serif lines, the second in their colour.
         const l = linenColours(accent, sheet);
@@ -1129,9 +1119,6 @@ export const MiniProfile = React.memo(function MiniProfile({
           </Text>
         );
       }
-      case 'brandLabel':
-        // Brand board: small spaced capitals in their colour.
-        return <Text style={[mini.brandLabel, { color: brandBoardColours(sheet, null, accent).label }]} numberOfLines={1}>{heading.text}</Text>;
       case 'parlourCaps':
         // Parlour: tall light capitals on the left.
         return <Text style={[mini.parlourCaps, { color: parlourColours(accent, sheet).title }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1625,28 +1612,6 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
           </View>
-        ) : style.hero === 'salonTop' ? (
-          // Salon: the photo in the reference's nude to brown, the name in a tilted script over it.
-          <View style={[mini.salonHero, { backgroundColor: salonColours(accent, sheet).photo[1] }]}>
-            <Text style={withScriptRoom([mini.salonName])} numberOfLines={1}>Name</Text>
-          </View>
-        ) : style.hero === 'teahouseTop' ? (
-          // Teahouse: the name in their colour over a wide photo, a row of tiles, the strip of five colours.
-          <View style={mini.teahouseHero}>
-            <View style={[mini.teahouseWide, { backgroundColor: teahouseColours(accent, sheet).panel }]}>
-              <Text style={[mini.teahouseName, { color: teahouseColours(accent, sheet).pink }]} numberOfLines={1}>name</Text>
-            </View>
-            <View style={mini.teahouseTiles}>
-              {[teahouseColours(accent, sheet).pink, teahouseColours(accent, sheet).panel, teahouseColours(accent, sheet).mint, teahouseColours(accent, sheet).dusty].map((colour, index) => (
-                <View key={`tile-${index}`} style={[mini.teahouseTile, { backgroundColor: colour }]} />
-              ))}
-            </View>
-            <View style={mini.teahouseSwatches}>
-              {teahouseColours(accent, sheet).swatches.map((colour, index) => (
-                <View key={`swatch-${index}`} style={[mini.teahouseSwatch, { backgroundColor: colour }]} />
-              ))}
-            </View>
-          </View>
         ) : style.hero === 'linenTop' ? (
           // Linen: centred, their logo, the name in light serif small capitals, its second half in their colour, a glossy pill.
           <View style={mini.linenHero}>
@@ -1655,18 +1620,6 @@ export const MiniProfile = React.memo(function MiniProfile({
               {'Na'}<Text style={{ color: linenColours(accent, sheet).title }}>{'me'}</Text>
             </Text>
             <View style={[mini.linenPill, { backgroundColor: linenColours(accent, sheet).button[1] }]} />
-          </View>
-        ) : style.hero === 'brandBoardTop' ? (
-          // Brand board: a rounded photo tile with the name over it, then the five colours.
-          <View style={mini.brandHero}>
-            <View style={[mini.brandPhoto, { backgroundColor: brandBoardColours(sheet, null, accent).accent.hex }]}>
-              <Text style={[mini.brandName, { color: brandBoardColours(sheet, null, accent).accent.ink }]} numberOfLines={1}>name</Text>
-            </View>
-            <View style={mini.brandSwatches}>
-              {brandBoardColours(sheet, null, accent).five.map((swatch, index) => (
-                <View key={`${index}-${swatch.hex}`} style={[mini.brandSwatch, { backgroundColor: swatch.hex }]} />
-              ))}
-            </View>
           </View>
         ) : style.hero === 'parlourTop' ? (
           // Parlour: the panel's head: a round photo, the name in tall light capitals, a flat Book now.
@@ -2582,27 +2535,10 @@ const mini = StyleSheet.create({
   salonWords: { flex: 1, justifyContent: 'space-between', padding: 4 },
   salonTag: { width: 16, height: 6, borderRadius: 3 },
   salonPhoto: { width: 30, alignSelf: 'stretch' },
-  salonLabel: { fontFamily: 'Jost-Regular', fontSize: 8, lineHeight: 11, letterSpacing: 1.4 },
-  salonHero: { alignSelf: 'stretch', height: 70, borderRadius: 2, justifyContent: 'flex-end', alignItems: 'flex-end', paddingHorizontal: 8, paddingBottom: 6 },
-  salonName: { fontFamily: SALON_SCRIPT, fontSize: 22, lineHeight: 30, color: '#FFFFFF', transform: [{ rotate: '-8deg' }] },
   teahouseRow: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 16, paddingHorizontal: 5 },
   teahousePrice: { width: 12, height: 4, borderRadius: 2 },
-  teahouseTitle: { fontFamily: TEAHOUSE_MEDIUM, fontSize: 15, lineHeight: 19 },
-  teahouseHero: { alignSelf: 'stretch', height: 70, gap: 3 },
-  teahouseWide: { height: 34, alignItems: 'center', justifyContent: 'center' },
-  teahouseName: { fontFamily: TEAHOUSE_HEAVY, fontSize: 20, lineHeight: 25, letterSpacing: -0.8 },
-  teahouseTiles: { flexDirection: 'row', gap: 3 },
-  teahouseTile: { flex: 1, height: 16 },
-  teahouseSwatches: { flexDirection: 'row', height: 8 },
-  teahouseSwatch: { flex: 1 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, borderBottomWidth: 1 },
   brandArrow: { width: 8, height: 3, borderRadius: 1.5 },
-  brandLabel: { fontFamily: BOARD_SANS_MEDIUM, fontSize: 9, lineHeight: 12, letterSpacing: 1.6 },
-  brandHero: { alignSelf: 'stretch', gap: 4, paddingHorizontal: 4, paddingTop: 2 },
-  brandPhoto: { height: 46, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  brandName: { fontFamily: 'Shrikhand_400Regular', fontSize: 15, lineHeight: 21 },
-  brandSwatches: { flexDirection: 'row', height: 12, borderRadius: 4, overflow: 'hidden' },
-  brandSwatch: { flex: 1 },
   linenSwipe: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: 40 },
   linenSide: { width: 10, height: 28, borderRadius: 4, opacity: 0.7 },
   linenCard: { width: 36, height: 40, borderRadius: 6, borderWidth: 2 },

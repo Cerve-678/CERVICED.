@@ -1212,7 +1212,6 @@ export function ProfileStylePreview({
       <ProviderPageHoursContact
         pageStyle={pageStyle}
         name={name}
-        area={location}
         contact={details?.contact ?? NO_CONTACT}
         openingHours={openingHours}
         openingHoursLoading={false}
@@ -1222,7 +1221,6 @@ export function ProfileStylePreview({
         onOpenLink={noop}
         onOpenPublicLink={noop}
         onGetInTouch={noop}
-        onBookNow={noop}
       />
     ),
   };

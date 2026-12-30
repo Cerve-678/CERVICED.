@@ -25,9 +25,6 @@ import {
   ProviderAfterglowHoursContact,
   ProviderParlourHoursContact,
   ProviderLinenHoursContact,
-  ProviderSalonFoot,
-  ProviderTeahouseHoursContact,
-  ProviderBrandBoardHoursContact,
   ProviderPinstripeHoursContact,
   ProviderZineHoursContact,
   ProviderReelHoursContact,
@@ -43,8 +40,6 @@ type ContactProps = React.ComponentProps<typeof ProviderContactSection>;
 export interface ProviderPageHoursContactProps {
   pageStyle: PageStyle;
   name: string;
-  /** Their area ("Walthamstow"), for Salon's Find me, which never shows the address. */
-  area: string;
   contact: ContactProps["contact"];
   openingHours: WeeklyOpeningHoursDay[] | null;
   openingHoursLoading: boolean;
@@ -56,15 +51,11 @@ export interface ProviderPageHoursContactProps {
   onOpenLink: ContactProps["onOpenLink"];
   onOpenPublicLink: ContactProps["onOpenPublicLink"];
   onGetInTouch: () => void;
-  /** Salon's Book across its foot: jumps to the services. Left out on a
-   *  link-only page, and then there's no button. */
-  onBookNow?: (() => void) | undefined;
 }
 
 export function ProviderPageHoursContact({
   pageStyle,
   name,
-  area,
   contact,
   openingHours,
   openingHoursLoading,
@@ -74,7 +65,6 @@ export function ProviderPageHoursContact({
   onOpenLink,
   onOpenPublicLink,
   onGetInTouch,
-  onBookNow,
 }: ProviderPageHoursContactProps) {
   const shownHours = openingHoursLoading ? null : openingHours;
   return pageStyle.reelPage ? (
@@ -107,41 +97,9 @@ export function ProviderPageHoursContact({
       onOpenPublicLink={onOpenPublicLink}
       onGetInTouch={onGetInTouch}
     />
-  ) : pageStyle.salonPage ? (
-    // Salon: the dark foot, "See you soon", Hours and Find me (the area) and Book.
-    <ProviderSalonFoot
-      area={area}
-      contact={contact}
-      openingHours={shownHours}
-      palette={orderedPalette}
-      onOpenLink={onOpenLink}
-      onOpenPublicLink={onOpenPublicLink}
-      onGetInTouch={onGetInTouch}
-      onBookNow={onBookNow}
-    />
-  ) : pageStyle.brandBoardPage ? (
-    // Brand board: "Hours" and "Find me" side by side on the deep tile.
-    <ProviderBrandBoardHoursContact
-      contact={contact}
-      openingHours={shownHours}
-      palette={orderedPalette}
-      onOpenLink={onOpenLink}
-      onOpenPublicLink={onOpenPublicLink}
-      onGetInTouch={onGetInTouch}
-    />
   ) : pageStyle.linenPage ? (
     // Linen: "Hours" and "Find me" as two columns under small spaced labels.
     <ProviderLinenHoursContact
-      contact={contact}
-      openingHours={shownHours}
-      palette={orderedPalette}
-      onOpenLink={onOpenLink}
-      onOpenPublicLink={onOpenPublicLink}
-      onGetInTouch={onGetInTouch}
-    />
-  ) : pageStyle.teahousePage ? (
-    // Teahouse: "Hours" and "Find me" as two columns on a white card under a brown rule.
-    <ProviderTeahouseHoursContact
       contact={contact}
       openingHours={shownHours}
       palette={orderedPalette}

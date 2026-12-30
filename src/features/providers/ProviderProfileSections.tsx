@@ -43,7 +43,6 @@ import {
   barePageLineAccent,
   isSolidHex,
   accentFillOf,
-  brandBoardColoursOf,
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
@@ -64,10 +63,6 @@ import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
 import { LINEN_SANS, LINEN_SANS_MEDIUM, LinenFolds, LinenReviewCard, LinenTitle, linenColours } from "./heroes/LinenHero";
-import { SalonFoot, salonColours, type SalonFootWay } from "./heroes/SalonHero";
-import { TEAHOUSE_BODY, TeahouseTitle, teahouseColours } from "./heroes/TeahouseHero";
-import { BOARD_RADIUS, BOARD_SANS, BrandBoardPhotos, BrandBoardTitle } from "./heroes/BrandBoardHero";
-import { boardLabelOn } from "./heroes/brandBoardColours";
 import { BILLBOARD_PAGE, BillboardCards, BillboardConnect, billboardCardItems, billboardColours, type BillboardConnectRow } from "./heroes/BillboardHero";
 import { AfterglowTitle, AfterglowWork, afterglowColours } from "./heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
@@ -1336,179 +1331,6 @@ export const ProviderLinenHoursContact = React.memo(function ProviderLinenHoursC
 });
 
 /**
- * Salon (owner, 2026-12-30): the page's dark foot, "See you soon", then
- * Hours and Find me as two columns and Book across it. Find me is their area
- * (never the address, owner's brief), their handles and a message here in
- * the app. With no hours set, Find me takes the row.
- */
-export const ProviderSalonFoot = React.memo(function ProviderSalonFoot({
-  area,
-  contact,
-  openingHours,
-  palette,
-  onOpenLink,
-  onOpenPublicLink,
-  onGetInTouch,
-  onBookNow,
-}: {
-  /** Their area ("Walthamstow"), never the street address. */
-  area: string;
-  contact: ContactDetails;
-  openingHours: WeeklyOpeningHoursDay[] | null;
-  palette: SectionPalette;
-  onOpenLink: (url: string) => void;
-  onOpenPublicLink: (url: string) => void;
-  onGetInTouch: () => void;
-  onBookNow?: (() => void) | undefined;
-}) {
-  // Re-render when the language changes (the text below uses tr()).
-  useTranslation();
-  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
-  const place = area.trim();
-  const ways: SalonFootWay[] = [
-    ...(place ? [{ key: "area", text: place, label: tr('discover.profile.contactRow.location') }] : []),
-    ...contactRowsOf(contact)
-      .filter(row => row.kind !== "location")
-      .map(row => ({
-        key: row.kind,
-        text: namedContactLineText(row),
-        label: row.label,
-        onPress: row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
-      })),
-    { key: "message", text: tr('discover.page.hereInTheApp'), label: tr('discover.page.messageLabel'), onPress: onGetInTouch },
-  ];
-  const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
-    ? salonColours(palette.accent, palette.background)
-    : salonColours("#A8332B", "#FFFFFF");
-  return (
-    <SalonFoot
-      hours={runs}
-      ways={ways}
-      hoursTitle={ownSectionTitle(palette.sectionTitles, "hours")}
-      contactTitle={ownSectionTitle(palette.sectionTitles, "contact")}
-      onBook={onBookNow}
-      colours={colours}
-    />
-  );
-});
-
-/**
- * Teahouse (owner, 2026-12-30): "Hours" and "Find me" as two columns on a
- * white card under a brown rule, so the board's white is a surface of the
- * page too. With no hours set the contact takes the card.
- */
-export const ProviderTeahouseHoursContact = React.memo(function ProviderTeahouseHoursContact({
-  contact,
-  openingHours,
-  palette,
-  onOpenLink,
-  onOpenPublicLink,
-  onGetInTouch,
-}: {
-  contact: ContactDetails;
-  openingHours: WeeklyOpeningHoursDay[] | null;
-  palette: SectionPalette;
-  onOpenLink: (url: string) => void;
-  onOpenPublicLink: (url: string) => void;
-  onGetInTouch: () => void;
-}) {
-  // Re-render when the language changes (the text below uses tr()).
-  useTranslation();
-  const colours = teahouseColours(palette.accent, palette.background);
-  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
-  const way = (key: string, text: string, label: string, onPress?: () => void) => {
-    const body = <Text style={[styles.teahouseLine, { color: colours.onWhite }]}>{text}</Text>;
-    return onPress ? (
-      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
-    ) : <View key={key}>{body}</View>;
-  };
-  return (
-    <View style={[styles.teahouseFoot, { borderTopColor: colours.panel }]}>
-      <View style={[styles.teahouseCard, { backgroundColor: colours.white }]}>
-        {runs.length > 0 ? (
-          <View style={styles.teahouseColumn}>
-            <TeahouseTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colours={colours} small />
-            {runs.map(run => (
-              <Text key={run.label} style={[styles.teahouseLine, { color: colours.onWhite }]}>
-                {`${run.label}\n`}
-                {run.isOpen && run.hours ? run.hours : tr('discover.profile.closed')}
-              </Text>
-            ))}
-          </View>
-        ) : null}
-        <View style={styles.teahouseColumn}>
-          <TeahouseTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small />
-          {contactRowsOf(contact).map(row => way(
-            row.kind,
-            namedContactLineText(row),
-            row.label,
-            row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
-          ))}
-          {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
-        </View>
-      </View>
-    </View>
-  );
-});
-
-/**
- * Brand board (owner, 2026-12-30): "Hours" and "Find me" side by side on the
- * board's deep tile. With no hours set the ways in take the tile.
- */
-export const ProviderBrandBoardHoursContact = React.memo(function ProviderBrandBoardHoursContact({
-  contact,
-  openingHours,
-  palette,
-  onOpenLink,
-  onOpenPublicLink,
-  onGetInTouch,
-}: {
-  contact: ContactDetails;
-  openingHours: WeeklyOpeningHoursDay[] | null;
-  palette: SectionPalette;
-  onOpenLink: (url: string) => void;
-  onOpenPublicLink: (url: string) => void;
-  onGetInTouch: () => void;
-}) {
-  // Re-render when the language changes (the text below uses tr()).
-  useTranslation();
-  const colours = brandBoardColoursOf(palette);
-  const tile = colours.deep;
-  const label = boardLabelOn(colours, tile);
-  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
-  const way = (key: string, text: string, a11y: string, onPress?: () => void) => {
-    const body = <Text style={[styles.boardLine, { color: tile.ink }]}>{text}</Text>;
-    return onPress ? (
-      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="link" accessibilityLabel={`${a11y}: ${text}`}>{body}</TouchableOpacity>
-    ) : <View key={key}>{body}</View>;
-  };
-  return (
-    <View style={[styles.boardDuo, { backgroundColor: tile.hex, borderColor: colours.line }]}>
-      {runs.length > 0 ? (
-        <View style={styles.boardColumn}>
-          <BrandBoardTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colour={label} />
-          {runs.map(run => (
-            <Text key={run.label} style={[styles.boardLine, { color: tile.ink }]}>
-              {`${run.label}  ${run.isOpen && run.hours ? run.hours : tr('discover.profile.closed')}`}
-            </Text>
-          ))}
-        </View>
-      ) : null}
-      <View style={styles.boardColumn}>
-        <BrandBoardTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colour={label} />
-        {contactRowsOf(contact).map(row => way(
-          row.kind,
-          namedContactLineText(row),
-          row.label,
-          row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
-        ))}
-        {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
-      </View>
-    </View>
-  );
-});
-
-/**
  * Zine (owner, 2026-12-19): "Opening Hours" and "Find me" side by side on a
  * torn panel of newsprint. With no hours set the contact takes the panel.
  */
@@ -2338,10 +2160,6 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const paperClips = palette.pageStyle?.photoLayout === "paperClips";
   // Parlour: two across as plain squares with a fine edge.
   const squares = palette.pageStyle?.photoLayout === "squares";
-  // Teahouse: the same, 4:5 with square corners and no edge.
-  const teahouseTall = palette.pageStyle?.photoLayout === "teahouseTall";
-  // Brand board: one big photo beside two small ones, then two across.
-  const brandBento = palette.pageStyle?.photoLayout === "brandBento";
   // Linen: the first wide, then two across, each with its caption under it.
   const linenCaptions = palette.pageStyle?.photoLayout === "linenCaptions";
   // Its cards in the page's own colour, on the band.
@@ -2713,13 +2531,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             );
           })}
         </View>
-      ) : brandBento ? (
-        <BrandBoardPhotos
-          photos={items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => ({ key: item.id, uri: item.image_url, label: item.caption || `Portfolio photo ${index + 1}` }))}
-          onOpen={index => onOpenImage(images, index)}
-          disabled={!interactiveImages}
-        />
-      ) : squares || teahouseTall ? (
+      ) : squares ? (
         <View style={styles.squareGrid}>
           {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
             <TouchableOpacity
@@ -2727,7 +2539,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               activeOpacity={0.88}
               onPress={() => onOpenImage(images, index)}
               disabled={!interactiveImages}
-              style={[styles.squareTile, { backgroundColor: palette.separator, borderColor: pageInk.separator }, teahouseTall && styles.teahouseTallTile]}
+              style={[styles.squareTile, { backgroundColor: palette.separator, borderColor: pageInk.separator }]}
               accessibilityRole="imagebutton"
               accessibilityLabel={item.caption || `Portfolio photo ${index + 1}`}
             >
@@ -3000,19 +2812,11 @@ const styles = StyleSheet.create({
   linenCaption: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14, gap: 2 },
   linenCaptionTitle: { fontFamily: LINEN_SANS_MEDIUM, fontWeight: "400", fontSize: 15, lineHeight: 20 },
   linenCaptionSub: { fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 13, lineHeight: 18 },
-  teahouseFoot: { borderTopWidth: 1, paddingTop: 22, marginTop: 4, marginBottom: 8 },
-  teahouseCard: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingVertical: 20, paddingHorizontal: 18 },
-  teahouseColumn: { flex: 1, minWidth: 0, gap: 6 },
-  teahouseLine: { fontFamily: TEAHOUSE_BODY, fontWeight: "400", fontSize: 13, lineHeight: 20 },
   linenDuo: { flexDirection: "row", gap: 18, marginTop: 8, marginBottom: 30 },
-  boardDuo: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginHorizontal: -4, marginBottom: 12, paddingHorizontal: 18, paddingVertical: 18, borderRadius: BOARD_RADIUS, borderWidth: StyleSheet.hairlineWidth },
-  boardColumn: { flex: 1, minWidth: 0, gap: 6 },
-  boardLine: { fontFamily: BOARD_SANS, fontWeight: "400", fontSize: 13, lineHeight: 20 },
   linenColumn: { flex: 1, minWidth: 0, gap: 4 },
   linenLine: { fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 15, lineHeight: 26 },
   squareGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", rowGap: 8 },
   squareTile: { width: "48.8%", aspectRatio: 1, borderWidth: 1 },
-  teahouseTallTile: { aspectRatio: 4 / 5, borderWidth: 0 },
   zineDuo: { flexDirection: "row", gap: 18 },
   zineColumn: { flex: 1, minWidth: 0, gap: 4 },
   zineLine: { fontFamily: "Jost-Regular", fontSize: 13, lineHeight: 19, color: ZINE_PAPER_INK },
