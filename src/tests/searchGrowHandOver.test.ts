@@ -30,7 +30,7 @@ describe("handing Home's growing bar over to Search's own", () => {
 
   it("shows Search's bar anyway if the fade never reports in", () => {
     growLanded();
-    jest.advanceTimersByTime(399);
+    jest.advanceTimersByTime(299);
     expect(searchBarCovered.value).toBe(1);
     jest.advanceTimersByTime(1);
     expect(searchBarCovered.value).toBe(0);

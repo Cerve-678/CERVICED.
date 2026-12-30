@@ -85,7 +85,7 @@ export default function HomeNavigator() {
         options={{
           title: t('shared.nav.findYourCervice'),
           animation: 'fade',
-          animationDuration: 300,
+          animationDuration: 220,
           headerBackTitle: t('common.back'),
           // Opaque and with no native search field from the very first
           // frame, the way SearchScreen draws its header: a see-through
