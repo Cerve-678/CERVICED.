@@ -98,7 +98,6 @@ export function DollHero({
       <ChromeText
         text={script}
         accessibilityLabel={name}
-        dropCap
         fontFamily={pickedFamily(pickedFont, "Parisienne-Regular")}
         // A picked font is fitted from its own widths.
         measure={pickedMeasure(pickedFont)}

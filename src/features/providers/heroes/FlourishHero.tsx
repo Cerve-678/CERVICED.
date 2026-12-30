@@ -14,7 +14,6 @@ import { HeroPhoto } from "../HeroPhoto";
 import { withAlpha } from "../../../constants/providerThemes";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
-import { NameText } from "./NameText";
 
 /** A pen swash: one long stroke with a small curl near its end. Decoration only. */
 export function FlourishSwash({ width, color, strokeWidth = 1.3 }: { width: number; color: string; strokeWidth?: number }) {
@@ -68,9 +67,9 @@ export function FlourishHero({
   return (
     <View style={styles.wrap}>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <NameText style={withScriptRoom([styles.name, pickedNameStyle, { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
+        <Text style={withScriptRoom([styles.name, pickedNameStyle, { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
           {name}
-        </NameText>
+        </Text>
         {tick}
       </View>
       <View style={styles.swash}>

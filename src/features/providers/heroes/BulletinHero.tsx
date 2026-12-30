@@ -31,7 +31,6 @@ import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
-import { NameText } from "./NameText";
 
 /** Montserrat has no italic here, so a slanted line is the upright face leant over. */
 export const BULLETIN_SLANT = { transform: [{ skewX: "-9deg" }] } as const;
@@ -110,9 +109,9 @@ export function BulletinHero({
   return (
     <View style={styles.wrap}>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <NameText style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "lower", nameCase)}
-        </NameText>
+        </Text>
         {tick}
       </View>
       {line ? <Text style={[styles.kicker, BULLETIN_SLANT, { color: heroSub }]}>{line}</Text> : null}

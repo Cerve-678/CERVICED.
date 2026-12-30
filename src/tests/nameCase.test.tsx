@@ -51,9 +51,8 @@ describe('letterName', () => {
     expect(letterName('J', 'upper', 'normal')).toBe('J');
   });
 
-  it('offers AA, Ab, Aa, aa and the drop cap in that order and reads nothing else as a pick', () => {
-    expect(NAME_CASES).toEqual(['upper', 'asWritten', 'normal', 'lower', 'dropCap']);
-    expect(isNameCase('dropCap')).toBe(true);
+  it('offers AA, Ab, Aa, aa in that order and reads nothing else as a pick', () => {
+    expect(NAME_CASES).toEqual(['upper', 'asWritten', 'normal', 'lower']);
     expect(isNameCase('upper')).toBe(true);
     expect(isNameCase('UPPER')).toBe(false);
     expect(isNameCase('')).toBe(false);
@@ -136,38 +135,6 @@ describe('the tops that set the name themselves', () => {
     );
     expect(top(null).getByText('MCKENZIE LASHES')).toBeTruthy();
     expect(top('asWritten').getByText('McKenzie Lashes')).toBeTruthy();
-  });
-
-  it('draws Gazette\'s headline with its first letter twice as big once the drop cap is picked, letters as typed', () => {
-    const top = render(
-      <ProfileHeroLayout
-        pageStyle={getPageStyle('gazette', undefined, undefined, false, 'dropCap')}
-        name="McKenzie Lashes" kicker="" location="Hackney, London"
-        heroText="#111111" heroSub="#555555" heroIsDark={false}
-        renderLogo={() => <View testID="logo" />}
-        renderName={() => null}
-        meta={null} details={null} about={null}
-        accent="#8E5664" heroColour="#F5EEE9" cardColour="#FFFFFF"
-      />,
-    );
-    const cap = top.getByText('M');
-    const line = top.getByText('McKenzie Lashes');
-    const size = (node: typeof cap) => {
-      const flat = ([] as unknown[]).concat(node.props['style']).flat(Infinity).filter(Boolean) as { fontSize?: number }[];
-      return flat.reduce<number | undefined>((found, part) => part.fontSize ?? found, undefined);
-    };
-    expect(size(cap)).toBeGreaterThan(1.9 * (size(line) ?? 0));
-  });
-
-  it('give every top\'s name the drop cap, so a new top can\'t miss it', () => {
-    const heroes = path.join(__dirname, '../features/providers/heroes');
-    // A file that draws the name as a top's heading draws it through NameText
-    // (or a lettering piece that takes dropCap: glow, chrome, embossed, Glaze).
-    const missing = fs.readdirSync(heroes)
-      .filter(f => f.endsWith('.tsx'))
-      .filter(f => /accessibilityRole="header"[^>]*accessibilityLabel=\{name\}|accessibilityLabel=\{name\}[^>]*accessibilityRole="header"/.test(fs.readFileSync(path.join(heroes, f), 'utf8')))
-      .filter(f => !/<NameText\b|\bdropCap\b/.test(fs.readFileSync(path.join(heroes, f), 'utf8')));
-    expect(missing).toEqual([]);
   });
 
   it('never force the name\'s case themselves, so a new top can\'t miss the pick', () => {

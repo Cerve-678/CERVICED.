@@ -5,7 +5,7 @@
 
 #generated
 
-**6337 functions** across **956 files**.
+**6332 functions** across **955 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -439,7 +439,7 @@
 - `whenIsItDates.ts` — addDays · **addMonths** · **canShowMonth** · **isInEntryWindow** · **isSameDay** · **minutesToHHMM** · **monthGrid** · **startOfDay** · **startOfMonth** · **wheelIndexForOffset**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (73)
+### `src/features/providers/heroes/` (72)
 - `AfterDarkHero.tsx` — **AfterDarkAbout** · **AfterDarkBackdrop** · **afterDarkColours** · **AfterDarkGrid** · **AfterDarkHero** · **afterDarkLeadSize** · **afterDarkName** · **afterDarkScriptSize** · **afterDarkScriptWidth** · **AfterDarkTagMe** · **AfterDarkTitle** · **afterDarkTitleParts** · **afterDarkTrade** · glowShadow · GlowWords · onLayout · TapedPrint
 - `AfterglowHero.tsx` — **AfterglowAbout** · **afterglowColours** · **AfterglowHero** · **AfterglowPolicies** · **AfterglowScript** · **AfterglowThankYou** · **AfterglowTitle** · **afterglowTitleParts** · AfterglowWords · **AfterglowWork** · heavyType · onLayout · Pair
 - `afterglowType.ts` — **afterglowBeside** · **afterglowCross** · **afterglowHeavyType** · **afterglowHeavyWidth** · **afterglowIsPerson** · **afterglowLower** · **afterglowName** · **afterglowPerson** · **afterglowScriptSize** · **afterglowScriptWidth** · **afterglowTitleScript** · fit · **nameAtBy** · outOfCapitals · splitAtBy · twoLines
@@ -458,7 +458,7 @@
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**
 - `ChromeHero.tsx` — channel · **chromeGlow** · **ChromeHero** · **glowShadow** · **neonHue** · px
-- `ChromeText.tsx` — **balancedLines** · bandsFor · **ChromeDrop** · chromeDropCap · **ChromeSheen** · **ChromeText** · fit · letters · onLayout · tryFrom
+- `ChromeText.tsx` — **balancedLines** · bandsFor · **ChromeDrop** · **ChromeSheen** · **ChromeText** · fit · letters · onLayout · tryFrom
 - `CocoaHero.tsx` — **cocoaBand** · **CocoaFieldLine** · **CocoaFieldset** · **cocoaGlow** · **CocoaHeart** · **CocoaHero** · **cocoaMoneyParts** · **CocoaMoneyText** · **cocoaPillLine** · **CocoaTagMe** · **CocoaTitle** · **glowStyle**
 - `CollageHero.tsx` — **CollageHero** · **collageTagline** · **collageTiles**
 - `CrossoverHero.tsx` — circle · **CrossoverHero** · **CrossoverScript** · **CrossoverTitle** · **crossoverWords**
@@ -471,7 +471,7 @@
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `GlamHero.tsx` — **glamColour** · **GlamHero** · **glamLine** · **GlamPanel** · **glamPanelInk** · **GlamSilverBar** · **GlamSlay** · **glamSlayLine** · **GlamTitle** · one
-- `GlazeHero.tsx` — BandPhoto · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **glazeCutout** · **GlazeDots** · **GlazeDrip** · glazeDropCap · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **glazeNameSet** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onBody · onLayout · PhotoTile · shown · toggle
+- `GlazeHero.tsx` — BandPhoto · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **glazeCutout** · **GlazeDots** · **GlazeDrip** · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **glazeNameSet** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onBody · onLayout · PhotoTile · shown · toggle
 - `glazeType.ts` — fit · fitLine · **glazeLineWidth** · **glazeMenuWordType** · **glazeWordAscent** · **glazeWordHeight** · **glazeWordType** · jostLightWidth · set
 - `HazeHero.tsx` — **HazeBackdrop** · **HazeHero** · **hazeName** · HazePools · **hazeRule** · **HazeTitle**
 - `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlineScriptColour** · **headlineSizes** · onLayout · photo · row · upper
@@ -486,7 +486,6 @@
 - `MosaicHero.tsx` — **mosaicAboutSize** · **mosaicDays** · **MosaicHero** · **mosaicHours** · **mosaicInitials** · **mosaicRule** · **MosaicTable** · **mosaicTiles** · **MosaicTitle** · **mosaicTopLine** · onSquare · photo
 - `NameLineHero.tsx` — **NameLineHero**
 - `nameLines.ts` — **nameLines**
-- `NameText.tsx` — **dropCapParts** · **NameText**
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
 - `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · onMeasure · **scriptWidth** · upper
@@ -932,7 +931,7 @@
 
 ### `src/web/dev/` (3)
 - `BrandingPreviewComparison.tsx` — **BrandingPreviewComparison** · details · Pair · provider
-- `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType · withNameCase
+- `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType
 - `samplePageProvider.ts` — dress · **samplePageProvider** · service · standInPhoto · **withServicePhotos**
 
 ### `src/widgets/` (10)

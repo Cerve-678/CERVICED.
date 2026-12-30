@@ -20,7 +20,6 @@ import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
-import { NameText } from "./NameText";
 
 /** Words that never give the monogram a letter. */
 const SKIP = new Set(["&", "and", "the", "by", "of", "+"]);
@@ -101,9 +100,9 @@ export function MonogramHero({
     <View style={styles.wrap}>
       <MonogramMark layout={layout} colour={heroText} shadow={shadow} />
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <NameText style={withScriptRoom([styles.name, pickedNameStyle, { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([styles.name, pickedNameStyle, { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "upper", nameCase)}
-        </NameText>
+        </Text>
         {tick}
       </View>
       {facts ? <Text style={[styles.facts, { color: heroSub }, shadow]} numberOfLines={2}>{facts}</Text> : null}
@@ -202,9 +201,9 @@ export function MonogramBackdropHero({
           style={photoUri ? { marginTop: -Math.round(layout.height * MARK_OVER_PHOTO) } : undefined}
         />
         <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-          <NameText style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
             {letterName(name, "upper", nameCase)}
-          </NameText>
+          </Text>
           {tick}
         </View>
         {facts ? <Text style={[styles.facts, { color: heroSub }]} numberOfLines={2}>{facts}</Text> : null}
@@ -302,7 +301,7 @@ export function LetterheadHero({
         <View style={styles.letterName} accessible accessibilityRole="header" accessibilityLabel={name}>
           {width > 0 ? (
             <>
-              <NameText style={withScriptRoom([styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont, { lines: [first, second], ownFamily: "GildaDisplay-Regular" })])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{first}</NameText>
+              <Text style={withScriptRoom([styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont, { lines: [first, second], ownFamily: "GildaDisplay-Regular" })])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{first}</Text>
               {second ? (
                 <View style={styles.letterSecond}>
                   {joiner ? <Text style={[styles.letterJoiner, { color: heroText, fontSize: Math.max(10, Math.round(size * 0.26)) }]}>{joiner}</Text> : null}

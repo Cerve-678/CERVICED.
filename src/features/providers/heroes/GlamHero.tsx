@@ -21,7 +21,6 @@ import { tr } from "../../../i18n";
 
 import { withScriptRoom } from "./scriptRoom";
 import { pickedFace } from "./pickedFace";
-import { NameText } from "./NameText";
 /** The brushed silver of the bars and the Instagram pill, left to right. */
 export const GLAM_SILVER = ["#9FA2A8", "#F4F5F7", "#B9BCC2", "#F7F8FA", "#A3A6AC"] as const;
 /** The ink that reads on the silver. */
@@ -90,7 +89,7 @@ export function GlamHero({
           silver (owner, 2026-12-10: "glam business name should be the same as
           tag me font", then "same colour and all no metalics"). As they wrote
           it: Lobster in capitals reads badly. */}
-      <NameText
+      <Text
         accessibilityRole="header"
         style={withScriptRoom([styles.name, { color: glamLine(accent, groundColour) }, pickedFace(styles.name, pickedFont)])}
         numberOfLines={2}
@@ -98,7 +97,7 @@ export function GlamHero({
         minimumFontScale={0.55}
       >
         {letterName(name, "asWritten", nameCase)}
-      </NameText>
+      </Text>
       <View style={styles.details}>{details}</View>
     </View>
   );
