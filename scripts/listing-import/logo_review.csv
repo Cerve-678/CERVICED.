@@ -2207,3 +2207,5 @@ row,sha256,decision,reason
 ,cea316727b2a1aa1d5dc6db2fd9980250e3f064f0cf857c2c6f602ab0b4e9a58,use,our rework of the live logo: crop 1.33x on the name; readable at 44pt (logo rework batch 10)
 ,d363448d7e9f1ea7bdb7222cf2a9c75c1bc844b9063594f5ec62dc859e4f32cd,use,our rework of the live logo: contrast 2.6x on the lettering (background untouched); readable at 44pt (logo rework batch 10)
 ,376956b8b9ab9f00ceb1f4bd19f04fd223b884af2ce92d20a5aa912cc4745595,use,our rework of the live logo: crop 1.55x on the name + contrast 1.35x on the lettering (background untouched); readable at 44pt (logo rework batch 10)
+,e59a51f78b4ea4b7f4a17359d16450cf1683cf2b632e769b998ecbd75220ec6c,use,our rework of the live logo: contrast 2.3x on the lettering (background untouched); readable at 44pt (logo rework batch 11)
+,ad15e9a78fdcf411a561f72d08f36be1808b7d4875e8fc8dd9be249537f6f07c,use,our rework of the live logo: contrast 1.55x on the lettering (background untouched); readable at 44pt (logo rework batch 11)
