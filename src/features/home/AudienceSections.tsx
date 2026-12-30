@@ -4,7 +4,8 @@
 // rectangle rail in HomeScreen (features/home/ProviderRail.tsx).
 
 import React, { memo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import { SectionHead } from './MixParts';
 import type { AppTheme } from '../../constants/theme';
 import { LogoCircle } from '../../components/FramedLogo';
@@ -45,7 +46,7 @@ function KidsServicesPanelInner<T extends AudienceItem>({ title, seeAllLabel, sh
   const cellWidth = gridWidth > 0 ? gridWidth / columns : BUBBLE;
   const ink = isDark ? KIDS_INK.dark : KIDS_INK.light;
   const bubbles = items.map((item, i) => (
-    <TouchableOpacity key={item.id} style={[styles.bubbleItem, expanded && { width: cellWidth }]} onPress={() => onItemPress(item)} activeOpacity={0.7} accessibilityRole="button">
+    <PressableScale key={item.id} style={[styles.bubbleItem, expanded && { width: cellWidth }]} onPress={() => onItemPress(item)} accessibilityRole="button">
       <View style={[styles.bubble, { backgroundColor: KIDS_BUBBLES[i % KIDS_BUBBLES.length] }]}>
         {item.logoUri ? (
           <LogoCircle uri={item.logoUri} framing={item.logoFraming} style={styles.bubbleImage} />
@@ -55,7 +56,7 @@ function KidsServicesPanelInner<T extends AudienceItem>({ title, seeAllLabel, sh
       </View>
       <Text style={[styles.bubbleName, { color: P.text }]} numberOfLines={1}>{item.name}</Text>
       {item.note ? <Text style={[styles.bubbleNote, { color: P.sub }]} numberOfLines={1}>{item.note}</Text> : null}
-    </TouchableOpacity>
+    </PressableScale>
   ));
   return (
     <View style={[styles.panel, { backgroundColor: isDark ? KIDS_PANEL.dark : KIDS_PANEL.light }]}>

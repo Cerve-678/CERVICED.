@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Animated,
 } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import type { ViewInstance } from 'react-native';
 // expo-image instead of RN's Image — Explore's masonry grid is unvirtualized
 // (every card mounts at once, see MasonryGrid.tsx), so disk/memory caching
@@ -120,8 +121,7 @@ const PortfolioCardInner = ({ item, columnWidth, imageHeight, onPress, index, he
         },
       ]}
     >
-      <TouchableOpacity
-        activeOpacity={0.9}
+      <PressableScale
         onPress={() => onPress(item)}
         style={[
           styles.card,
@@ -217,7 +217,7 @@ const PortfolioCardInner = ({ item, columnWidth, imageHeight, onPress, index, he
             </Text>
           )}
         </View>
-      </TouchableOpacity>
+      </PressableScale>
     </Animated.View>
   );
 };

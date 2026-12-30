@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import { Image } from 'expo-image';
 import { useTheme } from '../../contexts/ThemeContext';
 import { FramedLogo } from '../../components/FramedLogo';
@@ -29,11 +30,11 @@ interface ProviderCardProps {
 export const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, style, blurStyle, logoSlot, subLine, wholeLogo }) => {
   const { palette: P } = useTheme();
   return (
-    <TouchableOpacity style={style} onPress={onPress} activeOpacity={0.75}>
+    <PressableScale style={style} onPress={onPress}>
       <ProviderLogoField provider={provider} blurStyle={blurStyle} logoSlot={logoSlot} wholeLogo={wholeLogo} />
       <Text style={[styles.providerCardName, { color: P.text }]} numberOfLines={1}>{provider.name}</Text>
       <Text style={[styles.providerCardSub, { color: P.sub }]} numberOfLines={1}>{subLine ?? provider.service}</Text>
-    </TouchableOpacity>
+    </PressableScale>
   );
 });
 ProviderCard.displayName = 'ProviderCard';

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import Animated, {
   Easing,
   interpolateColor,
@@ -83,7 +84,7 @@ export const BookingCard = React.memo<BookingCardProps>(
 
     return (
       <View style={styles.wrapper}>
-        <Pressable onPress={handlePress}>
+        <PressableScale onPress={handlePress}>
           <Animated.View style={[styles.card, highlightStyle]}>
             <View style={styles.imageWrapper}>
               {booking.providerImage ? (
@@ -122,7 +123,7 @@ export const BookingCard = React.memo<BookingCardProps>(
               <View style={styles.actionBadge}><Text style={styles.actionBadgeText}>!</Text></View>
             )}
           </Animated.View>
-        </Pressable>
+        </PressableScale>
       </View>
     );
   },

@@ -845,6 +845,28 @@ Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {}
 | Back buttons, links | `0.5` |
 | Social/icon buttons | `0.6`–`0.7` |
 
+### Cards and tiles press, they don't dim
+
+Anything a client taps to open that's big enough to feel pressed (a provider
+card, a listing tile, a portfolio photo, a booking card) uses
+`<PressableScale>` (`src/components/PressableScale.tsx`), not
+`TouchableOpacity`. It sinks to 0.97 under the finger and settles back with a
+soft spring; with Reduce Motion on it dims instead. It owns `transform`, so put any transform of your own on a View inside it. It
+follows the tap rule above (the squeeze is on pressIn/pressOut, opening only
+on onPress) and waits 60 ms before squeezing so a scroll that starts on a
+card doesn't make it flinch.
+
+```tsx
+<PressableScale style={styles.card} onPress={open} accessibilityLabel={name}>
+  …
+</PressableScale>
+```
+
+It gives no haptic unless you pass `haptic="light" | "medium" | "selection"`,
+so a handler that already buzzes isn't doubled. Keep `TouchableOpacity` and
+the table above for buttons, chips, rows, links and icons, and for a press
+that covers only part of a card (shrinking half a card looks broken).
+
 ---
 
 ## Dark vs Light at a glance (Provider Hat)
