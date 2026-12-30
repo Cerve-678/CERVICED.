@@ -2190,8 +2190,8 @@ const styles = StyleSheet.create({
   },
   menuLeader: { flex: 1, minWidth: 16, borderBottomWidth: 1, borderStyle: "dotted", marginBottom: 4 },
   menuName: { flexShrink: 1, marginBottom: 0, fontSize: 15 },
-  // Muse's printed menu line.
-  menuNameRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
+  // Muse's printed menu line, with room under it before the description.
+  menuNameRow: { flexDirection: "row", alignItems: "baseline", gap: 6, marginBottom: 6 },
   menuPrice: { fontSize: 14 },
   outlineButton: { backgroundColor: "transparent", borderWidth: 1.5, shadowOpacity: 0, elevation: 0 },
   seeMoreText: {
