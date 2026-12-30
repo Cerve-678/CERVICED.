@@ -79,6 +79,7 @@ import { OCCASION_SERVICE_LIMIT, pickOccasionCards, type OccasionLook } from '..
 import { activeOccasions, type Occasion } from '../../config/occasions';
 import { computeBeautyProfileStats, type BeautyProfileStats } from '../../utils/beautyProfileStats';
 import { beautyDataFromRow } from '../../features/beauty-profile/profileRow';
+import { lookTitle } from '../../features/beauty-profile/lookSummary';
 import { maintenancePillCards } from '../../features/home/maintenancePills';
 import { useMaintenanceSummary } from '../../features/maintenance/useMaintenanceSummary';
 import { navigateNested, navigateTabRoot } from '../../navigation/rootNavigate';
@@ -440,6 +441,7 @@ export default function HomeScreen() {
   const [occasions, setOccasions] = useState<Occasion[]>(() => activeOccasions(new Date()));
   const mixOrderRef = useRef<{ seed: number; rules: string; order: string[] } | null>(null);
   const [profileStats, setProfileStats] = useState<BeautyProfileStats | null>(null);
+  const [profileLook, setProfileLook] = useState<string | null>(null);
   const unreadCount = useUnreadNotificationCount('client');
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [activeFilters, setActiveFilters] = useState<FilterOptions>({
@@ -1393,12 +1395,18 @@ export default function HomeScreen() {
   useFocusEffect(useCallback(() => {
     if (!userId) {
       setProfileStats(null);
+      setProfileLook(null);
       markHomePart('profile');
       return undefined;
     }
     let cancelled = false;
     getUserBeautyProfile(userId)
-      .then(row => { if (!cancelled) setProfileStats(computeBeautyProfileStats(beautyDataFromRow(row))); })
+      .then(row => {
+        if (cancelled) return;
+        const data = beautyDataFromRow(row);
+        setProfileStats(computeBeautyProfileStats(data));
+        setProfileLook(lookTitle(data));
+      })
       .catch(error => logger.warn('[Home] Beauty Profile could not be read', error))
       .finally(() => { if (!cancelled) markHomePart('profile'); });
     return () => { cancelled = true; };
@@ -2456,6 +2464,7 @@ export default function HomeScreen() {
                     <SectionHead title={tr('discover.home.profileAndMaintenance')} P={P} />
                     <ProfileUpkeepPair
                       stats={profileStats}
+                      look={profileLook}
                       upkeep={maintenancePills}
                       onOpenProfile={openBeautyProfile}
                       onOpenItem={openMaintenanceItem}

@@ -107,9 +107,14 @@ const CATEGORY_LABEL_KEYS: Record<CategoryKey, TranslationKey> = {
   consent:         'clientAccount.category.consent',
 };
 
+/** A category's name as written in a sentence ("Lashes & brows"), in the current language. */
+export function categoryName(key: CategoryKey, t: (key: TranslationKey) => string): string {
+  return t(CATEGORY_LABEL_KEYS[key]);
+}
+
 /** A category's tile/heading label, upper-cased, in the current language. */
 export function categoryLabel(key: CategoryKey, t: (key: TranslationKey) => string): string {
-  return t(CATEGORY_LABEL_KEYS[key]).toUpperCase();
+  return categoryName(key, t).toUpperCase();
 }
 
 function computeCategory(key: CategoryKey, data: BeautyData): CategoryStats {
