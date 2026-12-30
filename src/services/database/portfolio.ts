@@ -401,12 +401,15 @@ export async function searchPortfolio(
  * the provider's whole-business service_category. Powers HomeScreen's Male/
  * Kids Services sections, which need the actual matching service listings
  * (not just providers whose entire business is registered as MALE/KIDS).
+ *
+ * `options.categories` keeps services in any of several categories in one
+ * read, for Home's occasion panel (one card per treatment).
  */
 export async function getDiscoverServices(
   category?: string,
   limit: number | null = 40,
   audience?: "women" | "men" | "they_them" | "kids",
-  options?: { excludeOwnProvider?: boolean },
+  options?: { excludeOwnProvider?: boolean; categories?: readonly string[] },
   offset = 0,
 ): Promise<DiscoverServiceWithProvider[]> {
   let query = supabase
@@ -432,6 +435,9 @@ export async function getDiscoverServices(
   // "Hair" should see only services actually filed under Hair.
   if (category && category !== "All") {
     query = query.eq("service_category", category.toUpperCase());
+  }
+  if (options?.categories) {
+    query = query.in("service_category", options.categories.map(c => c.toUpperCase()));
   }
   if (audience) {
     query = query.contains("audiences", [audience]);
