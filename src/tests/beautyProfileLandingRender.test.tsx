@@ -1,6 +1,8 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { BeautyProfileLanding } from '../features/beauty-profile/BeautyProfileLanding';
+import { YourLook } from '../features/maintenance/YourLook';
+import { buildMaintenanceSuggestions, EMPTY_SETUP_ANSWERS } from '../utils/maintenanceSuggestions';
 import { NextUpCard } from '../features/maintenance/NextUpCard';
 import { MaintenanceHowTo } from '../features/maintenance/MaintenanceHowTo';
 import { groupMaintenanceItems, nextUpFrom } from '../features/maintenance/presentation';
@@ -221,5 +223,26 @@ describe('Your look', () => {
     renderLanding({ styleVibe: ['Natural'], hairType: ['4C'], styleOccasions: ['Everyday'] }, [], { onEditCategory });
     fireEvent.press(screen.getByText('4C hair, for everyday.'));
     expect(onEditCategory).toHaveBeenCalledWith('general');
+  });
+});
+
+describe('Maintenance look cards', () => {
+  it('separates saved services from ideas and expands the profile details', () => {
+    const profile = { ...EMPTY_BEAUTY_DATA, hairType: ['Straight'], nailColours: ['Milky white'], styleAesthetics: ['Soft glam'] };
+    const items = [item({}), item({ paused: true, title: 'Paused reminder', typeKey: 'facial' })];
+    const suggestions = buildMaintenanceSuggestions(profile, EMPTY_SETUP_ANSWERS, items, new Date());
+    render(<YourLook profile={profile} items={items} suggestions={suggestions} />);
+    expect(screen.getByText('Soft glam')).toBeTruthy();
+    expect(screen.getByText('Milky white')).toBeTruthy();
+    expect(screen.getByText(/schedule · Lash infill/)).toBeTruthy();
+    expect(screen.getByText(/s3.title · Wash and blow-dry/)).toBeTruthy();
+    expect(screen.queryByText(/Paused reminder/)).toBeNull();
+    fireEvent.press(screen.getByText('beautyProfile.hello.seeAll'));
+    expect(screen.getByText('maintenance.ctx.showLess')).toBeTruthy();
+  });
+
+  it('does not invent a look for an empty profile', () => {
+    render(<YourLook profile={EMPTY_BEAUTY_DATA} items={[]} suggestions={[]} />);
+    expect(screen.queryByText('beautyProfile.hello.look')).toBeNull();
   });
 });
