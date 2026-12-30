@@ -5,7 +5,7 @@
 
 #generated
 
-**6266 functions** across **937 files**.
+**6270 functions** across **938 files**.
 
 ### `src/components/` (38)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -550,10 +550,11 @@
 - `useChatSafety.ts` — chatMenu · closeChatMenu · closeReport · confirmBlock · confirmReportMessage · confirmReportPerson · openChatMenu · openReport · reportSheet · sendReport · setBlocked · submitReport · thenOpen · unblock · **useChatSafety** · wait
 - `useReportReview.ts` — sendReport · **useReportReview**
 
-### `src/features/search/` (3)
+### `src/features/search/` (4)
 - `searchBarRect.ts` — **forgetSearchBarRect** · **rememberSearchBarRect** · **searchBarRectGuess** · **searchBarTarget**
+- `SearchGrowBlur.tsx` — Blur · **SearchGrowBlur**
 - `searchGrowFrame.ts` — clamp01 · **searchGrowFrame**
-- `SearchGrowOverlay.tsx` — Bar · GrowingBar · **growLanded** · **growSearchFromIcon** · handOver · **SearchGrowLayer** · **searchPageShown**
+- `SearchGrowOverlay.tsx` — Bar · GrowingBar · **growLanded** · **growSearchFromIcon** · handOver · **onSearchGrowChange** · **SearchGrowLayer** · **searchPageShown** · tellGrowing
 
 ### `src/features/social/` (12)
 - `circleMoments.ts` — **canAskOnHome** · **daysSinceVisit** · dayStart · **nextCircleStep** · **parseMomentsMemory** · **recommendCandidates** · **shouldOfferOnProfile** · **shouldShowWhereIGoNotice** · startOfDay · **visitWhenLabel** · **withAnswer** · **withAsked** · **withIntroShown**
