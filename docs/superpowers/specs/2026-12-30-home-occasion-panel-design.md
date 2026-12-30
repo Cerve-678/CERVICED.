@@ -19,10 +19,12 @@ panel of looks a client can book for it. Owner: "they can book them", not
 - No discount tags (offers are off).
 
 ## Rules
-- One occasion at a time; when windows overlap, the one whose day comes first
-  wins until its day has passed.
+- Every occasion that's on shows, each as its own panel, the one whose day comes
+  first on top (owner, 2026-12-30: "both … at a time separately"; this replaced
+  one at a time).
 - No occasion on → no panel.
-- A card needs at least 2 looks; the panel needs at least 2 cards, else it hides.
+- A card needs at least 2 looks; the panel needs at least 2 cards (1 for an occasion
+  with only one treatment, like Back to school), else it hides.
 - Only live, active artists (`has_gone_live`, `is_active`), only active services
   with a photo. Unclaimed listings are never in it (they can't be booked).
 - Sits straight under Choose a service while an occasion is on (my call: it only
