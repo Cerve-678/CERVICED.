@@ -547,3 +547,28 @@ DO $$ DECLARE n int; BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 9 THEN RAISE EXCEPTION 'expected 9 logos filled, got %', n; END IF;
 END $$;
+
+-- 13. No-Instagram follow-up, logos 2 (2026-12-30): 17 logos in Muse's zip, all for listings given a verified handle in section 12.
+-- 11 filled (orders 2, 20, 25, 37, 40, 70, 78, 83, 84, 92, 98); 6 held and left blank: 5 Sassy and Classy, 9 The Beauty House,
+-- 16 BeautybyEll, 90 Abby Nails, 100 Trez Hair Design (faint or illegible at display size) and 79 Ilashes Of Nottingham
+-- (artwork says Aurora Aesthetics). No conflicts: all 17 were blank. Per row: ig-logo-requests/no-instagram-logos2-results-2026-12-30.csv
+DO $$ DECLARE n int; BEGIN
+  WITH v(id, name, url) AS (VALUES
+    ('1e8381bb-5757-4811-84f0-a9a2dc021911'::uuid, 'Nail''d It Clapham', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1e8381bb-5757-4811-84f0-a9a2dc021911/directory/20261229-3b660dc9a10a.jpeg'),
+    ('e0ae08c7-c984-4d3e-a50d-c997a6efe010'::uuid, 'Ashley Michelle', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/e0ae08c7-c984-4d3e-a50d-c997a6efe010/directory/20261229-92c682f72203.jpeg'),
+    ('7e5d6cac-3f95-4a79-864c-c53c347304c5'::uuid, 'BIYU Lash Hanover Sq.', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/7e5d6cac-3f95-4a79-864c-c53c347304c5/directory/20261229-696fcbe49a14.jpeg'),
+    ('2f21af2e-cf06-44d0-a522-450eab2229d5'::uuid, 'Skin Space Skincare', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/2f21af2e-cf06-44d0-a522-450eab2229d5/directory/20261229-9db280eafafa.jpeg'),
+    ('57c91a58-9b3c-44a6-8643-9912abd1c8d4'::uuid, 'Primalashes Mayfair', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/57c91a58-9b3c-44a6-8643-9912abd1c8d4/directory/20261229-6a45046ce424.jpeg'),
+    ('f0a36bdd-ab99-48cd-82d2-91dfed989254'::uuid, 'Taimless Hair', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/f0a36bdd-ab99-48cd-82d2-91dfed989254/directory/20261229-5a8769a19025.jpeg'),
+    ('bdb59e98-d2ba-4dea-abc6-9b03b5434c41'::uuid, 'Peaches Beauty Studio', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/bdb59e98-d2ba-4dea-abc6-9b03b5434c41/directory/20261229-bef59552253d.jpeg'),
+    ('62cb84fe-74d0-447c-bfbe-22fa8e7a6a9e'::uuid, 'Spider nails', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/62cb84fe-74d0-447c-bfbe-22fa8e7a6a9e/directory/20261229-1e3918191798.jpeg'),
+    ('0c07ad80-843b-4d59-868f-c0350b905254'::uuid, 'MaxieAllure', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/0c07ad80-843b-4d59-868f-c0350b905254/directory/20261229-93103a97f3f3.jpeg'),
+    ('3bf9118e-6b32-4725-aff1-f60950e650b8'::uuid, 'Holborn Nails & Beauty', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/3bf9118e-6b32-4725-aff1-f60950e650b8/directory/20261229-ba81ad02adf3.jpeg'),
+    ('9477cbf6-1d94-40c9-b533-b4924c93d44b'::uuid, 'The Cloud Nail Art Knightsbridge', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/9477cbf6-1d94-40c9-b533-b4924c93d44b/directory/20261229-86f63c09b3a3.jpeg'))
+  UPDATE public.providers p SET logo_url = v.url
+  FROM v WHERE p.id = v.id AND p.display_name = v.name
+    AND p.is_claimed = false AND p.is_active = true
+    AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 11 THEN RAISE EXCEPTION 'expected 11 logos filled, got %', n; END IF;
+END $$;
