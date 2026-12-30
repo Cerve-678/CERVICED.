@@ -56,6 +56,7 @@ import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ParlourHero } from "./heroes/ParlourHero";
 import { LinenHero } from "./heroes/LinenHero";
+import { TeahouseHero } from "./heroes/TeahouseHero";
 import { BillboardHero } from "./heroes/BillboardHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
 import { ZineHero } from "./heroes/ZineHero";
@@ -2134,6 +2135,24 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "teahouseTop":
+      // Teahouse: a wide photo with the name in big lowercase over it, six
+      // tiles three across, then a strip of the five colours (heroes/TeahouseHero).
+      return (
+        <TeahouseHero pickedFont={pickedNameFont}
+          name={typedName}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={fill}
+          page={sheetColour ?? cardColour}
+          logo={renderLogo}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
           tick={tick}
           details={details}
         />

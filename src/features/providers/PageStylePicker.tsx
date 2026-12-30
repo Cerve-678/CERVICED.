@@ -28,6 +28,7 @@ import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
 import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
 import { PARLOUR_CAPS, parlourColours } from './heroes/ParlourHero';
 import { LINEN_SERIF, linenColours } from './heroes/LinenHero';
+import { TEAHOUSE_HEAVY, TEAHOUSE_MEDIUM, teahouseColours } from './heroes/TeahouseHero';
 import { reelColours } from './heroes/ReelHero';
 import { BILLBOARD_HEAVY, billboardColours } from './heroes/BillboardHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
@@ -241,6 +242,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   zine: { lead: 'THE', text: 'MENU' },
   parlour: { text: 'POLICIES' },
   linen: { lead: 'Pick your', text: 'next look.' },
+  teahouse: { text: 'services' },
   reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
@@ -504,6 +506,16 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={[mini.zineStrip, { backgroundColor: ZINE_PAPER }]}>
             <View style={[mini.bar, { flex: 1, backgroundColor: '#151517' }]} />
             <View style={[mini.zineSticker, { backgroundColor: z.second }]} />
+          </View>
+        );
+      }
+      case 'teahouseRows': {
+        // Teahouse: a row on the brown panel, the name over its length, the price in their colour.
+        const t = teahouseColours(accent, sheet);
+        return (
+          <View style={[mini.teahouseRow, { backgroundColor: t.panel }]}>
+            <View style={[mini.bar, { flex: 1, backgroundColor: t.onPanel.name }]} />
+            <View style={[mini.teahousePrice, { backgroundColor: t.onPanel.price }]} />
           </View>
         );
       }
@@ -1074,6 +1086,9 @@ export const MiniProfile = React.memo(function MiniProfile({
           </Text>
         );
       }
+      case 'teahouseLower':
+        // Teahouse: lowercase rounded type in their colour.
+        return <Text style={[mini.teahouseTitle, { color: teahouseColours(accent, sheet).title }]} numberOfLines={1}>{heading.text}</Text>;
       case 'linenPair': {
         // Linen: two light serif lines, the second in their colour.
         const l = linenColours(accent, sheet);
@@ -1575,6 +1590,23 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.zineDot, { backgroundColor: zineColours(accent, sheet).second }]} />
             <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'teahouseTop' ? (
+          // Teahouse: the name in their colour over a wide photo, a row of tiles, the strip of five colours.
+          <View style={mini.teahouseHero}>
+            <View style={[mini.teahouseWide, { backgroundColor: teahouseColours(accent, sheet).panel }]}>
+              <Text style={[mini.teahouseName, { color: teahouseColours(accent, sheet).pink }]} numberOfLines={1}>name</Text>
+            </View>
+            <View style={mini.teahouseTiles}>
+              {[teahouseColours(accent, sheet).pink, teahouseColours(accent, sheet).panel, teahouseColours(accent, sheet).mint, teahouseColours(accent, sheet).dusty].map((colour, index) => (
+                <View key={`tile-${index}`} style={[mini.teahouseTile, { backgroundColor: colour }]} />
+              ))}
+            </View>
+            <View style={mini.teahouseSwatches}>
+              {teahouseColours(accent, sheet).swatches.map((colour, index) => (
+                <View key={`swatch-${index}`} style={[mini.teahouseSwatch, { backgroundColor: colour }]} />
+              ))}
+            </View>
           </View>
         ) : style.hero === 'linenTop' ? (
           // Linen: centred, their logo, the name in light serif small capitals, its second half in their colour, a glossy pill.
@@ -2495,6 +2527,16 @@ const mini = StyleSheet.create({
   zineDot: { position: 'absolute', right: -14, top: -14, width: 40, height: 40, borderRadius: 20, opacity: 0.55 },
   zineWelcome: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 17 },
   zineName: { fontFamily: 'Anton-Regular', fontSize: 22, lineHeight: 27, marginTop: -4 },
+  teahouseRow: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 16, paddingHorizontal: 5 },
+  teahousePrice: { width: 12, height: 4, borderRadius: 2 },
+  teahouseTitle: { fontFamily: TEAHOUSE_MEDIUM, fontSize: 15, lineHeight: 19 },
+  teahouseHero: { alignSelf: 'stretch', height: 70, gap: 3 },
+  teahouseWide: { height: 34, alignItems: 'center', justifyContent: 'center' },
+  teahouseName: { fontFamily: TEAHOUSE_HEAVY, fontSize: 20, lineHeight: 25, letterSpacing: -0.8 },
+  teahouseTiles: { flexDirection: 'row', gap: 3 },
+  teahouseTile: { flex: 1, height: 16 },
+  teahouseSwatches: { flexDirection: 'row', height: 8 },
+  teahouseSwatch: { flex: 1 },
   linenSwipe: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: 40 },
   linenSide: { width: 10, height: 28, borderRadius: 4, opacity: 0.7 },
   linenCard: { width: 36, height: 40, borderRadius: 6, borderWidth: 2 },

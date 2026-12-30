@@ -91,6 +91,13 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['services', 'about', 'reviews', 'photos', 'policies', 'ownSections', 'additionalInfo', 'policyPictures'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
   }
+  if (style.teahousePage) {
+    // Teahouse, as its mockup: About on its pink panel, the services on the
+    // brown one, the policies, the work, then the rest, with the hours and
+    // contact last, over the Book pill.
+    const head: PageBlockKey[] = ['about', 'services', 'policies', 'photos'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
+  }
   if (style.parlourPage) {
     // Parlour, as its mockup: About, the services, the policies, their own
     // lists ("Before your appointment", "Questions"), the hours and contact,
