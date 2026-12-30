@@ -80,35 +80,26 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     // 'men' — see HomeScreen.tsx's maleServiceProviderIds. Not gated here on
     // that widening directly since data.maleProviders already reflects it.
     //
-    // showWhen no longer decides whether the section renders at all — a
-    // provider who's tagged a service for this audience should still be
-    // discoverable by every client, not just ones who happen to match its
-    // gender. It now decides POSITION: true = the section's normal early
-    // slot (relevant to this viewer, or gender/interests unknown), false =
-    // pushed to the bottom of the feed, just above Book Again (present, but
-    // deprioritized rather than hidden). See HomeScreen.tsx's
-    // maleSectionRelevant / hasMaleSectionData.
+    // showWhen doesn't decide whether the section renders: every client
+    // sees it. It decides POSITION: true (a man, or a client who picked Men's
+    // services) moves it up to second on Home (owner, 2026-12-30: "men
+    // higher if the user is a man"); false leaves it in the owner's order.
+    // See homeMix.ts and HomeScreen.tsx's maleSectionRelevant.
     dataKey: 'maleProviders',
     cardStyle: 'brand',
     showWhen: (user, data) => {
       if (!(data.maleProviders?.length)) return false;
       if (user?.gender === 'male') return true;
-      if (user?.service_interests?.includes('MALE')) return true;
-      return !user?.gender;
+      return user?.service_interests?.includes('MALE') ?? false;
     },
   },
   {
     id: 'kids-services',
     title: 'KIDS SERVICES',
-    // Same "position, not visibility" meaning as male-services above.
+    // Every client sees it, in the same place in the owner's order
+    // (2026-12-30): see homeMix.ts.
     dataKey: 'kidsProviders',
     cardStyle: 'brand',
-    showWhen: (user, data) => {
-      if (!(data.kidsProviders?.length)) return false;
-      if (user?.has_kids) return true;
-      if (user?.service_interests?.includes('KIDS')) return true;
-      return user?.has_kids === null || user?.has_kids === undefined;
-    },
   },
   {
     id: 'treatment-rows',

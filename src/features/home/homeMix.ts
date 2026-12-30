@@ -1,34 +1,45 @@
 // The order of Home's sections below Choose a service (owner, 2026-12-29:
-// "the mix"). A new order each time Home opens, under a few rules:
+// "the mix"; order picked 2026-12-30).
 //
-// - Male and Kids services are never close together: at least
-//   MIX_MALE_KIDS_GAP sections apart.
-// - A section aimed at this client (Male for a man, Kids for a parent) comes
-//   in the first third; one that isn't comes near the foot, never hidden.
-// - The Beauty Profile pair is never among the first MIX_PROFILE_NOT_BEFORE.
+// The owner's order comes first, in HOME_ORDER. For a man (or a client who
+// picked Men's services), Men moves up to second, straight under Your
+// providers. Browse by provider is always last. Everything else comes between,
+// in a new order each time Home opens. A section with nothing to show for this
+// client is skipped and the next one moves up.
 //
-// The treatments and the London areas are one section each (Popular
-// treatments, Around London), switched with a row of buttons (owner,
-// 2026-12-29), so no two rows of the same kind can meet.
+// Men and Kids never sit next to each other (owner, 2026-12-29): if the
+// sections between them are all empty, Men moves one further down.
 //
 // Pure and seeded, so the same seed and sections always give the same order:
 // Home keeps one seed per visit and draws a new one when it's covered.
-
-export const MIX_MALE_KIDS_GAP = 4;
-export const MIX_PROFILE_NOT_BEFORE = 3;
-/** "Near the foot": within this many places of the end. */
-export const MIX_LATE_WINDOW = 5;
 
 export const MIX_MALE = 'male';
 export const MIX_KIDS = 'kids';
 export const MIX_PROFILE = 'profile';
 
+/** The owner's order (2026-12-30), top first. */
+export const HOME_ORDER: readonly string[] = [
+  'yourProviders',
+  'popular',
+  'artists',
+  'recentlyViewed',
+  'around',
+  MIX_KIDS,
+  'recommended',
+  MIX_PROFILE,
+  'nearYou',
+  MIX_MALE,
+];
+/** Always last, in this order. */
+export const HOME_LAST_SECTIONS: readonly string[] = ['browse'];
+/** For a man, Men goes straight under this one (first when it isn't there). */
+export const MALE_SPOT_AFTER = 'yourProviders';
+
 export interface HomeMixInput {
   /** Every section with something to show, in any order. */
   keys: readonly string[];
-  /** Whether Male / Kids services are aimed at this client. */
+  /** Whether Men's services are aimed at this client. */
   maleRelevant: boolean;
-  kidsRelevant: boolean;
   seed: number;
 }
 
@@ -53,75 +64,28 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
   return out;
 }
 
-function pick(options: readonly number[], random: () => number): number | undefined {
-  return options.length === 0 ? undefined : options[Math.floor(random() * options.length)];
-}
-
-/** Where an audience section may go: early, late, or anywhere. */
-function allowedSpots(n: number, relevant: boolean, taken: ReadonlySet<number>): number[] {
-  const spots: number[] = [];
-  const firstThird = Math.max(1, Math.ceil(n / 3));
-  const lateFrom = Math.max(0, n - MIX_LATE_WINDOW);
-  for (let i = 0; i < n; i++) {
-    if (taken.has(i)) continue;
-    if (relevant ? i < firstThird : i >= lateFrom) spots.push(i);
-  }
-  return spots;
-}
-
-export function orderHomeMix({ keys, maleRelevant, kidsRelevant, seed }: HomeMixInput): string[] {
-  const random = seededRandom(seed);
+export function orderHomeMix({ keys, maleRelevant, seed }: HomeMixInput): string[] {
   const unique = Array.from(new Set(keys));
-  const n = unique.length;
-  const hasMale = unique.includes(MIX_MALE);
-  const hasKids = unique.includes(MIX_KIDS);
-  const hasProfile = unique.includes(MIX_PROFILE);
-  const free = unique.filter(key => key !== MIX_MALE && key !== MIX_KIDS && key !== MIX_PROFILE);
+  const present = new Set(unique);
+  const top = HOME_ORDER.filter(key => present.has(key));
+  const last = HOME_LAST_SECTIONS.filter(key => present.has(key));
+  const fixed = new Set([...top, ...last]);
+  const middle = shuffled(unique.filter(key => !fixed.has(key)), seededRandom(seed));
+  const out = [...top, ...middle, ...last];
 
-  // The fixed places first: Male, then Kids at least the gap away from it,
-  // then the Beauty Profile.
-  const slots: (string | undefined)[] = new Array(n).fill(undefined);
-  const taken = new Set<number>();
-  let malePos: number | undefined;
-  if (hasMale) {
-    malePos = pick(allowedSpots(n, maleRelevant, taken), random) ?? 0;
-    slots[malePos] = MIX_MALE;
-    taken.add(malePos);
+  const move = (to: number) => {
+    out.splice(out.indexOf(MIX_MALE), 1);
+    // Never below Browse by provider.
+    out.splice(Math.min(to, out.length - last.length), 0, MIX_MALE);
+  };
+  if (maleRelevant && present.has(MIX_MALE)) move(present.has(MALE_SPOT_AFTER) ? out.indexOf(MALE_SPOT_AFTER) + 1 : 0);
+  if (present.has(MIX_MALE) && present.has(MIX_KIDS) && Math.abs(out.indexOf(MIX_MALE) - out.indexOf(MIX_KIDS)) < 2) {
+    // Next to each other: Men goes one past Kids.
+    const kids = out.indexOf(MIX_KIDS);
+    const male = out.indexOf(MIX_MALE);
+    move(male < kids ? kids + 1 : kids + 2);
   }
-  if (hasKids) {
-    const farEnough = (i: number) => malePos === undefined || Math.abs(i - malePos) >= MIX_MALE_KIDS_GAP;
-    const freeSpots = Array.from({ length: n }, (_, i) => i).filter(i => !taken.has(i));
-    // Where it's meant to go; failing that (both near the foot, say), the
-    // nearest wider stretch: the first or last third; failing that, anywhere.
-    const third = Math.max(1, Math.ceil(n / 3));
-    const wider = freeSpots.filter(i => (kidsRelevant ? i < 2 * third : i >= n - third - MIX_LATE_WINDOW));
-    let kidsPos =
-      pick(allowedSpots(n, kidsRelevant, taken).filter(farEnough), random) ??
-      pick(wider.filter(farEnough), random) ??
-      pick(freeSpots.filter(farEnough), random);
-    if (kidsPos === undefined) {
-      // Too few sections to keep the gap where it's meant to go: as far from
-      // Male as any free place allows.
-      const anyFree = Array.from({ length: n }, (_, i) => i).filter(i => !taken.has(i));
-      kidsPos = anyFree.reduce((best, i) => (Math.abs(i - (malePos ?? 0)) > Math.abs(best - (malePos ?? 0)) ? i : best), anyFree[0]!);
-    }
-    slots[kidsPos] = MIX_KIDS;
-    taken.add(kidsPos);
-  }
-  if (hasProfile) {
-    const later = Array.from({ length: n }, (_, i) => i).filter(i => !taken.has(i) && i >= Math.min(MIX_PROFILE_NOT_BEFORE, n - 1));
-    const anyFree = Array.from({ length: n }, (_, i) => i).filter(i => !taken.has(i));
-    const pos = pick(later, random) ?? anyFree[anyFree.length - 1]!;
-    slots[pos] = MIX_PROFILE;
-    taken.add(pos);
-  }
-
-  // Then everything else, in a shuffled order.
-  const rest = shuffled(free, random);
-  const out = slots.slice();
-  let next = 0;
-  for (let i = 0; i < n; i++) if (out[i] === undefined) out[i] = rest[next++];
-  return out as string[];
+  return out;
 }
 
 /** A fresh seed for a new visit. */

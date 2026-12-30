@@ -1,4 +1,4 @@
-import { HOME_AREAS, areaFor, homeAreaByKey, isInArea } from '../features/home/homeAreas';
+import { HOME_AREAS, aroundCity, areaFor, homeAreaByKey, isInArea } from '../features/home/homeAreas';
 
 const at = (latitude: number, longitude: number) => ({ latitude, longitude });
 
@@ -36,5 +36,16 @@ describe('home areas', () => {
     expect(isInArea(east, at(51.5416, -0.0033))).toBe(true);
     expect(isInArea(east, at(51.4740, -0.0690))).toBe(false);
   });
-});
 
+  it('names Around after the client\'s own city (owner, 2026-12-30)', () => {
+    const keys = (city: ReturnType<typeof aroundCity>) => city.areas.map(area => area.key);
+    expect(aroundCity(homeAreaByKey('manchester'))).toEqual({ city: 'Manchester', areas: [homeAreaByKey('manchester')] });
+    expect(aroundCity(homeAreaByKey('birmingham')).city).toBe('Birmingham');
+    expect(aroundCity(homeAreaByKey('east-london')).city).toBe('London');
+    expect(keys(aroundCity(homeAreaByKey('east-london')))).toEqual(['east-london', 'north-london', 'south-london', 'west-london']);
+    expect(keys(aroundCity(homeAreaByKey('central-london')))[0]).toBe('central-london');
+    // Unknown place: London.
+    expect(aroundCity(null).city).toBe('London');
+    expect(HOME_AREAS.every(area => area.city.length > 0)).toBe(true);
+  });
+});

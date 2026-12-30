@@ -1,66 +1,81 @@
 import {
+  HOME_ORDER,
   MIX_KIDS,
-  MIX_LATE_WINDOW,
   MIX_MALE,
-  MIX_MALE_KIDS_GAP,
   MIX_PROFILE,
-  MIX_PROFILE_NOT_BEFORE,
   keepMixOrder,
   orderHomeMix,
 } from '../features/home/homeMix';
 
-// The mockup's sections, less Male, Kids and the Beauty Profile.
-const BASE = [
-  'available', 'nearYou', 'rails', 'popular', 'artists', 'topRated', 'london',
-  'bookAgain', 'yourProviders', 'collections', 'recentlyViewed', 'browse',
-];
-const ALL = [...BASE, MIX_MALE, MIX_KIDS, MIX_PROFILE];
+// Every section Home can show.
+const SHUFFLED = ['available', 'rails', 'topRated', 'bookAgain', 'collections', 'offers'];
+const ALL = [...HOME_ORDER, ...SHUFFLED, 'browse'];
 
-function run(seed: number, maleRelevant = false, kidsRelevant = false, keys: readonly string[] = ALL) {
-  return orderHomeMix({ keys, maleRelevant, kidsRelevant, seed });
+function run(seed: number, maleRelevant = false, keys: readonly string[] = ALL) {
+  return orderHomeMix({ keys, maleRelevant, seed });
 }
 
 describe('orderHomeMix', () => {
   it('keeps every section exactly once', () => {
     for (let seed = 0; seed < 200; seed++) {
-      const order = run(seed);
-      expect(order.slice().sort()).toEqual(ALL.slice().sort());
-    }
-  });
-
-  it('gives the same order for the same seed, and different orders across seeds', () => {
-    expect(run(42)).toEqual(run(42));
-    const distinct = new Set(Array.from({ length: 20 }, (_, seed) => run(seed).join('|')));
-    expect(distinct.size).toBeGreaterThan(15);
-  });
-
-  it('never puts Male and Kids services close together', () => {
-    for (const [male, kids] of [[false, false], [true, false], [false, true], [true, true]] as const) {
-      for (let seed = 0; seed < 300; seed++) {
-        const order = run(seed, male, kids);
-        expect(Math.abs(order.indexOf(MIX_MALE) - order.indexOf(MIX_KIDS))).toBeGreaterThanOrEqual(MIX_MALE_KIDS_GAP);
+      for (const male of [false, true]) {
+        expect(run(seed, male).slice().sort()).toEqual(ALL.slice().sort());
       }
     }
   });
 
-  it('brings a section aimed at the client into the first third, and sends one that is not to the foot', () => {
-    for (let seed = 0; seed < 300; seed++) {
-      const order = run(seed, true, false);
-      expect(order.indexOf(MIX_MALE)).toBeLessThan(Math.ceil(ALL.length / 3));
-      expect(order.indexOf(MIX_KIDS)).toBeGreaterThanOrEqual(ALL.length - MIX_LATE_WINDOW);
+  it('follows the owner\'s order (2026-12-30), then the shuffled rest, with Browse by provider last', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const order = run(seed);
+      expect(order.slice(0, HOME_ORDER.length)).toEqual([
+        'yourProviders', 'popular', 'artists', 'recentlyViewed', 'around',
+        MIX_KIDS, 'recommended', MIX_PROFILE, 'nearYou', MIX_MALE,
+      ]);
+      expect(order.slice(HOME_ORDER.length, -1).sort()).toEqual(SHUFFLED.slice().sort());
+      expect(order[order.length - 1]).toBe('browse');
     }
   });
 
-  it('never opens with the Beauty Profile', () => {
-    for (let seed = 0; seed < 300; seed++) {
-      expect(run(seed).indexOf(MIX_PROFILE)).toBeGreaterThanOrEqual(MIX_PROFILE_NOT_BEFORE);
+  it('shuffles the rest with the seed: the same seed gives the same order', () => {
+    expect(run(42)).toEqual(run(42));
+    const distinct = new Set(Array.from({ length: 20 }, (_, seed) => run(seed).join('|')));
+    expect(distinct.size).toBeGreaterThan(10);
+  });
+
+  it('moves Men up to second for a man', () => {
+    const order = run(3, true);
+    expect(order.slice(0, 3)).toEqual(['yourProviders', MIX_MALE, 'popular']);
+    expect(run(3, true, ALL.filter(key => key !== 'yourProviders'))[0]).toBe(MIX_MALE);
+  });
+
+  it('skips a section with nothing to show and moves the next one up', () => {
+    const keys = ALL.filter(key => key !== 'yourProviders' && key !== 'artists' && key !== 'browse');
+    const order = run(7, false, keys);
+    expect(order.slice(0, 3)).toEqual(['popular', 'recentlyViewed', 'around']);
+  });
+
+  it('never puts Men and Kids next to each other', () => {
+    const lists = [
+      ALL,
+      ALL.filter(key => !['recommended', MIX_PROFILE, 'nearYou'].includes(key)),
+      [MIX_KIDS, MIX_MALE, 'available', 'browse'],
+      ['yourProviders', 'popular', 'artists', 'recentlyViewed', 'around', MIX_KIDS, MIX_MALE, 'available', 'browse'],
+    ];
+    for (const keys of lists) {
+      for (const male of [false, true]) {
+        for (let seed = 0; seed < 50; seed++) {
+          const order = run(seed, male, keys);
+          expect(Math.abs(order.indexOf(MIX_MALE) - order.indexOf(MIX_KIDS))).toBeGreaterThanOrEqual(2);
+          expect(order[order.length - 1]).toBe('browse');
+        }
+      }
     }
   });
 
   it('copes with only a few sections', () => {
-    expect(run(1, false, false, [MIX_MALE, MIX_KIDS]).sort()).toEqual([MIX_KIDS, MIX_MALE]);
-    expect(run(1, true, true, [MIX_PROFILE])).toEqual([MIX_PROFILE]);
-    expect(run(1, false, false, [])).toEqual([]);
+    expect(run(1, false, [MIX_MALE, MIX_KIDS]).sort()).toEqual([MIX_KIDS, MIX_MALE]);
+    expect(run(1, true, [MIX_PROFILE])).toEqual([MIX_PROFILE]);
+    expect(run(1, false, [])).toEqual([]);
   });
 });
 
@@ -74,6 +89,6 @@ describe('keepMixOrder', () => {
   });
 
   it('is the fresh order when nothing was on screen', () => {
-    expect(keepMixOrder([], ['c', 'a', 'b'])).toEqual(['c', 'a', 'b']);
+    expect(keepMixOrder([], ['b', 'a'])).toEqual(['b', 'a']);
   });
 });
