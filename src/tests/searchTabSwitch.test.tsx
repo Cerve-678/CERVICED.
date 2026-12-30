@@ -259,6 +259,10 @@ describe('Search services', () => {
 
   it('keeps the last results up while a typed search loads, instead of blanking to a spinner', async () => {
     (getProviders as jest.Mock).mockResolvedValue([provider('all-one', 'HAIR')]);
+    // Set here, not inherited: an earlier test swaps this for its own.
+    (searchProvidersAndServices as jest.Mock).mockImplementation(async () => ({
+      providers: [provider('all-one', 'HAIR')], services: [], correctedQuery: null,
+    }));
     render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
     await waitFor(() => expect(screen.getByText('Salon all-one')).toBeTruthy());
 
