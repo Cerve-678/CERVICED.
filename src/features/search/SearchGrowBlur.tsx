@@ -12,8 +12,9 @@ import ReAnimated, { interpolate, useAnimatedProps } from 'react-native-reanimat
 import { searchGrowProgress } from './searchBarCover';
 import { onSearchGrowChange } from './SearchGrowOverlay';
 
-// Soft, not frosted: Home stays recognisable behind the bar.
-const SOFT_BLUR = 22;
+// Soft, not frosted: Home stays recognisable behind the bar (owner,
+// 2026-12-30: 22 was a bit much).
+const SOFT_BLUR = 14;
 // Reaches full softness while the icon is still dropping.
 const BLUR_FULL_AT = 0.5;
 
