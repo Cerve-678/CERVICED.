@@ -10,7 +10,7 @@
 //
 // A card needs OCCASION_MIN_LOOKS looks to show; the panel needs
 // OCCASION_MIN_CARDS cards, or it hides (one, for an occasion with only one
-// treatment, like Back to school).
+// treatment).
 
 import type { DiscoverServiceWithProvider, ServiceCategory } from '../../types/database';
 import { seededRandom } from './homeMix';

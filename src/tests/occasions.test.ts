@@ -89,4 +89,13 @@ describe('the occasion calendar', () => {
     );
     expect(low).toEqual([]);
   });
+
+  it('never shows Skin on Back to school, which under-18s see too', () => {
+    const backToSchool = OCCASIONS.filter(occasion => occasion.id.startsWith('back-to-school'));
+    expect(backToSchool.length).toBeGreaterThan(0);
+    for (const occasion of backToSchool) {
+      expect(occasion.categories).not.toContain('AESTHETICS');
+      expect(occasion.categories.length).toBeGreaterThan(1);
+    }
+  });
 });

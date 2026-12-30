@@ -23,8 +23,11 @@ panel of looks a client can book for it. Owner: "they can book them", not
   first on top (owner, 2026-12-30: "both … at a time separately"; this replaced
   one at a time).
 - No occasion on → no panel.
+- Skin (Aesthetics) is on most occasions: it is facials and peels as well as
+  injectables (owner, 2026-12-30: "lots of options"). Never on Back to school,
+  whose panel reaches under-18s; Back to school has Hair, Nails, Lashes and Brows.
 - A card needs at least 2 looks; the panel needs at least 2 cards (1 for an occasion
-  with only one treatment, like Back to school), else it hides.
+  with only one treatment), else it hides.
 - Only live, active artists (`has_gone_live`, `is_active`), only active services
   with a photo. Unclaimed listings are never in it (they can't be booked).
 - Sits straight under Choose a service while an occasion is on (my call: it only
