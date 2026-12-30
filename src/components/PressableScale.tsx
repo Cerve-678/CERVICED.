@@ -1,8 +1,9 @@
 // The press for anything a client taps to open: a card, a tile, a row. It
 // sinks a little under the finger and settles back with a soft spring when
 // the finger lifts, which reads as touching something with weight rather
-// than a screen dimming. Both run on the UI thread, so the press answers at
-// once even while the screen behind it is busy.
+// than a screen dimming. The touch itself still arrives through React
+// Native's JS press handling, but once it has, the sink and settle run on
+// the UI thread, so they stay smooth however busy the screen behind is.
 //
 // It follows DESIGN_SYSTEM.md's tap rule: the squeeze is on onPressIn and
 // onPressOut, and what it opens fires only on onPress, so a touch that turns
@@ -12,6 +13,9 @@
 // Small icon buttons, links and chips keep TouchableOpacity and the
 // activeOpacity table; this is for things big enough to feel pressed.
 // With Reduce Motion on, it dims instead of moving.
+//
+// It owns `transform` (or `opacity` with Reduce Motion): one passed in
+// `style` is replaced. Put a transform on a View inside it instead.
 
 import React, { forwardRef, useCallback } from 'react';
 import {

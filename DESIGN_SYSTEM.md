@@ -851,7 +851,7 @@ Anything a client taps to open that's big enough to feel pressed (a provider
 card, a listing tile, a portfolio photo, a booking card) uses
 `<PressableScale>` (`src/components/PressableScale.tsx`), not
 `TouchableOpacity`. It sinks to 0.97 under the finger and settles back with a
-soft spring, on the UI thread; with Reduce Motion on it dims instead. It
+soft spring; with Reduce Motion on it dims instead. It owns `transform`, so put any transform of your own on a View inside it. It
 follows the tap rule above (the squeeze is on pressIn/pressOut, opening only
 on onPress) and waits 60 ms before squeezing so a scroll that starts on a
 card doesn't make it flinch.
