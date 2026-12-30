@@ -26,6 +26,7 @@ import { HomeStackParamList } from '../../navigation/types';
 // Import your icons from IconLibrary
 import { BellIcon, SearchIcon } from '../../components/IconLibrary';
 import { growSearchFromIcon } from '../../features/search/SearchGrowOverlay';
+import { SearchGrowBlur } from '../../features/search/SearchGrowBlur';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useBooking } from '../../contexts/BookingContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -2502,6 +2503,8 @@ export default function HomeScreen() {
         P={P}
         errorColour={semanticColors(isDarkMode).bad}
       />
+      {/* Home softly blurs while its search icon grows into Search's bar. */}
+      <SearchGrowBlur isDark={isDarkMode} />
     </View>
   );
 }

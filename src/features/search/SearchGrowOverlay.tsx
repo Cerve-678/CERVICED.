@@ -15,6 +15,8 @@
 // in the same frame. That happens once the bar has landed AND Search has
 // finished fading in (searchPageShown), never before.
 //
+// While it grows, Home softly blurs behind it (SearchGrowBlur).
+//
 // Two things keep the start smooth (the bar used to appear half-grown):
 // - The layer keeps its own state, so starting a grow redraws this small
 //   layer, never the whole of Home.
@@ -33,13 +35,12 @@ import ReAnimated, {
   runOnJS,
   useAnimatedStyle,
   useReducedMotion,
-  useSharedValue,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { SearchIcon } from '../../components/IconLibrary';
 import { searchBarTarget, type ScreenRect } from './searchBarRect';
-import { searchBarCovered } from './searchBarCover';
+import { searchBarCovered, searchGrowProgress } from './searchBarCover';
 import { OPEN_STARTS, searchGrowFrame } from './searchGrowFrame';
 
 const SEARCH_GROW_MS = 420;
@@ -88,13 +89,29 @@ let fallback: ReturnType<typeof setTimeout> | null = null;
 // long after the grow lands.
 const PAGE_WAIT_MS = 400;
 
+// Who wants to know when a grow starts and ends (SearchGrowBlur).
+const growListeners = new Set<(growing: boolean) => void>();
+function tellGrowing(growing: boolean): void {
+  growListeners.forEach((listener) => listener(growing));
+}
+
+/** Calls back with true when a grow starts and false once it has handed over. */
+export function onSearchGrowChange(listener: (growing: boolean) => void): () => void {
+  growListeners.add(listener);
+  return () => {
+    growListeners.delete(listener);
+  };
+}
+
 function handOver(): void {
   if (fallback) clearTimeout(fallback);
   fallback = null;
   searchBarCovered.value = 0;
+  searchGrowProgress.value = 0;
   landed = false;
   pageShown = false;
   clearRun?.();
+  tellGrowing(false);
 }
 
 /** The grown bar has reached Search's bar (exported for tests). */
@@ -145,6 +162,8 @@ export function SearchGrowLayer() {
         }
         landed = false;
         pageShown = false;
+        searchGrowProgress.value = 0;
+        tellGrowing(true);
         setRun({
           from: { x, y, width, height },
           to: searchBarTarget(windowWidth, insets.top, Platform.OS),
@@ -176,7 +195,8 @@ export function SearchGrowLayer() {
 
 function GrowingBar({ run }: { run: Run }) {
   const { from, to, colours, placeholder, open } = run;
-  const progress = useSharedValue(0);
+  // Shared, so Home's soft blur (SearchGrowBlur) moves in step with it.
+  const progress = searchGrowProgress;
 
   // Runs after the bar is mounted, so the first frame drawn is the start of
   // the animation, not a point partway through it. Search opens on the next
