@@ -5,7 +5,7 @@
 
 #generated
 
-**6166 functions** across **925 files**.
+**6179 functions** across **928 files**.
 
 ### `src/components/` (38)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -332,7 +332,7 @@
 - `unpublishedServices.ts` — **keepUnpublishedServices** · photosStillHere · **readUnpublishedServices** · **unpublishedServicesOf** · **withUnpublishedServices**
 - `useVerticalDragReorder.ts` — applyPosition · clearHold · endDrag · getItemStyle · makeResponder · of · onItemLayout · responders · **swapOrderForDrag** · **useVerticalDragReorder**
 
-### `src/features/providers/` (91)
+### `src/features/providers/` (94)
 - `aboutPreview.ts` — **aboutPreview**
 - `additionalInfo.ts` — **additionalInfoGroups** · **goodToKnowText** · **howToGetThere**
 - `announcementAudience.ts` — **interestedRecipientIds**
@@ -354,7 +354,7 @@
 - `descriptionTopics.ts` — **learnDescriptionTopics** · meaningful
 - `DiaryCard.tsx` — createStyles · daySummary · **DiaryCard** · disconnect · load · openChooser · saveChoice · styles · toggleCalendar · week · weekRangeLabel
 - `diaryDays.ts` — **buildDashboardWeek** · **diaryEventMinutes** · **hoursFor** · **startOfDay**
-- `DidYouBookSheet.tsx` — chip · days · defaultTime · **DidYouBookSheet** · handlePickerChange · handleSubmit · hhmm · startOfToday
+- `DidYouBookSheet.tsx` — chip · **DidYouBookSheet** · handleSubmit
 - `directoryListings.ts` — **filtersAllowDirectoryListings** · is · **listingAsksDidYouBook** · **listingCategoryLabel** · **listingDidYouBookServices** · **listingInitial** · **listingInstagramUrl** · **listingLink** · **listingLocationRank** · **listingMatchScore** · **listingMenuPhrases** · **listingNotice** · **listingNudgeLine** · **listingQueryTerms** · **listingServiceKind** · **listingSpecialities** · **listingSpecialityMatchText** · **listingViewerCanSave** · **mergeSearchListings** · same
 - `directorySearch.ts` — add · **businessMatch** · **directoryIntent** · **directoryLocationMatches** · letterSlip · **matchDirectory** · nameParts · **nearBusinessNames** · **searchSuggestions**
 - `discovery.ts` — **cleanSearch** · **discoveryAlternatives** · **discoveryIntent** · **placeSuggestions** · **searchableHistory**
@@ -376,6 +376,7 @@
 - `listingMenuFacets.ts` — **listingAudiencePhrases** · **listingHairTypePhrases**
 - `LogoZoomViewer.tsx` — close · **LogoZoomViewer**
 - `ManageScheduleRows.tsx` — **ManageScheduleRows**
+- `MonthDayGrid.tsx` — cells · **MonthDayGrid** · step
 - `myProfileTour.ts` — **myProfileTourSteps**
 - `ovalGradient.ts` — **ovalGradient** · share
 - `ownSections.ts` — cleanText · **filledOwnSections** · **hasHalfFilledCustom** · **hasHalfFilledFaq** · **normalizeOwnSections** · **ownSectionByline** · **ownSectionsChanged**
@@ -414,6 +415,7 @@
 - `ServiceEditorSheet.tsx` — addOwnTags · descriptionHint · **editorDurationMinutes** · findabilityProblem · handleSave · latestStartChoices · push · readyDraft · saveAndOpen · ServiceEditorSheet · **splitDuration** · suggestion · tags · toDraft · **toEditorValue** · toggleChip · validateServiceValue
 - `serviceTags.ts` — add · **audiencesOfRow** · descriptionIdeasFor · **descriptionProblem** · **emptyTagGroups** · has · **hasNoTags** · hasWord · isKeyboardMash · isServiceAudienceKey · **matchTypedTag** · **mergeTagGroups** · nearestTemplate · **normalizeAudiences** · **normalizeTag** · optionsFor · **parseTypedTags** · **placeTypedTag** · readWords · sameWord · **suggestedFirst** · **suggestServiceDetails** · **tagLabel** · **toggleAudience** · words
 - `setupChecklist.ts` — **buildSetupChecklist** · **buildSetupHeadline** · **deriveSetupExtras** · extrasRows · **fetchSetupChecklist** · filled · **firstMissingLine** · missingHint · rank · **setupLeftWords**
+- `TimeWheel.tsx` — handleScroll · scrollToIndex · settle · **TimeWheel**
 - `todaySchedule.ts` — **bookingCardsLead** · **buildTodaySchedule** · dayRows · lengthOf · **minutesOfDay** · needsPatchTest · **shortClientName** · todosFrom
 - `TodayScheduleCards.tsx` — handleScrollEnd · money · plural · shortDayLabel · slotTag · tap · timeOf · **TodayBookingCards** · **TodaySummaryCard** · todoLine · todoText
 - `useDescriptionTopics.ts` — **useDescriptionTopics**
@@ -423,6 +425,7 @@
 - `useSearchHistory.ts` — clear · prepend · remember · **useSearchHistory** · warn
 - `useTodaySchedule.ts` — load · tomorrowYmd · **useTodaySchedule**
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
+- `whenIsItDates.ts` — addDays · **addMonths** · **canShowMonth** · **isInEntryWindow** · **isSameDay** · **minutesOnDay** · **minutesToHHMM** · **monthGrid** · **startOfDay** · **startOfMonth** · **wheelIndexForOffset**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
 ### `src/features/providers/heroes/` (67)
