@@ -2243,7 +2243,10 @@ export default function HomeScreen() {
                   <AvailableList byWindow={availableByWindow} labels={freeLabels} noneLabels={freeNoneLabels} metaOf={categoryAndDistance} onPress={navigateToProvider} P={P} isDark={isDarkMode} />
                 </View>
               );
-              sections['nearYou'] = (
+              // Held with the rest like every section, or it shows alone at the
+              // top while Home loads and the others land above it (owner,
+              // 2026-12-30: "things need to load in their place").
+              if (homeReady) sections['nearYou'] = (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.nearYou')} link={nearYouLink} onLink={openLocationModal} P={P} />
                   {providersLoading ? (
@@ -2372,7 +2375,7 @@ export default function HomeScreen() {
               if (homeReady && londonOptions.length > 0) {
                 sections['aroundLondon'] = aroundSection(aroundLdn, londonOptions, londonArea, setLondonArea);
               }
-              if (OFFERS_ENABLED && currentOffers.length > 0) sections['offers'] = (
+              if (homeReady && OFFERS_ENABLED && currentOffers.length > 0) sections['offers'] = (
 <View style={styles.section}>
               <SectionHead title={tr('discover.home.currentOffers')} link={tr('discover.home.viewAll')} onLink={handleViewAllOffers} P={P} />
 
