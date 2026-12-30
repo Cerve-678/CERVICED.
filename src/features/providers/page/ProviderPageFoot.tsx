@@ -1,8 +1,8 @@
 // src/features/providers/page/ProviderPageFoot.tsx
 //
 // What a style puts under its last section: Arc's name huge and faint, the
-// thank-yous (Bulletin, Pinstripe, Parlour, Linen, Afterglow, Zebra, Reel) and the
-// tag-me parts (Zine, After Dark, Plush). One place for both the profile
+// thank-yous (Bulletin, Pinstripe, Parlour, Linen, Afterglow, Zebra, Reel), the
+// tag-me parts (Zine, After Dark, Plush) and Brand board's Book. One place for both the profile
 // (ProviderPageSheet) and Branding's Preview (ProfileStylePreview).
 
 import React from "react";
@@ -15,6 +15,8 @@ import { BulletinThankYou } from "../heroes/BulletinHero";
 import { PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
 import { ParlourThankYou, parlourColours } from "../heroes/ParlourHero";
 import { LinenFoot, linenColours } from "../heroes/LinenHero";
+import { BrandBoardBook } from "../heroes/BrandBoardHero";
+import { brandBoardColours } from "../heroes/brandBoardColours";
 import { ZineTagMe, zineColours } from "../heroes/ZineHero";
 import { AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
 import { ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
@@ -33,6 +35,9 @@ export interface ProviderPageFootProps {
   accentFill: string;
   /** The page behind the sheet. */
   pageBg: string;
+  /** The theme's card colour and their Business Name Font: Brand board's Book. */
+  cardColour?: string;
+  brandFont?: string | null;
   isLinkOnly: boolean;
   /** Bulletin's "THANK YOU for Booking" points back up at the services. */
   onChooseService: () => void;
@@ -47,6 +52,8 @@ export function ProviderPageFoot({
   accent,
   accentFill,
   pageBg,
+  cardColour,
+  brandFont,
   isLinkOnly,
   onChooseService,
   onOpenPublicLink,
@@ -74,6 +81,11 @@ export function ProviderPageFoot({
       {/* Parlour: "Thank you for choosing me", and their Instagram. */}
       {pageStyle.parlourPage ? (
         <ParlourThankYou handle={instagramHandle(instagram)} colours={parlourColours(accent, pageBg)} onInstagram={openInstagram} />
+      ) : null}
+
+      {/* Brand board: Book now, a pill the page's width in their accent. */}
+      {pageStyle.brandBoardPage && !isLinkOnly ? (
+        <BrandBoardBook colours={brandBoardColours(pageBg, cardColour, accentFill)} pickedFont={brandFont} onBook={onChooseService} />
       ) : null}
 
       {/* Linen: a sand card asking if they're ready, with Book; then the name
