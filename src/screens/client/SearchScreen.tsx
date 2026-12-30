@@ -445,7 +445,7 @@ function useListingSearch() {
 }
 
 // ── Provider Card — vertical, sits two-up (three-up on iPad) in the results grid ──────────────────
-// Each card fades up into place, its row a beat after the one above (cardRise).
+// Each card fades up into place, one after another (cardRise).
 const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, riseDelay, P, dark, widthStyle, highlightQuery }) => {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -1897,7 +1897,7 @@ export default function SearchScreen({ navigation, route }: Props) {
     setVisibleRowCount(count => count + SEARCH_ROW_BATCH);
   }, [hasMoreRows]);
 
-  const renderRow: ListRenderItem<SearchResultRow<ProviderCardData, ServiceSearchResult>> = useCallback(({ item, index }) => {
+  const renderRow: ListRenderItem<SearchResultRow<ProviderCardData, ServiceSearchResult>> = useCallback(({ item }) => {
     if (item.kind === 'service') {
       return (
         <ServiceResultCard
@@ -1919,7 +1919,7 @@ export default function SearchScreen({ navigation, route }: Props) {
             key={provider.id}
             provider={provider}
             onPress={() => handleProviderPress(provider)}
-            riseDelay={cardRiseDelay(index)}
+            riseDelay={cardRiseDelay(item.firstIndex + i)}
             P={P}
             dark={isDarkMode}
             widthStyle={cardWidthStyle}
