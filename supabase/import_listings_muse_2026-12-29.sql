@@ -1400,3 +1400,19 @@ COMMIT;
 -- UPDATE public.providers SET location_text = 'Unit 15, 15 Pollard St E, Manchester' WHERE id = '64b10ab1-d947-41bb-9768-a2b790d409f6' AND location_text = 'Manchester M40 & Nottingham NG3';
 -- END $$;
 -- COMMIT;
+
+-- 33. Beautybysolange logo replaced (Glo, 2026-12-30): verified Instagram logo in place of the inaccurate Acuity-hosted one. No duplicate listing, and neither artwork on any other listing.
+-- 2026-12-30: Beautybysolange (@beautybysolange, Brixton): Glo says the live logo (Acuity-hosted, orange/silver SB on black) is inaccurate; replaced by the verified Instagram logo (150x150, SB monogram on peach).
+DO $$ DECLARE n int; BEGIN
+  UPDATE public.providers SET logo_url = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d99ca956-846c-44a0-851e-05cbaf1af8a8/directory/20261230-883a4beea4a1.jpeg'
+  WHERE id = 'd99ca956-846c-44a0-851e-05cbaf1af8a8' AND display_name = 'Beautybysolange' AND instagram = 'beautybysolange' AND logo_url = 'https://cdn-s.acuityscheduling.com/logo14987912.jpg?1603875681' AND is_claimed = false AND is_active;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'expected 1 logo replaced, got %', n; END IF;
+END $$;
+-- Rollback (not run):
+-- -- Rollback: put back Beautybysolange's old Acuity-hosted logo (a copy of that file is kept in the import folder as old_live.jpg).
+-- DO $$ DECLARE n int; BEGIN
+--   UPDATE public.providers SET logo_url = 'https://cdn-s.acuityscheduling.com/logo14987912.jpg?1603875681' WHERE id = 'd99ca956-846c-44a0-851e-05cbaf1af8a8' AND logo_url = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/d99ca956-846c-44a0-851e-05cbaf1af8a8/directory/20261230-883a4beea4a1.jpeg';
+--   GET DIAGNOSTICS n = ROW_COUNT;
+--   IF n <> 1 THEN RAISE EXCEPTION 'expected 1 logo restored, got %', n; END IF;
+-- END $$;
