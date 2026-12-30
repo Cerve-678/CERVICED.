@@ -53,8 +53,16 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/home-available-next-time (20261230120000_availability_next_free_time.sql, written 2026-12-30, NOT applied: awaits the owner's yes)
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-30 (Available this week: up to three free times per provider)
+
+20261230130000_availability_three_free_times.sql: `get_providers_availability` dropped and recreated from live behind an md5 guard read 2026-12-30 (`c26f9d13…`); `next_today`/`next_tomorrow`/`next_this_week` (one time each) replaced by `times_today`/`times_tomorrow`/`times_this_week`, up to the first three open starts per window, earliest first, each start once. Nothing else changed. Grants as live: authenticated and service_role, not anon. Lock taken on feat/home-available-time-boxes; live max `20261230120000`; no open PR held a newer migration. Query body run read-only against live first, then a forced-rollback dry run (guard matched, live unchanged). `supabase/tests/database/availability_free_times.sql` (replacing `availability_next_free_time.sql`) pins it in CI (green on PR #1547). Applied 2026-12-30 on the owner's "yh" via `supabase db query --linked -f` with its ledger row. Verified live: ledger at 20261230130000 (live max), the new columns present, anon can't run it, authenticated can, 18 of 20 live providers return 1–3 times. Lock released.
+
+### APPLIED 2026-12-30 (Available this week says when each provider is next free)
+
+20261230120000_availability_next_free_time.sql: `get_providers_availability` dropped and recreated from live behind an md5 guard read 2026-12-30 (`b493aa52…`), with three new return columns `next_today`, `next_tomorrow`, `next_this_week` (the earliest open start in each window, UK wall clock, timestamp without time zone); nothing else in it changed. Grants as live: authenticated and service_role, not anon. Lock taken on feat/home-available-next-time; live max `20261229120000`; open PRs held only `20261224150000`/`20261224160000` and stale November migrations. Query body run read-only against live first, then a forced-rollback dry run (guard matched, live unchanged). `supabase/tests/database/availability_next_free_time.sql` pins it in CI (green on PR #1544). Applied 2026-12-30 on the owner's "yh" via `supabase db query --linked -f` with its ledger row. Verified live: ledger at 20261230120000 (live max), the new columns present, anon can't run it, authenticated can, 18 of 20 live providers return a next free time. Lock released.
 
 ### APPLIED 2026-12-29 (Who's it for: They/them replaces Everyone)
 
