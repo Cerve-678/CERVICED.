@@ -25,7 +25,7 @@ import { HomeStackParamList } from '../../navigation/types';
 
 // Import your icons from IconLibrary
 import { BellIcon, SearchIcon } from '../../components/IconLibrary';
-import { SearchGrowOverlay, type SearchGrowHandle } from '../../features/search/SearchGrowOverlay';
+import { growSearchFromIcon } from '../../features/search/SearchGrowOverlay';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useBooking } from '../../contexts/BookingContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -1304,21 +1304,16 @@ export default function HomeScreen() {
     [navigation]
   );
 
-  // The search icon grows into Search's bar, then Search fades in over it
+  // The search icon grows into Search's bar while Search fades in under it
   // (SearchGrowOverlay); coming back, Home is just there, with no animation.
   const openSearch = useCallback(() => {
     navigation.navigate('Search', {});
   }, [navigation]);
-  const searchGrowRef = useRef<SearchGrowHandle>(null);
-  useFocusEffect(useCallback(() => {
-    searchGrowRef.current?.clear();
-  }, []));
 
   const navigateToSearch = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (searchGrowRef.current) searchGrowRef.current.grow(searchIconRef, openSearch);
-    else openSearch();
-  }, [openSearch]);
+    growSearchFromIcon(searchIconRef, P, tr('discover.search.placeholder'), openSearch);
+  }, [openSearch, P]);
 
   const navigateToNotifications = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -2506,11 +2501,6 @@ export default function HomeScreen() {
         onClose={circleMoment.closeIntro}
         P={P}
         errorColour={semanticColors(isDarkMode).bad}
-      />
-      <SearchGrowOverlay
-        ref={searchGrowRef}
-        colours={P}
-        placeholder={tr('discover.search.placeholder')}
       />
     </View>
   );
