@@ -1745,7 +1745,7 @@ export default function HomeScreen() {
               onPress={navigateToSearch}
               accessibilityLabel={tr('discover.home.searchA11y')}
             >
-              <SearchIcon size={18} color={P.sub} />
+              <SearchIcon size={16} color={P.sub} />
             </PopPressable>
             <PopPressable
               ref={bellIconRef}
@@ -1753,7 +1753,7 @@ export default function HomeScreen() {
               onPress={navigateToNotifications}
               accessibilityLabel={tr('discover.home.notificationsA11y')}
             >
-              <BellIcon size={18} color={P.sub} />
+              <BellIcon size={16} color={P.sub} />
               {unreadCount > 0 && (
                 <View style={styles.notificationBadge}>
                   <Text style={styles.notificationBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
@@ -2604,10 +2604,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  // Search and notifications, a touch smaller (owner, 2026-12-30).
   iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
