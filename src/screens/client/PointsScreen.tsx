@@ -72,9 +72,12 @@ export default function PointsScreen({ navigation }: any) {
           logger.error('Failed to load loyalty cards:', error);
           setCardsError(true);
         });
+      // Coming back to this screen keeps the balance on show while it
+      // refreshes; only the first load shows the spinner. It isn't remembered
+      // between visits (stores/lastShown) on purpose: a balance just spent at
+      // checkout must never show its old figure, even for a moment.
       const load = async () => {
         try {
-          setLoading(true);
           const [balanceResult, historyResult] = await Promise.all([
             getClientPointsBalance(),
             getClientPointsHistory(5),

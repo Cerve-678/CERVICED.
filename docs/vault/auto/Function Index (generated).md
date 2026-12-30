@@ -5,7 +5,7 @@
 
 #generated
 
-**6266 functions** across **945 files**.
+**6268 functions** across **946 files**.
 
 ### `src/components/` (39)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -212,7 +212,7 @@
 - `AudienceSections.tsx` — KidsServicesPanelInner
 - `bookAgain.ts` — **bookAgainRows** · dayMonth · **lastVisitLine**
 - `comingUp.ts` — **bookingsCountBadge** · **comingUpCards** · **comingUpSoonLabel** · logoUriOf · startOfDay · **toComingUpCard**
-- `freeTime.ts` — **boxTime** · dayWord · **freeSlots**
+- `freeTime.ts` — dayWord · **freeSlots**
 - `HairTypeSelector.tsx` — **HairTypeSelector**
 - `homeAreas.ts` — **areaFor** · **aroundLondon** · **aroundOwnCity** · **homeAreaByKey** · **isInArea** · **milesBetween**
 - `HomeCollections.tsx` — **HomeCollections** · HomeFolder · open
@@ -800,7 +800,8 @@
 - `users.ts` — **clearSeenTours** · **getSeenTours** · **getUserBasicInfo** · **getUserBeautyProfile** · **getUserBusinessInfo** · **getUserDisplayName** · **getUserProfileById** · **getUserSignupPrefillInfo** · **markTourSeen** · **updateMyStagedProviderAnswers** · **updateUserBeautyProfile** · **updateUserBusinessInfo** · **updateUserContactDetails** · **updateUserDob** · **upgradeUserToProvider**
 - `waitlist.ts` — **declineWaitlistHold** · **dismissReleasedWaitlistSlot** · **getMyWaitlist** · **getProviderReleasedWaitlistSlots** · **getProviderWaitlist** · **joinWaitlist** · **leaveWaitlist** · **providerOfferReleasedWaitlistSlot** · **providerOfferWaitlistSlot** · **providerRemoveWaitlistEntry** · **updateMyWaitlistDates**
 
-### `src/stores/` (2)
+### `src/stores/` (3)
+- `lastShown.ts` — **forgetLastShown** · **peekLastShown** · **rememberLastShown**
 - `useCircleStore.ts` — **useCircleEnabledSync** · **useCircleFor**
 - `useCollectionsStore.ts` — **useFolderPhotos**
 

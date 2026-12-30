@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import ProviderInboxScreen from '../screens/provider/ProviderInboxScreen';
 import { getProviderConversations } from '../services/databaseService';
+import { forgetLastShown, peekLastShown, rememberLastShown } from '../stores/lastShown';
 
 // Gesture Handler 3's swipeable installs native bindings as it mounts, and these
 // tests never swipe, so the row just renders its content. Its props are kept so
@@ -39,6 +40,8 @@ const navigation = { navigate: jest.fn(), goBack: jest.fn(), canGoBack: jest.fn(
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // Each test opens the inbox for the first time unless it says otherwise.
+  forgetLastShown();
   mockSwipeableProps.length = 0;
   (getProviderConversations as jest.Mock).mockResolvedValue(conversations);
 });
@@ -71,6 +74,26 @@ it('shows a load failure instead of an empty or misclassified inbox', async () =
   await waitFor(() => expect(screen.getByText("Couldn't load your inbox")).toBeTruthy());
   expect(screen.queryByText('No client messages yet')).toBeNull();
   errorLog.mockRestore();
+});
+
+it('opens on the list it showed last time, and keeps it with a note when the refresh fails', async () => {
+  rememberLastShown('providerInbox', 'owner', conversations);
+  let fail: (error: Error) => void = () => {};
+  (getProviderConversations as jest.Mock).mockReturnValue(new Promise((_, reject) => { fail = reject; }));
+  render(<ProviderInboxScreen navigation={navigation} route={{ params: {} }} />);
+  // Drawn straight away, before the fresh read has answered.
+  expect(screen.getByText('Booked Client')).toBeTruthy();
+  const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
+  fail(new Error('Offline'));
+  await waitFor(() => expect(screen.getByText(/out of date/i)).toBeTruthy());
+  expect(screen.getByText('Booked Client')).toBeTruthy();
+  errorLog.mockRestore();
+});
+
+it('remembers the inbox it loaded for the next open', async () => {
+  render(<ProviderInboxScreen navigation={navigation} route={{ params: {} }} />);
+  await screen.findByText('Booked Client');
+  await waitFor(() => expect(peekLastShown('providerInbox', 'owner')).toEqual(conversations));
 });
 
 it('gives each row a solid background so Mark read and Reply stay hidden until swiped', async () => {
