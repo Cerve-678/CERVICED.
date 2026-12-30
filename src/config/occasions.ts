@@ -9,9 +9,10 @@
 // out year by year because the moon-dated ones (the two Eids, Diwali) move;
 // once a year's list runs out no panel shows until the next is added.
 //
-// Every occasion that's on shows, each as its own panel (owner, 2026-12-30:
-// New Year's Eve and Back to school "both … at a time separately"), the one
-// whose day comes first on top. An occasion's day is the last day of its
+// Every occasion that's on shows, each as its own panel, the one whose day
+// comes first on top. Back to school never shares days with New Year's Eve,
+// though (owner, 2026-12-30: "i dont want the back to school and new year
+// together"): January's starts the day after New Year's Eve ends. An occasion's day is the last day of its
 // window (Valentine's Day ends on the 14th, Mother's Day on the day itself).
 
 import type { TranslationKey } from '../i18n';
@@ -53,12 +54,12 @@ export const OCCASIONS: readonly Occasion[] = [
     colours: { light: { panel: '#EFE6D6', ink: '#4D3A1C' }, dark: { panel: '#24201A', ink: '#E9D3A6' } },
     categories: ['MUA', 'NAILS', 'LASHES', 'HAIR', 'AESTHETICS'],
   },
-  // Back to school after the Christmas holidays, from the start of the break
-  // (owner, 2026-12-30), beside New Year's Eve.
+  // Back to school after the Christmas holidays, from New Year's Day, once
+  // New Year's Eve is over (owner, 2026-12-30), until term has started.
   {
     id: 'back-to-school-jan-2027',
     nameKey: 'discover.occasion.backToSchool',
-    start: '2026-12-26',
+    start: '2027-01-01',
     end: '2027-01-08',
     colours: { light: { panel: '#DCE8F5', ink: '#24456F' }, dark: { panel: '#1B2533', ink: '#C7DAF0' } },
     categories: ['HAIR', 'NAILS', 'LASHES', 'BROWS'],
