@@ -15,6 +15,7 @@ import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 /** The five shades of the pour, top of the page first, from the accent. On a
  *  dark page they run the other way: espresso at the top, milk at the foot. */
@@ -112,9 +113,9 @@ export function LatteHero({
       <View style={[styles.band, { backgroundColor: band }]} pointerEvents="none" />
       {renderLogo(118)}
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameRow}>
-        <Text style={withScriptRoom([styles.name, { color: ink.text }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.55}>
+        <NameText style={withScriptRoom([styles.name, { color: ink.text }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.55}>
           {name}
-        </Text>
+        </NameText>
         {tick}
       </View>
       {caps ? <Text style={[styles.caps, { color: ink.text }]} numberOfLines={2}>{caps}</Text> : null}

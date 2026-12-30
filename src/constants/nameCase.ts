@@ -2,22 +2,24 @@
 //
 // Branding → Name's lettering for the business name at the top of the page:
 // capitals (AA), exactly as they wrote it (Ab), set as a name (Aa: a name
-// typed in capitals comes out as "Hair by Lisa") or lowercase (aa). Nothing picked keeps
+// typed in capitals comes out as "Hair by Lisa"), lowercase (aa) or with a
+// drop cap (the first letter about twice as tall, the rest as written; drawn
+// by heroes/NameText). Nothing picked keeps
 // the page style's own lettering, which is capitals on most styles, lowercase
 // on a few (Studio, Capsule) and title case on Novel. Saved as the
 // ninth part of profile_theme (providerThemes.encodeThemeKey), so no column.
 
 /** The provider's pick. Null (nothing picked) is the style's own lettering. */
-export type NameCase = 'upper' | 'asWritten' | 'normal' | 'lower';
+export type NameCase = 'upper' | 'asWritten' | 'normal' | 'lower' | 'dropCap';
 
-/** In the order Branding shows them: AA, Ab, Aa, aa. */
-export const NAME_CASES: readonly NameCase[] = ['upper', 'asWritten', 'normal', 'lower'];
+/** In the order Branding shows them: AA, Ab, Aa, aa, then the drop cap. */
+export const NAME_CASES: readonly NameCase[] = ['upper', 'asWritten', 'normal', 'lower', 'dropCap'];
 
 /** How a style letters the name on its own, before any pick. */
 export type OwnNameCase = NameCase | 'title';
 
 export function isNameCase(value: string | null | undefined): value is NameCase {
-  return value === 'upper' || value === 'asWritten' || value === 'normal' || value === 'lower';
+  return value === 'upper' || value === 'asWritten' || value === 'normal' || value === 'lower' || value === 'dropCap';
 }
 
 function titleCase(text: string): string {
@@ -70,7 +72,8 @@ export function letterName(text: string, own: OwnNameCase, picked: NameCase | nu
     // set as a name. Anything already in mixed or small letters ("TKB
     // Beauty", "iLash", "nailsbyjo") is left as typed.
     case 'normal': return isAllCapitals(text) ? fromCapitals(text) : text;
-    // Ab: exactly as they typed it, always (owner: "TKB Beauty").
+    // Ab: exactly as they typed it, always (owner: "TKB Beauty"). The drop
+    // cap keeps their letters as typed too; only its first one is drawn big.
     default: return text;
   }
 }

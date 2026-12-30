@@ -125,6 +125,7 @@ import { SalonServicesOutline, salonColours } from "./heroes/SalonHero";
 import { teahouseColours } from "./heroes/TeahouseHero";
 import { LINEN_PHOTO_RATIO, LINEN_SANS_MEDIUM, LINEN_SERIF, linenColours } from "./heroes/LinenHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
+import { NameText } from "./heroes/NameText";
 
 const noop = () => {};
 /** No ways in yet: the Contact part shows only its own button, as on the page. */
@@ -1304,7 +1305,7 @@ export function ProfileStylePreview({
                     ...(letterSpacing ? { letterSpacing } : null),
                   };
               return (
-                <Text
+                <NameText
                   style={withScriptRoom([
                     styles.name,
                     { color: heroText, ...nameStyle },
@@ -1312,9 +1313,10 @@ export function ProfileStylePreview({
                   ])}
                   numberOfLines={nameLines(name, 5)}
                   adjustsFontSizeToFit
+                  nameCase={pageStyle.nameCase ?? null}
                 >
                   {letterName(name, "asWritten", pageStyle.nameCase ?? null)}
-                </Text>
+                </NameText>
               );
             }}
             meta={

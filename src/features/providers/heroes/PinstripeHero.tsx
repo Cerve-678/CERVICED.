@@ -39,6 +39,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameAtBy } from "./afterglowType";
 import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
+import { NameText } from "./NameText";
 
 export const PINSTRIPE_CAPS = "BodoniModa-Regular";
 export const PINSTRIPE_SCRIPT = "MonsieurLaDoulaise-Regular";
@@ -163,7 +164,9 @@ export function pinstripeOneLine(caps: string, script: string, room: number, cap
 /** The capitals with the script beside them on the same line, never across
  *  them. A name too long for one line puts the capitals on their lines and
  *  the script centred under them, still clear of them. */
-function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colours, pickedFont = null }: {
+function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colours, pickedFont = null, dropCap = false }: {
+  /** The business name (not a section title): takes the drop cap when it's picked. */
+  dropCap?: boolean;
   /** The picked Business Name Font, drawn in the room the pair was measured
    *  for in Pinstripe's own capitals and script. */
   pickedFont?: string | null;
@@ -187,12 +190,12 @@ function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colour
   if (one) {
     return (
       <View style={styles.row}>
-        <Text
+        <NameText dropCap={dropCap}
           onLayout={e => setCapsWidth(Math.round(e.nativeEvent.layout.width))}
           style={withScriptRoom([styles.caps, capsType(fitCaps(one.caps, [capitals(caps)])), { color: colours.ink, marginHorizontal: squeezeRoom }, face])}
         >
           {capitals(caps)}
-        </Text>
+        </NameText>
         <Text
           style={withScriptRoom([styles.script, {
             color: colours.script,
@@ -214,7 +217,7 @@ function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colour
   return (
     <View style={styles.pair}>
       {lines.map(line => (
-        <Text key={line} style={withScriptRoom([styles.caps, capsType(size), { color: colours.ink }, face])}>{line}</Text>
+        <NameText dropCap={dropCap && line === lines[0]} key={line} style={withScriptRoom([styles.caps, capsType(size), { color: colours.ink }, face])}>{line}</NameText>
       ))}
       {script ? (
         <Text
@@ -274,7 +277,7 @@ export function PinstripeHero({
     <View style={styles.words} accessible accessibilityRole="header" accessibilityLabel={name}>
       <Text style={[styles.welcome, { color: colours.ink }]}>{tr("discover.page.pinstripeWelcome").toUpperCase()}</Text>
       <View style={styles.name}>
-        <CapsAndScript caps={caps} script={scriptWord} room={room} capsMost={64} scriptMost={88} least={30} colours={colours} pickedFont={pickedFont} />
+        <CapsAndScript caps={caps} script={scriptWord} room={room} capsMost={64} scriptMost={88} least={30} colours={colours} pickedFont={pickedFont} dropCap />
       </View>
       {place || tick ? (
         <View style={styles.place}>

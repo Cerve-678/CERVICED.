@@ -31,6 +31,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { TornEdge } from "./TornHero";
 import { withScriptRoom } from "./scriptRoom";
 import { pickedFace } from "./pickedFace";
+import { NameText } from "./NameText";
 
 /** The cream of the icon circles, the BOOK tabs and the polaroids, and the cocoa written on it. */
 export const COCOA_CREAM = "#F7EADF";
@@ -172,14 +173,14 @@ export function CocoaHero({
         </View>
       ) : null}
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text
+        <NameText
           style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])}
           numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.6}
         >
           {letterName(name, "upper", nameCase)}
-        </Text>
+        </NameText>
         {tick}
       </View>
       <View style={styles.ask}>

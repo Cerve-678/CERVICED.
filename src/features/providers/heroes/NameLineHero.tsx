@@ -17,6 +17,7 @@ import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { NameText } from "./NameText";
 
 export function NameLineHero({
   name,
@@ -48,11 +49,11 @@ export function NameLineHero({
         {renderLogo(40)}
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name}>
           {script && !pickedNameStyle ? (
-            <Text style={withScriptRoom([styles.script, { color: heroText }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            <NameText style={withScriptRoom([styles.script, { color: heroText }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {name.trim()}
-            </Text>
+            </NameText>
           ) : (
-            <Text
+            <NameText
               style={withScriptRoom([
                 styles.caps,
                 { color: heroText },
@@ -64,7 +65,7 @@ export function NameLineHero({
               minimumFontScale={0.6}
             >
               {asTyped || script ? name : letterName(name, "upper", nameCase)}
-            </Text>
+            </NameText>
           )}
         </View>
         {tick}
