@@ -1,71 +1,99 @@
-import { PAGE_STYLES, getPageStyle } from '../constants/pageStyles';
-import { PROVIDER_FONTS } from '../constants/providerFonts';
-import { parseThemeKey, decodeCustomTheme } from '../constants/providerThemes';
+import { getPageStyle } from '../constants/pageStyles';
+import { PROVIDER_FONTS, DEFAULT_PROVIDER_FONT } from '../constants/providerFonts';
+import { DEFAULT_HERO_MOTION, decodeCustomTheme, parseThemeKey } from '../constants/providerThemes';
+import { styleBlockOrder } from '../features/providers/page/sectionOrder';
+import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, sampleFor, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
 import {
-  LOOKBOOK_EXAMPLES,
-  LOOKBOOK_TRADES,
-  examplePreviewContent,
-  examplesFor,
+  LOOKBOOK_TEMPLATES,
   lookColourPick,
+  lookThemeKey,
   madeOwnColours,
-  tradeFromKicker,
-} from '../features/providers/lookbook/lookbookExamples';
-import { exampleThemeKey } from '../features/providers/lookbook/Lookbook';
+  styleVariations,
+} from '../features/providers/lookbook/lookbookVariations';
 
-describe('Get ideas lookbook examples', () => {
-  it('uses real page styles, real fonts and unique ids', () => {
-    const styleKeys = new Set(PAGE_STYLES.map(s => s.key));
-    const fontKeys = new Set(PROVIDER_FONTS.map(f => f.key));
-    const ids = new Set<string>();
-    for (const e of LOOKBOOK_EXAMPLES) {
-      expect(styleKeys.has(e.look.pageStyle)).toBe(true);
-      expect(fontKeys.has(e.look.brandFont)).toBe(true);
-      expect(ids.has(e.id)).toBe(false);
-      ids.add(e.id);
+describe('Get ideas: each template shown several ways', () => {
+  it('covers every style but Make your own', () => {
+    expect(LOOKBOOK_TEMPLATES.length).toBeGreaterThan(50);
+    expect(LOOKBOOK_TEMPLATES.some(s => s.key === 'custom')).toBe(false);
+  });
+
+  it('gives every template at least four ways, each with its own id and label', () => {
+    for (const style of LOOKBOOK_TEMPLATES) {
+      const ways = styleVariations(style);
+      expect(ways.length).toBeGreaterThanOrEqual(4);
+      expect(ways[0]!.change).toBe('asItComes');
+      expect(new Set(ways.map(w => w.id)).size).toBe(ways.length);
+      for (const w of ways) {
+        expect(w.label.length).toBeGreaterThan(0);
+        expect(w.look.pageStyle).toBe(style.key);
+      }
     }
   });
 
-  it('has at least one example for every trade chip', () => {
-    for (const trade of LOOKBOOK_TRADES) expect(examplesFor(trade).length).toBeGreaterThan(0);
-    expect(examplesFor(null)).toHaveLength(LOOKBOOK_EXAMPLES.length);
+  it('changes only one thing in each way', () => {
+    for (const style of LOOKBOOK_TEMPLATES) {
+      const [base, ...rest] = styleVariations(style);
+      for (const w of rest) {
+        const changed = [
+          w.look.colours !== base!.look.colours,
+          w.look.brandFont !== base!.look.brandFont,
+          JSON.stringify(w.look.sectionOrder) !== JSON.stringify(base!.look.sectionOrder),
+          w.look.motion !== base!.look.motion,
+        ].filter(Boolean).length;
+        expect(changed).toBe(1);
+      }
+    }
   });
 
-  it('gives every example a menu with services to show', () => {
-    for (const e of LOOKBOOK_EXAMPLES) {
-      const content = examplePreviewContent(e);
-      expect(content.about.length).toBeGreaterThan(0);
+  it('comes in the style’s own colours, font and order first', () => {
+    const glaze = styleVariations(getPageStyle('glaze'))[0]!;
+    expect(glaze.look.colours).toEqual(getPageStyle('glaze').ownColours);
+    expect(glaze.look.brandFont).toBe(DEFAULT_PROVIDER_FONT);
+    expect(glaze.look.sectionOrder).toBeNull();
+    expect(glaze.look.motion).toBe(DEFAULT_HERO_MOTION);
+  });
+
+  it('uses real fonts and a reordering of the style’s own sections', () => {
+    const fontKeys = new Set(PROVIDER_FONTS.map(f => f.key));
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style)) {
+        expect(fontKeys.has(w.look.brandFont)).toBe(true);
+        if (w.change === 'sections') {
+          const own = styleBlockOrder(style);
+          expect([...w.look.sectionOrder!].sort()).toEqual([...own].sort());
+          expect(w.look.sectionOrder![0]).not.toBe(own[0]);
+        }
+      }
+    }
+  });
+
+  it('draws each way in its own style, colours and motion', () => {
+    for (const w of styleVariations(getPageStyle('afterDark'))) {
+      const parsed = parseThemeKey(lookThemeKey(w.look));
+      expect(parsed.pageStyle).toBe('afterDark');
+      expect(parsed.motion).toBe(w.look.motion);
+      expect(decodeCustomTheme(parsed.base)).toEqual({ backdrop: w.look.colours.backdrop, card: w.look.colours.card, accent: w.look.colours.accent });
+    }
+  });
+});
+
+describe('the made-up artist on the pages', () => {
+  it('has one per trade, each with a menu', () => {
+    for (const trade of LOOKBOOK_TRADES) {
+      const content = samplePreviewContent(LOOKBOOK_SAMPLES[trade]);
       expect(content.services.length).toBeGreaterThan(0);
       for (const c of content.categories) expect(content.servicesByCategory?.[c]?.length).toBeGreaterThan(0);
     }
   });
 
-  it('draws each example in its own style and colours', () => {
-    for (const e of LOOKBOOK_EXAMPLES) {
-      const parsed = parseThemeKey(exampleThemeKey(e));
-      expect(parsed.pageStyle).toBe(e.look.pageStyle);
-      expect(parsed.sheet.toLowerCase()).toBe(e.look.colours.sheet.toLowerCase());
-      expect(decodeCustomTheme(parsed.base)).toEqual({
-        backdrop: e.look.colours.backdrop,
-        card: e.look.colours.card,
-        accent: e.look.colours.accent,
-      });
-    }
-  });
-});
-
-describe('tradeFromKicker', () => {
-  it('opens on the trade their own line names first', () => {
+  it('follows the provider’s own trade, or lashes when it can’t tell', () => {
     expect(tradeFromKicker('LASHES · BROWS')).toBe('lashes');
-    expect(tradeFromKicker('NAILS')).toBe('nails');
     expect(tradeFromKicker('Braids · Locs')).toBe('hair');
     expect(tradeFromKicker('AESTHETICS')).toBe('skin');
     expect(tradeFromKicker('MUA')).toBe('makeup');
-  });
-
-  it('opens on All when it can’t tell', () => {
-    expect(tradeFromKicker('')).toBeNull();
-    expect(tradeFromKicker(null)).toBeNull();
     expect(tradeFromKicker('Massage')).toBeNull();
+    expect(sampleFor('NAILS').trade).toBe('nails');
+    expect(sampleFor('').trade).toBe('lashes');
   });
 });
 
@@ -73,11 +101,8 @@ describe('madeOwnColours', () => {
   const afterDark = getPageStyle('afterDark');
   const classic = getPageStyle('classic');
 
-  it('is false on a colour set', () => {
+  it('is false on a colour set, or a style’s own colours left as they were', () => {
     expect(madeOwnColours({ themeChoice: 'blush', customBackdrop: '#000', customCard: '#000', customAccent: '#000', sheetColor: '#000' }, classic)).toBe(false);
-  });
-
-  it("is false when they're on a style's own colours, left as they were", () => {
     const own = afterDark.ownColours!;
     expect(madeOwnColours({ themeChoice: 'custom', customBackdrop: own.backdrop, customCard: own.card, customAccent: own.accent, sheetColor: own.sheet }, afterDark)).toBe(false);
   });
@@ -86,14 +111,14 @@ describe('madeOwnColours', () => {
     expect(madeOwnColours({ themeChoice: 'custom', customBackdrop: '#123456', customCard: '#FFFFFF', customAccent: '#FF00AA', sheetColor: '#FFFFFF' }, classic)).toBe(true);
   });
 
-  it("takes an example's colours as a Make your own pick", () => {
-    const e = LOOKBOOK_EXAMPLES[0]!;
-    expect(lookColourPick(e)).toEqual({
+  it('takes a way’s colours as a Make your own pick', () => {
+    const look = styleVariations(afterDark)[1]!.look;
+    expect(lookColourPick(look)).toEqual({
       themeChoice: 'custom',
-      customBackdrop: e.look.colours.backdrop,
-      customCard: e.look.colours.card,
-      customAccent: e.look.colours.accent,
-      sheetColor: e.look.colours.sheet,
+      customBackdrop: look.colours.backdrop,
+      customCard: look.colours.card,
+      customAccent: look.colours.accent,
+      sheetColor: look.colours.sheet,
     });
   });
 });
