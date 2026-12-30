@@ -5,7 +5,7 @@
 
 #generated
 
-**6332 functions** across **955 files**.
+**6333 functions** across **955 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -63,7 +63,7 @@
 - `customPageStyle.ts` — **customHeadingFont** · **customPageStyle** · **customTextFont** · **encodeCustomChoices** · isCustomLayout · **matchingFontSet** · **matchingLook** · **parseCustomChoices** · **partsOf** · pick · sameParts · **withPart**
 - `hairTypes.ts` — **hairTypeFamily** · **hairTypeLabel** · **hasHairFamily**
 - `maintenanceServiceTypes.ts` — **getMaintenanceServiceType** · **maintenanceTypeLabel**
-- `nameCase.ts` — fromCapitals · isAllCapitals · **isNameCase** · **letterName** · titleCase
+- `nameCase.ts` — asName · isAllCapitals · **isNameCase** · **letterName** · readsAsName · titleCase
 - `pageMotion.ts` — **flipThroughPhotos** · **introLines** · **isPageIntro** · **isPageReveal** · longestLine · **nameWindowScreen**
 - `pageStyles.ts` — baseStyleFor · **brandFontOnStyleSwitch** · **chapterHeading** · **cleanMonogramLetters** · **coloursOnStyleSwitch** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · sameColours · **takesMonogramLetters** · **withTitleFont**
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**

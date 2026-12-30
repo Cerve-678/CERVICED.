@@ -31,16 +31,28 @@ function titleCase(text: string): string {
 // ("HAIR BY LISA" → "Hair by Lisa"), unless one starts the name.
 const JOINING_WORDS = new Set(['a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with', 'x', '&']);
 
-/** Every letter is a capital (and there are at least two letters). */
-function isAllCapitals(text: string): boolean {
-  const letters = text.match(/\p{L}/gu);
-  return !!letters && letters.length >= 2 && text === text.toUpperCase() && text !== text.toLowerCase();
+/** A word that already reads as a name: a capital, then small letters, with
+ *  at most one more capital inside ("Lisa", "McKenzie", "DeLuxe"). */
+function readsAsName(word: string): boolean {
+  const letters = word.match(/\p{L}/gu);
+  if (!letters || letters.length < 2) return true;
+  const [first, ...rest] = letters;
+  if (first !== first!.toUpperCase() || first === first!.toLowerCase()) return false;
+  const innerCapitals = rest.filter(l => l === l.toUpperCase() && l !== l.toLowerCase()).length;
+  return innerCapitals < rest.length && innerCapitals <= 1;
 }
 
-/** A name typed in capitals, set as a name: "HAIR BY LISA" → "Hair by Lisa",
- *  "JO'S LASH-LOUNGE" → "Jo's Lash-Lounge". A word with no vowel stays in
- *  capitals, as it's almost always initials ("TKB LASHES" → "TKB Lashes"). */
-function fromCapitals(text: string): string {
+/** Every letter is a capital (and there are at least two letters). */
+function isAllCapitals(word: string): boolean {
+  const letters = word.match(/\p{L}/gu);
+  return !!letters && letters.length >= 2 && word === word.toUpperCase() && word !== word.toLowerCase();
+}
+
+/** Any name set as a name, word by word: "HAIR BY LISA" and "hAiR bY lIsA"
+ *  → "Hair by Lisa", "JO'S LASH-LOUNGE" → "Jo's Lash-Lounge". A word that
+ *  already reads as a name is left alone ("McKenzie"), and a word of capitals
+ *  with no vowel stays in capitals, as it's almost always initials ("TKB"). */
+function asName(text: string): string {
   let wordIndex = 0;
   return text
     .split(/(\s+)/)
@@ -49,7 +61,8 @@ function fromCapitals(text: string): string {
       const index = wordIndex++;
       const lower = part.toLowerCase();
       if (index > 0 && JOINING_WORDS.has(lower)) return lower;
-      if (!/[aeiouy]/i.test(part)) return part;
+      if (isAllCapitals(part) && !/[aeiouy]/i.test(part)) return part;
+      if (readsAsName(part)) return part;
       return lower.replace(/(^[^\p{L}]*|-)(\p{L})/gu, (_match, before: string, letter: string) => before + letter.toUpperCase());
     })
     .join('');
@@ -66,10 +79,10 @@ export function letterName(text: string, own: OwnNameCase, picked: NameCase | nu
     case 'upper': return text.toUpperCase();
     case 'lower': return text.toLowerCase();
     case 'title': return titleCase(text);
-    // Aa, its own pick (owner, 2026-12-30): a name typed all in capitals is
-    // set as a name. Anything already in mixed or small letters ("TKB
-    // Beauty", "iLash", "nailsbyjo") is left as typed.
-    case 'normal': return isAllCapitals(text) ? fromCapitals(text) : text;
+    // Aa, its own pick (owner, 2026-12-30): the name set as a name however
+    // it was typed ("hair BY lisa" → "Hair by Lisa"). Anyone whose own
+    // lettering is on purpose ("iLash") has Ab to keep it exactly.
+    case 'normal': return asName(text);
     // Ab: exactly as they typed it, always (owner: "TKB Beauty").
     default: return text;
   }
