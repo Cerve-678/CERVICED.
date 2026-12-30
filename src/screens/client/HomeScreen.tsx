@@ -45,7 +45,7 @@ import { bookAgainRows } from '../../features/home/bookAgain';
 import { HomeCollections } from '../../features/home/HomeCollections';
 import { useCollectionsStore } from '../../stores/useCollectionsStore';
 import type { ExploreCollection } from '../../types/collections';
-import { SkeletonSection } from '../../features/home/SkeletonSection';
+import { HomeMixSkeleton, SkeletonSection } from '../../features/home/SkeletonSection';
 import { useRevealTogether } from '../../features/home/useRevealTogether';
 import { useUnreadNotificationCount } from '../../features/notifications/useUnreadNotificationCount';
 import LocationModal from '../../features/home/LocationModal';
@@ -191,6 +191,8 @@ type HomeRevealPart = typeof HOME_REVEAL_PARTS[number];
 // Longest Home holds its skeleton for that. On a slow connection it shows
 // what it has by then and the rest arrives as before.
 const HOME_REVEAL_MAX_WAIT_MS = 1500;
+/** Space above Your providers, a little less than other sections (owner, 2026-12-30). */
+const YOUR_PROVIDERS_GAP = 16;
 const HOME_REMAINING_PROVIDER_LIMIT = 160;
 /** Browse by provider's rails before View all (Hair and Nails, as before the mix). */
 const BROWSE_KINDS_FOLDED = 2;
@@ -2236,6 +2238,9 @@ export default function HomeScreen() {
                 drawn to the mockup's sections (features/home/MixParts.tsx,
                 MixLists.tsx). Each entry is only there when it has something to show. */}
             {(() => {
+              // Until Home is ready, the shapes of its first sections shimmer
+              // where they'll land, instead of a blank page under the pills.
+              if (!homeReady) return <HomeMixSkeleton topGap={YOUR_PROVIDERS_GAP} />;
               const sections: Record<string, React.ReactNode> = {};
               if (homeReady && availableByWindow.week.length > 0) sections['available'] = (
                 <View style={styles.section}>
@@ -2647,7 +2652,7 @@ const styles = StyleSheet.create({
     marginTop: MIX_SECTION_GAP,
   },
   yourProvidersSection: {
-    marginTop: 16,
+    marginTop: YOUR_PROVIDERS_GAP,
   },
   sectionHeader: {
     flexDirection: 'row',
