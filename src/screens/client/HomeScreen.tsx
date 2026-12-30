@@ -53,7 +53,7 @@ import { useUnreadNotificationCount } from '../../features/notifications/useUnre
 import LocationModal from '../../features/home/LocationModal';
 import { useBookmarkStore } from '../../stores/useBookmarkStore';
 import { storage, STORAGE_KEYS } from '../../utils/storage';
-import { resolveClientLocation, savePhoneLocationChoice } from '../../services/clientLocationService';
+import { resolveClientLocation, savePhoneLocationChoice, type ClientLocation } from '../../services/clientLocationService';
 import { geocodeUkPlace } from '../../services/ukGeocode';
 import { TOUR_KEYS } from '../../utils/coachMarkTours';
 import { resolveTourForUser, recordTourSeen } from '../../services/tourService';
@@ -75,7 +75,8 @@ import { NextAppointmentCard } from '../../features/home/NextAppointmentCard';
 import { ProfileUpkeepPair } from '../../features/home/ProfileUpkeepPair';
 import { ProviderRail, providerRailStyles as railCards } from '../../features/home/ProviderRail';
 import { KidsServicesPanel, type AudienceItem } from '../../features/home/AudienceSections';
-import { MIX_KIDS, MIX_MALE, MIX_OCCASION, MIX_PROFILE, MORE_OCCASIONS, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
+import { MIX_KIDS, MIX_MALE, MIX_OCCASION, MIX_PROFILE, MORE_OCCASIONS, newMixSeed } from '../../features/home/homeMix';
+import { HomeMixInOrder } from '../../features/home/HomeMixInOrder';
 import { pickOnCerviced } from '../../features/home/onCerviced';
 import { OccasionPanel } from '../../features/home/OccasionPanel';
 import { OCCASION_SERVICE_LIMIT, pickOccasionCards, type OccasionLook } from '../../features/home/occasionLooks';
@@ -280,6 +281,13 @@ const AreaTileRail = React.memo(function AreaTileRail({
   );
 });
 
+// The place line under Near you: no name when the spot came from the device
+// itself. A helper, not inline, because the React Compiler can't yet compile
+// an inline condition inside a try block, and the one in handleSelectPlace was
+// enough to make it skip the whole of Home.
+const placeLabelShown = (location: Pick<ClientLocation, 'source' | 'placeLabel'>): string | null =>
+  location.source === 'gps' ? null : location.placeLabel;
+
 export default function HomeScreen() {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -375,14 +383,6 @@ export default function HomeScreen() {
     setShowTour(false);
   }, []);
 
-  // Only the steps this account is actually owed. Filtered from tourSteps
-  // rather than stored, so the live element refs inside each step stay the
-  // ones this render is measuring.
-  const visibleTourSteps = useMemo(
-    () => (tourStepKeys ? tourSteps.filter(step => tourStepKeys.includes(step.key)) : []),
-    [tourSteps, tourStepKeys],
-  );
-
 
 
   // Live providers from Supabase; starts empty until data loads
@@ -442,7 +442,6 @@ export default function HomeScreen() {
   // The occasions on today (src/config/occasions.ts), each its own panel,
   // looked at again on each new visit, so an open app moves on to the next.
   const [occasions, setOccasions] = useState<Occasion[]>(() => activeOccasions(new Date()));
-  const mixOrderRef = useRef<{ seed: number; rules: string; order: string[] } | null>(null);
   const [profileStats, setProfileStats] = useState<BeautyProfileStats | null>(null);
   const [profileLook, setProfileLook] = useState<string | null>(null);
   const unreadCount = useUnreadNotificationCount('client');
@@ -677,21 +676,25 @@ export default function HomeScreen() {
     </View>
   );
 
+  // Inject beauty profile so provider scoring uses static preferences from day
+  // one. Its own effect, declared first so it still runs before the loads
+  // below: setting the profile is cheap and safe to repeat, so it can follow
+  // the user object, while the loads follow only the account (user?.id).
+  useEffect(() => {
+    if (!user) return;
+    const u = user as any;
+    userLearningService.setUserProfile({
+      serviceInterests:    u.serviceInterests    || [],
+      hairType:            toPickList(u.hairType),
+      styleVibe:           toPickList(u.styleVibe),
+      treatmentHistory:    u.treatmentHistory    || [],
+      maintenanceFrequency: u.maintenanceFrequency || '',
+    });
+  }, [user]);
+
   // Load bookmarks from storage on mount only; also try to fetch live providers from Supabase
   useEffect(() => {
     loadBookmarks().catch(() => {}).finally(() => markHomePart('bookmarks'));
-
-    // Inject beauty profile so provider scoring uses static preferences from day one
-    if (user) {
-      const u = user as any;
-      userLearningService.setUserProfile({
-        serviceInterests:    u.serviceInterests    || [],
-        hairType:            toPickList(u.hairType),
-        styleVibe:           toPickList(u.styleVibe),
-        treatmentHistory:    u.treatmentHistory    || [],
-        maintenanceFrequency: u.maintenanceFrequency || '',
-      });
-    }
 
     userLearningService.initialize()
       .then(() =>
@@ -901,8 +904,9 @@ export default function HomeScreen() {
     // Keyed on the id, not the object — the rest of this screen's effects
     // already do (see the `user?.id` deps above). Depending on `user` itself
     // re-ran this whole block, GPS prompt and every provider list included,
-    // every time anything handed back a new user object.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on user?.id on purpose, see above
+    // every time anything handed back a new user object. Nothing in here reads
+    // the user any more (the profile is set in the effect above); the id stays
+    // so a different account signing in loads its own Home.
   }, [loadBookmarks, user?.id, markHomePart]);
 
   // Where Near You measures from (resolveClientLocation): a place picked on
@@ -928,7 +932,7 @@ export default function HomeScreen() {
       // Only a chosen place gets labelled — that label is the whole reason
       // the client can tell "distances from Haggerston" from "distances from
       // where you are".
-      setManualLocationLabel(location.source === 'gps' ? null : location.placeLabel);
+      setManualLocationLabel(placeLabelShown(location));
       setLocationIsCoarse(location.isCoarse);
     })();
     return () => { locationRunCancelled = true; };
@@ -1108,7 +1112,7 @@ export default function HomeScreen() {
         await savePhoneLocationChoice(null);
         const location = await resolveClientLocation({ accountArea });
         setUserCoords(location.coords);
-        setManualLocationLabel(location.source === 'gps' ? null : location.placeLabel);
+        setManualLocationLabel(placeLabelShown(location));
         setLocationIsCoarse(location.isCoarse);
         return;
       }
@@ -2549,17 +2553,7 @@ export default function HomeScreen() {
               if (homeReady && occasionPanels.length > 1) sections[MORE_OCCASIONS] = (
                 <View>{occasionPanels.slice(1).map(renderOccasionPanel)}</View>
               );
-              const keys = Object.keys(sections);
-              const rules = `${maleSectionRelevant}`;
-              const fresh = orderHomeMix({ keys, maleRelevant: maleSectionRelevant, seed: mixSeed });
-              const previous = mixOrderRef.current;
-              const order = previous && previous.seed === mixSeed && previous.rules === rules ? keepMixOrder(previous.order, fresh) : fresh;
-              mixOrderRef.current = { seed: mixSeed, rules, order };
-              return order.map(key => (
-                <View key={key}>
-                  {sections[key]}
-                </View>
-              ));
+              return <HomeMixInOrder sections={sections} maleRelevant={maleSectionRelevant} seed={mixSeed} />;
             })()}
 
             <LocationModal
@@ -2576,7 +2570,7 @@ export default function HomeScreen() {
         <View style={styles.bottomPadding} />
       </ScrollView>
 
-      <CoachMarkTour visible={showTour && isFocused} steps={visibleTourSteps} onFinish={finishTour} />
+      <CoachMarkTour visible={showTour && isFocused} steps={tourSteps} only={tourStepKeys} onFinish={finishTour} />
       {/* The one-time Show where I go intro; the Recommend card sits in the feed. */}
       <WhereIGoIntroSheet
         visible={circleMoment.moment?.kind === 'notice' && circleMomentsActive}

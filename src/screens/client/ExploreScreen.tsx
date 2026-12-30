@@ -1210,13 +1210,6 @@ const ExploreScreen = memo(() => {
     })();
   }, [user?.id, portfolioLoading, tourCardId, tourSteps]);
 
-  // Only the steps this account is actually owed; filtered from tourSteps so
-  // the live element refs inside each step stay the ones this render measures.
-  const visibleTourSteps = useMemo(
-    () => (tourStepKeys ? tourSteps.filter(step => tourStepKeys.includes(step.key)) : []),
-    [tourSteps, tourStepKeys],
-  );
-
   // imageHeight is passed in rather than recomputed inside the card: the
   // packer's reserved slot and the card's rendered box must be the exact
   // same number (see masonryHeight.ts), and only this screen holds the
@@ -1519,7 +1512,7 @@ const ExploreScreen = memo(() => {
 
       {/* First-visit walkthrough of the grid's own affordances. Rendered
           outside SafeAreaView so its scrim covers the full window. */}
-      <CoachMarkTour visible={showTour && isFocused} steps={visibleTourSteps} onFinish={finishTour} />
+      <CoachMarkTour visible={showTour && isFocused} steps={tourSteps} only={tourStepKeys} onFinish={finishTour} />
     </ThemedBackground>
   );
 });

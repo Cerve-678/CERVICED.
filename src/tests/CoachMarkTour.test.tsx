@@ -61,6 +61,33 @@ describe('CoachMarkTour', () => {
     await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
   });
 
+  // Home, Explore and the provider home pass every step plus the keys this
+  // account is owed, and the tour does the filtering (see `only`).
+  it('shows only the steps named in only', async () => {
+    render(
+      <CoachMarkTour
+        visible
+        steps={[rectStep('one', 'First thing'), rectStep('two', 'Second thing'), rectStep('three', 'Third thing')]}
+        only={['two']}
+        onFinish={jest.fn()}
+      />
+    );
+
+    await waitFor(() => expect(screen.getByText('Second thing')).toBeTruthy());
+    expect(screen.getByText('STEP 1 OF 1')).toBeTruthy();
+    expect(screen.queryByText('First thing')).toBeNull();
+  });
+
+  it('shows no steps while only is still null', async () => {
+    const onFinish = jest.fn();
+    render(
+      <CoachMarkTour visible steps={[rectStep('one', 'First thing')]} only={null} onFinish={onFinish} />
+    );
+
+    await waitFor(() => expect(onFinish).toHaveBeenCalled());
+    expect(screen.queryByText('First thing')).toBeNull();
+  });
+
   it('walks back to the previous step', async () => {
     render(
       <CoachMarkTour
