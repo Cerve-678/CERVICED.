@@ -140,6 +140,8 @@ export type PageStyleKey =
   | 'parlour'
   // 2026-12-24: after an ivory nail-studio site (smbtouch.com).
   | 'linen'
+  // 2026-12-30, round eight: after a brown and pink tea-house brand board.
+  | 'teahouse'
   // 2026-12-30, round eight: a brand identity board made from what the app knows.
   | 'brandBoard'
   // 2026-12-22: after the musebylove Acuity booking page.
@@ -215,6 +217,7 @@ export type PageHeading =
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
   | 'zineCaps' // heavy capitals, the last word in their colour ("THE MENU") (Zine)
   | 'parlourCaps' // tall light serif capitals on the left in their colour (Parlour)
+  | 'teahouseLower' // the section's name in lowercase rounded heavy type in their colour ("services") (Teahouse)
   | 'brandLabel' // the section's name in small spaced capitals in their colour, as a board labels its tiles (Brand board)
   | 'linenPair' // the section's name as a small spaced label over two lines of a light serif, the second in their colour ("Pick your" / "next look.") (Linen)
   | 'billboardCaps' // heavy capitals, centred, "ALL ABOUT MY" in thin capitals over the policies' (Billboard)
@@ -318,6 +321,7 @@ export type PagePolicies =
   | 'dieCutNumbered' // two across on die-cut white stickers tilting in turn, each numbered in a circle of their colour (Custom's Numbered Stickers)
   | 'zineNotes' // notes two across, outlined in white and taped on, the name in felt-tip over its words (Zine)
   | 'parlourRadios' // a filled-in form: each policy beside a drawn round button, filled (Parlour)
+  | 'teahouseRows' // mint rows stacked, the name in heavy type in a fixed column on the left and its words beside it (Teahouse)
   | 'brandTiles' // tiles two across, each in the next of the board's five colours, the label in small capitals over its words (Brand board)
   | 'linenFolds' // ruled rows numbered 01, 02…, each open with its words, no plus or minus (Linen)
   | 'billboardCircles' // two across, each under a round circle of the ink with its icon, the label in heavy capitals (Billboard)
@@ -427,6 +431,7 @@ export type PageHero =
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
   | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
   | 'parlourTop' // the head of the page's one fine-edged panel: their logo, the name in tall light serif capitals, what they do and where in italic, and a flat Book now the panel's width (Parlour)
+  | 'teahouseTop' // a wide photo with the name in their colour in big lowercase over it and what they do and where in spaced capitals, then six square tiles three across (the name on their colour, their photos, their logo on mint, the name pressed into a dusty tile), then a strip of the five colours (Teahouse)
   | 'brandBoardTop' // a tall rounded tile of their photo with the name centred over it in their font, what they do and where and Book at its foot; their five colours with hex codes beside a type sample; their logo, a round stamp and their photo as three squares (Brand board)
   | 'linenTop' // centred: what they do and where in small spaced capitals, the name in light serif small capitals with its second half in their colour, their logo over it, two of their photos tilted at the edges, their round photo and a glossy Book pill (Linen)
   | 'billboardTop' // a grey strip "WELCOME TO MY BOOKING PAGE", the name huge in heavy white capitals, what they do and where, a Book now block, their cut-out standing on a second strip that says when bookings open (Billboard)
@@ -634,6 +639,11 @@ export interface PageStyle {
    *  hours and contact as two columns, and a sand card asking if they're
    *  ready before the name large in lowercase (Linen). */
   linenPage?: boolean;
+  /** Their About on a big panel of their colour beside their initials, the
+   *  services on a brown panel, the policies as mint rows, the work two
+   *  across, hours and contact on a white card, and a full-width pill "book
+   *  with {name}" at the foot (Teahouse). */
+  teahousePage?: boolean;
   /** A bento of rounded tiles on the page in five colours worked out from
    *  theirs (heroes/brandBoardColours): About, Reviews and their own lists on
    *  tiles, the services in an outlined tile, Hours and Find me side by side
@@ -719,6 +729,7 @@ export type ServiceLayout =
   | 'zineStrips' // no photos: torn paper strips tilting in turn, the name in heavy capitals over its length and price (Zine)
   | 'parlourRadios' // no photos: rows on the panel, a drawn round button beside the name, its length in italic under it and the price on the right (Parlour)
   | 'photoWheel' // Custom only: every service's photo on a wheel that turns under a finger, the middle one's card centred and still under it
+  | 'teahouseRows' // no photos: rows on a brown panel, the name in medium rounded type over its length, the price on the right in their colour, a faint rule between; the row books (Teahouse)
   | 'brandRows' // no photos: ruled rows in an outlined tile, the name in their font, the length, the price and an arrow to book (Brand board)
   | 'linenSwipe' // one photo at a time, the next leaning in either side, swinging round under a finger, the middle one's card under it: the name big in a light serif, the length and price in one capsule, its own Book (Linen)
   | 'pinstripeRows' // no photos: outlined boxes, the name in spaced serif capitals over its length in italic, the price in the serif (Pinstripe)
@@ -772,6 +783,7 @@ export type PhotoLayout =
   | 'tiltCards' // one row that swipes, each photo square on a tilted dark card (Afterglow)
   | 'paperClips' // two across as plain square photos with room round them, each held by a silver paperclip (Planner, and Custom's Paper Clips)
   | 'squares' // two across as plain square photos with a fine edge (Parlour)
+  | 'teahouseTall' // two across as plain 4:5 photos with square corners (Teahouse)
   | 'brandBento' // one big rounded photo beside two small ones, then two across under them (Brand board)
   | 'linenCaptions' // the first wide, then two across, each a rounded photo with its caption under it on the page colour (Linen)
   | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
@@ -816,6 +828,7 @@ export type ButtonShape =
   | 'glazePlus' // a round + in their ink beside the price (Glaze)
   | 'zineSticker' // a round sticker in the second colour, BOOK in heavy capitals, tilted (Zine)
   | 'parlourLink' // BOOK in small spaced serif capitals, underlined, in their colour (Parlour)
+  | 'teahouseRow' // no button: the whole row books (Teahouse)
   | 'brandArrow' // an arrow in their colour at the end of the row (Brand board)
   | 'linenPill' // a glossy pill in their colour, the word with an arrow up and out (Linen)
   | 'pinstripeDashed' // a dashed outlined pill, BOOK in spaced capitals (Pinstripe)
@@ -1704,6 +1717,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // The page it's after: charcoal chalk with a cyan.
     ownColours: { backdrop: '#29292B', card: '#323234', accent: '#5FE1E8', sheet: '#29292B' },
   },
+  // Teahouse (owner 2026-12-30, round eight, after a brown and pink
+  // tea-house brand board): built from its mockup (heroes/TeahouseHero).
+  {
+    key: 'teahouse', name: 'Teahouse', description: 'Near-black brown with soft pink, mint and white: your name in big lowercase over your photo, a row of tiles and colour swatches, and your services on a brown panel',
+    heading: 'teahouseLower', cards: 'open', policies: 'teahouseRows', logo: 'circle',
+    hero: 'teahouseTop', aboutInHero: false, barePage: true, photoLayout: 'teahouseTall',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'teahouseRows', buttonShape: 'teahouseRow', teahousePage: true,
+    // The board it's after: near-black brown, a brown panel and a soft pink.
+    ownColours: { backdrop: '#231509', card: '#482B2B', accent: '#E7C4C5', sheet: '#231509' },
+  },
   // Brand board (owner 2026-12-30, round eight, after brand identity boards):
   // built from its mockup (heroes/BrandBoardHero), every tile in five colours
   // worked out from theirs (heroes/brandBoardColours).
@@ -1848,6 +1872,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'reelTop': return 2; // Reel's two frames of film
     case 'brandBoardTop': return 1; // Brand board's tall photo tile
     case 'linenTop': return 2; // Linen's two little tilted cards
+    case 'teahouseTop': return 4; // Teahouse's wide photo, then three of its tiles
     case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'pinstripeTop': return 1; // Pinstripe's photo, washed pale behind the name
     case 'zineTop': return 1; // Zine's photo in the collage, when there's no cut-out
@@ -1894,6 +1919,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
     case 'reelTop': return 92 / 148; // Reel's frames of film
+    case 'teahouseTop': return index === 0 ? 350 / 250 : 1; // Teahouse's wide photo, then its square tiles
     case 'afterDarkTop': return 390 / 400; // After Dark's photo across the top
     case 'pinstripeTop': return 390 / 340; // Pinstripe's photo behind the name
     case 'zineTop': return 220 / 330; // Zine's arch in the collage

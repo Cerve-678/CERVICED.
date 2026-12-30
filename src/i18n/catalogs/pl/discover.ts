@@ -753,6 +753,8 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.linenEndLabel': 'Twoja następna wizyta',
   'discover.page.linenEndFirst': 'Czas na',
   'discover.page.linenEndSecond': 'twój następny look?',
+  // Teahouse's Book pill at the page's foot, all lowercase.
+  'discover.page.teahouseBookWith': 'zarezerwuj u {name}',
   'discover.page.pinstripeWelcome': 'Witaj w',
   'discover.page.pinstripeReadFirst': 'Przeczytaj wszystko przed rezerwacją',
   'discover.page.pinstripeFinal': 'Ostatnie',
