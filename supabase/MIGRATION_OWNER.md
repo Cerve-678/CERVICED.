@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/home-free-boxes-week-days (20261230140000_availability_week_one_per_day.sql, written 2026-12-30, NOT applied: awaits the owner's yes)
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-30 (This week: one free time a day, five days)
+
+20261230140000_availability_week_one_per_day.sql: `get_providers_availability` redefined from live (`CREATE OR REPLACE`, same return type, grants kept) behind an md5 guard read 2026-12-30 (`ffede5ca…`). `times_this_week` is now the first free start on each of up to five different days, earliest first (was the first three starts of the week); `times_today`/`times_tomorrow` unchanged. Lock taken on feat/home-free-boxes-week-days; live max `20261230130000`. Query body run read-only against live, then a forced-rollback dry run (guard matched, live unchanged). `supabase/tests/database/availability_free_times.sql` pins it in CI (green on PR #1548). Applied 2026-12-30 on the owner's "yh" via `supabase db query --linked -f` with its ledger row. Verified live: ledger at 20261230140000 (live max), anon can't run it, authenticated can, 18 of 20 live providers have week boxes, at most 5, no day repeated. Lock released.
 
 ### APPLIED 2026-12-30 (Available this week: up to three free times per provider)
 
