@@ -15,6 +15,7 @@ import {
   isBanded,
   isSolidHex,
   onAccentInk,
+  pourPalette,
   sectionBand,
   servicesSitOnPage,
   serviceCardSurface,
@@ -163,9 +164,16 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   const serviceInk = isBanded(pageStyle)
     ? sheetInk(sectionBand(pageStyle, adaptiveAccentColor, OP.bg, servicesPlace))
     : pageStyle.cards === "window" ? sheetInk(OP.card) : pageInk;
-  const SV = servicesSitOnPage(pageStyle)
-    ? { ...OP, text: serviceInk.text, sub: serviceInk.sub, border: serviceInk.border, sep: serviceInk.separator }
-    : OP;
+  // Panel Rows and Tagged Cards (Custom) draw the services on their own
+  // panel or band: everything in the list reads that ground's ink.
+  const servicesGround = pageStyle.serviceLayout === "teahouseRows" || pageStyle.serviceLayout === "salonCards"
+    ? pourPalette(sectionPalette, "services")
+    : null;
+  const SV = servicesGround
+    ? { ...OP, text: servicesGround.text, sub: servicesGround.sub, border: servicesGround.border, sep: servicesGround.separator }
+    : servicesSitOnPage(pageStyle)
+      ? { ...OP, text: serviceInk.text, sub: serviceInk.sub, border: serviceInk.border, sep: serviceInk.separator }
+      : OP;
   const serviceSurfaceStyle = serviceCardSurface(pageStyle, {
     card: OP.card,
     accent: adaptiveAccentColor,

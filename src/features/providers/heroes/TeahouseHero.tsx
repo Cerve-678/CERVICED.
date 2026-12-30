@@ -43,15 +43,19 @@ export interface TeahouseColours {
 
 /** Panel Rows' and Mint Rows' colours from their colour, the page's and,
  *  with make-your-own colours, their Card colour (the panel, as every box is). */
-export function teahouseColours(accent: string, page: string, card?: string | null): TeahouseColours {
+export function teahouseColours(accent: string, page: string, card?: string | null, themeCard?: string | null): TeahouseColours {
   const ground = HEX.test(page) ? page : TEAHOUSE_GROUND;
   const theirs = HEX.test(accent) ? accent : TEAHOUSE_PINK;
   const dark = isDarkColor(ground);
+  // Their own Card colour when they make their own; a set's own deep card
+  // (Teahouse's brown); on a light page a deep shade of their colour, not grey.
   const panel = card && HEX.test(card)
     ? card
-    : ground.toUpperCase() === TEAHOUSE_GROUND
-      ? TEAHOUSE_PANEL
-      : blend(ground, dark ? "#FFFFFF" : "#000000", dark ? 0.12 : 0.72);
+    : themeCard && HEX.test(themeCard) && isDarkColor(themeCard)
+      ? themeCard
+      : ground.toUpperCase() === TEAHOUSE_GROUND
+        ? TEAHOUSE_PANEL
+        : dark ? blend(ground, "#FFFFFF", 0.12) : blend(theirs, "#000000", 0.68);
   const panelDark = isDarkColor(panel);
   const panelName = panelDark ? TEAHOUSE_WHITE : TEAHOUSE_GROUND;
   const price = accentOnSheet(theirs, panel, 4.5);
