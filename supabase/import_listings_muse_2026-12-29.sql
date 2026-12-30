@@ -766,3 +766,8 @@ DO $$ DECLARE n int; BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 8 THEN RAISE EXCEPTION 'expected 8 logos filled, got %', n; END IF;
 END $$;
+
+-- 17. Logo audit batch 1 (Muse, 2026-12-30): 22 files in logos-audit1.zip for listings on the clearer-logo list, each matched to
+--   exactly one listing by handle. All 22 held, nothing applied: every file is the same artwork as the live logo
+--   (pixel difference 0.0-5.0 of 255, against about 24 for two different logos; _abcaesthetics byte-identical), at 150px
+--   against 420-560px live, so none is clearer. Live re-read afterwards: all 22 logos unchanged. No SQL run, so no rollback needed.
