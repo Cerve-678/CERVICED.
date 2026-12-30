@@ -19,7 +19,6 @@ export const shared: AreaCatalog<typeof en> = {
   "shared.nav.providerRegistration": "Rejestracja specjalisty",
   "shared.nav.portfolio": "Portfolio",
   "shared.nav.myServices": "Moje usługi",
-  "shared.nav.searchProvidersPlaceholder": "Szukaj specjalistów...",
   "shared.modeSwitch.leavingClient": "Wychodzisz z trybu klienta",
   "shared.modeSwitch.leavingProvider": "Wychodzisz z trybu specjalisty",
   "shared.modeSwitch.toProvider": "Przełączanie na tryb specjalisty",

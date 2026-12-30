@@ -1,7 +1,7 @@
 // Home's search icon grows into Search's search bar.
 //
 // Tapping the round icon drops it straight down, in place on Home, then
-// opens it out into a bar the exact size and spot of Search's own bar while
+// opens it out both ways into a bar the exact size and spot of Search's own bar while
 // the rest of Home fades behind it. Search then opens with a short
 // cross-fade (HomeNavigator), and because its bar is already sitting where
 // the grown one ended, the swap can't be seen: it reads as one bar the whole
@@ -33,16 +33,12 @@ import ReAnimated, {
 } from 'react-native-reanimated';
 import { SearchIcon } from '../../components/IconLibrary';
 import { searchBarTarget, type ScreenRect } from './searchBarRect';
+import { OPEN_STARTS, searchGrowFrame } from './searchGrowFrame';
 
 const SEARCH_GROW_MS = 420;
 // An even ease in and out: the bar gathers, stretches, and settles, rather
 // than shooting out of the icon.
 const GROW_EASING = Easing.bezier(0.45, 0, 0.2, 1);
-// Of the whole run: the drop takes the first part, the opening the rest,
-// overlapping a little so it never stops dead between the two.
-const DROP_ENDS = 0.45;
-const OPEN_STARTS = 0.35;
-
 // Inside the bar, matching SearchScreen's searchBar: 14pt padding, a 16pt
 // icon, then a 10pt gap before the text.
 const HOME_ICON = 18;
@@ -169,24 +165,16 @@ function Bar({ progress, from, to, colours, placeholder }: {
     opacity: progress.value,
   }));
 
-  // It drops, then opens (owner, 2026-12-30: "bar drops down"): the circle
-  // falls straight down to the bar's row, keeping its right edge, and only
-  // then stretches left into the full bar.
+  // It falls straight down, then opens out both ways (searchGrowFrame).
   const barStyle = useAnimatedStyle(() => {
-    const p = progress.value;
-    const drop = interpolate(p, [0, DROP_ENDS], [0, 1], 'clamp');
-    const open = interpolate(p, [OPEN_STARTS, 1], [0, 1], 'clamp');
-    const fromRight = from.x + from.width;
-    const toRight = to.x + to.width;
-    const width = from.width + (to.width - from.width) * open;
-    const right = fromRight + (toRight - fromRight) * drop;
+    const frame = searchGrowFrame(from, to, progress.value);
     return {
-      left: right - width,
-      top: from.y + (to.y - from.y) * drop,
-      width,
-      height: from.height + (to.height - from.height) * drop,
-      borderRadius: interpolate(open, [0, 1], [from.height / 2, 18]),
-      backgroundColor: interpolateColor(p, [0, 1], [colours.iconBg, colours.card]),
+      left: frame.left,
+      top: frame.top,
+      width: frame.width,
+      height: frame.height,
+      borderRadius: interpolate(frame.open, [0, 1], [from.height / 2, 18]),
+      backgroundColor: interpolateColor(progress.value, [0, 1], [colours.iconBg, colours.card]),
     };
   });
 
