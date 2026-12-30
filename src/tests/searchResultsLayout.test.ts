@@ -46,6 +46,12 @@ describe('highlightSearchTerms', () => {
     expect(highlightSearchTerms(text, 'french tips').map(s => s.text).join('')).toBe(text);
   });
 
+  it('matches a search typed as one word across the space or hyphen in the text', () => {
+    expect(matched('Knotless braids medium', 'knotlessbraids')).toEqual(['Knotless braids']);
+    expect(matched('Knotless-braids, waist length', 'knotlessbraids')).toEqual(['Knotless-braids']);
+    expect(matched('Knotless and box braids', 'knotlessbraids')).toEqual([]);
+  });
+
   it('ignores short words and matches inside a word', () => {
     expect(matched('Cuticle care included, in the Northern Quarter', 'nails in manchester')).toEqual([]);
     expect(matched('A frenchie-free menu', 'chie')).toEqual([]);
