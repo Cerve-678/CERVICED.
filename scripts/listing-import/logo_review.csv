@@ -2141,3 +2141,9 @@ row,sha256,decision,reason
 ,e54c692d481600f38f6e0dfb96811454495b7111da84c5c957b1bcbaa8628c35,use,"our rework of the live logo: crop 1.22x on the name (also drops a stray line at the bottom edge) + contrast 2.6x; name readable at 44pt (logo rework test, audit batch 1)"
 ,ff9a15e9d281bbaf9ea3bdfb6414b45c7056cce8b049d805352bd43c6c3b83f2,use,"our rework of the live logo: crop 1.07x + contrast 2.1x; name readable at 44pt (logo rework test, audit batch 1)"
 ,3753d397a66eb1432f05371a5fdbaabd60d36c58c616d630ba26e4be59a5236a,use,"our rework of the live logo: crop 1.2x + contrast 1.6x; name readable at 44pt (logo rework test, audit batch 1)"
+,79257df24a708afd83742b63ee9e5fca594b5ec0f70882d80bc1d5a9a6e5dad5,use,our rework of the live logo: contrast 2.6x on the lettering (background untouched); readable at 44pt (logo rework batch 1)
+,9cf1ffaeb4a4c20cd0d8759ee304a98f139ca781580ea869a2a99d2db5869e3b,use,our rework of the live logo: crop 1.11x on the name + contrast 2.34x on the lettering (background untouched); readable at 44pt (logo rework batch 1)
+,f2acf103e020a8d8202722316212ddb8dd90359e7e10bdc90ad3ddeebacb2032,use,our rework of the live logo: crop 1.4x on the name + contrast 2.25x on the lettering (background untouched); readable at 44pt (logo rework batch 1)
+,8377e93224d3c7a83108af8ae3514fff1d07d87f245a7d44b651eaa775d2ea96,use,our rework of the live logo: crop 1.27x on the name + contrast 2.6x on the lettering (background untouched); readable at 44pt (logo rework batch 1)
+,0927a6c8d4958278619fb2ebaf95f5cfcb74a8fce3f650ea5c94f1cca4e8555f,use,our rework of the live logo: contrast 2.6x on the lettering (background untouched); readable at 44pt (logo rework batch 1)
+,7cae481003b38a08b39c901321e78316984456d145cc6a58056a12a78ac11fa3,use,our rework of the live logo: contrast 2.13x on the lettering (background untouched); readable at 44pt (logo rework batch 1)
