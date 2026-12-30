@@ -57,6 +57,7 @@ import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ParlourHero } from "./heroes/ParlourHero";
 import { LinenHero } from "./heroes/LinenHero";
 import { SalonHero } from "./heroes/SalonHero";
+import { BrandBoardHero } from "./heroes/BrandBoardHero";
 import { BillboardHero } from "./heroes/BillboardHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
 import { ZineHero } from "./heroes/ZineHero";
@@ -247,6 +248,9 @@ export interface ProfileHeroLayoutProps {
   heroIsDark: boolean;
   /** The logo at a given size. */
   renderLogo: (size: number) => React.ReactNode;
+  /** Whether they have a logo of their own (renderLogo draws their initials
+   *  without one): Brand board shows its initial in their font instead. */
+  hasLogo?: boolean;
   /** The name row (name + verified tick) at a multiple of the standard size. */
   renderName: (options: { scale: number; letterSpacing?: number }) => React.ReactNode;
   /** The small-caps line under the name, or Cover's pills. */
@@ -359,6 +363,7 @@ function ProfileHeroLayoutBody({
   heroSub,
   heroIsDark,
   renderLogo,
+  hasLogo = false,
   renderName,
   meta,
   details,
@@ -2113,6 +2118,30 @@ function ProfileHeroLayoutBody({
           accent={accent}
           page={sheetColour ?? cardColour}
           logo={renderLogo(96)}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "brandBoardTop":
+      // Brand board: their photo as a tall tile with the name over it in
+      // their font, their five colours and a type sample, then their logo, a
+      // stamp and their photo as three squares (heroes/BrandBoardHero).
+      return (
+        <BrandBoardHero pickedFont={pickedNameFont}
+          name={name}
+          ringName={cased(name, "upper")}
+          kicker={kicker}
+          location={location}
+          accent={fill}
+          page={sheetColour ?? cardColour}
+          card={cardColour}
+          hasLogo={hasLogo}
+          logo={renderLogo}
+          photoUri={photoUris?.[0]}
+          portraitUri={portraitUri}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           onBookNow={onBookNow}
           tick={tick}
           details={details}

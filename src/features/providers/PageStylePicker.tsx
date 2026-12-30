@@ -29,6 +29,8 @@ import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
 import { PARLOUR_CAPS, parlourColours } from './heroes/ParlourHero';
 import { LINEN_SERIF, linenColours } from './heroes/LinenHero';
 import { SALON_SCRIPT, salonColours } from './heroes/SalonHero';
+import { BOARD_SANS_MEDIUM } from './heroes/BrandBoardHero';
+import { brandBoardColours } from './heroes/brandBoardColours';
 import { reelColours } from './heroes/ReelHero';
 import { BILLBOARD_HEAVY, billboardColours } from './heroes/BillboardHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
@@ -243,6 +245,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   parlour: { text: 'POLICIES' },
   linen: { lead: 'Pick your', text: 'next look.' },
   salon: { text: 'POLICIES' },
+  brandBoard: { text: 'SERVICES' },
   reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
@@ -530,6 +533,16 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.linenSide, { backgroundColor: l.frame }]} />
             <View style={[mini.linenCard, { backgroundColor: l.frame, borderColor: l.frame }]} />
             <View style={[mini.linenSide, { backgroundColor: l.frame }]} />
+          </View>
+        );
+      }
+      case 'brandRows': {
+        // Brand board: a ruled row, the name and an arrow in their colour.
+        const b = brandBoardColours(sheet, null, accent);
+        return (
+          <View style={[mini.brandRow, { borderBottomColor: b.line }]}>
+            <View style={[mini.bar, { flex: 1, backgroundColor: b.ink }]} />
+            <View style={[mini.brandArrow, { backgroundColor: b.label }]} />
           </View>
         );
       }
@@ -1101,6 +1114,9 @@ export const MiniProfile = React.memo(function MiniProfile({
           </Text>
         );
       }
+      case 'brandLabel':
+        // Brand board: small spaced capitals in their colour.
+        return <Text style={[mini.brandLabel, { color: brandBoardColours(sheet, null, accent).label }]} numberOfLines={1}>{heading.text}</Text>;
       case 'parlourCaps':
         // Parlour: tall light capitals on the left.
         return <Text style={[mini.parlourCaps, { color: parlourColours(accent, sheet).title }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1607,6 +1623,18 @@ export const MiniProfile = React.memo(function MiniProfile({
               {'Na'}<Text style={{ color: linenColours(accent, sheet).title }}>{'me'}</Text>
             </Text>
             <View style={[mini.linenPill, { backgroundColor: linenColours(accent, sheet).button[1] }]} />
+          </View>
+        ) : style.hero === 'brandBoardTop' ? (
+          // Brand board: a rounded photo tile with the name over it, then the five colours.
+          <View style={mini.brandHero}>
+            <View style={[mini.brandPhoto, { backgroundColor: brandBoardColours(sheet, null, accent).accent.hex }]}>
+              <Text style={[mini.brandName, { color: brandBoardColours(sheet, null, accent).accent.ink }]} numberOfLines={1}>name</Text>
+            </View>
+            <View style={mini.brandSwatches}>
+              {brandBoardColours(sheet, null, accent).five.map((swatch, index) => (
+                <View key={`${index}-${swatch.hex}`} style={[mini.brandSwatch, { backgroundColor: swatch.hex }]} />
+              ))}
+            </View>
           </View>
         ) : style.hero === 'parlourTop' ? (
           // Parlour: the panel's head: a round photo, the name in tall light capitals, a flat Book now.
@@ -2525,6 +2553,14 @@ const mini = StyleSheet.create({
   salonLabel: { fontFamily: 'Jost-Regular', fontSize: 8, lineHeight: 11, letterSpacing: 1.4 },
   salonHero: { alignSelf: 'stretch', height: 70, borderRadius: 2, justifyContent: 'flex-end', alignItems: 'flex-end', paddingHorizontal: 8, paddingBottom: 6 },
   salonName: { fontFamily: SALON_SCRIPT, fontSize: 22, lineHeight: 30, color: '#FFFFFF', transform: [{ rotate: '-8deg' }] },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, borderBottomWidth: 1 },
+  brandArrow: { width: 8, height: 3, borderRadius: 1.5 },
+  brandLabel: { fontFamily: BOARD_SANS_MEDIUM, fontSize: 9, lineHeight: 12, letterSpacing: 1.6 },
+  brandHero: { alignSelf: 'stretch', gap: 4, paddingHorizontal: 4, paddingTop: 2 },
+  brandPhoto: { height: 46, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  brandName: { fontFamily: 'Shrikhand_400Regular', fontSize: 15, lineHeight: 21 },
+  brandSwatches: { flexDirection: 'row', height: 12, borderRadius: 4, overflow: 'hidden' },
+  brandSwatch: { flex: 1 },
   linenSwipe: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: 40 },
   linenSide: { width: 10, height: 28, borderRadius: 4, opacity: 0.7 },
   linenCard: { width: 36, height: 40, borderRadius: 6, borderWidth: 2 },

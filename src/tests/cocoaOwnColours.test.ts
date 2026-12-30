@@ -70,7 +70,7 @@ describe('Cocoa opens in its own colours', () => {
   it('the styles mocked in their own colours bring them', () => {
     const own = PAGE_STYLES.filter(style => style.ownColours).map(style => style.key).sort();
     expect(own).toEqual([
-      'afterDark', 'afterglow', 'arc', 'backdrop', 'bentoBox', 'billboard', 'blur', 'blush', 'bulletin', 'cocoa', 'collage',
+      'afterDark', 'afterglow', 'arc', 'backdrop', 'bentoBox', 'billboard', 'blur', 'blush', 'brandBoard', 'bulletin', 'cocoa', 'collage',
       'crossover', 'embossed', 'established', 'glam', 'glaze', 'haze', 'linen', 'maison', 'mosaic', 'parlour', 'pinstripe', 'plush',
       'reel', 'salon', 'signpost', 'spotlight', 'statement', 'tonal', 'tornPaper', 'velvet', 'zebra', 'zine',
     ]);

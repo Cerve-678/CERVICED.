@@ -1095,6 +1095,8 @@ function ProviderPageSheetInner({
         accent={adaptiveAccentColor}
         accentFill={accentFill}
         pageBg={OP.bg}
+        cardColour={OP.card}
+        brandFont={provider.brandFont}
         isLinkOnly={isLinkOnly}
         onChooseService={() => onScrollToSection(servicesSectionRef.current)}
         onOpenPublicLink={onPublicContactLink}

@@ -26,6 +26,7 @@ import {
   ProviderParlourHoursContact,
   ProviderLinenHoursContact,
   ProviderSalonFoot,
+  ProviderBrandBoardHoursContact,
   ProviderPinstripeHoursContact,
   ProviderZineHoursContact,
   ProviderReelHoursContact,
@@ -116,6 +117,16 @@ export function ProviderPageHoursContact({
       onOpenPublicLink={onOpenPublicLink}
       onGetInTouch={onGetInTouch}
       onBookNow={onBookNow}
+    />
+  ) : pageStyle.brandBoardPage ? (
+    // Brand board: "Hours" and "Find me" side by side on the deep tile.
+    <ProviderBrandBoardHoursContact
+      contact={contact}
+      openingHours={shownHours}
+      palette={orderedPalette}
+      onOpenLink={onOpenLink}
+      onOpenPublicLink={onOpenPublicLink}
+      onGetInTouch={onGetInTouch}
     />
   ) : pageStyle.linenPage ? (
     // Linen: "Hours" and "Find me" as two columns under small spaced labels.

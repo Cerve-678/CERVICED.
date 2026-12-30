@@ -260,6 +260,7 @@ function ProviderPageHeroInner({
               },
             }))
           : undefined}
+        hasLogo={!!provider.providerLogo?.uri}
         renderLogo={(size) => (
           <HeroLogo
             size={size}

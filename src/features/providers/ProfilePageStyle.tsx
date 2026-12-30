@@ -79,6 +79,8 @@ import { ownSectionTitle, sectionLabel, type SectionTitles } from "./page/sectio
 import { useTranslation } from '../../i18n';
 
 import { withScriptRoom, withScriptRoomOnLine } from './heroes/scriptRoom';
+import { BrandBoardPolicies, BrandBoardTitle, BOARD_RADIUS } from './heroes/BrandBoardHero';
+import { boardLabelOn, brandBoardColours, brandBoardTile, type BrandBoardColours } from './heroes/brandBoardColours';
 export interface PageStylePalette {
   /** Text and lines for content on a card. */
   text: string;
@@ -111,6 +113,9 @@ export interface PageStylePalette {
    *  which every box takes (colourParts.spreadsColoursByRole). Missing: the
    *  style colours its boxes its own way. */
   roleCard?: string | null;
+  /** The theme's card colour, solid: Brand board works its five colours out
+   *  from it (heroes/brandBoardColours) when they haven't made their own. */
+  themeCard?: string;
   /** The provider's own names for their sections (page/sectionTitles.ts).
    *  Missing: the style's own headings. */
   sectionTitles?: SectionTitles | null;
@@ -126,6 +131,7 @@ export function slotOf(palette: PageStylePalette, section: PageSectionKey): Page
  *  on the band) turns light on the deep bands. Every other style gets its
  *  palette back unchanged. */
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
+  if (palette.pageStyle?.brandBoardPage) return brandBoardSectionPalette(palette, section);
   if (palette.pageStyle?.billboardPage || palette.pageStyle?.linenPage || palette.pageStyle?.salonPage) return bandSectionPalette(palette, section);
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
@@ -192,6 +198,49 @@ function bandSectionPalette(palette: PageStylePalette, section: PageSectionKey):
   // is their Card colour itself, so its title stays their accent, lifted to
   // read on it.
   return { ...palette, pourSheet: sheet, background: band, text: ink.text, sub: ink.sub, border: ink.border, separator: ink.separator, cardBackground: band, roleCard: salon ? roleBand : null };
+}
+
+/** Brand board's five colours for this page (heroes/brandBoardColours):
+ *  from the page, their card colour (as they made it, else the theme's) and
+ *  their accent as picked. */
+export function brandBoardColoursOf(palette: PageStylePalette): BrandBoardColours {
+  return brandBoardColours(palette.pourSheet ?? palette.background, palette.roleCard ?? palette.themeCard ?? null, accentFillOf(palette));
+}
+
+/** Brand board: a section's palette on its tile, the tile's colour in place
+ *  of the page and the ink that reads on it; a section straight on the page
+ *  (the services' outlined tile, the photos, the policies) is unchanged. */
+function brandBoardSectionPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
+  const sheet = palette.pourSheet ?? palette.background;
+  if (!isSolidHex(sheet)) return palette;
+  const colours = brandBoardColoursOf(palette);
+  const tile = brandBoardTile(colours, section);
+  const theirCard = palette.roleCard ?? palette.themeCard;
+  // Straight on the page: the page's own ink, since the theme's words follow
+  // the card, and a pale card on a dark page would leave them dark.
+  if (!tile) {
+    return {
+      ...palette,
+      pourSheet: sheet,
+      text: colours.ink,
+      sub: colours.soft,
+      border: colours.line,
+      separator: withAlpha(colours.ink, 0.2),
+    };
+  }
+  return {
+    ...palette,
+    pourSheet: sheet,
+    ...(theirCard ? { themeCard: theirCard } : {}),
+    background: tile.hex,
+    cardBackground: tile.hex,
+    text: tile.ink,
+    sub: tile.ink,
+    border: withAlpha(tile.ink, 0.3),
+    separator: withAlpha(tile.ink, 0.2),
+    // The tile is the box: what's on it isn't boxed again in the card colour.
+    roleCard: null,
+  };
 }
 
 /** Linen: whether this palette is one of its band sections'. */
@@ -269,6 +318,8 @@ export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
     || style?.cards === "velvetTab"
     // Latte and Torn Paper: straight on their band.
     || style?.cards === "pour" || style?.cards === "torn" || style?.cards === "cocoa"
+    // Brand board: straight on its tile.
+    || style?.cards === "brandTiles"
     // Riviera: content straight on its strip, with no box.
     || (style?.cards === "stripes" && !!style.openStrips);
 }
@@ -911,6 +962,12 @@ export function PageSectionHeading({
       // Salon: small spaced capitals on the left, in a soft ink.
       // With make-your-own colours every title is their accent, as on every bare style.
       return <SalonTitle section={section} custom={custom} title={title} colours={{ soft: palette.roleCard ? accent : salonColours(palette.accent, palette.background).soft }} />;
+    case "brandLabel": {
+      // Brand board: small spaced capitals in their colour, as it reads on the tile.
+      const colours = brandBoardColoursOf(palette);
+      const onTile = palette.background !== colours.page && isSolidHex(palette.background);
+      return <BrandBoardTitle section={section} custom={custom} title={title} colour={color ?? boardLabelOn(colours, onTile ? { hex: palette.background, ink: palette.text } : null)} />;
+    }
     case "linenPair":
       // Linen: a small spaced label over two light serif lines, the second in their colour.
       return <LinenTitle section={section} custom={custom} title={title} colours={linenColours(palette.accent, palette.background)} />;
@@ -1502,6 +1559,28 @@ function PageSectionSurface({
     );
   }
 
+  if (pageStyle.cards === "brandTiles" && !bare) {
+    // Brand board: the section on its tile in one of the five colours, the
+    // title and words inside it in the tile's ink. A section with no colour
+    // of its own (the services) is outlined on the page.
+    const tile = pourPalette(palette, section);
+    const onPage = tile.background === (palette.pourSheet ?? palette.background);
+    return (
+      <View
+        style={[
+          surfaceStyles.brandTile,
+          onPage ? { borderWidth: 1, borderColor: brandBoardColoursOf(palette).line } : { backgroundColor: tile.background },
+          style,
+        ]}
+      >
+        <HeadingLine headingRight={headingRight}>
+          <PageSectionHeading section={section} palette={tile} title={title} />
+        </HeadingLine>
+        {children}
+      </View>
+    );
+  }
+
   if (pageStyle.cards === "pour") {
     // Latte: the section on its band of the pour, the heading and content
     // straight on it in the band's ink, its rounded top over the band above.
@@ -1836,7 +1915,8 @@ export function framesOwnSections(style: PageStyle | undefined): boolean {
 /** Velvet frames the price list; Serenade places it straight on the page. */
 export function boxesServices(style: PageStyle | undefined): boolean {
   // Outline frames its price list like every other section (owner, 2026-12-08).
-  return (style?.cards === "velvetTab" && style.key !== "serenade") || style?.key === "outline";
+  // Brand board: in its outlined tile, like every other section's tile.
+  return (style?.cards === "velvetTab" && style.key !== "serenade") || style?.key === "outline" || !!style?.brandBoardPage;
 }
 
 /**
@@ -2288,6 +2368,10 @@ function styleServiceCardSurface(
     // Salon: its cards and rows draw their own outlines and rules (heroes/SalonHero).
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 };
   }
+  if (style.serviceLayout === "brandRows") {
+    // Brand board: ruled rows in the services' outlined tile.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: brandBoardColours(colours.sheet, colours.card, colours.accent).line, borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "linenSwipe") {
     // Linen: no box of its own; the framed photo and the words sit on the band.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 };
@@ -2713,7 +2797,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "salonLines" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "brandTiles" || layout === "salonLines" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2843,6 +2927,10 @@ function PolicyRowsLayout({
   if (layout === "salonLines") {
     // Salon: plain lines, the label in a medium weight, then its words.
     return <SalonPolicies rows={rows} colours={salonColours(palette.accent, palette.background)} />;
+  }
+  if (layout === "brandTiles") {
+    // Brand board: tiles two across in the five colours in turn.
+    return <BrandBoardPolicies rows={rows} colours={brandBoardColoursOf(palette)} />;
   }
 
   if (layout === "linenFolds") {
@@ -4110,6 +4198,8 @@ const surfaceStyles = StyleSheet.create({
   // Torn Paper: full width like Latte's bands, square, the torn edge drawn above it (TornEdge).
   // Billboard: the grey band the page's width (the sheet's sides are 20).
   billboardBand: { marginHorizontal: -20, paddingHorizontal: 18, paddingTop: 40, paddingBottom: 22, marginTop: 4, marginBottom: 30 },
+  // Brand board: a rounded tile, 16 from the page's sides (the sheet's are 20).
+  brandTile: { borderRadius: BOARD_RADIUS, marginHorizontal: -4, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 18, marginBottom: 12, overflow: "hidden" },
   // Linen: the sand band the page's width, a fine rule along its top and foot.
   // Salon: the nude band the page's width under the services; its cards come a little nearer the sides.
   salonBand: { marginHorizontal: -20, paddingHorizontal: 14, paddingTop: 36, paddingBottom: 40, marginTop: 4, marginBottom: 40 },
