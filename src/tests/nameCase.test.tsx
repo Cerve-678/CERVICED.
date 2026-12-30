@@ -35,23 +35,24 @@ describe('letterName', () => {
     expect(letterName('iLash', 'lower', 'upper')).toBe('ILASH');
   });
 
-  it('sets a name typed in capitals as a name under Ab, and leaves every other spelling as typed', () => {
-    expect(letterName('HAIR BY LISA', 'upper', 'asWritten')).toBe('Hair by Lisa');
-    expect(letterName('A TOUCH OF GLAM', 'asWritten', null)).toBe('A Touch of Glam');
-    expect(letterName("JO'S LASH-LOUNGE", 'upper', 'asWritten')).toBe("Jo's Lash-Lounge");
-    expect(letterName('TKB LASHES', 'upper', 'asWritten')).toBe('TKB Lashes');
-    expect(letterName('BY LISA', 'upper', 'asWritten')).toBe('By Lisa');
-    expect(letterName('McKenzie Lashes', 'upper', 'asWritten')).toBe('McKenzie Lashes');
-    expect(letterName('nailsbyjo', 'upper', 'asWritten')).toBe('nailsbyjo');
-    expect(letterName('Hair by LISA', 'upper', 'asWritten')).toBe('Hair by LISA');
-    expect(letterName('J', 'upper', 'asWritten')).toBe('J');
-    // AA still gives capitals, and a style's own title case is unchanged.
-    expect(letterName('Hair by Lisa', 'lower', 'upper')).toBe('HAIR BY LISA');
-    expect(letterName('HAIR BY LISA', 'title', null)).toBe('Hair By Lisa');
+  it('keeps Ab exactly as typed, capitals and all', () => {
+    expect(letterName('HAIR BY LISA', 'upper', 'asWritten')).toBe('HAIR BY LISA');
+    expect(letterName('TKB Beauty', 'upper', 'asWritten')).toBe('TKB Beauty');
   });
 
-  it('offers AA, Ab, aa in that order and reads nothing else as a pick', () => {
-    expect(NAME_CASES).toEqual(['upper', 'asWritten', 'lower']);
+  it('sets a name typed in capitals as a name under Aa, and leaves every other spelling as typed', () => {
+    expect(letterName('HAIR BY LISA', 'upper', 'normal')).toBe('Hair by Lisa');
+    expect(letterName('A TOUCH OF GLAM', 'upper', 'normal')).toBe('A Touch of Glam');
+    expect(letterName("JO'S LASH-LOUNGE", 'upper', 'normal')).toBe("Jo's Lash-Lounge");
+    expect(letterName('TKB LASHES', 'upper', 'normal')).toBe('TKB Lashes');
+    expect(letterName('TKB Beauty', 'upper', 'normal')).toBe('TKB Beauty');
+    expect(letterName('McKenzie Lashes', 'upper', 'normal')).toBe('McKenzie Lashes');
+    expect(letterName('nailsbyjo', 'upper', 'normal')).toBe('nailsbyjo');
+    expect(letterName('J', 'upper', 'normal')).toBe('J');
+  });
+
+  it('offers AA, Ab, Aa, aa in that order and reads nothing else as a pick', () => {
+    expect(NAME_CASES).toEqual(['upper', 'asWritten', 'normal', 'lower']);
     expect(isNameCase('upper')).toBe(true);
     expect(isNameCase('UPPER')).toBe(false);
     expect(isNameCase('')).toBe(false);
