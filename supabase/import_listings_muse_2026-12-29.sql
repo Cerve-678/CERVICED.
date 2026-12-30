@@ -474,3 +474,76 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 2 THEN RAISE EXCEPTION 'expected 2 logos filled, got %', n; END IF;
 END $$;
+
+-- 12. No-Instagram follow-up (2026-12-30): Muse checked all 100 listings in no-instagram-no-logo-2026-12-29.csv.
+-- 41 verified handles filled (blank only) and 9 clean logos filled for orders 52, 53, 62, 63, 64, 66, 67, 72, 73;
+-- the other 32 got the handle only. The remaining 59 had no verified handle and were left untouched; the 28 on hold were not touched.
+-- Crownedbymxs.Jay's logo had an "Oola AI" app mark in the corner, painted out in the surrounding colour. Outcome per row:
+-- scripts/listing-import/ig-logo-requests/no-instagram-results-2026-12-30.csv
+DO $$ DECLARE n int; BEGIN
+  WITH v(id, name, handle) AS (VALUES
+    ('1e8381bb-5757-4811-84f0-a9a2dc021911'::uuid, 'Nail''d It Clapham', 'wenaildit'),
+    ('1c34276e-3368-4c82-bbdf-3efdbc377cb6'::uuid, 'Sassy and Classy Hairbraiding', 'sassyandclassy_hairbraiding'),
+    ('3f7b2fd8-fa27-4846-9aeb-09ab7cfc93a6'::uuid, 'The Nail Girl', 'thenailgirlmcr'),
+    ('71aa9427-8647-4692-8091-7a4837631c8e'::uuid, 'The Beauty House', 'thebeautyhousecn'),
+    ('0ea2f891-9f8f-4b30-a73e-09ea6bd3979e'::uuid, 'Reflect Beauty', 'reflect_beauty_chester'),
+    ('77380a3f-b383-44c9-9225-41c27fbca7c7'::uuid, 'BeautybyEll', 'beautybyell24'),
+    ('e0ae08c7-c984-4d3e-a50d-c997a6efe010'::uuid, 'Ashley Michelle', 'ashley_michelle_beauty'),
+    ('268f2724-1b7f-4a70-886e-98af717bf135'::uuid, 'Lashes by Valeria', 'lashesbyvaleria22'),
+    ('7e5d6cac-3f95-4a79-864c-c53c347304c5'::uuid, 'BIYU Lash Hanover Sq.', 'biyulash'),
+    ('fa2251f9-9373-4590-8783-6e786c1a2107'::uuid, 'Beauty Pod', 'beautypodedinburgh'),
+    ('601a647e-02bf-444c-8285-e79956fb1ccb'::uuid, 'Finesse Hair & Beauty', 'finessehairandbeauty_bycoco'),
+    ('36bb73eb-f47b-4f73-897b-90804db39595'::uuid, 'Moskat Nail Studio', 'diana.moskat'),
+    ('2f21af2e-cf06-44d0-a522-450eab2229d5'::uuid, 'Skin Space Skincare', 'skinspaceuk'),
+    ('57c91a58-9b3c-44a6-8643-9912abd1c8d4'::uuid, 'Primalashes Mayfair', 'primalashes'),
+    ('bb72f57f-e36e-46e5-956a-8e766dbcf727'::uuid, 'Prima Aesthetics', 'prima.aesthetics'),
+    ('75c5abb9-20a5-4f6d-818a-c92d56548496'::uuid, 'bldstudio', 'bldstudiouk'),
+    ('79880bc7-da9f-46d1-85ff-d187ef28ea0e'::uuid, 'Hair by Hannah', 'hairbyhannah34'),
+    ('06f0db31-e813-4d99-9ae4-f7ca4a8e6860'::uuid, 'Lashes By Liberty', 'lashes_by_liberty'),
+    ('faec871b-86f8-45cb-84df-0a998abb261d'::uuid, 'Zen - Beauty & Wellbeing', 'zen.beautyandwellbeing'),
+    ('a4f8d297-9758-4ba8-a1f3-75a0ea9fccc0'::uuid, 'Bellinda', '_allinonebeauty_'),
+    ('1fa6f1a7-b717-45b9-a951-0fa68063163f'::uuid, 'JA Hair UK', 'jahairruk'),
+    ('3b295b36-ec0a-477c-96c2-f681f351b924'::uuid, 'S&Q Beauty Plaza', 'sqbeautyplaza'),
+    ('e5ec2aeb-8ea7-4699-8676-c62e772d230f'::uuid, 'tori.styless', 'tori.styless'),
+    ('1f651660-ed31-4636-9d24-497726f9048d'::uuid, 'Crownedbymxs.Jay', 'crownedbymxs.jay'),
+    ('9aecdb6c-e3fc-4963-80f0-091a639433e4'::uuid, 'Haus of Cheveux', 'hausofcheveux'),
+    ('f0a36bdd-ab99-48cd-82d2-91dfed989254'::uuid, 'Taimless Hair', 'taimlesshair'),
+    ('6cc11505-0354-4935-9782-43e5a69efc41'::uuid, 'ByKB', 'byykb_'),
+    ('861e61f1-675d-4411-83d3-d15493e1afb1'::uuid, 'NAILS BY SABI', 'officialnailsbysabi'),
+    ('bb873bb9-0b42-44bc-8ca2-58bcd0e10e5a'::uuid, 'Monise Borges Nails City Center', 'naildesignmoniseborges'),
+    ('a6e2b373-be95-4bb1-a6e2-6909fa014793'::uuid, 'lashvibe', 'lashviibe'),
+    ('e1da92c3-c3e0-4fc0-abb8-1a822c2acc68'::uuid, 'T.lashes Eyelash and Eyebrows Extensions', 't.lashess'),
+    ('bdb59e98-d2ba-4dea-abc6-9b03b5434c41'::uuid, 'Peaches Beauty Studio', 'peachesbeautystudio_'),
+    ('d0e536b1-5713-46f9-8945-1bd6e3e2a5c0'::uuid, 'Ilashes Of Nottingham', 'aurora_aesthetics_nottingham'),
+    ('dbf27c63-6572-4f15-9575-786547b4476e'::uuid, 'Lashes by Alexandra', 'aalexutza9003'),
+    ('03deb968-3f15-4384-86e7-20b80bff6528'::uuid, 'Mur.Mur nails studio', 'the.gentle.manicurist'),
+    ('62cb84fe-74d0-447c-bfbe-22fa8e7a6a9e'::uuid, 'Spider nails', 'emily_tuan_nails'),
+    ('0c07ad80-843b-4d59-868f-c0350b905254'::uuid, 'MaxieAllure', 'maxieallure'),
+    ('ac2e719f-5a19-414c-9741-30670a0fad09'::uuid, 'Abby Nails', 'abby_nails1998'),
+    ('3bf9118e-6b32-4725-aff1-f60950e650b8'::uuid, 'Holborn Nails & Beauty', 'holbornnails'),
+    ('9477cbf6-1d94-40c9-b533-b4924c93d44b'::uuid, 'The Cloud Nail Art Knightsbridge', 'thecloud.nailartstudio'),
+    ('03541d7d-3ae9-4636-be1b-af9c1e9180e0'::uuid, 'Trez Hair Design', 'trezhairandbeauty'))
+  UPDATE public.providers p SET instagram = v.handle
+  FROM v WHERE p.id = v.id AND p.display_name = v.name
+    AND p.is_claimed = false AND p.is_active = true
+    AND (p.instagram IS NULL OR btrim(p.instagram) = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 41 THEN RAISE EXCEPTION 'expected 41 handles filled, got %', n; END IF;
+
+  WITH v(id, name, url) AS (VALUES
+    ('06f0db31-e813-4d99-9ae4-f7ca4a8e6860'::uuid, 'Lashes By Liberty', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/06f0db31-e813-4d99-9ae4-f7ca4a8e6860/directory/20261229-6608e4ef72e0.jpeg'),
+    ('faec871b-86f8-45cb-84df-0a998abb261d'::uuid, 'Zen - Beauty & Wellbeing', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/faec871b-86f8-45cb-84df-0a998abb261d/directory/20261229-3be7b3be9e14.jpeg'),
+    ('a4f8d297-9758-4ba8-a1f3-75a0ea9fccc0'::uuid, 'Bellinda', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/a4f8d297-9758-4ba8-a1f3-75a0ea9fccc0/directory/20261229-199b63491f79.jpeg'),
+    ('1fa6f1a7-b717-45b9-a951-0fa68063163f'::uuid, 'JA Hair UK', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1fa6f1a7-b717-45b9-a951-0fa68063163f/directory/20261229-bc3251dd2ecb.jpeg'),
+    ('3b295b36-ec0a-477c-96c2-f681f351b924'::uuid, 'S&Q Beauty Plaza', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/3b295b36-ec0a-477c-96c2-f681f351b924/directory/20261229-f60d833c25b4.jpeg'),
+    ('e5ec2aeb-8ea7-4699-8676-c62e772d230f'::uuid, 'tori.styless', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/e5ec2aeb-8ea7-4699-8676-c62e772d230f/directory/20261229-ade1ce1a1f0a.jpeg'),
+    ('1f651660-ed31-4636-9d24-497726f9048d'::uuid, 'Crownedbymxs.Jay', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/1f651660-ed31-4636-9d24-497726f9048d/directory/20261229-2f46d7a7285b.jpeg'),
+    ('6cc11505-0354-4935-9782-43e5a69efc41'::uuid, 'ByKB', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/6cc11505-0354-4935-9782-43e5a69efc41/directory/20261229-09f9202e7388.jpeg'),
+    ('861e61f1-675d-4411-83d3-d15493e1afb1'::uuid, 'NAILS BY SABI', 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/861e61f1-675d-4411-83d3-d15493e1afb1/directory/20261229-52504f983de0.jpeg'))
+  UPDATE public.providers p SET logo_url = v.url
+  FROM v WHERE p.id = v.id AND p.display_name = v.name
+    AND p.is_claimed = false AND p.is_active = true
+    AND (p.logo_url IS NULL OR p.logo_url = '');
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 9 THEN RAISE EXCEPTION 'expected 9 logos filled, got %', n; END IF;
+END $$;
