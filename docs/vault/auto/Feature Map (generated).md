@@ -43,8 +43,8 @@ Curated: [[Address Release]] · **198 files**
 Curated: [[Availability & Slots]] · **347 files**
 - `src/services/AvailabilityService.ts` _(317)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(189)_
 - `src/services/database/availability.ts` _(178)_
-- `supabase/import_listings_muse_2026-12-29.sql` _(174)_
 - `src/screens/provider/AddBookingScreen.tsx` _(157)_
 - `src/screens/client/SearchScreen.tsx` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(106)_
@@ -75,7 +75,7 @@ Curated: [[Availability & Slots]] · **347 files**
 
 ## Payments
 Curated: [[Payments]] · **309 files**
-- `supabase/import_listings_muse_2026-12-29.sql` _(2136)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(2386)_
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -117,7 +117,7 @@ Curated: [[Booking Flow]] · **609 files**
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
 - `src/types/supabase.ts` _(317)_
-- `supabase/import_listings_muse_2026-12-29.sql` _(303)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(312)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
 - `src/services/becca/capabilities/provider.ts` _(261)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
@@ -281,10 +281,10 @@ Curated: [[Booking Flow]] · **338 files**
 Curated: [[Contexts]] · **304 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(181)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
 - `src/screens/auth/LoginScreen.tsx` _(146)_
 - `src/services/biometricService.ts` _(105)_
-- `supabase/import_listings_muse_2026-12-29.sql` _(88)_
 - `src/screens/shared/BeccaScreen.tsx` _(77)_
 - `supabase/storage_policies.sql` _(63)_
 - `src/screens/shared/AdminCreateAccountScreen.tsx` _(52)_
