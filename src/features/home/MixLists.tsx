@@ -5,6 +5,7 @@
 
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import { Image } from 'expo-image';
 import type { AppTheme } from '../../constants/theme';
 import { LogoCircle } from '../../components/FramedLogo';
@@ -247,10 +248,9 @@ export function TopRatedPager<T extends MixProvider>({
     const { fact, rating } = lineOf(item);
     return (
       <View style={{ width }}>
-        <TouchableOpacity
+        <PressableScale
           style={[styles.topCard, mixCardShadow(isDark), { backgroundColor: P.card }]}
           onPress={() => onOpen(item)}
-          activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel={[item.name, fact, rating].filter(Boolean).join(', ')}
         >
@@ -282,7 +282,7 @@ export function TopRatedPager<T extends MixProvider>({
               <Text style={[styles.bookButtonText, { color: P.onAccent }]}>{bookLabel}</Text>
             </TouchableOpacity>
           </View>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
     );
   }, [width, lineOf, bookLabel, onOpen, onBook, P, isDark]);

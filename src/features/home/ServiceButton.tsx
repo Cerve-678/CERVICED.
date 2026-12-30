@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useTranslation, type TranslationKey } from '../../i18n';
 
@@ -27,11 +28,11 @@ export const ServiceButton = memo<ServiceButtonProps>(({ service, isSelected, on
   const { t } = useTranslation();
   const labelKey = SERVICE_LABEL_KEYS[service];
   return (
-    <TouchableOpacity style={styles.button} onPress={onPress} activeOpacity={0.7}>
+    <PressableScale style={styles.button} onPress={onPress}>
       <View style={[styles.card, { backgroundColor: isSelected ? P.accent : P.surface, borderColor: P.border, borderWidth: StyleSheet.hairlineWidth }]}>
         <Text style={[styles.text, { color: isSelected ? P.onAccent : P.text }]}>{labelKey ? t(labelKey).toUpperCase() : service}</Text>
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 });
 ServiceButton.displayName = 'ServiceButton';

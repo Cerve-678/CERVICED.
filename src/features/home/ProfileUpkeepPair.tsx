@@ -10,6 +10,7 @@
 
 import React, { memo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import Svg, { Circle } from 'react-native-svg';
 import type { AppTheme } from '../../constants/theme';
 import { tr } from '../../i18n/translate';
@@ -93,10 +94,9 @@ export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, look, 
   return (
     <View style={styles.row}>
       {stats ? (
-        <TouchableOpacity
+        <PressableScale
           style={[styles.card, mixCardShadow(isDark), { backgroundColor: P.card }]}
           onPress={onOpenProfile}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={`${tr('profile.forYou.beauty.title')}, ${stats.overallPercent}%`}
         >
@@ -124,7 +124,7 @@ export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, look, 
             ))}
           </View>
           <Text style={[styles.cardSub, { color: P.sub }]} numberOfLines={2}>{profileToDoLine(stats)}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       ) : null}
 
       {rows.length > 0 ? (

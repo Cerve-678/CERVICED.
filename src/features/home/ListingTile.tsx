@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { tr } from '../../i18n';
@@ -44,10 +45,9 @@ export const ListingTile = memo<Props>(function ListingTile({ name, logoUri, fac
   const { palette: P } = useTheme();
   const [wordmark, setWordmark] = useState(false);
   return (
-    <TouchableOpacity
+    <PressableScale
       style={[styles.tile, { backgroundColor: P.surface }]}
       onPress={onPress}
-      activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={[name, tr('discover.notOnCerviced'), fact].filter(Boolean).join(', ')}
     >
@@ -76,7 +76,7 @@ export const ListingTile = memo<Props>(function ListingTile({ name, logoUri, fac
         {fact ? <Text style={styles.fact} numberOfLines={1}>{fact}</Text> : null}
         <Text style={styles.notOn} numberOfLines={1}>{tr('discover.notOnCerviced')}</Text>
       </LinearGradient>
-    </TouchableOpacity>
+    </PressableScale>
   );
 });
 

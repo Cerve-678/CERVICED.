@@ -7,6 +7,7 @@
 
 import React, { memo, useCallback } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppTheme } from '../../constants/theme';
@@ -103,13 +104,13 @@ const LookCell = memo(function LookCell({ look, width, onOpen, bookLabel, P }: {
   const photoHeight = Math.round(width * 0.8);
   return (
     <View style={{ width }}>
-      <TouchableOpacity onPress={open} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`${look.artistName}, ${price}`}>
+      <PressableScale onPress={open} accessibilityRole="button" accessibilityLabel={`${look.artistName}, ${price}`}>
         <View style={[styles.photo, { height: photoHeight, backgroundColor: P.surface }]}>
           <Image source={{ uri: look.photoUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
         </View>
         <Text style={[styles.price, { color: P.text }]} numberOfLines={1}>{price}</Text>
         <Text style={[styles.artist, { color: P.sub }]} numberOfLines={1}>{look.artistName}</Text>
-      </TouchableOpacity>
+      </PressableScale>
       <TouchableOpacity
         style={[styles.plus, { top: photoHeight - PLUS - 6, backgroundColor: P.card }]}
         onPress={open}

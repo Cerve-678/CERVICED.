@@ -5,6 +5,7 @@
 
 import React, { memo } from 'react';
 import { FlatList, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { PressableScale } from '../../components/PressableScale';
 import { Image } from 'expo-image';
 import type { AppTheme } from '../../constants/theme';
 import type { LogoFraming } from '../../types/database';
@@ -78,10 +79,9 @@ export const PictureCard = memo(function PictureCard<T extends MixProvider>({
   isDark: boolean;
 }) {
   return (
-    <TouchableOpacity
+    <PressableScale
       style={styles.pictureCard}
       onPress={() => onPress(item)}
-      activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityLabel={[item.name, meta].filter(Boolean).join(', ')}
     >
@@ -99,7 +99,7 @@ export const PictureCard = memo(function PictureCard<T extends MixProvider>({
       </View>
       <Text style={[styles.cardName, { color: P.text }]} numberOfLines={1}>{item.name}</Text>
       {meta ? <Text style={[styles.cardMeta, { color: P.sub }]} numberOfLines={1}>{meta}</Text> : null}
-    </TouchableOpacity>
+    </PressableScale>
   );
 }) as <T extends MixProvider>(props: { item: T; meta: string | null; onPress: (item: T) => void; P: AppTheme; isDark: boolean }) => React.ReactElement;
 
@@ -163,10 +163,9 @@ export const LogoTile = memo(function LogoTile<T extends MixProvider>({
 }) {
   const radius = shape === 'circle' ? size / 2 : 16;
   return (
-    <TouchableOpacity
+    <PressableScale
       style={[styles.logoTile, { width: width ?? size }]}
       onPress={() => onPress(item)}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={[item.name, sub].filter(Boolean).join(', ')}
     >
@@ -185,7 +184,7 @@ export const LogoTile = memo(function LogoTile<T extends MixProvider>({
       </View>
       <Text style={[styles.logoName, { color: P.text, fontWeight: nameWeight }]} numberOfLines={1}>{item.name}</Text>
       {sub ? <Text style={[styles.logoSub, { color: P.sub }]} numberOfLines={1}>{sub}</Text> : null}
-    </TouchableOpacity>
+    </PressableScale>
   );
 }) as <T extends MixProvider>(props: {
   item: T;
