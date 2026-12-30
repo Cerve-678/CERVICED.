@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react-native';
 import SearchScreen from '../screens/client/SearchScreen';
+import { forgetDefaultSearch } from '../features/search/searchResultsMemory';
 import { getDirectoryListings, searchMenuMatches, getProviders, getProvidersAvailability, searchProvidersAndServices } from '../services/databaseService';
 
 jest.mock('@react-navigation/native', () => ({
@@ -53,6 +54,10 @@ const provider = (slug: string, cat: string) => ({
   id: `id-${slug}`, slug, display_name: `Salon ${slug}`, service_category: cat, service_categories: [cat],
   rating: 4, review_count: 1, location_text: 'London', service_locations: [],
 });
+
+// Search remembers its default results for the session; each test starts
+// without them.
+beforeEach(() => forgetDefaultSearch());
 
 describe('Search tab switching', () => {
   it('shows the tapped tab\'s providers', async () => {
@@ -255,5 +260,42 @@ describe('Search services', () => {
     // The provider strip under the service opens the profile, not the sheet.
     fireEvent.press(screen.getByLabelText('View Salon nails-studio'));
     expect(navigate).toHaveBeenLastCalledWith('ProviderProfile', { providerId: 'nails-studio', source: 'search' });
+  });
+
+  it('keeps the last results up while a typed search loads, instead of blanking to a spinner', async () => {
+    (getProviders as jest.Mock).mockResolvedValue([provider('all-one', 'HAIR')]);
+    // Set here, not inherited: an earlier test swaps this for its own.
+    (searchProvidersAndServices as jest.Mock).mockImplementation(async () => ({
+      providers: [provider('all-one', 'HAIR')], services: [], correctedQuery: null,
+    }));
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
+    await waitFor(() => expect(screen.getByText('Salon all-one')).toBeTruthy());
+
+    // The typed search never comes back, so the screen stays loading.
+    (searchProvidersAndServices as jest.Mock).mockImplementationOnce(() => new Promise(() => {}));
+    fireEvent.changeText(screen.getByDisplayValue(''), 'nai');
+    expect(screen.getByDisplayValue('nai')).toBeTruthy();
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 500)); });
+
+    expect(screen.getByText('Salon all-one')).toBeTruthy();
+    expect(screen.queryByText(/^Checking/)).toBeNull();
+  });
+
+  it('opens again with the last default results already there, refreshing them quietly', async () => {
+    (getProviders as jest.Mock).mockResolvedValue([provider('all-one', 'HAIR')]);
+    (searchProvidersAndServices as jest.Mock).mockImplementation(async () => ({
+      providers: [provider('all-one', 'HAIR')], services: [], correctedQuery: null,
+    }));
+    const nav = () => ({ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) }) as never;
+    const first = render(<SearchScreen route={{ params: {} } as never} navigation={nav()} />);
+    await waitFor(() => expect(screen.getByText('Salon all-one')).toBeTruthy());
+    first.unmount();
+
+    // The refresh never comes back: what shows is what was remembered.
+    (searchProvidersAndServices as jest.Mock).mockImplementation(() => new Promise(() => {}));
+    render(<SearchScreen route={{ params: {} } as never} navigation={nav()} />);
+    expect(screen.getByText('Salon all-one')).toBeTruthy();
+    expect(screen.queryByText('Searching…')).toBeNull();
+    expect(screen.queryByLabelText(/^Checking/)).toBeNull();
   });
 });

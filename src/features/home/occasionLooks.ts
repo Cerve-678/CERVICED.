@@ -9,7 +9,8 @@
 // aren't.
 //
 // A card needs OCCASION_MIN_LOOKS looks to show; the panel needs
-// OCCASION_MIN_CARDS cards, or it hides.
+// OCCASION_MIN_CARDS cards, or it hides (one, for an occasion with only one
+// treatment).
 
 import type { DiscoverServiceWithProvider, ServiceCategory } from '../../types/database';
 import { seededRandom } from './homeMix';
@@ -90,7 +91,8 @@ function dealByArtist(looks: readonly OccasionLook[], count: number, random: () 
 
 /**
  * The panel's cards, in the occasion's order, or [] when fewer than
- * OCCASION_MIN_CARDS have enough looks.
+ * OCCASION_MIN_CARDS have enough looks (fewer than one, for an occasion with
+ * only one treatment).
  */
 export function pickOccasionCards(
   categories: readonly ServiceCategory[],
@@ -110,5 +112,5 @@ export function pickOccasionCards(
     if (picked.length < OCCASION_MIN_LOOKS) continue;
     cards.push({ category, looks: picked });
   }
-  return cards.length >= OCCASION_MIN_CARDS ? cards : [];
+  return cards.length >= Math.min(OCCASION_MIN_CARDS, categories.length) ? cards : [];
 }
