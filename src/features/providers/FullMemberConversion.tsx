@@ -13,7 +13,6 @@ import {
   AccessibilityInfo,
   ActivityIndicator,
   Animated,
-  Easing,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -21,6 +20,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import ReAnimated, {
+  Easing as ReEasing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -153,18 +158,19 @@ export function FullMemberConversion({ onFinish, onCancel, onPhaseChange }: Full
     return () => clearTimeout(t);
   }, [phase, stepsDone, total, result, stepMs, reduceMotion]);
 
-  // The loading line runs toward the end of the current step.
-  const progress = useRef(new Animated.Value(0)).current;
+  // The loading line runs toward the end of the current step, on the UI
+  // thread: the switch is calling the server while it runs, so a busy JS
+  // thread must not make the line stall.
+  const progress = useSharedValue(0);
   useEffect(() => {
     if (phase !== 'working') return;
-    if (stepsDone === 0) progress.setValue(0);
-    Animated.timing(progress, {
-      toValue: Math.min(stepsDone + 1, total) / total,
+    if (stepsDone === 0) progress.set(0);
+    progress.set(withTiming(Math.min(stepsDone + 1, total) / total, {
       duration: stepMs,
-      easing: Easing.linear,
-      useNativeDriver: false,
-    }).start();
+      easing: ReEasing.linear,
+    }));
   }, [phase, stepsDone, total, stepMs, progress]);
+  const progressStyle = useAnimatedStyle(() => ({ width: `${progress.get() * 100}%` }));
 
   const leadIndex = Math.min(stepsDone, total - 1);
   const leadFade = useRef(new Animated.Value(1)).current;
@@ -208,7 +214,7 @@ export function FullMemberConversion({ onFinish, onCancel, onPhaseChange }: Full
                 {steps[leadIndex]?.lead}
               </Animated.Text>
               <View style={styles.track}>
-                <Animated.View style={[styles.fill, { width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+                <ReAnimated.View style={[styles.fill, progressStyle]} />
               </View>
             </View>
 

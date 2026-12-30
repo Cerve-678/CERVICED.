@@ -1,7 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Animated,
-  Easing,
   Pressable,
   Modal,
   StyleSheet,
@@ -12,6 +10,17 @@ import {
 } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import Svg, { Defs, Mask, Rect as SvgRect } from 'react-native-svg';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../contexts/ThemeContext';
@@ -103,47 +112,45 @@ export const CoachMarkTour: React.FC<CoachMarkTourProps> = ({ visible, steps, on
   const mountedRef = useRef(true);
   useEffect(() => () => { mountedRef.current = false; }, []);
 
-  const cardOpacity = useRef(new Animated.Value(0)).current;
-  const cardLift = useRef(new Animated.Value(10)).current;
-  const cutX = useRef(new Animated.Value(0)).current;
-  const cutY = useRef(new Animated.Value(0)).current;
-  const cutW = useRef(new Animated.Value(0)).current;
-  const cutH = useRef(new Animated.Value(0)).current;
+  // Everything here animates on the UI thread (Reanimated). The spotlight
+  // moves by left/top/width/height, which RN's native driver can't drive, so
+  // the endlessly pulsing halo used to tick on the JS thread for as long as
+  // the tour was open, stuttering whenever the screen behind it was busy.
+  const cardOpacity = useSharedValue(0);
+  const cardLift = useSharedValue(10);
+  const cutX = useSharedValue(0);
+  const cutY = useSharedValue(0);
+  const cutW = useSharedValue(0);
+  const cutH = useSharedValue(0);
   // 0 → 1 on repeat, driving the halo's outward travel and fade. Gated by
   // haloGate so the ring stays hidden while the cutout springs between
   // steps and only breathes once it has settled on the new target.
-  const haloPulse = useRef(new Animated.Value(0)).current;
-  const haloGate = useRef(new Animated.Value(0)).current;
+  const haloPulse = useSharedValue(0);
+  const haloGate = useSharedValue(0);
 
-  const halo = useMemo(() => {
-    const grow = haloPulse.interpolate({ inputRange: [0, 1], outputRange: [0, HALO] });
+  const haloStyle = useAnimatedStyle(() => {
+    const grow = haloPulse.get() * HALO;
     return {
-      left: Animated.subtract(cutX, grow),
-      top: Animated.subtract(cutY, grow),
-      width: Animated.add(cutW, Animated.multiply(grow, 2)),
-      height: Animated.add(cutH, Animated.multiply(grow, 2)),
-      opacity: Animated.multiply(
-        haloGate,
-        haloPulse.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] })
-      ),
+      left: cutX.get() - grow,
+      top: cutY.get() - grow,
+      width: cutW.get() + grow * 2,
+      height: cutH.get() + grow * 2,
+      opacity: haloGate.get() * (0.5 - 0.5 * haloPulse.get()),
     };
-  }, [cutX, cutY, cutW, cutH, haloPulse, haloGate]);
+  });
+  const cardStyle = useAnimatedStyle(() => ({
+    opacity: cardOpacity.get(),
+    transform: [{ translateY: cardLift.get() }],
+  }));
+  // One set of props per rect: the mask's cutout and the outline drawn on it.
+  const maskCutProps = useAnimatedProps(() => ({ x: cutX.get(), y: cutY.get(), width: cutW.get(), height: cutH.get() }));
+  const outlineProps = useAnimatedProps(() => ({ x: cutX.get(), y: cutY.get(), width: cutW.get(), height: cutH.get() }));
 
   useEffect(() => {
     if (!visible) return;
-    haloPulse.setValue(0);
-    const loop = Animated.loop(
-      Animated.timing(haloPulse, {
-        toValue: 1,
-        duration: 1700,
-        easing: Easing.out(Easing.quad),
-        // Layout props (left/top/width/height) can't run on the native
-        // driver, and the opacity is multiplied off the same node.
-        useNativeDriver: false,
-      })
-    );
-    loop.start();
-    return () => loop.stop();
+    haloPulse.set(0);
+    haloPulse.set(withRepeat(withTiming(1, { duration: 1700, easing: Easing.out(Easing.quad) }), -1, false));
+    return () => cancelAnimation(haloPulse);
   }, [visible, haloPulse]);
 
   const goToStep = useCallback(async (index: number, dir: 1 | -1 = 1) => {
@@ -159,31 +166,32 @@ export const CoachMarkTour: React.FC<CoachMarkTourProps> = ({ visible, steps, on
     historyRef.current.push(index);
     const padded = { x: r.x - PAD, y: r.y - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 };
 
-    cardOpacity.setValue(0);
-    cardLift.setValue(10);
-    haloGate.setValue(0);
-    const reveal = Animated.parallel([
-      Animated.timing(cardOpacity, { toValue: 1, duration: 240, useNativeDriver: true }),
-      Animated.spring(cardLift, { toValue: 0, useNativeDriver: true, damping: 18, stiffness: 240 }),
-    ]);
+    cardOpacity.set(0);
+    cardLift.set(10);
+    haloGate.set(0);
+    // RN Animated's default timing easing, kept so the card reads the same.
+    const ease = Easing.inOut(Easing.ease);
+    const revealCard = (delayMs: number) => {
+      cardOpacity.set(withDelay(delayMs, withTiming(1, { duration: 240, easing: ease })));
+      cardLift.set(withDelay(delayMs, withSpring(0, { damping: 18, stiffness: 240, mass: 1 })));
+    };
 
     if (!hasPositioned.current) {
       hasPositioned.current = true;
-      cutX.setValue(padded.x);
-      cutY.setValue(padded.y);
-      cutW.setValue(padded.width);
-      cutH.setValue(padded.height);
-      reveal.start();
-      Animated.timing(haloGate, { toValue: 1, duration: 300, delay: 240, useNativeDriver: false }).start();
+      cutX.set(padded.x);
+      cutY.set(padded.y);
+      cutW.set(padded.width);
+      cutH.set(padded.height);
+      revealCard(0);
+      haloGate.set(withDelay(240, withTiming(1, { duration: 300, easing: ease })));
     } else {
-      Animated.parallel([
-        Animated.spring(cutX, { toValue: padded.x, useNativeDriver: false, damping: 20, stiffness: 220 }),
-        Animated.spring(cutY, { toValue: padded.y, useNativeDriver: false, damping: 20, stiffness: 220 }),
-        Animated.spring(cutW, { toValue: padded.width, useNativeDriver: false, damping: 20, stiffness: 220 }),
-        Animated.spring(cutH, { toValue: padded.height, useNativeDriver: false, damping: 20, stiffness: 220 }),
-      ]).start();
-      Animated.sequence([Animated.delay(150), reveal]).start();
-      Animated.timing(haloGate, { toValue: 1, duration: 300, delay: 400, useNativeDriver: false }).start();
+      const spring = { damping: 20, stiffness: 220, mass: 1 };
+      cutX.set(withSpring(padded.x, spring));
+      cutY.set(withSpring(padded.y, spring));
+      cutW.set(withSpring(padded.width, spring));
+      cutH.set(withSpring(padded.height, spring));
+      revealCard(150);
+      haloGate.set(withDelay(400, withTiming(1, { duration: 300, easing: ease })));
     }
   }, [steps, onFinish, cardOpacity, cardLift, cutX, cutY, cutW, cutH, haloGate, screenW, screenH]);
 
@@ -243,12 +251,12 @@ export const CoachMarkTour: React.FC<CoachMarkTourProps> = ({ visible, steps, on
             <Defs>
               <Mask id="coachmark-mask" maskUnits="userSpaceOnUse" x={0} y={0} width={screenW} height={screenH}>
                 <SvgRect x={0} y={0} width={screenW} height={screenH} fill="#fff" />
-                <AnimatedSvgRect x={cutX} y={cutY} width={cutW} height={cutH} rx={radius} fill="#000" />
+                <AnimatedSvgRect animatedProps={maskCutProps} rx={radius} fill="#000" />
               </Mask>
             </Defs>
             <SvgRect x={0} y={0} width={screenW} height={screenH} fill={SCRIM} mask="url(#coachmark-mask)" />
             <AnimatedSvgRect
-              x={cutX} y={cutY} width={cutW} height={cutH} rx={radius}
+              animatedProps={outlineProps} rx={radius}
               stroke={ON_SCRIM} strokeWidth={2} fill="none"
             />
           </Svg>
@@ -259,15 +267,8 @@ export const CoachMarkTour: React.FC<CoachMarkTourProps> = ({ visible, steps, on
             pointerEvents="none"
             style={[
               styles.halo,
-              {
-                left: halo.left,
-                top: halo.top,
-                width: halo.width,
-                height: halo.height,
-                opacity: halo.opacity,
-                borderRadius: radius + HALO,
-                borderColor: ON_SCRIM,
-              },
+              { borderRadius: radius + HALO, borderColor: ON_SCRIM },
+              haloStyle,
             ]}
           />
         </Pressable>
@@ -280,9 +281,8 @@ export const CoachMarkTour: React.FC<CoachMarkTourProps> = ({ visible, steps, on
               width: cardW,
               top: cardTop,
               bottom: cardBottom,
-              opacity: cardOpacity,
-              transform: [{ translateY: cardLift }],
             },
+            cardStyle,
           ]}
         >
           {/* Beak — a square rotated 45°, half-buried under the card so only

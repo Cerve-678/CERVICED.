@@ -19,6 +19,14 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import ReAnimated, {
+  runOnJS,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSpring,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from '../../i18n';
@@ -146,17 +154,24 @@ export function PressScale({
 export function AnimatedNumber({ value, prefix = '', suffix = '', style }: {
   value: number; prefix?: string; suffix?: string; style?: StyleProp<TextStyle>;
 }) {
-  const anim = useRef(new Animated.Value(0)).current;
+  const anim = useSharedValue(0);
   const [display, setDisplay] = useState('0');
 
   useEffect(() => {
-    anim.setValue(0);
-    Animated.spring(anim, { toValue: value, useNativeDriver: false, speed: 8, bounciness: 4 }).start();
-    const id = anim.addListener(({ value: v }) =>
-      setDisplay(prefix + (Number.isInteger(value) ? Math.round(v).toString() : v.toFixed(2)) + suffix)
-    );
-    return () => anim.removeListener(id);
-  }, [anim, prefix, suffix, value]);
+    anim.set(0);
+    // Was RN speed 8 / bounciness 4, converted with RN's own formula.
+    anim.set(withSpring(value, { stiffness: 257, damping: 25, mass: 1 }));
+  }, [anim, value]);
+
+  // The spring runs on the UI thread; the text only re-renders when the
+  // number it shows actually changes, not on every frame.
+  const whole = Number.isInteger(value);
+  useAnimatedReaction(
+    () => prefix + (whole ? Math.round(anim.get()).toString() : anim.get().toFixed(2)) + suffix,
+    (text, prev) => {
+      if (text !== prev) runOnJS(setDisplay)(text);
+    },
+  );
 
   return <Text style={style}>{display}</Text>;
 }
@@ -319,23 +334,9 @@ export function BarChart({
   onSelect: (i: number) => void;
 }) {
   const maxValue = Math.max(...data.map(d => d.value), 1);
-  const anims  = useRef(data.map(() => new Animated.Value(0))).current;
-
-  useEffect(() => {
-    // Denser charts (30 daily bars) stagger faster so the last bar doesn't
-    // sit waiting a second and a half after the first one starts.
-    Animated.stagger(
-      Math.min(60, Math.floor(900 / data.length)),
-      anims.map((a, i) =>
-        Animated.spring(a, {
-          toValue: data[i]!.value / maxValue,
-          tension: 60,
-          friction: 10,
-          useNativeDriver: false,
-        })
-      )
-    ).start();
-  }, [anims, data, maxValue]);
+  // Denser charts (30 daily bars) stagger faster so the last bar doesn't
+  // sit waiting a second and a half after the first one starts.
+  const staggerMs = Math.min(60, Math.floor(900 / data.length));
 
   const BAR_TOTAL_H = 100;
   // A 7- or 3-bar chart labels every bar; a 30-bar daily chart would collide
@@ -360,27 +361,13 @@ export function BarChart({
               }}
             >
               <View style={[chart.barBg, { height: BAR_TOTAL_H, backgroundColor: dark ? 'rgba(175,145,151,0.14)' : 'rgba(92,64,51,0.08)' }]}>
-                <Animated.View
-                  style={[
-                    chart.bar,
-                    {
-                      // The selected bar reads at full strength; the rest dim
-                      // back so the one being read is unmistakable.
-                      opacity: isSel ? 1 : 0.32,
-                      height: anims[i]!.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [0, BAR_TOTAL_H],
-                      }),
-                    },
-                  ]}
-                >
-                  <LinearGradient
-                    colors={[accent, accent + 'AA']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 0, y: 1 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                </Animated.View>
+                <ChartBarFill
+                  fraction={d.value / maxValue}
+                  delayMs={i * staggerMs}
+                  height={BAR_TOTAL_H}
+                  selected={isSel}
+                  accent={accent}
+                />
               </View>
               <Text
                 style={[chart.label, { color: isSel ? accent : theme.secondaryText, fontWeight: isSel ? '700' : '500' }]}
@@ -405,6 +392,37 @@ const chart = StyleSheet.create({
   label:  { fontSize: 10, fontWeight: '500' },
 });
 
+
+// One bar of BarChart, growing on the UI thread. Each bar owns its value, so
+// a chart that gains bars (7 → 30) never reads past the end of a fixed list.
+function ChartBarFill({ fraction, delayMs, height, selected, accent }: {
+  fraction: number; delayMs: number; height: number; selected: boolean; accent: string;
+}) {
+  const grow = useSharedValue(0);
+  useEffect(() => {
+    // Was RN tension 60 / friction 10, converted with RN's own formula.
+    grow.set(withDelay(delayMs, withSpring(fraction, { stiffness: 303, damping: 31, mass: 1 })));
+  }, [grow, fraction, delayMs]);
+  const heightStyle = useAnimatedStyle(() => ({ height: grow.get() * height }));
+  return (
+    <ReAnimated.View
+      style={[
+        chart.bar,
+        // The selected bar reads at full strength; the rest dim
+        // back so the one being read is unmistakable.
+        { opacity: selected ? 1 : 0.32 },
+        heightStyle,
+      ]}
+    >
+      <LinearGradient
+        colors={[accent, accent + 'AA']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+    </ReAnimated.View>
+  );
+}
 // ── Stat tile ─────────────────────────────────────────────────────────────────
 
 /** Widths are derived from the live window width rather than a value frozen at
