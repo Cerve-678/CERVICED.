@@ -56,13 +56,13 @@ import {
 } from '../../utils/bookingHorizon';
 import { formatShortDayDate, formatTime12, ordinalSuffix } from '../../utils/dateUtils';
 import {
-  Card, ChipGroup, RadioGroup, ToggleRow, SectionLabel, Toast, SaveButton,
+  Card, ChipGroup, Field, RadioGroup, ToggleRow, SectionLabel, Toast, SaveButton,
   useBusinessPalette, s,
 } from '../../features/business-details/BusinessDetailsKit';
 import {
   AVAILABILITY_OPTS, NEW_CLIENTS_OPTS,
   BUFFER_OPTS, BOOKING_WINDOW_OPTS, MIN_NOTICE_OPTS, SLOT_INTERVAL_OPTS, MAX_PER_DAY_OPTS,
-  REQUEST_WINDOW_OPTS,
+  REQUEST_WINDOW_OPTS, maxPerDayChoice, maxPerDayToSave,
 } from '../../features/business-details/options';
 import { EMERGENCY_BOOKINGS_ENABLED } from '../../constants/featureFlags';
 import { ReleaseDayPicker, RELEASE_DAY_EXPLAINER } from '../../features/business-details/ReleaseDayPicker';
@@ -126,6 +126,8 @@ export default function SchedulingScreen({ navigation }: any) {
   const [minBookingNoticeHrs, setMinNotice]     = useState('0');
   const [slotIntervalMins, setSlotInterval]     = useState('60');
   const [maxBookingsPerDay, setMaxPerDay]       = useState('unlimited');
+  // What's typed in the box under Custom; only read when Custom is picked.
+  const [customMaxPerDay, setCustomMaxPerDay]   = useState('');
 
   // Emergency requests — one opt-in per booking rule above, so a provider who
   // will squeeze someone in after hours isn't also forced to open up the
@@ -185,11 +187,10 @@ export default function SchedulingScreen({ navigation }: any) {
         setBookingWindowDays(String(profile?.booking_window_days ?? m['pa_booking_window_days'] ?? '60'));
         setMinNotice(String(profile?.min_booking_notice_hrs ?? m['pa_min_booking_notice_hrs'] ?? '0'));
         setSlotInterval(String(profile?.slot_interval_mins ?? m['pa_slot_interval_mins'] ?? '60'));
-        setMaxPerDay(
-          profile?.max_bookings_per_day != null
-            ? (profile.max_bookings_per_day === 0 ? 'unlimited' : String(profile.max_bookings_per_day))
-            : (m['pa_max_bookings_per_day'] ?? 'unlimited'),
-        );
+        // A number that isn't one of the presets opens on Custom, filled in.
+        const cap = maxPerDayChoice(profile?.max_bookings_per_day ?? m['pa_max_bookings_per_day']);
+        setMaxPerDay(cap.choice);
+        setCustomMaxPerDay(cap.custom);
       } catch {
         flash(tr('providerProfile.scheduling.loadFailed'), 'error');
       } finally {
@@ -227,10 +228,16 @@ export default function SchedulingScreen({ navigation }: any) {
       return;
     }
 
+    const capInt = maxPerDayToSave(maxBookingsPerDay, customMaxPerDay);
+    if (capInt == null) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      flash(tr('providerProfile.scheduling.maxPerDayCustomInvalid'), 'error');
+      return;
+    }
+
     setSaving(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     try {
-      const capInt = maxBookingsPerDay === 'unlimited' ? 0 : parseInt(maxBookingsPerDay, 10) || 0;
 
       await Promise.all([
         // Legacy mirror — kept in sync so a provider who saves here doesn't
@@ -240,7 +247,8 @@ export default function SchedulingScreen({ navigation }: any) {
             pa_booking_window_days:    bookingWindowDays,
             pa_min_booking_notice_hrs: minBookingNoticeHrs,
             pa_slot_interval_mins:     slotIntervalMins,
-            pa_max_bookings_per_day:   maxBookingsPerDay,
+            // The number itself, never the word 'custom'.
+            pa_max_bookings_per_day:   capInt === 0 ? 'unlimited' : String(capInt),
         }),
 
         updateProviderContactDetails(providerId, {
@@ -292,7 +300,7 @@ export default function SchedulingScreen({ navigation }: any) {
     saveReleaseChanges, releaseMissing,
     providerId, availWindows, acceptsNew, walkIns, groupBookings,
     bufferMins, bookingWindowDays, minBookingNoticeHrs, slotIntervalMins,
-    maxBookingsPerDay, allowOutOfHours, allowBlockedDates, allowShortNotice,
+    maxBookingsPerDay, customMaxPerDay, allowOutOfHours, allowBlockedDates, allowShortNotice,
     allowBeyondWindow, requestBefore, requestAfter, navigation,
   ]);
 
@@ -470,6 +478,18 @@ export default function SchedulingScreen({ navigation }: any) {
             <View style={{ height: 18 }} />
             <SectionLabel text={t('providerProfile.scheduling.maxPerDay')} />
             <RadioGroup options={MAX_PER_DAY_OPTS} value={maxBookingsPerDay} onChange={setMaxPerDay} />
+            {maxBookingsPerDay === 'custom' && (
+              <View style={{ marginTop: 10 }}>
+                <Field
+                  label={t('providerProfile.scheduling.maxPerDayCustom')}
+                  value={customMaxPerDay}
+                  onChange={v => setCustomMaxPerDay(v.replace(/\D/g, ''))}
+                  placeholder={t('providerProfile.scheduling.maxPerDayCustomPlaceholder')}
+                  keyboardType="decimal-pad"
+                  maxLength={2}
+                />
+              </View>
+            )}
           </Card>
 
           {/* Emergency / out-of-hours requests are pulled from the client app

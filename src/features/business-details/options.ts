@@ -255,7 +255,32 @@ export const MAX_PER_DAY_OPTS = [
   { value: '8',         label: '8'         },
   { value: '10',        label: '10'        },
   { value: '12',        label: '12'        },
+  { value: 'custom',    get label() { return tr('providerProfile.opt.custom'); } },
 ];
+
+// The highest number a provider can type under Custom. The column takes any
+// int; this only stops a slip of the thumb (400 for 4) from reading as a cap.
+export const MAX_PER_DAY_CUSTOM_LIMIT = 99;
+
+/** The saved cap (0 = no cap) as the screen shows it: a preset when one
+ *  matches, otherwise Custom with the number filled in. */
+export function maxPerDayChoice(saved: number | string | null | undefined): { choice: string; custom: string } {
+  if (saved == null || saved === '' || saved === 'unlimited') return { choice: 'unlimited', custom: '' };
+  const n = typeof saved === 'number' ? saved : parseInt(saved, 10);
+  if (!Number.isInteger(n) || n <= 0) return { choice: 'unlimited', custom: '' };
+  const preset = MAX_PER_DAY_OPTS.some(o => o.value === String(n));
+  return preset ? { choice: String(n), custom: '' } : { choice: 'custom', custom: String(n) };
+}
+
+/** The cap to save (0 = no cap), or null when Custom is picked and the box
+ *  doesn't hold a whole number from 1 to MAX_PER_DAY_CUSTOM_LIMIT. */
+export function maxPerDayToSave(choice: string, custom: string): number | null {
+  if (choice === 'unlimited') return 0;
+  const raw = choice === 'custom' ? custom.trim() : choice;
+  if (!/^\d+$/.test(raw)) return null;
+  const n = parseInt(raw, 10);
+  return n >= 1 && n <= MAX_PER_DAY_CUSTOM_LIMIT ? n : null;
+}
 
 // Values match the live CHECK constraint providers_patch_test_policy_check.
 export const PATCH_OPTS = [
