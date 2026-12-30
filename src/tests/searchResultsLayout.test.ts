@@ -17,7 +17,7 @@ describe('scatterServicesBetweenProviders', () => {
       'providers:p1', 'service:s1', 'service:s2',
       'providers:p3', 'service:s3', 'service:s4',
     ]);
-    expect(rows[3]).toMatchObject({ kind: 'providers', providers: ['p3', 'p4'] });
+    expect(rows[3]).toMatchObject({ kind: 'providers', providers: ['p3', 'p4'], firstIndex: 2 });
   });
 
   it('keeps every service when there are more services than gaps', () => {
@@ -29,7 +29,7 @@ describe('scatterServicesBetweenProviders', () => {
 
   it('leaves a plain provider grid when nothing matched as a service', () => {
     const rows = scatterServicesBetweenProviders(['p1', 'p2', 'p3'], [], { ...options, columns: 3 });
-    expect(rows).toEqual([{ kind: 'providers', key: 'providers:p1', providers: ['p1', 'p2', 'p3'] }]);
+    expect(rows).toEqual([{ kind: 'providers', key: 'providers:p1', providers: ['p1', 'p2', 'p3'], firstIndex: 0 }]);
   });
 });
 
