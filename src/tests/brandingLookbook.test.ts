@@ -11,6 +11,7 @@ import {
   LOOK_RECIPES,
   LOOKS_PER_STYLE,
   madeOwnColours,
+  photoShowsOnStyle,
   styleVariations,
 } from '../features/providers/lookbook/lookbookVariations';
 
@@ -70,6 +71,36 @@ describe('Get ideas: each template shown several ways', () => {
     expect(new Set(LOOK_RECIPES.map(r => r.name)).size).toBe(LOOK_RECIPES.length);
     expect(new Set(LOOK_RECIPES.map(r => r.colours.backdrop)).size).toBe(LOOK_RECIPES.length);
     expect(new Set(LOOK_RECIPES.map(r => r.font)).size).toBe(LOOK_RECIPES.length);
+  });
+
+  // Owner, 2026-12-30: "sometime the background image chosen doesn't
+  // complement or even show that well ... choose ones that add something".
+  it('puts a photo behind only where it shows, and only beside colours of its own tone', () => {
+    const lightness = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => v / 255);
+      return (Math.max(...c) + Math.min(...c)) / 2;
+    };
+    let shown = 0;
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style).slice(1)) {
+        if (!w.look.background) continue;
+        shown++;
+        expect(photoShowsOnStyle(style)).toBe(true);
+        expect(Math.abs(lightness(w.look.background.tone) - lightness(w.look.colours.backdrop))).toBeLessThanOrEqual(0.35);
+      }
+    }
+    expect(shown).toBeGreaterThan(0);
+    expect(photoShowsOnStyle(getPageStyle('haze'))).toBe(false);
+    expect(LOOKBOOK_TEMPLATES.filter(s => s.barePage && s.key !== 'serenade').every(s => !photoShowsOnStyle(s))).toBe(true);
+  });
+
+  it('never names a moving background over a photo, which the page doesn’t draw', () => {
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style)) {
+        if (w.look.background) expect(w.look.motion).toBe('none');
+      }
+    }
   });
 
   it('comes in the style’s own colours, font and order first', () => {

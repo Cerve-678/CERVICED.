@@ -62,7 +62,10 @@ interface LookRecipe {
   font: string;
   nameCase: NameCase | null;
   motion: HeroMotion;
-  /** The photo behind the page, when the look has one. */
+  /** The photo behind the page, when the look has one: always one of its
+   *  own tone (pinks behind pinks, neutrals behind pale greys and creams,
+   *  darks behind darks), so it adds to the colours rather than fighting
+   *  them (owner, 2026-12-30). Null where no photo suits the colours. */
   background: string | null;
   /** The section the page opens with. */
   lead: PageBlockKey;
@@ -74,7 +77,7 @@ interface LookRecipe {
 export const LOOK_RECIPES: readonly LookRecipe[] = [
   { key: 'black-tie', name: 'Black tie', colourName: 'Black and gold',
     colours: { backdrop: '#0E0D0C', card: '#FAF7F2', accent: '#A8834F', sheet: '#F3ECE2' },
-    font: 'bodoni-moda', nameCase: 'upper', motion: 'sparkle', background: null, lead: 'photos',
+    font: 'bodoni-moda', nameCase: 'upper', motion: 'sparkle', background: 'olive-wave', lead: 'photos',
     photos: ['foil', 'silk', 'brushed-steel', 'stone-steps'] },
   { key: 'first-blush', name: 'First blush', colourName: 'Blush',
     colours: { backdrop: '#F2D4DE', card: '#FDF5F7', accent: '#C4577D', sheet: '#F8ECF0' },
@@ -82,31 +85,31 @@ export const LOOK_RECIPES: readonly LookRecipe[] = [
     photos: ['rose-quartz', 'blossom', 'orchid', 'silk'] },
   { key: 'clean-slate', name: 'Clean slate', colourName: 'Milk and chrome',
     colours: { backdrop: '#E6E6E9', card: '#FFFFFF', accent: '#5F616B', sheet: '#FFFFFF' },
-    font: 'tenor-sans', nameCase: 'upper', motion: 'none', background: null, lead: 'services',
+    font: 'tenor-sans', nameCase: 'upper', motion: 'none', background: 'foil', lead: 'services',
     photos: ['silk', 'white-cliffs', 'foil', 'brushed-steel'] },
   { key: 'garden-party', name: 'Garden party', colourName: 'Sage',
     colours: { backdrop: '#C9D6C3', card: '#F7F9F5', accent: '#55704F', sheet: '#EEF3EC' },
-    font: 'parisienne', nameCase: null, motion: 'bee', background: 'olive-wave', lead: 'photos',
+    font: 'parisienne', nameCase: null, motion: 'bee', background: null, lead: 'photos',
     photos: ['olive-wave', 'blossom', 'spotted-lily', 'stone-steps'] },
   { key: 'after-hours', name: 'After hours', colourName: 'Midnight',
     colours: { backdrop: '#141A2E', card: '#F6F6F9', accent: '#4A5BA8', sheet: '#EEF1F4' },
-    font: 'limelight', nameCase: 'upper', motion: 'bokeh', background: 'cliff-at-dusk', lead: 'reviews',
+    font: 'limelight', nameCase: 'upper', motion: 'bokeh', background: 'spotted-lily', lead: 'reviews',
     photos: ['cliff-at-dusk', 'foil', 'orchid', 'brushed-steel'] },
   { key: 'cherry-cola', name: 'Cherry cola', colourName: 'Wine',
     colours: { backdrop: '#5A1F2C', card: '#FBF6F4', accent: '#9C3B50', sheet: '#F7EFE9' },
-    font: 'playfair-display', nameCase: 'normal', motion: 'lava', background: 'berry-cream', lead: 'services',
+    font: 'playfair-display', nameCase: 'normal', motion: 'lava', background: null, lead: 'services',
     photos: ['berry-cream', 'orchid', 'silk', 'rose-quartz'] },
   { key: 'butter', name: 'Butter', colourName: 'Butter',
     colours: { backdrop: '#F6E7B4', card: '#FFFDF5', accent: '#9A6E1C', sheet: '#FBF6E7' },
-    font: 'fraunces-soft', nameCase: 'lower', motion: 'bubbles', background: null, lead: 'photos',
+    font: 'fraunces-soft', nameCase: 'lower', motion: 'bubbles', background: 'blossom', lead: 'photos',
     photos: ['blossom', 'stone-steps', 'white-cliffs', 'silk'] },
   { key: 'cocoa-butter', name: 'Cocoa butter', colourName: 'Cocoa',
     colours: { backdrop: '#4A2C20', card: '#FFF9F4', accent: '#8A5A44', sheet: '#F3ECE2' },
-    font: 'cormorant-italic', nameCase: null, motion: 'flow', background: 'stone-steps', lead: 'about',
+    font: 'cormorant-italic', nameCase: null, motion: 'flow', background: 'cliff-at-dusk', lead: 'about',
     photos: ['stone-steps', 'silk', 'olive-wave', 'berry-cream'] },
   { key: 'chrome-heart', name: 'Chrome heart', colourName: 'Lilac and chrome',
     colours: { backdrop: '#CFC8E6', card: '#FAF9FD', accent: '#6C5FA8', sheet: '#F1EEF9' },
-    font: 'bruno-ace-sc', nameCase: 'upper', motion: 'sparkle', background: 'foil', lead: 'services',
+    font: 'bruno-ace-sc', nameCase: 'upper', motion: 'sparkle', background: 'silk', lead: 'services',
     photos: ['foil', 'brushed-steel', 'orchid', 'rose-quartz'] },
   { key: 'seaside', name: 'Seaside', colourName: 'Sea glass',
     colours: { backdrop: '#CFE3E0', card: '#FAFDFC', accent: '#3E7A73', sheet: '#EDF5F3' },
@@ -118,11 +121,11 @@ export const LOOK_RECIPES: readonly LookRecipe[] = [
     photos: ['berry-cream', 'foil', 'orchid', 'spotted-lily'] },
   { key: 'sweet-tooth', name: 'Sweet tooth', colourName: 'Sorbet',
     colours: { backdrop: '#FBD3C4', card: '#FFF9F6', accent: '#E0607E', sheet: '#FDEDE6' },
-    font: 'cherry-bomb-one', nameCase: 'lower', motion: 'puff', background: null, lead: 'services',
+    font: 'cherry-bomb-one', nameCase: 'lower', motion: 'puff', background: 'orchid', lead: 'services',
     photos: ['blossom', 'rose-quartz', 'berry-cream', 'spotted-lily'] },
   { key: 'pointe', name: 'Pointe', colourName: 'Ballet pink',
     colours: { backdrop: '#EBD9D3', card: '#FFFBFA', accent: '#9E6B6E', sheet: '#F7EEEB' },
-    font: 'ballet', nameCase: null, motion: 'butterfly', background: 'silk', lead: 'about',
+    font: 'ballet', nameCase: null, motion: 'butterfly', background: 'berry-cream', lead: 'about',
     photos: ['silk', 'blossom', 'white-cliffs', 'rose-quartz'] },
   { key: 'gallery', name: 'Gallery', colourName: 'Ink and stone',
     colours: { backdrop: '#D8D2C8', card: '#FBFAF7', accent: '#1F1E1C', sheet: '#F2EFEA' },
@@ -130,7 +133,7 @@ export const LOOK_RECIPES: readonly LookRecipe[] = [
     photos: ['stone-steps', 'brushed-steel', 'white-cliffs', 'olive-wave'] },
   { key: 'orchid-house', name: 'Orchid house', colourName: 'Plum',
     colours: { backdrop: '#3B1F3A', card: '#FBF6FA', accent: '#A0528F', sheet: '#F4EAF1' },
-    font: 'mea-culpa', nameCase: null, motion: 'sparkle', background: 'orchid', lead: 'photos',
+    font: 'mea-culpa', nameCase: null, motion: 'sparkle', background: 'spotted-lily', lead: 'photos',
     photos: ['orchid', 'spotted-lily', 'berry-cream', 'cliff-at-dusk'] },
   { key: 'studio', name: 'Studio', colourName: 'Steel',
     colours: { backdrop: '#2B2D31', card: '#F5F5F6', accent: '#8C9099', sheet: '#ECEDEF' },
@@ -175,6 +178,18 @@ export function looksForStyle(index: number): LookRecipe[] {
   return Array.from({ length: Math.min(LOOKS_PER_STYLE, n) }, (_, k) => LOOK_RECIPES[(index * 7 + k * 3) % n]!);
 }
 
+/** Whether a photo behind the page actually shows on a style. Bare pages lay
+ *  an 86% wash of their colour over it (Serenade alone keeps it clear),
+ *  Haze blurs the top photo instead, curtain and satin pages hang their own
+ *  cloth over it, and some tops paint a wall over the whole backdrop. On
+ *  those the photo adds nothing, so the look shows its moving background
+ *  instead (owner, 2026-12-30: "choose ones that add something to it").
+ *  Exported for the test. */
+export function photoShowsOnStyle(style: PageStyle): boolean {
+  if (style.barePage && style.key !== 'serenade') return false;
+  return !style.hazePage && !style.curtainPage && !style.satinPage && !style.topHidesMotion;
+}
+
 /** The style's own order, opening with the given section. */
 function orderLeadingWith(style: PageStyle, lead: PageBlockKey): readonly PageBlockKey[] | null {
   const own = styleBlockOrder(style);
@@ -211,8 +226,10 @@ export function styleVariations(style: PageStyle): LookbookVariation[] {
   }];
 
   for (const recipe of looksForStyle(index)) {
-    const motion = motionShowsOnStyle(recipe.motion, style) ? recipe.motion : 'none';
-    const background = recipe.background ? bg(recipe.background) : null;
+    // A photo behind the page where it shows; otherwise the moving
+    // background, which the page doesn't draw over a photo at all.
+    const background = recipe.background && photoShowsOnStyle(style) ? bg(recipe.background) : null;
+    const motion = !background && motionShowsOnStyle(recipe.motion, style) ? recipe.motion : 'none';
     const sectionOrder = orderLeadingWith(style, recipe.lead);
     const parts = [recipe.colourName, fontName(recipe.font)];
     if (background) parts.push(`${background.name.toLowerCase()} behind`);
