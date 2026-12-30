@@ -60,7 +60,8 @@ const SEARCH_GROW_MS = 300;
 const GROW_EASING = Easing.bezier(0.2, 0.7, 0.2, 1);
 // Inside the bar, matching SearchScreen's searchBar: 14pt padding, a 16pt
 // icon, then a 10pt gap before the text.
-const HOME_ICON = 18;
+// Home's own search icon is 16 too (HomeScreen iconBtn).
+const HOME_ICON = 16;
 const BAR_ICON = 16;
 const BAR_ICON_LEFT = 14;
 const BAR_TEXT_LEFT = 40;
