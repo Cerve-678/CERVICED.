@@ -495,10 +495,37 @@ function ProviderPageHeroInner({
                 // provider — not only the ones with a release day set. It
                 // used to sit inside this block's early return and vanished
                 // whenever there was no availability headline to print.
-                const showInstagram = !!provider.instagram;
+                // Instagram, then TikTok, each its own button beside the pill.
+                const tiktokHandle = (provider.tiktok ?? "").trim().replace(/^@/, "");
+                const outsideSocials: {
+                  key: string;
+                  icon: keyof typeof Ionicons.glyphMap;
+                  url: string;
+                  label: string;
+                  failed: string;
+                }[] = [
+                  ...(provider.instagram
+                    ? [{
+                        key: "instagram",
+                        icon: "logo-instagram" as const,
+                        url: `https://instagram.com/${provider.instagram}`,
+                        label: tr('discover.profile.openInstagramA11y', { handle: provider.instagram }),
+                        failed: tr('discover.profile.instagramFailed'),
+                      }]
+                    : []),
+                  ...(tiktokHandle
+                    ? [{
+                        key: "tiktok",
+                        icon: "logo-tiktok" as const,
+                        url: `https://www.tiktok.com/@${tiktokHandle}`,
+                        label: tr('discover.profile.openTiktokA11y', { handle: tiktokHandle }),
+                        failed: tr('discover.profile.tiktokFailed'),
+                      }]
+                    : []),
+                ];
                 return (
-                // Instagram sits OUTSIDE the pill, as its own round button
-                // beside it. Inside, it read as part of the availability
+                // Instagram and TikTok sit OUTSIDE the pill, as their own
+                // buttons beside it. Inside, it read as part of the availability
                 // statement — a third element in a row that says "when you
                 // can book" — when it's really a link off to another app.
                 // The bell stays in: it acts on this provider's
@@ -563,22 +590,18 @@ function ProviderPageHeroInner({
                       />
                     </TouchableOpacity>
                   </BlurView>
-                  {showInstagram ? (
+                  {outsideSocials.map(social => (
                     <TouchableOpacity
+                      key={social.key}
                       style={styles.instagramButtonOutside}
                       onPress={() => {
                         Haptics.selectionAsync().catch(() => {});
-                        Linking.openURL(
-                          `https://instagram.com/${provider.instagram}`,
-                        ).catch(() => {
-                          Alert.alert(
-                            tr('discover.profile.instagramFailed'),
-                            tr('discover.profile.tryAgainMoment'),
-                          );
+                        Linking.openURL(social.url).catch(() => {
+                          Alert.alert(social.failed, tr('discover.profile.tryAgainMoment'));
                         });
                       }}
                       activeOpacity={0.8}
-                      accessibilityLabel={tr('discover.profile.openInstagramA11y', { handle: provider.instagram })}
+                      accessibilityLabel={social.label}
                       accessibilityRole="button"
                     >
                       <BlurView
@@ -586,6 +609,7 @@ function ProviderPageHeroInner({
                         tint={cardBlurTint}
                         style={[
                           styles.instagramButtonSurface,
+                          outsideSocials.length > 1 && styles.socialButtonSurfaceNarrow,
                           { backgroundColor: cardBg, borderColor: OP.border },
                         ]}
                       >
@@ -595,14 +619,10 @@ function ProviderPageHeroInner({
                           end={{ x: 0, y: 1 }}
                           style={styles.slotsCardHighlight}
                         />
-                        <Ionicons
-                          name="logo-instagram"
-                          size={20}
-                          color={OP.sub}
-                        />
+                        <Ionicons name={social.icon} size={20} color={OP.sub} />
                       </BlurView>
                     </TouchableOpacity>
-                  ) : null}
+                  ))}
                 </View>
                 );
               })()}
@@ -722,6 +742,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  // With Instagram and TikTok both beside the pill, each is a little
+  // narrower so the pill keeps room for its words.
+  socialButtonSurfaceNarrow: { paddingHorizontal: 12 },
   // The same container as the availability pill beside it — same blurred
   // surface, same border, same 20pt corners, same height (from the row's
   // "stretch") — not a round button sitting next to one.
@@ -843,7 +866,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     flexShrink: 1,
   },
-  // Holds the availability pill and, beside it, the Instagram button.
+  // Holds the availability pill and, beside it, the Instagram and TikTok
+  // buttons.
   // marginBottom moves here from slotsRow so the pair share one gap below.
   // "stretch", not "center": it makes the Instagram button exactly as tall as
   // the pill whatever the pill happens to measure. The pill's height is

@@ -324,6 +324,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.profile.leave": "Verlassen",
   "discover.profile.linkOnlyBookA11y": "Bei {name} über die eigene Buchungsseite buchen",
   "discover.profile.openInstagramA11y": "@{handle} auf Instagram öffnen",
+  "discover.profile.openTiktokA11y": "@{handle} auf TikTok öffnen",
   "discover.profile.instagramFailed": "Instagram konnte nicht geöffnet werden",
   "discover.profile.tiktokFailed": "TikTok konnte nicht geöffnet werden",
   "discover.profile.linkOnlyCaption": "Bucht über die eigene Seite – öffnet sich in CERVICED",

@@ -348,6 +348,7 @@ export const discover = {
   "discover.profile.leave": "Leave",
   "discover.profile.linkOnlyBookA11y": "Book with {name} on their booking page",
   "discover.profile.openInstagramA11y": "Open @{handle} on Instagram",
+  "discover.profile.openTiktokA11y": "Open @{handle} on TikTok",
   "discover.profile.instagramFailed": "Couldn't open Instagram",
   "discover.profile.tiktokFailed": "Couldn't open TikTok",
   "discover.profile.linkOnlyCaption": "Books on their own page — opens inside CERVICED",
