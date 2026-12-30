@@ -1,7 +1,9 @@
 // Home's Beauty Profile and Maintenance, side by side and small (owner,
 // 2026-12-29: kept from the "organised" design; the profile mustn't take up
 // the top of Home). The profile card shows how complete it is, overall and
-// per section; the maintenance card the next few things due, an overdue one
+// per section, with the client's own look ("Glam & Dewy") and the sections
+// they still have to fill in (owner, 2026-12-30); the maintenance card the
+// next few things due, an overdue one
 // in red. Either card fills the row on its own when the other has nothing.
 // Drawn to the "the mix" mockup: the look sections' rings in one row, and Due soon
 // with a bar under each thing showing how far through its gap it is.
@@ -11,7 +13,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import type { AppTheme } from '../../constants/theme';
 import { tr } from '../../i18n/translate';
-import type { BeautyProfileStats } from '../../utils/beautyProfileStats';
+import { CATEGORY_ORDER, categoryName, type BeautyProfileStats } from '../../utils/beautyProfileStats';
 import type { CategoryKey } from '../../types/beautyProfile';
 import type { MaintenancePillCard } from './maintenancePills';
 import { mixCardShadow } from './mixStyles';
@@ -27,8 +29,28 @@ export const HOME_RING_SECTIONS: readonly CategoryKey[] = ['skin', 'hair', 'nail
 /** Things the maintenance card lists at most. */
 export const UPKEEP_ROWS = 3;
 
+/** Sections the "Still to do" line names before it says "and N more". */
+const TO_DO_NAMED = 2;
+
+/** The sections not yet filled in, in the Beauty Profile's own order. */
+export function profileToDo(stats: BeautyProfileStats): CategoryKey[] {
+  return CATEGORY_ORDER.filter(key => !stats.byCategory[key].complete);
+}
+
+/** "Still to do: Health & safety, Nails and 3 more", or "All filled in". */
+export function profileToDoLine(stats: BeautyProfileStats): string {
+  const left = profileToDo(stats);
+  if (left.length === 0) return tr('discover.home.profileAllDone');
+  const named = left.slice(0, TO_DO_NAMED).map(key => categoryName(key, tr)).join(', ');
+  const rest = left.length - TO_DO_NAMED;
+  const sections = rest > 0 ? tr('discover.home.profileToDoMore', { sections: named, count: rest }) : named;
+  return tr('discover.home.profileToDo', { sections });
+}
+
 interface Props {
   stats: BeautyProfileStats | null;
+  /** Their look in two of their own answers ("Glam & Dewy"), when there are any. */
+  look: string | null;
   upkeep: readonly MaintenancePillCard[];
   onOpenProfile: () => void;
   onOpenItem: (itemId: string) => void;
@@ -66,7 +88,7 @@ function Ring({ size, stroke, percent, track, colour }: { size: number; stroke: 
   );
 }
 
-export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep, onOpenProfile, onOpenItem, onOpenMaintenance, P, urgentColour, ringColour, isDark }: Props) {
+export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, look, upkeep, onOpenProfile, onOpenItem, onOpenMaintenance, P, urgentColour, ringColour, isDark }: Props) {
   const rows = upkeep.slice(0, UPKEEP_ROWS);
   return (
     <View style={styles.row}>
@@ -87,9 +109,13 @@ export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep
             </View>
             <View style={styles.profileNames}>
               <Text style={[styles.cardTitle, { color: P.text }]} numberOfLines={1}>{tr('profile.forYou.beauty.title')}</Text>
-              <Text style={[styles.cardSub, { color: P.sub }]} numberOfLines={1}>
-                {tr('beautyProfile.sectionsStarted', { started: stats.categoriesStarted, total: stats.categoriesTotal })}
-              </Text>
+              {look ? (
+                <Text style={[styles.cardLook, { color: P.text }]} numberOfLines={2}>{look}</Text>
+              ) : (
+                <Text style={[styles.cardSub, { color: P.sub }]} numberOfLines={1}>
+                  {tr('beautyProfile.sectionsStarted', { started: stats.categoriesStarted, total: stats.categoriesTotal })}
+                </Text>
+              )}
             </View>
           </View>
           <View style={styles.miniRings}>
@@ -97,6 +123,7 @@ export const ProfileUpkeepPair = memo(function ProfileUpkeepPair({ stats, upkeep
               <Ring key={key} size={MINI_RING} stroke={3} percent={stats.byCategory[key].percent} track={P.sep} colour={stats.byCategory[key].complete ? P.accent : ringColour} />
             ))}
           </View>
+          <Text style={[styles.cardSub, { color: P.sub }]} numberOfLines={2}>{profileToDoLine(stats)}</Text>
         </TouchableOpacity>
       ) : null}
 
@@ -175,6 +202,11 @@ const styles = StyleSheet.create({
   },
   cardSub: {
     fontSize: 12,
+    marginTop: 1,
+  },
+  cardLook: {
+    fontSize: 13,
+    fontWeight: '500',
     marginTop: 1,
   },
   miniRings: {
