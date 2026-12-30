@@ -1,11 +1,13 @@
 // Home's search icon grows into Search's search bar.
 //
-// Tapping the round icon stretches it, in place on Home, into a bar the
-// exact size and spot of Search's own bar while the rest of Home fades
-// behind it. Search then opens with a short cross-fade (HomeNavigator), and
-// because its bar is already sitting where the grown one ended, the swap
-// can't be seen: it reads as one bar the whole way. Coming back, the bar
-// shrinks into the icon again. With Reduce Motion on, Search just opens.
+// Tapping the round icon drops it straight down, in place on Home, then
+// opens it out into a bar the exact size and spot of Search's own bar while
+// the rest of Home fades behind it. Search then opens with a short
+// cross-fade (HomeNavigator), and because its bar is already sitting where
+// the grown one ended, the swap can't be seen: it reads as one bar the whole
+// way. It plays on the way in only (owner, 2026-12-30): coming back, Home is
+// simply there again, with the icon in its place. With Reduce Motion on,
+// Search just opens.
 //
 // Two things keep it smooth, and both were missing at first (the bar used to
 // appear half-grown, like it burst out of the icon):
@@ -32,11 +34,14 @@ import ReAnimated, {
 import { SearchIcon } from '../../components/IconLibrary';
 import { searchBarTarget, type ScreenRect } from './searchBarRect';
 
-const SEARCH_GROW_MS = 340;
-const SEARCH_SHRINK_MS = 300;
+const SEARCH_GROW_MS = 420;
 // An even ease in and out: the bar gathers, stretches, and settles, rather
 // than shooting out of the icon.
 const GROW_EASING = Easing.bezier(0.45, 0, 0.2, 1);
+// Of the whole run: the drop takes the first part, the opening the rest,
+// overlapping a little so it never stops dead between the two.
+const DROP_ENDS = 0.45;
+const OPEN_STARTS = 0.35;
 
 // Inside the bar, matching SearchScreen's searchBar: 14pt padding, a 16pt
 // icon, then a 10pt gap before the text.
@@ -57,8 +62,8 @@ export interface SearchGrowColours {
 export interface SearchGrowHandle {
   // Grows from the icon, then calls onGrown (which opens Search).
   grow: (iconRef: React.RefObject<ViewInstance | null>, onGrown: () => void) => void;
-  // Called whenever Home is shown again: shrinks back if it had grown.
-  shrinkBack: () => void;
+  // Called whenever Home is shown again: takes the grown bar away at once.
+  clear: () => void;
 }
 
 interface GrowRects {
@@ -68,7 +73,6 @@ interface GrowRects {
 
 interface Run {
   rects: GrowRects;
-  direction: 'grow' | 'shrink';
   onDone: () => void;
 }
 
@@ -84,7 +88,6 @@ export const SearchGrowOverlay = forwardRef<SearchGrowHandle, OverlayProps>(func
   const [run, setRun] = useState<Run | null>(null);
   const layerRef = useRef<ViewInstance>(null);
   const busyRef = useRef(false);
-  const grownRef = useRef<GrowRects | null>(null);
   const reduceMotion = useReducedMotion();
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -113,10 +116,8 @@ export const SearchGrowOverlay = forwardRef<SearchGrowHandle, OverlayProps>(func
             from: { x: x - layerX, y: y - layerY, width, height },
             to: { x: target.x - layerX, y: target.y - layerY, width: target.width, height: target.height },
           };
-          grownRef.current = rects;
           setRun({
             rects,
-            direction: 'grow',
             onDone: () => {
               busyRef.current = false;
               onGrown();
@@ -125,46 +126,34 @@ export const SearchGrowOverlay = forwardRef<SearchGrowHandle, OverlayProps>(func
         });
       });
     },
-    shrinkBack: () => {
-      const rects = grownRef.current;
-      if (!rects) return;
-      grownRef.current = null;
-      busyRef.current = true;
-      setRun({
-        rects,
-        direction: 'shrink',
-        onDone: () => {
-          busyRef.current = false;
-          setRun(null);
-        },
-      });
+    clear: () => {
+      busyRef.current = false;
+      setRun(null);
     },
   }), [reduceMotion, windowWidth, insets.top]);
 
   return (
     <View ref={layerRef} pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {run && <GrowingBar key={run.direction} run={run} colours={colours} placeholder={placeholder} />}
+      {run && <GrowingBar run={run} colours={colours} placeholder={placeholder} />}
     </View>
   );
 });
 
 function GrowingBar({ run, colours, placeholder }: { run: Run; colours: SearchGrowColours; placeholder: string }) {
-  const { rects: { from, to }, direction, onDone } = run;
-  // Starts where this run starts: at the icon to grow, at the bar to shrink.
-  const progress = useSharedValue(direction === 'grow' ? 0 : 1);
+  const { rects: { from, to }, onDone } = run;
+  const progress = useSharedValue(0);
 
   // Runs after the bar is mounted, so the first frame drawn is the start of
   // the animation, not a point partway through it.
   useEffect(() => {
-    const end = direction === 'grow' ? 1 : 0;
     progress.value = withTiming(
-      end,
-      { duration: direction === 'grow' ? SEARCH_GROW_MS : SEARCH_SHRINK_MS, easing: GROW_EASING },
+      1,
+      { duration: SEARCH_GROW_MS, easing: GROW_EASING },
       (finished) => {
         if (finished) runOnJS(onDone)();
       },
     );
-  }, [direction, onDone, progress]);
+  }, [onDone, progress]);
 
   return <Bar progress={progress} from={from} to={to} colours={colours} placeholder={placeholder} />;
 }
@@ -180,14 +169,23 @@ function Bar({ progress, from, to, colours, placeholder }: {
     opacity: progress.value,
   }));
 
+  // It drops, then opens (owner, 2026-12-30: "bar drops down"): the circle
+  // falls straight down to the bar's row, keeping its right edge, and only
+  // then stretches left into the full bar.
   const barStyle = useAnimatedStyle(() => {
     const p = progress.value;
+    const drop = interpolate(p, [0, DROP_ENDS], [0, 1], 'clamp');
+    const open = interpolate(p, [OPEN_STARTS, 1], [0, 1], 'clamp');
+    const fromRight = from.x + from.width;
+    const toRight = to.x + to.width;
+    const width = from.width + (to.width - from.width) * open;
+    const right = fromRight + (toRight - fromRight) * drop;
     return {
-      left: from.x + (to.x - from.x) * p,
-      top: from.y + (to.y - from.y) * p,
-      width: from.width + (to.width - from.width) * p,
-      height: from.height + (to.height - from.height) * p,
-      borderRadius: interpolate(p, [0, 1], [from.height / 2, 18]),
+      left: right - width,
+      top: from.y + (to.y - from.y) * drop,
+      width,
+      height: from.height + (to.height - from.height) * drop,
+      borderRadius: interpolate(open, [0, 1], [from.height / 2, 18]),
       backgroundColor: interpolateColor(p, [0, 1], [colours.iconBg, colours.card]),
     };
   });
@@ -196,12 +194,16 @@ function Bar({ progress, from, to, colours, placeholder }: {
   // Search's bar draws its own, shrinking from 18pt to 16pt as it goes.
   const iconStartLeft = (from.width - HOME_ICON) / 2;
   const iconEndLeft = BAR_ICON_LEFT - (HOME_ICON - BAR_ICON) / 2;
-  const iconStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: interpolate(progress.value, [0, 1], [iconStartLeft, iconEndLeft]) },
-      { scale: interpolate(progress.value, [0, 1], [1, BAR_ICON / HOME_ICON]) },
-    ],
-  }));
+  // It stays in the middle of the circle while it drops, and moves over as the bar opens.
+  const iconStyle = useAnimatedStyle(() => {
+    const open = interpolate(progress.value, [OPEN_STARTS, 1], [0, 1], 'clamp');
+    return {
+      transform: [
+        { translateX: interpolate(open, [0, 1], [iconStartLeft, iconEndLeft]) },
+        { scale: interpolate(open, [0, 1], [1, BAR_ICON / HOME_ICON]) },
+      ],
+    };
+  });
 
   const placeholderStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0.6, 1], [0, 1], 'clamp'),
