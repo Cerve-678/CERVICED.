@@ -3,7 +3,7 @@
 // with arrows, Monday-first weekday letters, and the days as numerals. The
 // picked day sits in an accent circle; days outside the window the database
 // accepts are faded and can't be tapped.
-import React, { useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -27,7 +27,7 @@ interface MonthDayGridProps {
   colors: { text: string; sub: string; accent: string; onAccent: string; card: string };
 }
 
-export const MonthDayGrid: React.FC<MonthDayGridProps> = ({
+const MonthDayGridBase: React.FC<MonthDayGridProps> = ({
   month,
   selected,
   today,
@@ -117,6 +117,10 @@ export const MonthDayGrid: React.FC<MonthDayGridProps> = ({
     </View>
   );
 };
+
+/** Memoised: the sheet re-renders when the time or treatment changes, and
+ *  the month doesn't need to redraw for either. */
+export const MonthDayGrid = memo(MonthDayGridBase);
 
 const styles = StyleSheet.create({
   card: { borderRadius: 24, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8 },
