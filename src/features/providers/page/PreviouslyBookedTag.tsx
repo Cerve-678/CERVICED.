@@ -25,6 +25,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     marginTop: 5,
+    // Room before the description or note under it.
+    marginBottom: 6,
   },
   text: {
     fontFamily: "BakbakOne-Regular",
