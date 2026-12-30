@@ -5,7 +5,7 @@
 
 #generated
 
-**6255 functions** across **944 files**.
+**6260 functions** across **945 files**.
 
 ### `src/components/` (39)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -208,7 +208,7 @@
 ### `src/features/help/` (1)
 - `helpTopics.ts` — **helpAudienceFor** · **helpSectionsFor**
 
-### `src/features/home/` (23)
+### `src/features/home/` (24)
 - `AudienceSections.tsx` — KidsServicesPanelInner
 - `bookAgain.ts` — **bookAgainRows** · dayMonth · **lastVisitLine**
 - `comingUp.ts` — **bookingsCountBadge** · **comingUpCards** · **comingUpSoonLabel** · logoUriOf · startOfDay · **toComingUpCard**
@@ -227,7 +227,8 @@
 - `NextAppointmentCard.tsx` — **NextAppointmentCard**
 - `occasionLooks.ts` — dealByArtist · **lookFromService** · **pickOccasionCards** · shuffled
 - `OccasionPanel.tsx` — LookCell · **OccasionPanel** · open
-- `ProfileUpkeepPair.tsx` — **ProfileUpkeepPair** · Ring
+- `onCerviced.ts` — **pickOnCerviced** · rankOf
+- `ProfileUpkeepPair.tsx` — **profileToDo** · **profileToDoLine** · **ProfileUpkeepPair** · Ring
 - `ProviderRail.tsx` — ProviderRailInner
 - `SkeletonSection.tsx` — block · **HomeMixSkeleton** · row · **SkeletonSection** · title · useShimmer
 - `useNewOrderEachVisit.ts` — **createNewVisitClock** · **useNewOrderEachVisit**
@@ -821,7 +822,7 @@
 - `addressRelease.ts` — **isAddressReleasedByPolicy**
 - `analyticsPeriod.ts` — **addDays** · calendarBuckets · **chartBuckets** · **currentWindow** · **inWindow** · monthRangeStart · parseYMD · **previousPeriodLabel** · **previousWindow** · shiftMonthStart
 - `appReviewSchedule.ts` — **isReviewPromptDue** · **isReviewPromptRoute**
-- `beautyProfileStats.ts` — **categoryLabel** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
+- `beautyProfileStats.ts` — **categoryLabel** · **categoryName** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
 - `beautyProfileTodo.ts` — **beautyProfileTodo** · isBlank
 - `bookingHorizon.ts` — **bookableDayCount** · fromUkWall · **isBeyondHorizon** · **isMonthlyRelease** · **isReleaseTime** · **lastBookableDate** · lastSundayUtc · **nextReleaseMoment** · **parseBookingWindowDays** · releaseMinutes · releaseMomentFor · **releaseMomentInMonth** · **releaseSettingsPatch** · **releaseTimeLabel** · **rollingWindowExplainer** · **toReleaseDay** · **toReleaseTime** · **ukOffsetMinutes** · **ukTodayYMD** · ukWall · **ukWallToInstant** · **whenDateOpens**
 - `bottomSafeGap.ts` — **useSystemBottomInset**

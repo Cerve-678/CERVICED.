@@ -30,7 +30,7 @@ describe('orderHomeMix', () => {
     for (let seed = 0; seed < 200; seed++) {
       const order = run(seed);
       expect(order.slice(0, HOME_ORDER.length)).toEqual([
-        'yourProviders', MIX_OCCASION, 'popular', 'artists', 'recentlyViewed', 'around',
+        'yourProviders', MIX_OCCASION, 'popular', 'onCerviced', 'artists', 'recentlyViewed', 'around',
         MIX_KIDS, 'moreOccasions', 'recommended', MIX_PROFILE, 'collections', 'nearYou', 'aroundLondon', MIX_MALE,
       ]);
       expect(order.slice(HOME_ORDER.length, -1).sort()).toEqual(SHUFFLED.slice().sort());
@@ -54,7 +54,7 @@ describe('orderHomeMix', () => {
   it('skips a section with nothing to show and moves the next one up', () => {
     const keys = ALL.filter(key => !['yourProviders', MIX_OCCASION, 'artists', 'browse'].includes(key));
     const order = run(7, false, keys);
-    expect(order.slice(0, 3)).toEqual(['popular', 'recentlyViewed', 'around']);
+    expect(order.slice(0, 3)).toEqual(['popular', 'onCerviced', 'recentlyViewed']);
   });
 
   it('never puts Men and Kids next to each other', () => {

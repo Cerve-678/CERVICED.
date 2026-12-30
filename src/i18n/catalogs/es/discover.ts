@@ -176,6 +176,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.home.recommended": "Elegidos para ti",
   "discover.home.trending": "Tendencia esta semana",
   "discover.home.newOn": "Nuevos en CERVICED",
+  "discover.home.onCerviced": "En CERVICED",
   "discover.home.topRated": "Mejor valorados",
   "discover.home.artistsToKnow": "Artistas que conocer",
   "discover.home.frontalsAndWigs": "Frontales y pelucas",
