@@ -84,9 +84,10 @@ describe('HomeScreen', () => {
 
     expect(screen.getByText('CERVICED')).toBeTruthy();
     expect(screen.getByText('Choose a service')).toBeTruthy();
-    // No date or greeting under the header (owner, 2026-12-29), just the jump buttons.
+    // No date or greeting under the header (owner, 2026-12-29), and no
+    // Services / Free this week / Near you buttons either (owner, same day).
     expect(screen.queryByText(/^Good (morning|afternoon|evening)/)).toBeNull();
-    expect(screen.getByText('Services')).toBeTruthy();
+    expect(screen.queryByText('Free this week')).toBeNull();
     // Personalisation stays pending; the provider rails must still populate,
     // once Home stops holding them (HOME_REVEAL_MAX_WAIT_MS).
     await waitFor(() => expect(screen.getAllByText('Test Salon').length).toBeGreaterThan(0), { timeout: 4000 });
