@@ -87,13 +87,7 @@ export default function HomeNavigator() {
           animation: 'fade',
           animationDuration: 180,
           headerBackTitle: t('common.back'),
-          headerTransparent: true,
-          headerSearchBarOptions: {
-            placeholder: t('shared.nav.searchProvidersPlaceholder'),
-            hideWhenScrolling: false,
-            autoCapitalize: 'none',
-            placement: 'stacked',
-          },
+          headerTransparent: false,
         }}
       />
 
