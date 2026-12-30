@@ -1,16 +1,16 @@
-instagram,name,platform,booking_url,result,location,logo,live_after,listing_id
-lasho.o,Lasho.o,Acuity,https://app.acuityscheduling.com/schedule.php?owner=21905594&calendarID=5050840,added,"Finglas, Dublin (Unit 29, Finglas Business Park)",added: LASHO wordmark from its Acuity page,"active, unclaimed, logo served (sha matches), 16 services EUR, slot release 20th monthly",08616fee-ef47-51ca-813d-b3c9c1249eb9
-pluckedbyp,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-datdollhouse,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-diaaluxe,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-hairby0re,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-braidsby._bree,,Acuity,,not checked: no booking URL in our files (waiting on Muse),braidsby._bree believed New York: to check when the URL comes,,"not listed on live (checked by handle, name, as.me link)",
-makeupbymehe,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-freebornnoblehair_salon,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-riaaesthetics.co,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-_bchair_,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-nnailedby.k,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-icedbyjulez,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-bbastudios_,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-gladmorous_touch,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
-locsandrows,,Acuity,,not checked: no booking URL in our files (waiting on Muse),,,"not listed on live (checked by handle, name, as.me link)",
+instagram,name,platform,booking_url,result,location,logo,menu,live_after,listing_id
+lasho.o,Lasho.o,Acuity,https://app.acuityscheduling.com/schedule.php?owner=21905594&calendarID=5050840,added,"Finglas, Dublin (Unit 29, Finglas Business Park)",added: LASHO wordmark from its Acuity page,16 services EUR,"active, unclaimed, logo served (sha matches), 16 services EUR, slot release 20th monthly",08616fee-ef47-51ca-813d-b3c9c1249eb9
+pluckedbyp,PluckedbyP,Acuity,https://pluckedbyp.as.me/schedule.php,added,"Blanchardstown, Dublin 15",added: wordmark from its own Acuity page,11 services EUR 30.70-85.70,"active, unclaimed, page 200, logo served (sha matches), slot 15th monthly",feac808c-5d7f-5223-88da-f3951ba06df4
+datdollhouse,Dat Dollhouse,Acuity,https://datdollhouse.as.me,added,"Tallaght, Dublin 24",added: wordmark from its own Acuity page,6 services EUR 40.00-75.00,"active, unclaimed, page 200, logo served (sha matches), slot 18th monthly 20:00",580ab831-2125-51c7-b7ae-40b7bfe5b909
+diaaluxe,Diaa Luxe,Acuity,https://diaaluxe.as.me,added,"Balbriggan, Co. Dublin",added: wordmark from its own Acuity page,23 services EUR 25.00-150.00,"active, unclaimed, page 200, logo served (sha matches)",d5abca12-fa8c-5055-bb70-1fb0b36d55b3
+hairby0re,HairbyOre,Acuity,https://hairby0re.as.me,added,"Dundalk, Co. Louth",added: wordmark from its own Acuity page,21 services EUR 20.00-130.00,"active, unclaimed, page 200, logo served (sha matches)",ea0d0822-aee0-5722-9b20-ced351bbaed5
+braidsby._bree,,Acuity,https://braidsbybr33.as.me,skipped: New York (confirmed by Muse),New York,,,not listed on live,
+makeupbymehe,Makeup by Mehe,Acuity,https://bookmakeupbymehe.as.me,added,"Newbridge, Co. Kildare",added: wordmark from its own Acuity page,2 services EUR 55.70-60.70,"active, unclaimed, page 200, logo served (sha matches)",8d3b7499-9678-5c83-904e-44d9dd8de187
+freebornnoblehair_salon,Freebornnoble Hair Salon,Acuity,https://freebornnoblehair.as.me,added,Dublin 7,held: thin pale-pink wordmark too faint at 44pt,66 services EUR 15.00-350.00,"active, unclaimed, page 200, no logo",7921eff5-c263-5f45-b6d4-5c9e730720ba
+riaaesthetics.co,Ria Aesthetics,Acuity,https://riaaeastheticsbooking.as.me,added,Dublin 10,added: wordmark from its own Acuity page,15 services EUR 20.00-90.00,"active, unclaimed, page 200, logo served (sha matches)",710e5024-5871-5b01-811b-bc171edeb5df
+_bchair_,BCHair,Acuity,https://bchairbookanappointment.as.me,added,"Balbriggan, Co. Dublin",added: wordmark from its own Acuity page,16 services EUR 50.00-110.00,"active, unclaimed, page 200, logo served (sha matches)",402b269d-a3da-5a4d-b46f-1b1c0b09a524
+nnailedby.k,,Acuity,https://1nnailedbyk.as.me,"held: Acuity account expired, nothing can be booked",Ireland (Dublin time zone),,,not listed on live,
+icedbyjulez,,Acuity,https://icedbyjulez.as.me,"held: tooth gems only - no app category, teeth out of scope; Glo to decide","Clondalkin, Dublin 22",,,not listed on live,
+bbastudios_,BBA Studios,Acuity,https://bbastudios.as.me,added,"Clondalkin, Dublin 22",held: mark sits in a grey gradient banner with a cut-off arch; no clean version,25 services EUR 55.00-490.00,"active, unclaimed, page 200, no logo",56d05c5a-4cff-5e26-97f4-01868049679e
+gladmorous_touch,,Acuity,https://gladmoroustouch.as.me,"held: Acuity account expired, nothing can be booked",Ireland (Dublin time zone),,,not listed on live,
+locsandrows,,Acuity,https://fblhair.as.me/schedule/98d1585e,"held: link opens Face Behind The Lace (Salford, Greater Manchester), already listed as @fbl.hair; not the handle's business",Salford (per the page),,,not listed on live,
