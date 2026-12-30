@@ -34,6 +34,8 @@ import { useTheme } from '../../contexts/ThemeContext';
 import type { AppTheme } from '../../constants/theme';
 import TabIcon from '../../components/TabIcon';
 import { rememberSearchBarRect } from '../../features/search/searchBarRect';
+import { searchBarCovered } from '../../features/search/searchBarCover';
+import { searchPageShown } from '../../features/search/SearchGrowOverlay';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
 import SlidingTabs from '../../components/SlidingTabs';
 import { resolveClientLocation } from '../../services/clientLocationService';
@@ -830,8 +832,22 @@ export default function SearchScreen({ navigation, route }: Props) {
     });
   }, [isMorphEntry]);
 
+  // Measured again once the opening fade has finished, so a first layout
+  // taken while the header was still settling can't leave Home aiming at
+  // the wrong spot.
+  // It also tells Home's growing bar the fade is done, so the two bars can
+  // swap (SearchGrowOverlay).
+  React.useEffect(
+    () => navigation.addListener('transitionEnd', () => {
+      rememberBarSpot();
+      searchPageShown();
+    }),
+    [navigation, rememberBarSpot],
+  );
+
+  // Hidden while Home's search icon is still growing into this spot.
   const barAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: barOpacity.value,
+    opacity: barOpacity.value * (1 - searchBarCovered.value),
     transform: [{ translateY: barTranslateY.value }, { scale: barScale.value }],
   }));
 
@@ -1907,9 +1923,8 @@ export default function SearchScreen({ navigation, route }: Props) {
   // headerRight is a single filters icon (matches OffersScreen) that opens
   // the filter sheet below, rather than an always-visible pill row.
   // Search is registered in two different navigator stacks (HomeNavigator
-  // and ExploreNavigator) with divergent static header config — Home's
-  // entry sets headerTransparent + a native headerSearchBarOptions field,
-  // Explore's sets its own title and back title. Every option below is set
+  // and ExploreNavigator) with different static titles and entrance
+  // animations. Every option below is set
   // explicitly (not left to inherit) so this screen looks and behaves the
   // same regardless of which stack it was opened from.
   // Both stacks now push this screen as a plain 'card', so the native back
@@ -1926,13 +1941,6 @@ export default function SearchScreen({ navigation, route }: Props) {
     navigation.setOptions({
       headerShown: true,
       headerTransparent: false,
-      // Cancels HomeNavigator's static headerSearchBarOptions (a native
-      // iOS search field baked into the header) — this screen has its own
-      // custom search bar below the header, so a second one must not show.
-      // exactOptionalPropertyTypes rejects `undefined` on a prop typed
-      // without `| undefined`, hence the cast — the runtime effect (clearing
-      // the field via setOptions' merge) is what's needed here.
-      headerSearchBarOptions: undefined as any,
       headerBackVisible: true,
       headerTitle: tr('discover.search.title'),
       headerTitleAlign: 'center',

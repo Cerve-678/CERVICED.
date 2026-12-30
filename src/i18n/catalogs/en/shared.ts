@@ -18,7 +18,6 @@ export const shared = {
   'shared.nav.providerRegistration': 'Provider Registration',
   'shared.nav.portfolio': 'Portfolio',
   'shared.nav.myServices': 'My Services',
-  'shared.nav.searchProvidersPlaceholder': 'Search providers...',
 
   'shared.modeSwitch.leavingClient': 'Leaving Client Mode',
   'shared.modeSwitch.leavingProvider': 'Leaving Provider Mode',
