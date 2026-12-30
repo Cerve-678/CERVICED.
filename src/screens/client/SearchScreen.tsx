@@ -34,6 +34,8 @@ import { useTheme } from '../../contexts/ThemeContext';
 import type { AppTheme } from '../../constants/theme';
 import TabIcon from '../../components/TabIcon';
 import { rememberSearchBarRect } from '../../features/search/searchBarRect';
+import { searchBarCovered } from '../../features/search/searchBarCover';
+import { searchPageShown } from '../../features/search/SearchGrowOverlay';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
 import SlidingTabs from '../../components/SlidingTabs';
 import { resolveClientLocation } from '../../services/clientLocationService';
@@ -833,13 +835,19 @@ export default function SearchScreen({ navigation, route }: Props) {
   // Measured again once the opening fade has finished, so a first layout
   // taken while the header was still settling can't leave Home aiming at
   // the wrong spot.
+  // It also tells Home's growing bar the fade is done, so the two bars can
+  // swap (SearchGrowOverlay).
   React.useEffect(
-    () => navigation.addListener('transitionEnd', rememberBarSpot),
+    () => navigation.addListener('transitionEnd', () => {
+      rememberBarSpot();
+      searchPageShown();
+    }),
     [navigation, rememberBarSpot],
   );
 
+  // Hidden while Home's search icon is still growing into this spot.
   const barAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: barOpacity.value,
+    opacity: barOpacity.value * (1 - searchBarCovered.value),
     transform: [{ translateY: barTranslateY.value }, { scale: barScale.value }],
   }));
 
