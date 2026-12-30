@@ -63,6 +63,8 @@ import ProfileHeroBackdrop, { motionShowsOnStyle } from '../../features/provider
 import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
 import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
+import { Lookbook } from '../../features/providers/lookbook/Lookbook';
+import { lookColourPick, madeOwnColours, tradeFromKicker, type LookbookExample } from '../../features/providers/lookbook/lookbookExamples';
 import {
   DEFAULT_PAGE_STYLE,
   DEFAULT_POLICY_PICTURE_LOOK,
@@ -129,6 +131,19 @@ const DARK = {
 // settings at a time instead of every section in one long page. Custom is
 // where they make a plain page of their own (features/providers/CustomPageMaker).
 type BrandingPart = 'colours' | 'layout' | 'name' | 'custom';
+
+/** What Get ideas → Use this look replaces, so Undo can put it back. */
+interface LookSnapshot {
+  themeChoice: string;
+  customBackdrop: string;
+  customCard: string;
+  customAccent: string;
+  sheetColor: string;
+  heroFinish: HeroFinish;
+  pageStyle: PageStyleKey;
+  brandFont: string;
+  nameCase: NameCase | null;
+}
 const BRANDING_PARTS: { key: BrandingPart; label: string }[] = [
   // Owner, 2026-12-02: Colours before Layout, and Branding opens on it.
   { key: 'colours', get label() { return tr('providerProfile.ui.colours'); } },
@@ -231,6 +246,10 @@ export default function BrandingScreen({ navigation }: any) {
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
+  // Get ideas: the lookbook of example pages, and the look last taken from it
+  // with what it replaced, so Undo puts their own back before they save.
+  const [lookbookOpen, setLookbookOpen]       = useState(false);
+  const [triedLook, setTriedLook]             = useState<{ name: string; before: LookSnapshot } | null>(null);
   // Custom's Tap Your Page: the full preview with each part tappable, and
   // the part they're changing (null is the usual preview).
   const [tapPart, setTapPart]                 = useState<CustomPartKey | null>(null);
@@ -890,6 +909,60 @@ export default function BrandingScreen({ navigation }: any) {
     setPageStyle(next);
   }, [pageStyle, customChoices, brandFont, themeChoice, customBackdrop, customCard, customAccent, sheetColor, handleThemeChange]);
 
+  // Get ideas → Use this look: the example's style, colours, name font and
+  // lettering, never their photos, words or services. Unsaved, like any
+  // other change here, and Undo puts back what it replaced.
+  const applyLook = useCallback((example: LookbookExample, takeColours: boolean) => {
+    const before: LookSnapshot = { themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase };
+    keptFontRef.current = null;
+    keptColoursRef.current = null;
+    setPageStyle(example.look.pageStyle);
+    if (takeColours) {
+      handleThemeChange(lookColourPick(example));
+      setHeroFinish(DEFAULT_HERO_FINISH);
+    }
+    setBrandFont(example.look.brandFont);
+    setNameCase(example.look.nameCase);
+    setTriedLook(prev => ({ name: example.name, before: prev?.before ?? before }));
+    setLookbookOpen(false);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, handleThemeChange]);
+
+  const takeLook = useCallback((example: LookbookExample) => {
+    if (limited && example.look.pageStyle !== DEFAULT_PAGE_STYLE) {
+      setLookbookOpen(false);
+      showLocked();
+      return;
+    }
+    const pick = { themeChoice, customBackdrop, customCard, customAccent, sheetColor };
+    if (!madeOwnColours(pick, getPageStyle(pageStyle, customChoices))) {
+      applyLook(example, true);
+      return;
+    }
+    Alert.alert(
+      'Keep your own colours?',
+      `You made your own colours. ${getPageStyle(example.look.pageStyle).name} can use yours, or the ones in this example.`,
+      [
+        { text: "Use the example's", onPress: () => applyLook(example, true) },
+        { text: 'Keep mine', onPress: () => applyLook(example, false) },
+      ],
+    );
+  }, [limited, showLocked, themeChoice, customBackdrop, customCard, customAccent, sheetColor, pageStyle, customChoices, applyLook]);
+
+  const undoLook = useCallback(() => {
+    if (!triedLook) return;
+    const b = triedLook.before;
+    keptFontRef.current = null;
+    keptColoursRef.current = null;
+    handleThemeChange({ themeChoice: b.themeChoice, customBackdrop: b.customBackdrop, customCard: b.customCard, customAccent: b.customAccent, sheetColor: b.sheetColor });
+    setHeroFinish(b.heroFinish);
+    setPageStyle(b.pageStyle);
+    setBrandFont(b.brandFont);
+    setNameCase(b.nameCase);
+    setTriedLook(null);
+    Haptics.selectionAsync().catch(() => {});
+  }, [triedLook, handleThemeChange]);
+
   // What the intro opens onto, as on the profile: with no content area the
   // page is the backdrop colour.
   const introPage = liveStyle.barePage ? gradient[0] ?? sheetColor : sheetColor;
@@ -1381,6 +1454,13 @@ export default function BrandingScreen({ navigation }: any) {
         onCancel={() => setImageToCrop(null)}
         onDone={handleImageCropped}
       />
+      <Lookbook
+        visible={lookbookOpen}
+        onClose={() => setLookbookOpen(false)}
+        initialTrade={tradeFromKicker(heroKicker)}
+        onUseLook={takeLook}
+        palette={P}
+      />
       <Modal
         visible={previewOpen}
         animationType="slide"
@@ -1553,6 +1633,39 @@ export default function BrandingScreen({ navigation }: any) {
               </View>
             </View>
           </View>
+
+          {/* Get ideas: example pages for anyone who can't yet picture theirs
+              (owner, 2026-12-30). While a look from it is on, the card says
+              so and offers Undo until they save. */}
+          {triedLook ? (
+            <View style={[styles.section, styles.ideasCard, { backgroundColor: P.card, borderColor: P.border }]}>
+              <View style={styles.ideasWords}>
+                <Text style={[styles.sectionTitle, { color: P.text }]}>{`You're trying ${triedLook.name}'s look`}</Text>
+                <Text style={[styles.sectionSub, { color: P.sub }]}>Your photos and words are still yours. Save to keep it.</Text>
+              </View>
+              <TouchableOpacity onPress={undoLook} activeOpacity={0.7} accessibilityRole="button" style={[styles.ideasButton, { borderColor: P.border }]}>
+                <Text style={[styles.ideasButtonText, { color: P.text }]}>Undo</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setLookbookOpen(true);
+              }}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              style={[styles.section, styles.ideasCard, { backgroundColor: P.card, borderColor: P.border }]}
+            >
+              <View style={styles.ideasWords}>
+                <Text style={[styles.sectionTitle, { color: P.text }]}>Not sure where to start?</Text>
+                <Text style={[styles.sectionSub, { color: P.sub }]}>See example pages made with these styles, then take the look you like.</Text>
+              </View>
+              <View style={[styles.ideasButton, { borderColor: P.border }]}>
+                <Text style={[styles.ideasButtonText, { color: P.text }]}>Get ideas</Text>
+              </View>
+            </TouchableOpacity>
+          )}
 
           {/* Layout / Colours / Name: one group of related settings at a time. */}
           <View ref={tourPartsRef} collapsable={false} style={[styles.partSwitch, { backgroundColor: P.surface }]}>
@@ -2050,6 +2163,10 @@ const styles = StyleSheet.create({
   previewBg: {
     ...StyleSheet.absoluteFill,
   },
+  ideasCard: { flexDirection: 'row', alignItems: 'center' },
+  ideasWords: { flex: 1, marginRight: 12 },
+  ideasButton: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+  ideasButtonText: { fontFamily: 'BakbakOne-Regular', fontSize: 13 },
   previewButton: {
     position: 'absolute',
     top: 12,

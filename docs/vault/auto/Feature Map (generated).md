@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **349 files**
 - … +319 more
 
 ## Payments
-Curated: [[Payments]] · **309 files**
+Curated: [[Payments]] · **310 files**
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -105,7 +105,7 @@ Curated: [[Payments]] · **309 files**
 - `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
 - `src/utils/policyDisplay.ts` _(54)_
-- … +279 more
+- … +280 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **614 files**
