@@ -62,7 +62,7 @@ describe('Posters in Custom', () => {
         pillLabels={['LASHES']}
         kicker="LASHES"
         location="Peckham"
-        content={{ about: '', categories: ['Soft glam', 'Bridal'], services: [{ name: 'Full face', minutes: 60, price: 85, imageUri: 'https://example.com/face.jpg', addOns: [] }], servicesByCategory: {}, categoryDescriptions: {}, serviceTypes: [], categoryTypes: {} }}
+        content={{ about: '', categories: ['Soft glam', 'Bridal'], services: [{ name: 'Full face', minutes: 60, price: 85, imageUri: 'https://example.com/face.jpg' }], servicesByCategory: {}, serviceTypes: [], categoryTypes: {} }}
         rating="5.0"
       />,
     );

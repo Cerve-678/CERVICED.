@@ -13,7 +13,6 @@ import { ChromeSheen } from "./heroes/ChromeText";
 import { dollSheen } from "./heroes/DollHero";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
-import { backdropRowSplit } from "./heroes/BackdropHero";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -39,7 +38,7 @@ import { ProviderPageStyleAbout, drawsStyleAbout } from "./page/ProviderPageStyl
 import { ProviderPageFoot } from "./page/ProviderPageFoot";
 import { HeroWidthContext } from "./heroes/heroWidth";
 import { SelfieSignOff, instagramHandle } from "./page/SelfieSignOff";
-import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, MaisonFacts, maisonColours, maisonFace, maisonFacts, type MaisonCategory } from "./heroes/MaisonHero";
+import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, MaisonFacts, maisonColours, maisonFacts, type MaisonCategory } from "./heroes/MaisonHero";
 import { GlamSlay } from "./heroes/GlamHero";
 import { CocoaTagMe, cocoaGlow } from "./heroes/CocoaHero";
 import { PinstripeReadFirst, pinstripeColours } from "./heroes/PinstripeHero";
@@ -52,7 +51,6 @@ import { BUSINESS_TYPE_ICON, BUSINESS_TYPE_LABEL } from "./profilePresentation";
 import { cardInk as inkOnCard } from "./heroes/BoutiqueHero";
 import { stripesHeroColour } from "./heroes/DemureHeroes";
 import { HERO_ABOUT_STYLES } from "./page/ProviderPageHero";
-import { formatAddOnExtraTime } from "../bookings/addOnTime";
 import { VelvetSheen, velvetMetalInk } from "./heroes/VelvetHero";
 import { VeilBackdrop, veilAccent, veilPageTheme } from "./heroes/SheerHero";
 import { VelvetCurtain } from "./heroes/VelvetHero";
@@ -116,7 +114,7 @@ import { signpostColours } from "./heroes/SignpostHero";
 import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazeMenuCard, GlazePanel, GlazeTabs, GlazeTagMe, GlazeTitle, glazeColours, type GlazeCategory } from "./heroes/GlazeHero";
 import { AfterDarkBackdrop, afterDarkColours } from "./heroes/AfterDarkHero";
-import { BILLBOARD_SCRIPT, BillboardTabs, billboardCapsStep, billboardColours, billboardPosterTitle } from "./heroes/BillboardHero";
+import { BILLBOARD_SCRIPT, BillboardTabs, billboardColours } from "./heroes/BillboardHero";
 import { glazeCategoryStandIn, pageSpotPhotoSet, type PagePhotoPicks } from "./page/pagePhotoPicks";
 import { reelColours } from "./heroes/ReelHero";
 import { nameLines } from "./heroes/nameLines";
@@ -124,7 +122,6 @@ import { afterglowColours } from "./heroes/AfterglowHero";
 import { ZINE_PAPER, zineColours } from "./heroes/ZineHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours, parlourSheetStyle } from "./heroes/ParlourHero";
 import { LINEN_PHOTO_RATIO, LINEN_SANS_MEDIUM, LINEN_SERIF, linenColours } from "./heroes/LinenHero";
-import { afterglowLower } from "./heroes/afterglowType";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
 const noop = () => {};
@@ -203,9 +200,6 @@ export interface ProfileStylePreviewProps {
   policyEdges?: Record<string, PolicyImageEdge> | undefined;
   /** Their rating as the profile prints it ("4.8", "0"). */
   rating?: string | undefined;
-  /** Info Reg's preview: every category and service and the whole About,
-   *  rather than Branding's outline of the first few. */
-  full?: boolean;
   /** Their work photos. When supplied, an empty list has the same meaning as
    *  on the public profile: there is no Portfolio section. Omit this prop to
    *  show sample photo shapes while browsing a style in isolation. */
@@ -214,10 +208,8 @@ export interface ProfileStylePreviewProps {
    *  page (Tag me, the About, the policies, the menu), so the Preview shows
    *  what the page will. Null fills them as the page does with none picked. */
   photoPicks?: PagePhotoPicks | null | undefined;
-  /** More of the page after Reviews, before the portfolio (Info Reg adds Contact). */
+  /** More of the page after Reviews (Branding adds room above its Options bar). */
   children?: React.ReactNode;
-  /** After the portfolio (Info Reg adds Venue). */
-  afterPortfolio?: React.ReactNode;
   /** How far above the screen's foot Riviera's pinned Book bar sits, so it
    *  clears whatever the screen puts along the bottom (Branding's Options bar). */
   pinnedBarBottom?: number;
@@ -246,18 +238,9 @@ export interface PreviewService {
   price: number;
   /** Its first photo, when it has one. */
   imageUri?: string | null;
-  /** The add-ons ticked on it that clients can pick, for Info Reg's preview. */
-  addOns?: readonly PreviewAddOn[];
 }
 
-export interface PreviewAddOn {
-  key: string;
-  name: string;
-  price: number;
-  extraMinutes: number;
-}
-
-/** What Branding / Info Reg have of the provider's page, for the preview. */
+/** What Branding has of the provider's page, for the preview. */
 export interface PreviewContent {
   about: string;
   categories: readonly string[];
@@ -265,7 +248,6 @@ export interface PreviewContent {
   services: readonly PreviewService[];
   /** Every category's services, so tapping a pill shows that category. */
   servicesByCategory?: Readonly<Record<string, readonly PreviewService[]>>;
-  categoryDescriptions?: Readonly<Record<string, string>>;
   /** Their types with something under them, in their order: two or more
    *  draw the LASHES / BROWS switch above the categories, as on the profile. */
   serviceTypes?: readonly string[];
@@ -317,11 +299,9 @@ export function ProfileStylePreview({
   policyPages,
   policyEdges,
   rating,
-  full = false,
   portfolio,
   photoPicks = null,
   children,
-  afterPortfolio,
   pinnedBarBottom = 40,
   sectionOrder = null,
   sectionTitles = null,
@@ -602,9 +582,7 @@ export function ProfileStylePreview({
   const aboutBody = (ink: string, barColour: string, widths?: number[]) => (
     <AboutWithPortrait uri={portraitUri} name={name} ringColor={ink} right={!!pageStyle.parlourPage} above={pageStyle.hero === "masthead" || pageStyle.hero === "sideBySide"}>
       {about
-        ? full
-          ? <ExpandableAboutText text={about} textStyle={[styles.aboutText, { color: ink }, pageStyle.parlourPage && styles.parlourAbout, bodyFont]} linkStyle={styles.aboutMoreRow} linkTextStyle={[styles.aboutMore, { color: ink }]} />
-          : <Text style={[styles.aboutText, { color: ink }, pageStyle.parlourPage && styles.parlourAbout, bodyFont]} numberOfLines={4}>{about}</Text>
+        ? <Text style={[styles.aboutText, { color: ink }, pageStyle.parlourPage && styles.parlourAbout, bodyFont]} numberOfLines={4}>{about}</Text>
         : lines(barColour, widths)}
     </AboutWithPortrait>
   );
@@ -658,14 +636,8 @@ export function ProfileStylePreview({
   useEffect(() => {
     if (categories.length > 0 && !categories.includes(selectedCategory)) setSelectedCategory(categories[0] ?? "");
   }, [categories, selectedCategory]);
-  const servicesForSelected = content?.servicesByCategory?.[selectedCategory]
-    ?? (selectedCategory === categories[0] ? content?.services : undefined)
-    ?? [];
-  // Info Reg shows the lot. Branding keeps two outline cards and lists none of
-  // their services: it's about the look, not the menu (owner, 2026-11-18).
-  const services = full ? servicesForSelected : [];
-  const categoryDescription = full ? content?.categoryDescriptions?.[selectedCategory]?.trim() : undefined;
-
+  // Branding keeps two outline cards and lists none of their services: it's
+  // about the look, not the menu (owner, 2026-11-18).
   // Policy pictures, in the layout Branding → Policy Pictures picks. Classic
   // keeps them behind the About card's Policy tab, as on the profile.
   const { policyLook } = parseThemeKey(themeKey);
@@ -677,7 +649,7 @@ export function ProfileStylePreview({
   // The portfolio, in the style's own photo layout and heading.
   const portfolioItems = portfolio !== undefined
     ? (portfolio as DbPortfolioItem[])
-    : full ? [] : PLACEHOLDER_PORTFOLIO;
+    : PLACEHOLDER_PORTFOLIO;
   // Tonal: every part on a soft card in a wash of their colour, as on the profile.
   const tonal = pageStyle.tonalPage && isSolidHex(accent) && isSolidHex(OP.bg) ? tonalColours(accent, OP.bg, byRole ? OP.card : null) : null;
   // Glaze: every part on a soft card in a blush of their colour, as on the profile.
@@ -761,8 +733,7 @@ export function ProfileStylePreview({
   const [previewWidth, setPreviewWidth] = useState<number | null>(null);
 
   // The sections the preview draws, by key, in the provider's order
-  // (Branding → Layout) or the style's own (page/sectionOrder.ts). Info Reg's
-  // extra pieces ride with the section they follow.
+  // (Branding → Layout) or the style's own (page/sectionOrder.ts).
   const previewBlocks: Partial<Record<PageBlockKey, React.ReactNode>> = {
     // Classic's tabbed About / Policy card, at About's place.
     about: classicCombined ? (
@@ -792,7 +763,7 @@ export function ProfileStylePreview({
                         <View style={styles.tonalBlock}>
                           <GlazeAbout colours={glaze} title={ownSectionTitle(sectionTitles, "about")}>
                             {about ? (
-                              <Text style={[styles.glazeAbout, { color: glaze.ink }]} numberOfLines={full ? undefined : 5}>{about}</Text>
+                              <Text style={[styles.glazeAbout, { color: glaze.ink }]} numberOfLines={5}>{about}</Text>
                             ) : lines(glaze.faint, [100, 92, 64])}
                           </GlazeAbout>
                           {/* The menu card, and the phone with the photos picked for beside it. */}
@@ -805,7 +776,7 @@ export function ProfileStylePreview({
                         <View style={styles.tonalBlock}>
                           <TonalAbout uri={portraitUri} name={name} lead="" colours={tonal} onMessage={noop}>
                             {about ? (
-                              <Text style={[TONAL_ABOUT_TYPE, { color: tonal.ink }]} numberOfLines={full ? undefined : 4}>{about}</Text>
+                              <Text style={[TONAL_ABOUT_TYPE, { color: tonal.ink }]} numberOfLines={4}>{about}</Text>
                             ) : lines(tonal.faint, [100, 92, 64])}
                           </TonalAbout>
                         </View>
@@ -999,79 +970,55 @@ export function ProfileStylePreview({
           ))}
         </View>
       )}
-      {categoryDescription ? (
-        <Text style={[styles.categoryDescription, { color: sheetInk(servicesPalette.background).sub }]}>{categoryDescription}</Text>
-      ) : null}
       {glazeMenu && pageStyle.serviceLayout === "glazeRail" ? zone("services", "Services", (
         // Glaze: small white product cards in a row that swipes, as on the profile.
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled style={styles.tonalRow} contentContainerStyle={styles.glazeRowContent}>
-            {(services.length > 0 ? services : [null, null, null]).map((service, index) => (
-              <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.glazeCard, { backgroundColor: glazeMenu.white }]}>
-                <View style={[styles.glazePhoto, { backgroundColor: glazeMenu.tile }]}>
-                  {service?.imageUri ? <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
+            {[0, 1, 2].map(index => (
+              <View key={`blank-${index}`} style={[styles.glazeCard, { backgroundColor: glazeMenu.white }]}>
+                <View style={[styles.glazePhoto, { backgroundColor: glazeMenu.tile }]} />
+                <View style={styles.tonalBlank}>
+                  <View style={[styles.line, { width: "70%", backgroundColor: glazeMenu.faint }]} />
+                  <View style={[styles.line, { width: "40%", backgroundColor: glazeMenu.faint }]} />
                 </View>
-                {service ? (
-                  <>
-                    <Text style={[styles.glazeMaker, { color: glazeMenu.soft }]} numberOfLines={1}>{name}</Text>
-                    <Text style={[styles.glazeName, { color: glazeMenu.ink }]} numberOfLines={2}>{service.name}</Text>
-                  </>
-                ) : (
-                  <View style={styles.tonalBlank}>
-                    <View style={[styles.line, { width: "70%", backgroundColor: glazeMenu.faint }]} />
-                    <View style={[styles.line, { width: "40%", backgroundColor: glazeMenu.faint }]} />
-                  </View>
-                )}
                 <View style={styles.glazeFoot}>
-                  <Text style={[styles.glazeName, { color: glazeMenu.ink }]} numberOfLines={1}>{service ? previewPrice(service.price) : ""}</Text>
+                  <Text style={[styles.glazeName, { color: glazeMenu.ink }]} numberOfLines={1}>{""}</Text>
                   <View style={[styles.glazePlus, { backgroundColor: glazeMenu.ink }]} />
                 </View>
               </View>
             ))}
           </ScrollView>
-          <GlazeDots count={Math.max(services.length, 3)} index={0} colours={glazeMenu} />
+          <GlazeDots count={3} index={0} colours={glazeMenu} />
         </View>
       )) : tonal && pageStyle.serviceLayout === "tonalCards" ? zone("services", "Services", (
         // Tonal: a card per service in a row that swipes, as on the profile.
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled style={styles.tonalRow} contentContainerStyle={styles.tonalRowContent}>
-            {(services.length > 0 ? services : [null, null]).map((service, index) => (
-              <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.tonalCard, { backgroundColor: tonal.card }]}>
+            {[0, 1].map(index => (
+              <View key={`blank-${index}`} style={[styles.tonalCard, { backgroundColor: tonal.card }]}>
                 <Text style={[styles.tonalWord, { color: tonal.ink }]} numberOfLines={1}>
                   {tonalCategoryWord(selectedCategory || kicker.split("·")[0] || "menu")}
                 </Text>
                 <View>
-                  <View style={[styles.tonalPhoto, { backgroundColor: withAlpha(tonal.ink, 0.1) }]}>
-                    {service?.imageUri ? <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
-                  </View>
+                  <View style={[styles.tonalPhoto, { backgroundColor: withAlpha(tonal.ink, 0.1) }]} />
                 </View>
-                {service ? (
-                  <>
-                    <View style={styles.tonalNameRow}>
-                      <Text style={[styles.tonalName, { color: tonal.ink }]} numberOfLines={1}>{service.name.toUpperCase()}</Text>
-                      <Text style={[styles.tonalName, { color: tonal.ink }]}>{previewPrice(service.price)}</Text>
-                    </View>
-                    <Text style={[styles.tonalLength, { color: tonal.ink }]}>{formatDurationMinutes(service.minutes)}</Text>
-                  </>
-                ) : (
-                  <View style={styles.tonalBlank}>
-                    <View style={[styles.line, { width: "70%", backgroundColor: tonal.faint }]} />
-                    <View style={[styles.line, { width: "40%", backgroundColor: tonal.faint }]} />
-                  </View>
-                )}
+                <View style={styles.tonalBlank}>
+                  <View style={[styles.line, { width: "70%", backgroundColor: tonal.faint }]} />
+                  <View style={[styles.line, { width: "40%", backgroundColor: tonal.faint }]} />
+                </View>
                 <View style={[styles.tonalPill, { borderColor: tonal.ink }]}>
                   <Text style={[styles.tonalPillText, { color: tonal.ink }]} numberOfLines={1}>
-                    {(service ? `${tr('discover.page.book')} ${service.name} · ${previewPrice(service.price)}` : tr('discover.page.book')).toUpperCase()}
+                    {tr('discover.page.book').toUpperCase()}
                   </Text>
                 </View>
               </View>
             ))}
           </ScrollView>
-          <TonalDots count={Math.max(services.length, 2)} index={0} colours={tonal} />
+          <TonalDots count={2} index={0} colours={tonal} />
         </View>
       )) : backdropCards ? zone("services", "Services", (
         <View>
-          {(services.length > 0 ? backdropRowSplit(services) : [[null, null, null]]).map((row, rowIndex) => (
+          {[[0, 1, 2]].map((row, rowIndex) => (
             <ScrollView
               key={`backdrop-row-${rowIndex}`}
               horizontal
@@ -1080,29 +1027,13 @@ export function ProfileStylePreview({
               style={styles.backdropRow}
               contentContainerStyle={styles.backdropRowContent}
             >
-              {row.map((service, index) => (
-                <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.backdropCard, { borderBottomColor: OP.border }]}>
+              {row.map(index => (
+                <View key={`blank-${index}`} style={[styles.backdropCard, { borderBottomColor: OP.border }]}>
                   <View style={[styles.backdropFrame, { backgroundColor: withAlpha(serviceInk.text, 0.05), borderColor: OP.border }]}>
-                    {service?.imageUri ? (
-                      <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} />
-                    ) : (
-                      <Text style={[styles.backdropLetter, { color: serviceInk.sub }]}>{service?.name.trim().charAt(0).toUpperCase() || "S"}</Text>
-                    )}
+                    <Text style={[styles.backdropLetter, { color: serviceInk.sub }]}>S</Text>
                   </View>
-                  {service ? (
-                    <>
-                      <Text style={[styles.backdropName, { color: serviceInk.text }]} numberOfLines={1}>{service.name}</Text>
-                      <View style={styles.backdropMeta}>
-                        <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>{formatDurationMinutes(service.minutes)}</Text>
-                        <Text style={[styles.backdropPrice, { color: serviceInk.text }]}>{previewPrice(service.price)}</Text>
-                      </View>
-                    </>
-                  ) : (
-                    <>
-                      <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
-                      <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
-                    </>
-                  )}
+                  <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
+                  <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
                   <View style={[styles.bookPill, styles.bookOutline, styles.backdropBook, { borderColor: roleLine ?? serviceInk.text, backgroundColor: "transparent" }]}>
                     <Text style={[styles.bookText, { color: roleLine ?? serviceInk.text }]}>{pageStyle.bookLabel ?? "Book"}</Text>
                   </View>
@@ -1111,28 +1042,14 @@ export function ProfileStylePreview({
             </ScrollView>
           ))}
         </View>
-      )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : board ? styles.board : deck ? styles.deckStack : linenSwipe ? styles.linenStack : wheelSwipe ? styles.wheelStack : undefined}>{turning && services.length > 1 ? (
-        <>
-          <View pointerEvents="none" style={wheelSwipe ? [styles.wheelSide, styles.wheelSideLeft, { backgroundColor: linenColours(accent, OP.bg).frame }] : [styles.linenSide, styles.linenSideLeft, { backgroundColor: linenColours(accent, OP.bg).frame }]}>
-            {services[services.length - 1]?.imageUri ? <Image source={{ uri: services[services.length - 1]!.imageUri! }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
-          </View>
-          <View pointerEvents="none" style={wheelSwipe ? [styles.wheelSide, styles.wheelSideRight, { backgroundColor: linenColours(accent, OP.bg).frame }] : [styles.linenSide, styles.linenSideRight, { backgroundColor: linenColours(accent, OP.bg).frame }]}>
-            {services[1]?.imageUri ? <Image source={{ uri: services[1]!.imageUri! }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
-          </View>
-        </>
-      ) : null}{deck && services.length > 1 ? (
-        <>
-          {services.length > 2 ? <View pointerEvents="none" style={[styles.deckBack, styles.deckBackFar, { backgroundColor: withAlpha(accent, 0.18) }]} /> : null}
-          <View pointerEvents="none" style={[styles.deckBack, styles.deckBackNear, { backgroundColor: withAlpha(accent, 0.3) }]} />
-        </>
-      ) : null}{priceTable ? (
+      )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : board ? styles.board : deck ? styles.deckStack : linenSwipe ? styles.linenStack : wheelSwipe ? styles.wheelStack : undefined}>{priceTable ? (
         <View style={[styles.tableHeader, { borderBottomColor: serviceInk.text }]}>
           <Text style={[styles.tableHeading, styles.tableHeadingName, { color: serviceInk.sub }]}>{tr('discover.page.tableService')}</Text>
           <Text style={[styles.tableTime, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tableTime')}</Text>
           <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tablePrice')}</Text>
           <View style={styles.tableBook} />
         </View>
-      ) : null}{(deck || turning ? [0] : services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
+      ) : null}{(deck || turning ? [0] : [0, 1]).map(index => (
         <BlurView
           key={index}
           intensity={surface ? 0 : blurIntensity}
@@ -1145,77 +1062,20 @@ export function ProfileStylePreview({
           <View style={[styles.serviceRow, tiles && styles.tileColumn, turning ? styles.turningColumn : photoCards && styles.photoCardRow, zigzag && index % 2 === 1 && styles.rowReversed]}>
             {parlourRows && parlour ? <ParlourRadio colours={parlour} /> : null}
             {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
-            {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
             {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
             {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || plushPills || zebraRows || glowCards || pinRows || zineRows || parlourRows || reelRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns || billboardRows || maisonRows ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, deck && styles.deckThumb, turning && styles.linenThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
-              {services[index]?.imageUri && !pageStyle.numberedServices ? (
-                <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight || zigzag ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
-              ) : (
-                <Text style={[styles.serviceThumbText, { color: accent }]}>
-                  {pageStyle.numberedServices ? `${index + 1 < 10 ? "0" : ""}${index + 1}` : (services[index]?.name.trim().charAt(0).toUpperCase() || "S")}
-                </Text>
-              )}
+              <Text style={[styles.serviceThumbText, { color: accent }]}>
+                {pageStyle.numberedServices ? `${index + 1 < 10 ? "0" : ""}${index + 1}` : "S"}
+              </Text>
             </View>
             )}
-            {services[index] ? (
-              <View style={[styles.serviceText, turning && styles.turningText]}>
-                {zigzag ? <Text style={[styles.zigzagNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
-                {columns ? (
-                  <View style={styles.menuRow}>
-                    <Text style={[styles.serviceName, styles.tableHeadingName, { color: serviceInk.text }, bodyFont, board && styles.boardName]} numberOfLines={1}>{board ? services[index].name.toUpperCase() : services[index].name}</Text>
-                    <Text style={[styles.tableTime, { color: serviceInk.sub }, bodyFont, board && styles.boardTime]} numberOfLines={1}>{board ? formatDurationMinutes(services[index].minutes).toUpperCase() : formatDurationMinutes(services[index].minutes)}</Text>
-                    <Text style={[styles.tablePrice, { color: serviceInk.text }, bodyFont, board && styles.boardName]}>{previewPrice(services[index].price)}</Text>
-                  </View>
-                ) : pills ? (
-                  <View style={styles.menuRow}>
-                    <View style={[styles.pillName, { backgroundColor: fill }]}>
-                      <Text style={[styles.pillNameText, { color: onAccentInk(fill).text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
-                    </View>
-                    <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
-                  </View>
-                ) : capsNames ? (
-                  <View style={styles.menuRow}>
-                    <Text style={[styles.pillNameText, styles.capsNameText, { color: serviceInk.text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
-                    <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
-                  </View>
-                ) : tagged ? (
-                  // Moodboard: the name in a serif, the price in light type.
-                  <View style={styles.menuRow}>
-                    <Text style={[styles.serviceName, styles.menuName, styles.taggedName, { color: serviceInk.text }]} numberOfLines={1}>{services[index].name}</Text>
-                    <Text style={[styles.taggedPrice, { color: serviceInk.text }]}>{previewPrice(services[index].price)}</Text>
-                  </View>
-                ) : maisonRows ? (
-                  // Shop Menu: the name in Maison's serif, or their picked font, as on the profile.
-                  <Text style={withScriptRoom([styles.maisonName, maisonFace(pageStyle.titleFontKey, 21), { color: serviceInk.text }])} numberOfLines={1}>{services[index].name}</Text>
-                ) : menu ? (
-                  // Muse: the printed menu line, as on the profile.
-                  <View style={styles.menuRow}>
-                    <Text style={[styles.serviceName, styles.menuName, { color: serviceInk.text }, bodyFont]} numberOfLines={1}>{services[index].name}</Text>
-                    <View style={[styles.menuLeader, { borderBottomColor: serviceInk.sub }]} />
-                    <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
-                  </View>
-                ) : (
-                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, turning && styles.turningLabel, linenSwipe && styles.linenName, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, statementRows && styles.statementName, plushPills && styles.plushName, zebraRows && styles.zebraName, pinRows && styles.pinstripeName, zineRows && styles.zineName, parlourRows && styles.parlourName, glowCards && [styles.afterglowName, { color: afterglow?.heavy ?? serviceInk.text }], reelRows && styles.reelName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, bentoMenu && [styles.bentoName, { color: accent }], (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || statementRows || plushPills || zebraRows || pinRows || zineRows || reelRows || arcPlans || bentoMenu || blurRows || signposts ? services[index].name.toUpperCase() : glowCards ? afterglowLower(services[index].name) : services[index].name}</Text>
-                )}
-                {columns ? null : (
-                <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, turning && styles.turningLabel, specs && styles.specMeta, contents && styles.contentsMeta, parlourRows && styles.parlourMeta, maisonRows && styles.maisonLength]} numberOfLines={1}>
-                  {slots
-                    ? previewPrice(services[index].price)
-                    : menu || tagged
-                    ? formatDurationMinutes(services[index].minutes)
-                    : [formatDurationMinutes(services[index].minutes), previewPrice(services[index].price)].filter(Boolean).join(" · ")}
-                </Text>
-                )}
-              </View>
-            ) : (
               <View style={[styles.serviceText, turning && styles.turningText]}>
                 <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
                 <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
               </View>
-            )}
             <View style={bookButton}>
               {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
               {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
@@ -1233,66 +1093,32 @@ export function ProfileStylePreview({
             // Billboard's poster: the page draws one under each service with
             // a photo. Branding's outline shows its shape over their own
             // service photo; a style browsed on its own shows the shape alone.
-            const shown = services[index] ?? content?.services[index];
-            const photo = shown?.imageUri ?? null;
+            const photo = content?.services[index]?.imageUri ?? null;
             if (content && !photo) return null;
-            const title = services[index] ? billboardPosterTitle(services[index]!.name) : null;
             const ink = serviceInk.text;
             const ground = billboard?.ground ?? withAlpha(serviceInk.sub, 0.08);
             return (
               <View testID="billboard-poster" style={[styles.billboardBox, { backgroundColor: ground }]}>
-                {title ? (
-                  <View style={styles.billboardPosterTitle} accessible accessibilityLabel={services[index]!.name}>
-                    {title.script ? <Text style={withScriptRoom([styles.billboardPosterScript, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{title.script}</Text> : null}
-                    {title.caps ? <Text style={[styles.billboardPosterCaps, title.script ? [styles.billboardPosterCapsUnder, billboardCapsStep(title.caps)] : null, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{title.caps}</Text> : null}
-                  </View>
-                ) : (
-                  // The script word over the stepped-in capitals, as bars.
+                {/* The script word over the stepped-in capitals, as bars. */}
                   <View style={styles.billboardPosterTitle}>
                     <View style={[styles.billboardScriptBar, { backgroundColor: withAlpha(ink, 0.3) }]} />
                     <View style={[styles.billboardCapsBar, { backgroundColor: withAlpha(ink, 0.22) }]} />
                   </View>
-                )}
                 <View style={styles.billboardPosterRow}>
                   <View style={[styles.billboardPhoto, { backgroundColor: withAlpha(ink, 0.12) }]}>
                     {photo ? <ExpoImage source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={`${photo}-billboard`} /> : null}
                   </View>
                   <View style={[styles.billboardBoxWords, { backgroundColor: ground, borderColor: withAlpha(ink, 0.55) }]}>
-                    {services[index] ? (
-                      <Text style={[styles.billboardBoxText, { color: ink }]}>{formatDurationMinutes(services[index]!.minutes)}</Text>
-                    ) : (
-                      <>
-                        <View style={[styles.line, { width: "90%", backgroundColor: withAlpha(ink, 0.22) }]} />
-                        <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(ink, 0.22) }]} />
-                        <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(ink, 0.12) }]} />
-                      </>
-                    )}
+                    <View style={[styles.line, { width: "90%", backgroundColor: withAlpha(ink, 0.22) }]} />
+                    <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(ink, 0.22) }]} />
+                    <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(ink, 0.12) }]} />
                   </View>
                 </View>
               </View>
             );
           })() : null}
-          {services[index]?.addOns?.length ? (
-            <View style={[styles.addOns, { borderTopColor: OP.border }]}>
-              <Text style={[styles.addOnsLabel, { color: serviceInk.sub }, bodyFont]}>{tr('discover.page.addOnsAvailable')}</Text>
-              {services[index]!.addOns!.map(addOn => (
-                <View key={addOn.key} style={styles.addOnRow}>
-                  <Text style={[styles.addOnName, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>
-                    + {addOn.name}{addOn.extraMinutes > 0 ? ` (${formatAddOnExtraTime(addOn.extraMinutes)})` : ""}
-                  </Text>
-                  <Text style={[styles.addOnPrice, { color: accent }]}>+{previewPrice(addOn.price)}</Text>
-                </View>
-              ))}
-            </View>
-          ) : null}
         </BlurView>
-      ))}{(deck || turning) && services.length > 1 ? (
-        <View style={styles.deckDots}>
-          {Array.from({ length: Math.min(services.length, 8) }, (_, i) => (
-            <View key={i} style={[styles.deckDot, turning && i === 0 && styles.linenDotOn, { backgroundColor: i === 0 ? serviceInk.text : withAlpha(serviceInk.text, 0.25) }]} />
-          ))}
-        </View>
-      ) : null}</View>)}
+      ))}</View>)}
       </>);
       // Stepped's rail and Desktop's window round the price list; Velvet's
       // outlined box, as the policies have.
@@ -1357,7 +1183,6 @@ export function ProfileStylePreview({
     photos: (
       <>
         {portfolioSection}
-        {afterPortfolio}
       </>
     ),
     // The hours and the ways in, in the style's own form: the same part the
@@ -1678,7 +1503,6 @@ const styles = StyleSheet.create({
   glazeRowContent: { gap: 8, paddingHorizontal: 20 },
   glazeCard: { width: 150, borderRadius: 18, padding: 8, paddingBottom: 10 },
   glazePhoto: { height: 122, borderRadius: 12, overflow: "hidden", marginBottom: 9 },
-  glazeMaker: { fontFamily: GLAZE_ITALIC, fontSize: 11, lineHeight: 16, marginHorizontal: 2 },
   glazeName: { fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 21, marginHorizontal: 2 },
   glazeFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
   glazePlus: { width: 32, height: 32, borderRadius: 16 },
@@ -1689,9 +1513,6 @@ const styles = StyleSheet.create({
   tonalCard: { width: 292, borderRadius: TONAL_RADIUS, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 14 },
   tonalWord: { fontFamily: TONAL_WORD, fontSize: 40, lineHeight: 48, letterSpacing: -1.6, marginHorizontal: 2, marginBottom: 10 },
   tonalPhoto: { height: 214, borderRadius: 9, overflow: "hidden" },
-  tonalNameRow: { flexDirection: "row", justifyContent: "space-between", gap: 10, marginTop: 14 },
-  tonalName: { flexShrink: 1, fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 19, letterSpacing: 0.3 },
-  tonalLength: { fontSize: 14, lineHeight: 19, marginTop: 2 },
   tonalBlank: { marginTop: 16, gap: 8 },
   tonalPill: { marginTop: 14, borderWidth: 1.5, borderRadius: 40, minHeight: 36, paddingVertical: 7, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
   tonalPillText: { fontFamily: TONAL_LABEL, fontSize: 13.5, lineHeight: 18, letterSpacing: 0.3 },
@@ -1813,18 +1634,11 @@ const styles = StyleSheet.create({
   // As the profile's category row: room above and below for the press spring.
   pillScroll: { marginBottom: 12, maxHeight: 60, marginHorizontal: -20 },
   pillScrollContent: { gap: 12, paddingVertical: 8, paddingHorizontal: 20 },
-  categoryDescription: { fontFamily: "Jura-VariableFont_wght", fontSize: 13, lineHeight: 19, marginBottom: 12 },
-  serviceThumbImage: { width: 64, height: 64, borderRadius: 14 },
   // Posy: two tiles across, the photo on top, as on the profile.
   tilesGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   tile: { width: "48.5%", padding: 8 },
   spotlightThumb: { borderRadius: 32, overflow: "hidden" },
-  spotlightName: { fontFamily: "Oswald-Bold", fontSize: 15, lineHeight: 20 },
   archThumb: { width: "100%", height: undefined, aspectRatio: 0.82, padding: 6, borderTopLeftRadius: 999, borderTopRightRadius: 999, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, overflow: "hidden" },
-  archThumbImage: { flex: 1, width: "100%", borderTopLeftRadius: 999, borderTopRightRadius: 999, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
-  pillName: { borderRadius: 30, paddingHorizontal: 12, paddingVertical: 6, flexShrink: 1 },
-  pillNameText: { fontFamily: "Manrope-Bold", fontSize: 11, letterSpacing: 0.5 },
-  capsNameText: { fontSize: 12, flexShrink: 1 },
   bookArrow: { flexDirection: "row", alignItems: "center", gap: 7, paddingRight: 6 },
   bookArrowCircle: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.3, alignItems: "center", justifyContent: "center" },
   bookShopBox: { borderWidth: 1, borderRadius: 1 },
@@ -1835,22 +1649,11 @@ const styles = StyleSheet.create({
   bookMosaicText: { fontFamily: "Montserrat-ExtraBold", fontSize: 9.5, letterSpacing: 1.6 },
   bookArc: { height: undefined, paddingVertical: 4, paddingHorizontal: 9 },
   bookArcText: { fontFamily: "Montserrat-Medium", fontSize: 10 },
-  // Shop Menu's rows, as on the profile.
-  maisonName: { fontFamily: MAISON_SERIF, fontWeight: "400", fontSize: 21, lineHeight: 25 },
-  maisonLength: { fontFamily: "Jost-Light", fontWeight: "400", fontSize: 12.5, lineHeight: 17, marginTop: 3 },
   bookDoll: { overflow: "hidden", borderWidth: 1.5, borderColor: "#C9CFD6" },
   bookDollText: { color: "#FFFFFF", fontFamily: "Montserrat-ExtraBold", fontStyle: "italic" },
-  specName: { fontFamily: "Archivo-ExtraBold", letterSpacing: 0.3 },
-  specMeta: { fontFamily: RAW_MONO },
-  lookName: { fontFamily: "Bellefair-Regular", fontWeight: "400", letterSpacing: 2 },
   contentsNumber: { fontFamily: "Gloock-Regular", fontSize: 22, width: 36 },
-  slotTime: { fontFamily: "JosefinSans_600SemiBold", fontSize: 9, letterSpacing: 1.2, width: 46 },
-  contentsName: { fontFamily: "Figtree-SemiBold" },
-  contentsMeta: { fontFamily: "InstrumentSerif-Italic", fontSize: 14 },
   bookDarkPillText: { fontFamily: "Figtree-SemiBold" },
   bookCaptionText: { fontFamily: "Jost-Light", fontSize: 10, letterSpacing: 2.5, textTransform: "uppercase" },
-  taggedName: { fontFamily: "InstrumentSerif-Regular", fontWeight: "400", fontSize: 15 },
-  taggedPrice: { fontFamily: "Jost-Light", fontSize: 13 },
   bookShopText: { fontSize: 10, letterSpacing: 2, textTransform: "uppercase" },
   tileColumn: { flexDirection: "column", alignItems: "stretch", gap: 8 },
   tileThumb: { width: "100%", height: undefined, aspectRatio: 1.2, overflow: "hidden" },
@@ -1865,7 +1668,6 @@ const styles = StyleSheet.create({
   // Custom's Zigzag and Table, as on the profile (ProviderPageServices).
   rowReversed: { flexDirection: "row-reverse" },
   zigzagThumb: { width: 96, height: 104, overflow: "hidden" },
-  zigzagNumber: { fontFamily: "InstrumentSerif-Italic", fontSize: 15, marginBottom: -6 },
   tableTime: { width: 54, fontSize: 12 },
   tablePrice: { width: 44, fontSize: 14, textAlign: "right" },
   tableBook: { width: 52 },
@@ -1874,42 +1676,19 @@ const styles = StyleSheet.create({
   tableHeadingName: { flex: 1 },
   // Custom's Letter Board and Card Deck, as on the profile (LetterBoard, ServiceDeck).
   board: { borderWidth: 6, borderColor: BOARD.wood, borderRadius: 4, backgroundColor: BOARD.felt, paddingHorizontal: 8, paddingVertical: 6 },
-  boardName: { fontFamily: "Oswald-Medium", fontWeight: "400", letterSpacing: 1.4 },
-  boardTime: { fontFamily: "Oswald-Medium", letterSpacing: 1 },
   // The fan behind the card and its tall photo, at the deck's resting pose.
   deckStack: { paddingTop: 6, paddingHorizontal: 10 },
-  deckBack: { position: "absolute", top: 6, bottom: 17, left: 10, right: 10, borderRadius: 22 },
-  deckBackNear: { transform: [{ translateX: -10 }, { rotate: "-5deg" }, { scale: 0.96 }] },
-  deckBackFar: { transform: [{ translateX: 13 }, { rotate: "6deg" }, { scale: 0.92 }] },
   deckThumb: { aspectRatio: 1 / DECK_PHOTO_RATIO },
   turningColumn: { flexDirection: "column" },
   turningText: { flex: 0, alignSelf: "stretch", alignItems: "center" },
-  turningLabel: { textAlign: "center" },
   linenStack: { paddingHorizontal: 30 },
   wheelStack: { paddingHorizontal: 30, overflow: "hidden" },
-  wheelSide: { position: "absolute", top: 34, width: 150, height: 188, borderRadius: 18, overflow: "hidden" },
-  wheelSideLeft: { left: -128, transform: [{ rotate: "-18deg" }, { scale: 0.86 }] },
-  wheelSideRight: { right: -128, transform: [{ rotate: "18deg" }, { scale: 0.86 }] },
   linenThumb: { aspectRatio: 1 / LINEN_PHOTO_RATIO, borderRadius: 20 },
-  linenSide: { position: "absolute", top: 40, width: 56, height: 170, borderRadius: 14, overflow: "hidden", opacity: 0.85 },
-  linenSideLeft: { left: -6, transform: [{ perspective: 700 }, { rotateY: "28deg" }] },
-  linenSideRight: { right: -6, transform: [{ perspective: 700 }, { rotateY: "-28deg" }] },
-  linenName: { fontFamily: LINEN_SERIF, fontWeight: "400", fontSize: 26, lineHeight: 31 },
-  linenDotOn: { width: 22 },
   bookLinen: { borderRadius: 25, borderWidth: 1, paddingHorizontal: 22 },
   bookLinenText: { fontFamily: LINEN_SANS_MEDIUM, fontWeight: "400" },
-  deckDots: { flexDirection: "row", justifyContent: "center", gap: 5, height: 7, marginTop: 10 },
-  deckDot: { width: 7, height: 7, borderRadius: 3.5 },
   serviceThumb: { width: 64, height: 64, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   serviceThumbText: { fontFamily: "BakbakOne-Regular", fontSize: 20 },
   serviceText: { flex: 1, gap: 8 },
-  serviceName: { fontSize: 15, fontWeight: "600" },
-  serviceMeta: { fontSize: 13, marginTop: -4 },
-  addOns: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 12, paddingTop: 8 },
-  addOnsLabel: { fontSize: 11, fontWeight: "600", marginBottom: 4 },
-  addOnRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingVertical: 3 },
-  addOnName: { flex: 1, fontSize: 12, fontWeight: "600" },
-  addOnPrice: { fontFamily: "BakbakOne-Regular", fontSize: 12 },
   aboutText: { fontSize: 14, lineHeight: 21 },
   aboutMore: { fontFamily: "BakbakOne-Regular", fontSize: 12 },
   aboutMoreRow: { marginTop: 8, alignSelf: "flex-start" },
@@ -1925,80 +1704,51 @@ const styles = StyleSheet.create({
   // Custom's The Works (from Exhibition, 2026-12-01).
   bookVisit: { backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 1.5, borderBottomWidth: 1.5 },
   bookVisitText: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 15 },
-  satinName: { fontFamily: "DMSerifDisplay-Regular", fontWeight: "400", fontSize: 16, lineHeight: 21 },
   // Backdrop: rows of tall cards that run off the preview's edge.
   backdropRow: { marginRight: -16, marginBottom: 14 },
   backdropRowContent: { gap: 8, paddingRight: 16 },
   backdropCard: { width: 132, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   backdropFrame: { width: 132, height: 176, borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: 8 },
   backdropLetter: { fontFamily: "InstrumentSerif-Regular", fontSize: 36 },
-  backdropName: { fontFamily: "InstrumentSerif-Regular", fontWeight: "400", fontSize: 17, lineHeight: 21 },
-  backdropMeta: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 6, marginTop: 2 },
-  backdropPrice: { fontFamily: "InstrumentSerif-Italic", fontWeight: "400", fontSize: 16 },
   backdropBook: { alignSelf: "flex-start", marginTop: 8 },
-  glamName: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 13, lineHeight: 18 },
-  arcName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 14, lineHeight: 19 },
   bentoNumber: { fontFamily: "Montserrat-ExtraBold", fontSize: 11, lineHeight: 14, marginRight: 6 },
-  bentoName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 17, lineHeight: 23 },
-  blurName: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 12, lineHeight: 17 },
   bookBlur: { backgroundColor: "transparent", height: "auto", paddingHorizontal: 0, paddingVertical: 0, marginHorizontal: 12, marginVertical: 6, overflow: "visible" },
   bookBlurText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 13 },
   bookSoftBox: { borderRadius: 7 },
-  plushName: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 11, lineHeight: 15, letterSpacing: 0.8 },
-  pinstripeName: { fontFamily: "BodoniModa-Regular", fontWeight: "400", fontSize: 12, lineHeight: 17, letterSpacing: 1.1 },
   bookPinstripe: { borderStyle: "dashed" },
   parlourCard: { padding: 0, paddingBottom: 16 },
-  parlourName: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 17, lineHeight: 23 },
-  parlourMeta: { fontFamily: PARLOUR_ITALIC, fontSize: 14 },
   parlourAbout: { fontFamily: PARLOUR_BODY, fontSize: 16, lineHeight: 25 },
   bookParlour: { backgroundColor: "transparent", paddingHorizontal: 0 },
   bookParlourText: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 12, letterSpacing: 1.6, textDecorationLine: "underline" },
   zineStrip: { backgroundColor: ZINE_PAPER, borderRadius: 2, borderWidth: 0 },
-  zineName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 14, lineHeight: 18 },
   bookZine: { width: 34, height: 34, minWidth: 34, borderRadius: 17, paddingHorizontal: 0, alignItems: "center", justifyContent: "center", transform: [{ rotate: "9deg" }] },
   bookZineText: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 10 },
   bookPinstripeText: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 1.4 },
   // Billboard's poster, at the page's sizes (page/ProviderPageServices).
   billboardBox: { marginTop: 4, marginBottom: 8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 18, overflow: "hidden" },
   billboardPosterTitle: { alignSelf: "flex-start", maxWidth: "100%", marginBottom: 6 },
-  billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start" },
-  billboardPosterCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 48, textAlign: "right" },
-  // Under a script word the capitals step in from it (billboardCapsStep).
-  billboardPosterCapsUnder: { marginTop: -16 },
   billboardScriptBar: { width: 110, height: 16, borderRadius: 8, marginTop: 14, transform: [{ rotate: "-6deg" }] },
   billboardCapsBar: { width: 200, height: 36, marginLeft: 44, marginTop: 10 },
   billboardPosterRow: { flexDirection: "row", alignItems: "center" },
   billboardPhoto: { width: "62%", aspectRatio: 0.7, overflow: "hidden" },
   billboardBoxWords: { flex: 1, marginLeft: -36, marginRight: -14, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingVertical: 10 },
-  billboardBoxText: { fontFamily: "Castoro-Regular", fontSize: 12, lineHeight: 16 },
-  afterglowName: { fontFamily: "LeagueSpartan-ExtraBold", fontWeight: "400", fontSize: 16, lineHeight: 19 },
   bookAfterglowText: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 12 },
-  zebraName: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 15 },
   bookZebraText: { fontSize: 14 },
   bookAfterDark: { backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 1, borderRadius: 0 },
   bookAfterDarkText: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 9.5, letterSpacing: 1.6 },
   bookPlush: { backgroundColor: "transparent", borderWidth: 0 },
   bookPlushText: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 9.5, letterSpacing: 1.8, textDecorationLine: "underline" },
-  reelName: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 12, lineHeight: 17, letterSpacing: 0.4 },
   bookReel: { borderWidth: 1.5 },
   bookReelText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 9.5, letterSpacing: 1.4 },
-  statementName: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 18 },
-  inkName: { fontFamily: "Archivo-ExtraBold", fontSize: 12, letterSpacing: 0.2 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 11 },
-  worksName: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 17 },
   bookMetal: { backgroundColor: "transparent", borderWidth: 1.2, overflow: "hidden" },
   bookMetalText: { fontFamily: "Montserrat-Medium", fontWeight: "400", letterSpacing: 1.4, textTransform: "uppercase", zIndex: 1 },
   bookOs: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: OS_FRAME, overflow: "hidden" },
   bookOsText: { color: OS_INK, fontFamily: "Montserrat-ExtraBold", fontWeight: "400", textTransform: "uppercase", letterSpacing: 1.2, zIndex: 1 },
   bookBlockText: { fontFamily: "Anton-Regular", fontWeight: "400", textTransform: "uppercase", letterSpacing: 1.4 },
   stepNumber: { alignSelf: "flex-start" },
-  stepName: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600" },
   bookLinkText: { textDecorationLine: "underline" },
   bookOutline: { borderWidth: 1.5 },
-  // Muse's printed menu line.
-  menuRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
-  menuName: { flexShrink: 1 },
-  menuLeader: { flex: 1, minWidth: 12, borderBottomWidth: 1, borderStyle: "dotted", marginBottom: 4 },
   bookSquareText: { textTransform: "uppercase", letterSpacing: 1.4 },
   reviews: { marginTop: 12 },
   zone: { marginHorizontal: -8, paddingHorizontal: 6.5, paddingTop: 6, borderRadius: 20, marginBottom: 12 },

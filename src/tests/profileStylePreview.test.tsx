@@ -39,7 +39,6 @@ function renderPreview(
   styleKey: (typeof PAGE_STYLES)[number]['key'],
   brandFont = 'default',
   content?: React.ComponentProps<typeof ProfileStylePreview>['content'],
-  full = false,
   sheet = SHEET_BG,
 ) {
   return render(
@@ -58,7 +57,6 @@ function renderPreview(
       location="Peckham"
       content={content}
       rating="5.0"
-      full={full}
     />,
   );
 }
@@ -79,7 +77,6 @@ function renderAllBlackPreview(styleKey: (typeof PAGE_STYLES)[number]['key']) {
       kicker="LASHES"
       location="Peckham"
       content={{ about: 'Black on black studio.', categories: ['Lashes'], services: [{ name: 'Classic set', minutes: 90, price: 45 }] }}
-      full
     />,
   );
 }
@@ -90,10 +87,8 @@ describe('Branding preview', () => {
       about: 'A welcoming studio.',
       categories: ['Lashes'],
       services: [],
-      categoryDescriptions: { Lashes: 'Lash treatments for everyone.' },
-    }, true, '#000000');
+    }, '#000000');
     expect(StyleSheet.flatten(screen.getByText('Services').props['style']).color).toBe('#F2EDEA');
-    expect(StyleSheet.flatten(screen.getByText('Lash treatments for everyone.').props['style']).color).toBe('#C9BEB9');
     expect(StyleSheet.flatten(screen.getByText('About').props['style']).color).toBe('#26201E');
   });
 
@@ -101,7 +96,6 @@ describe('Branding preview', () => {
     renderAllBlackPreview('classic');
     expect(StyleSheet.flatten(screen.getByText('About').props['style']).color).toBe('#F2EDEA');
     expect(StyleSheet.flatten(screen.getByText('Services').props['style']).color).toBe('#F2EDEA');
-    expect(StyleSheet.flatten(screen.getByText('Classic set').props['style']).color).toBe('#F2EDEA');
     // Book is filled with their black exactly as picked, its word in white on
     // it (owner, 2026-12-23: a black accent must not come out grey).
     const book = screen.getAllByText('Book')[0]!;
@@ -386,7 +380,7 @@ describe('the 2026-11-14 heroes', () => {
     expect(screen.queryByLabelText(/^Rated /)).toBeNull();
   });
 
-  it('in Info Reg, shows every category as the profile\'s pills, and switches services on tap', () => {
+  it('shows every category as the profile\'s pills, with outline cards rather than the services', () => {
     renderPreview('stripes', 'default', {
       about: '',
       categories: ['Lashes', 'Brows', 'Lash lifts and tints'],
@@ -396,11 +390,10 @@ describe('the 2026-11-14 heroes', () => {
         Brows: [{ name: 'Brow lamination', minutes: 45, price: 35 }],
         'Lash lifts and tints': [{ name: 'Lift', minutes: 60, price: 40 }],
       },
-    }, true);
+    });
     expect(screen.getByText('Lash lifts and tints')).toBeTruthy();
-    expect(screen.getByText('Classic set')).toBeTruthy();
-    fireEvent.press(screen.getByText('Brows'));
-    expect(screen.getByText('Brow lamination')).toBeTruthy();
+    expect(screen.getByText('Brows')).toBeTruthy();
+    expect(screen.queryByText('Classic set')).toBeNull();
   });
 
   it('leaves Gallery without a placard or wall labels', () => {
@@ -473,15 +466,12 @@ describe('the 2026-11-15 templates', () => {
         location="Peckham"
         content={{ about: 'Soft lash sets.', categories: ['Lashes'], services: [{ name: 'Classic set', minutes: 120, price: 65 }] }}
         rating="5.0"
-        // Services only list in the full preview (Info Reg's); Branding's shows outline cards.
-        full
       />,
     );
     expect(StyleSheet.flatten(screen.getByText('Amara Lashes').props["style"]).fontFamily).toBe('Italiana_400Regular');
     const heading = screen.getByText(caps ? 'SERVICES' : 'Services');
     expect(StyleSheet.flatten(heading.props["style"]).fontFamily).toBe('GildaDisplay-Regular');
     expect(StyleSheet.flatten(screen.getByText('Soft lash sets.').props["style"]).fontFamily).toBe('Castoro-Regular');
-    expect(StyleSheet.flatten(screen.getByText('Classic set').props["style"]).fontFamily).toBe('Castoro-Regular');
   });
 
   it.each(CUSTOM_PARTS.flatMap(part => part.options.map(option => [part.key, option.key] as const)))(
@@ -503,7 +493,6 @@ describe('the 2026-11-15 templates', () => {
           location="Peckham"
           content={{ about: 'Soft lash sets.', categories: ['Lashes'], services: [{ name: 'Classic set', minutes: 120, price: 65 }] }}
           rating="5.0"
-          full
         />,
       );
       // Some tops write the name in capitals (Hibiscus), so match either case.
@@ -556,12 +545,9 @@ describe('the portfolio and pinned bar, as on the profile', () => {
     expect(at('Portfolio')).toBeGreaterThan(at('Reviews'));
   });
 
-  it('shows sample photo shapes when no portfolio is supplied, and none in a full preview', () => {
+  it('shows sample photo shapes when no portfolio is supplied', () => {
     renderPreview('posy');
     expect(screen.getAllByLabelText(/^Portfolio photo/).length).toBeGreaterThan(0);
-    screen.unmount();
-    renderPreview('posy', 'default', undefined, true);
-    expect(screen.queryAllByLabelText(/^Portfolio photo/)).toHaveLength(0);
   });
 
   // On a phone, Yoga stretches a row's tiles to the row's height, which starts
@@ -617,37 +603,6 @@ describe('the portfolio and pinned bar, as on the profile', () => {
     screen.unmount();
     renderPreview('pure');
     expect(screen.queryByText(/^From £/)).toBeNull();
-  });
-});
-
-describe('Poster, Hibiscus and Storefront in the full preview (owner, 2026-11-19)', () => {
-  it.each(['poster', 'hibiscus', 'storefront'] as const)('draws %s with a hero photo, its services and their names', key => {
-    render(
-      <ProfileStylePreview
-        themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', key)}
-        gradient={['#410C20', '#6A1D36']}
-        accent="#9B315F"
-        backgroundImage={null}
-        brandFont="default"
-        name="Amara Lashes"
-        logoUri={null}
-        logoFraming={null}
-        metaLabels={['LASHES']}
-        pillLabels={['LASHES']}
-        kicker="LASHES"
-        location="Peckham"
-        photoUris={['https://example.com/a.jpg']}
-        content={{
-          about: 'Soft lash sets.',
-          categories: ['Lashes'],
-          services: [{ name: 'Classic full set', minutes: 120, price: 65, imageUri: 'https://example.com/s.jpg' }],
-        }}
-        rating="5.0"
-        full
-      />,
-    );
-    expect(screen.getAllByLabelText('Amara Lashes').length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/classic full set/i).length).toBeGreaterThan(0);
   });
 });
 
@@ -791,16 +746,14 @@ describe('Custom service parts drawn as on the profile', () => {
           },
         }}
         rating="5.0"
-        full
       />,
     );
   }
 
-  it('draws Shop Menu with a photo card for each group, the name in Maison serif and a square BOOK', () => {
+  it('draws Shop Menu with a photo card for each group and a square BOOK', () => {
     renderCustomServices('maison');
     expect(screen.getByLabelText(/^Lashes, /)).toBeTruthy();
     expect(screen.getByLabelText(/^Brows, /)).toBeTruthy();
-    expect(StyleSheet.flatten(screen.getByText('Classic set').props['style']).fontFamily).toBe('CormorantGaramond-Light');
     const book = screen.getAllByText(tr('discover.page.book').toUpperCase())[0]!;
     expect(StyleSheet.flatten(book.props['style']).fontFamily).toBe('TenorSans_400Regular');
   });
