@@ -210,6 +210,9 @@ export interface NotificationPreferences {
   bookingUpdates: boolean;
   promotions: boolean;
   newProviders: boolean;
+  /** The Weekly, a once-a-week email (owner, 2026-12-30: on by default for
+   *  every account). Changes are recorded server-side in
+   *  marketing_email_choices. Under-18s are never sent it. */
   weeklySummary: boolean;
   /** Beauty Maintenance pushes (due reminders, aftercare notices). OFF until
    *  the client opts in — the server writes no maintenance notification at all
@@ -223,7 +226,7 @@ export const DEFAULT_NOTIF_PREFS: NotificationPreferences = {
   bookingUpdates: true,
   promotions: false,
   newProviders: true,
-  weeklySummary: false,
+  weeklySummary: true,
   maintenanceReminders: false,
 };
 
