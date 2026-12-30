@@ -5,7 +5,7 @@
 
 #generated
 
-**6245 functions** across **941 files**.
+**6246 functions** across **942 files**.
 
 ### `src/components/` (39)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -551,7 +551,8 @@
 - `useChatSafety.ts` — chatMenu · closeChatMenu · closeReport · confirmBlock · confirmReportMessage · confirmReportPerson · openChatMenu · openReport · reportSheet · sendReport · setBlocked · submitReport · thenOpen · unblock · **useChatSafety** · wait
 - `useReportReview.ts` — sendReport · **useReportReview**
 
-### `src/features/search/` (6)
+### `src/features/search/` (7)
+- `cardRise.ts` — **cardRiseDelay**
 - `searchBarRect.ts` — **forgetSearchBarRect** · **rememberSearchBarRect** · **searchBarRectGuess** · **searchBarTarget**
 - `SearchGrowBlur.tsx` — Blur · **SearchGrowBlur**
 - `searchGrowFrame.ts` — clamp01 · **searchGrowFrame**

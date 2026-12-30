@@ -11,6 +11,8 @@ import {
   FlatList,
   Modal,
   RefreshControl,
+  Animated,
+  Easing as RNEasing,
   ListRenderItem,
   TextInput,
   Keyboard,
@@ -36,6 +38,7 @@ import { SearchIcon } from '../../components/IconLibrary';
 import { rememberSearchBarRect } from '../../features/search/searchBarRect';
 import { recallDefaultSearch, rememberDefaultSearch } from '../../features/search/searchResultsMemory';
 import { SearchResultsSkeleton } from '../../features/search/SearchResultsSkeleton';
+import { CARD_RISE_FROM, CARD_RISE_MS, cardRiseDelay } from '../../features/search/cardRise';
 import { searchBarCovered } from '../../features/search/searchBarCover';
 import { searchPageMounted, searchPageShown } from '../../features/search/SearchGrowOverlay';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
@@ -220,6 +223,8 @@ const DEFAULT_FILTER_OPTIONS: FilterOptions = {
 interface ProviderCardProps {
   provider: ProviderCardData;
   onPress: () => void;
+  /** How long this card waits before it fades up (cardRiseDelay). */
+  riseDelay: number;
   P: AppTheme;
   dark: boolean;
   widthStyle?: ViewStyle | undefined;
@@ -440,17 +445,32 @@ function useListingSearch() {
 }
 
 // ── Provider Card — vertical, sits two-up (three-up on iPad) in the results grid ──────────────────
-// No entrance of its own: the whole grid fades in together (resultsLayerStyle).
-// Each card used to wait 55 ms per place in the list and then take 340 ms to
-// rise in, so the tenth card landed almost a second after the grid showed
-// (owner, 2026-12-30: "the cards take too long to show up in search").
-const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, P, dark, widthStyle, highlightQuery }) => {
+// Each card fades up into place, its row a beat after the one above (cardRise).
+const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, riseDelay, P, dark, widthStyle, highlightQuery }) => {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
+  const [rise] = useState(() => new Animated.Value(0));
   const availInfo = provider.availability ? AVAILABILITY_INFO[provider.availability] : null;
 
+  React.useEffect(() => {
+    Animated.timing(rise, {
+      toValue: 1,
+      duration: CARD_RISE_MS,
+      delay: riseDelay,
+      easing: RNEasing.out(RNEasing.cubic),
+      useNativeDriver: true,
+    }).start();
+    // Only on the card's first showing, not when its row moves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rise]);
+
+  const riseStyle = {
+    opacity: rise,
+    transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [CARD_RISE_FROM, 0] }) }],
+  };
+
   return (
-    <View style={[styles.card, widthStyle, { backgroundColor: P.card, borderColor: P.border }]}>
+    <Animated.View style={[styles.card, widthStyle, { backgroundColor: P.card, borderColor: P.border }, riseStyle]}>
       <TouchableOpacity style={styles.cardBody} onPress={onPress} activeOpacity={0.88}>
 
         {/* Provider image */}
@@ -570,7 +590,7 @@ const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, P, dark, widt
       <TouchableOpacity style={[styles.bookBtn, { backgroundColor: P.accent }]} onPress={onPress} activeOpacity={0.8}>
         <Text style={[styles.bookBtnText, { color: P.onAccent }]}>{provider.isListing ? tr('discover.view') : tr('discover.image.bookNow')}</Text>
       </TouchableOpacity>
-    </View>
+    </Animated.View>
   );
 });
 ProviderCard.displayName = 'ProviderCard';
@@ -1877,7 +1897,7 @@ export default function SearchScreen({ navigation, route }: Props) {
     setVisibleRowCount(count => count + SEARCH_ROW_BATCH);
   }, [hasMoreRows]);
 
-  const renderRow: ListRenderItem<SearchResultRow<ProviderCardData, ServiceSearchResult>> = useCallback(({ item }) => {
+  const renderRow: ListRenderItem<SearchResultRow<ProviderCardData, ServiceSearchResult>> = useCallback(({ item, index }) => {
     if (item.kind === 'service') {
       return (
         <ServiceResultCard
@@ -1899,6 +1919,7 @@ export default function SearchScreen({ navigation, route }: Props) {
             key={provider.id}
             provider={provider}
             onPress={() => handleProviderPress(provider)}
+            riseDelay={cardRiseDelay(index)}
             P={P}
             dark={isDarkMode}
             widthStyle={cardWidthStyle}
