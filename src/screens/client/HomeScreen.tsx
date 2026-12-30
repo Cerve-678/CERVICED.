@@ -25,7 +25,7 @@ import { HomeStackParamList } from '../../navigation/types';
 
 // Import your icons from IconLibrary
 import { BellIcon, SearchIcon } from '../../components/IconLibrary';
-import { SearchGrowOverlay, useSearchGrow } from '../../features/search/SearchGrowOverlay';
+import { SearchGrowOverlay, type SearchGrowHandle } from '../../features/search/SearchGrowOverlay';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useBooking } from '../../contexts/BookingContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -1263,14 +1263,16 @@ export default function HomeScreen() {
   const openSearch = useCallback(() => {
     navigation.navigate('Search', {});
   }, [navigation]);
-  const searchGrow = useSearchGrow(openSearch);
-  const { grow: growSearch, shrinkBack: shrinkSearchBack } = searchGrow;
-  useFocusEffect(shrinkSearchBack);
+  const searchGrowRef = useRef<SearchGrowHandle>(null);
+  useFocusEffect(useCallback(() => {
+    searchGrowRef.current?.shrinkBack();
+  }, []));
 
   const navigateToSearch = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    growSearch(searchIconRef);
-  }, [growSearch]);
+    if (searchGrowRef.current) searchGrowRef.current.grow(searchIconRef, openSearch);
+    else openSearch();
+  }, [openSearch]);
 
   const navigateToNotifications = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -2436,9 +2438,7 @@ export default function HomeScreen() {
         errorColour={semanticColors(isDarkMode).bad}
       />
       <SearchGrowOverlay
-        layerRef={searchGrow.layerRef}
-        rects={searchGrow.rects}
-        progress={searchGrow.progress}
+        ref={searchGrowRef}
         colours={P}
         placeholder={tr('discover.search.placeholder')}
       />

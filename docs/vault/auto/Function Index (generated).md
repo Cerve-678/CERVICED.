@@ -5,9 +5,9 @@
 
 #generated
 
-**6155 functions** across **923 files**.
+**6155 functions** across **924 files**.
 
-### `src/components/` (37)
+### `src/components/` (38)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
@@ -40,6 +40,7 @@
 - `SlidingTabs.tsx` — handleLayout · handleNaturalLayout · row · slideTo · SlidingTabs · spring
 - `SpecialityMultiSelect.tsx` — addCustom · close · customCandidate · filtered · **SpecialityMultiSelect** · toggle
 - `TabIcon.tsx` — renderIcon · TabIcon
+- `TapOutPhotoPage.tsx` — **fitInside** · **TapOutPhotoPage**
 - `TapToEditTextInput.tsx` — **TapToEditTextInput**
 - `ThemedBackground.tsx` — **ThemedBackground**
 - `TodoMark.tsx` — **TodoMark**
@@ -538,7 +539,7 @@
 
 ### `src/features/search/` (2)
 - `searchBarRect.ts` — **forgetSearchBarRect** · **rememberSearchBarRect** · **searchBarRectGuess** · **searchBarTarget**
-- `SearchGrowOverlay.tsx` — grow · GrowingBar · **SearchGrowOverlay** · shrinkBack · **useSearchGrow**
+- `SearchGrowOverlay.tsx` — Bar · GrowingBar · **SearchGrowOverlay**
 
 ### `src/features/social/` (12)
 - `circleMoments.ts` — **canAskOnHome** · **daysSinceVisit** · dayStart · **nextCircleStep** · **parseMomentsMemory** · **recommendCandidates** · **shouldOfferOnProfile** · **shouldShowWhereIGoNotice** · startOfDay · **visitWhenLabel** · **withAnswer** · **withAsked** · **withIntroShown**
