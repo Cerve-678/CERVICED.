@@ -78,6 +78,7 @@ Curated: [[Payments]] · **309 files**
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(223)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
 - `src/types/supabase.ts` _(175)_
 - `src/features/payments/ProviderStripePayments.tsx` _(128)_
@@ -104,7 +105,6 @@ Curated: [[Payments]] · **309 files**
 - `src/features/providers/PageStylePicker.tsx` _(60)_
 - `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
-- `src/utils/policyDisplay.ts` _(54)_
 - … +279 more
 
 ## Booking flow
@@ -142,7 +142,7 @@ Curated: [[Booking Flow]] · **609 files**
 - … +579 more
 
 ## Notifications
-Curated: [[Notifications]] · **280 files**
+Curated: [[Notifications]] · **281 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(427)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **280 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +250 more
+- … +251 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **140 files**
