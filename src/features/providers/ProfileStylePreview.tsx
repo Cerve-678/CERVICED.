@@ -456,7 +456,7 @@ export function ProfileStylePreview({
   // Maison's Shop Menu, on Maison and Custom: a photo card for each group,
   // then each service on a fine rule, no photo, a square outlined BOOK.
   const maisonRows = pageStyle.serviceLayout === "maisonMenu";
-  const maisonBook = pageStyle.buttonShape === "maisonBox";
+  const maisonBook = pageStyle.buttonShape === "maisonBox" || pageStyle.buttonShape === "spineBox";
   // Mosaic's Numbered Tiles: a small square outlined BOOK in heavy capitals.
   const mosaicBook = pageStyle.buttonShape === "mosaicBox";
   // Bento: each service a rounded outlined tile, "1/" over the name in condensed capitals.

@@ -9,7 +9,7 @@ import { heroTopPadding, HERO_GAP_UNDER_BUTTONS } from '../features/providers/pa
 describe('Spine (owner, 2026-12-30, after a "best of 2026" beauty email)', () => {
   it('has its own top, titles, policies and rows, used by no other fixed style', () => {
     const style = getPageStyle('spine');
-    const own = { hero: 'spineTop', heading: 'spineCaps', policies: 'spineGrid', serviceLayout: 'spineRows' } as const;
+    const own = { hero: 'spineTop', heading: 'spineCaps', policies: 'spineGrid', serviceLayout: 'spineRows', buttonShape: 'spineBox', photoLayout: 'spineTrio' } as const;
     for (const [part, value] of Object.entries(own)) {
       expect(style[part as keyof typeof style]).toBe(value);
       for (const other of PAGE_STYLES.filter(s => s.key !== 'spine')) {
@@ -18,8 +18,6 @@ describe('Spine (owner, 2026-12-30, after a "best of 2026" beauty email)', () =>
     }
     expect(style.barePage).toBe(true);
     expect(style.aboutInHero).toBe(false);
-    expect(style.buttonShape).toBe('maisonBox');
-    expect(style.photoLayout).toBe('billboardTrio');
     expect(heroPhotoPickLimit(style)).toBe(1);
     expect(policiesBringOwnSurface(style)).toBe(true);
     // No box of its own: each row hangs off the line down the middle.

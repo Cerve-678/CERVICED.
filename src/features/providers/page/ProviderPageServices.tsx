@@ -713,7 +713,8 @@ function ProviderPageServicesInner({
   // Signpost: a cream pill, the word in heavy type.
   const signpostPillButtons = pageStyle.buttonShape === "signpostPill";
   // Maison: a small square outline in the ink, BOOK in spaced capitals.
-  const maisonBoxButtons = pageStyle.buttonShape === "maisonBox";
+  // Spine's Book is the same square box.
+  const maisonBoxButtons = pageStyle.buttonShape === "maisonBox" || pageStyle.buttonShape === "spineBox";
   // Tonal: an outlined pill the width of the card, "BOOK {SERVICE} · £{PRICE}".
   const tonalPillButtons = pageStyle.buttonShape === "tonalPill";
   // Mosaic: a small square outline in the ink, BOOK in heavy spaced capitals.

@@ -780,6 +780,7 @@ export type PhotoLayout =
   | 'blurTiles' // three across, a word on each (the middle one in their colour), a heart drawn over (Blur)
   | 'arc'       // up to seven tilted photos fanned along a curve, the title and See all under (Arc)
   | 'billboardTrio' // three across as tall rounded photos, on the grey band (Billboard)
+  | 'spineTrio' // three across as tall rounded photos, on the page (Spine; drawn as Billboard's trio)
   | 'reelStrip' // a strip of film in their colour across the page, tilted a touch, the photos in its frames, swiping (Reel)
   | 'glazeBoard' // pinned up as a moodboard: polaroids at angles round a note, the ones tagged with a service booking it (Glaze)
   | 'tonalLooks' // on a card under "looks by {name}": rounded squares that swipe, a track and two round arrows (Tonal)
@@ -826,6 +827,7 @@ export type ButtonShape =
   | 'cocoaTab' // a small cream box with softly rounded corners, BOOK in heavy spaced capitals in cocoa (Cocoa)
   | 'mosaicBox' // a small square outline in the ink, BOOK in heavy spaced capitals (Mosaic)
   | 'maisonBox' // a small square outline in the ink, BOOK in spaced capitals (Maison)
+  | 'spineBox' // the same small square outline in the ink, BOOK in spaced capitals (Spine)
   | 'blurCircle' // the word "book" circled by hand in their colour (Blur)
   | 'arcPill' // a small pill of their colour, the word in plain small type (Arc)
   | 'bentoBlock' // a flat block, ink with their colour on a light page and their colour on a dark one (Bento)
@@ -1792,9 +1794,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'spine', name: 'Spine', description: 'Your name huge and faded over your photo, titles in heavy condensed capitals over a rule, and your services along a line down the middle, photo and words swapping sides',
     heading: 'spineCaps', cards: 'open', policies: 'spineGrid', logo: 'circle',
-    hero: 'spineTop', aboutInHero: false, barePage: true, photoLayout: 'billboardTrio',
+    hero: 'spineTop', aboutInHero: false, barePage: true, photoLayout: 'spineTrio',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'spineRows', buttonShape: 'maisonBox',
+    serviceLayout: 'spineRows', buttonShape: 'spineBox',
     // The email it's after: blush with a dusty rose.
     ownColours: { backdrop: '#F4EDEF', card: '#F4EDEF', accent: '#84596A', sheet: '#F4EDEF' },
   },
