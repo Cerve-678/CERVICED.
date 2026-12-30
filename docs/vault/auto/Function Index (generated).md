@@ -5,7 +5,7 @@
 
 #generated
 
-**6292 functions** across **950 files**.
+**6313 functions** across **952 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -518,6 +518,10 @@
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · nudge · openInstagram · openLink
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · **tearBand** · TearLine · **TicketDesign** · TornEdge
 
+### `src/features/providers/lookbook/` (2)
+- `Lookbook.tsx` — columns · content · ExampleCard · ExamplePage · **exampleThemeKey** · gradient · labels · **Lookbook** · LookbookBody · photoUris · themeKey
+- `lookbookExamples.ts` — **examplePreviewContent** · **examplesFor** · look · **lookColourPick** · **madeOwnColours** · same · **tradeFromKicker**
+
 ### `src/features/providers/page/` (25)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
 - `BarePageWash.tsx` — **BarePageWash**
@@ -668,7 +672,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — addTopPhoto · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · finishTour · handleImageCropped · handleSave · handleThemeChange · jumpPreviewTo · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · previewTourShown · removeCutout · removeImage · removePortrait · removeTopPhoto · replayTour · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · toggleInPortfolio · topPhotoItems · uploadBackgroundImage
+- `BrandingScreen.tsx` — addTopPhoto · applyLook · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · finishTour · handleImageCropped · handleSave · handleThemeChange · jumpPreviewTo · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · previewTourShown · removeCutout · removeImage · removePortrait · removeTopPhoto · replayTour · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · takeLook · toggleInPortfolio · topPhotoItems · undoLook · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
