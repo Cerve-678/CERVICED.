@@ -43,6 +43,7 @@ import {
   barePageLineAccent,
   isSolidHex,
   accentFillOf,
+  brandBoardColoursOf,
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
@@ -64,6 +65,8 @@ import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
 import { LINEN_SANS, LINEN_SANS_MEDIUM, LinenFolds, LinenReviewCard, LinenTitle, linenColours } from "./heroes/LinenHero";
 import { TEAHOUSE_BODY, TeahouseTitle, teahouseColours } from "./heroes/TeahouseHero";
+import { BOARD_RADIUS, BOARD_SANS, BrandBoardPhotos, BrandBoardTitle } from "./heroes/BrandBoardHero";
+import { boardLabelOn } from "./heroes/brandBoardColours";
 import { BILLBOARD_PAGE, BillboardCards, BillboardConnect, billboardCardItems, billboardColours, type BillboardConnectRow } from "./heroes/BillboardHero";
 import { AfterglowTitle, AfterglowWork, afterglowColours } from "./heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
@@ -1391,6 +1394,63 @@ export const ProviderTeahouseHoursContact = React.memo(function ProviderTeahouse
 });
 
 /**
+ * Brand board (owner, 2026-12-30): "Hours" and "Find me" side by side on the
+ * board's deep tile. With no hours set the ways in take the tile.
+ */
+export const ProviderBrandBoardHoursContact = React.memo(function ProviderBrandBoardHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const colours = brandBoardColoursOf(palette);
+  const tile = colours.deep;
+  const label = boardLabelOn(colours, tile);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const way = (key: string, text: string, a11y: string, onPress?: () => void) => {
+    const body = <Text style={[styles.boardLine, { color: tile.ink }]}>{text}</Text>;
+    return onPress ? (
+      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="link" accessibilityLabel={`${a11y}: ${text}`}>{body}</TouchableOpacity>
+    ) : <View key={key}>{body}</View>;
+  };
+  return (
+    <View style={[styles.boardDuo, { backgroundColor: tile.hex, borderColor: colours.line }]}>
+      {runs.length > 0 ? (
+        <View style={styles.boardColumn}>
+          <BrandBoardTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colour={label} />
+          {runs.map(run => (
+            <Text key={run.label} style={[styles.boardLine, { color: tile.ink }]}>
+              {`${run.label}  ${run.isOpen && run.hours ? run.hours : tr('discover.profile.closed')}`}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      <View style={styles.boardColumn}>
+        <BrandBoardTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colour={label} />
+        {contactRowsOf(contact).map(row => way(
+          row.kind,
+          namedContactLineText(row),
+          row.label,
+          row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+        ))}
+        {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
+      </View>
+    </View>
+  );
+});
+
+/**
  * Zine (owner, 2026-12-19): "Opening Hours" and "Find me" side by side on a
  * torn panel of newsprint. With no hours set the contact takes the panel.
  */
@@ -2222,6 +2282,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const squares = palette.pageStyle?.photoLayout === "squares";
   // Teahouse: the same, 4:5 with square corners and no edge.
   const teahouseTall = palette.pageStyle?.photoLayout === "teahouseTall";
+  // Brand board: one big photo beside two small ones, then two across.
+  const brandBento = palette.pageStyle?.photoLayout === "brandBento";
   // Linen: the first wide, then two across, each with its caption under it.
   const linenCaptions = palette.pageStyle?.photoLayout === "linenCaptions";
   // Its cards in the page's own colour, on the band.
@@ -2593,6 +2655,12 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             );
           })}
         </View>
+      ) : brandBento ? (
+        <BrandBoardPhotos
+          photos={items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => ({ key: item.id, uri: item.image_url, label: item.caption || `Portfolio photo ${index + 1}` }))}
+          onOpen={index => onOpenImage(images, index)}
+          disabled={!interactiveImages}
+        />
       ) : squares || teahouseTall ? (
         <View style={styles.squareGrid}>
           {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
@@ -2879,6 +2947,9 @@ const styles = StyleSheet.create({
   teahouseColumn: { flex: 1, minWidth: 0, gap: 6 },
   teahouseLine: { fontFamily: TEAHOUSE_BODY, fontWeight: "400", fontSize: 13, lineHeight: 20 },
   linenDuo: { flexDirection: "row", gap: 18, marginTop: 8, marginBottom: 30 },
+  boardDuo: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginHorizontal: -4, marginBottom: 12, paddingHorizontal: 18, paddingVertical: 18, borderRadius: BOARD_RADIUS, borderWidth: StyleSheet.hairlineWidth },
+  boardColumn: { flex: 1, minWidth: 0, gap: 6 },
+  boardLine: { fontFamily: BOARD_SANS, fontWeight: "400", fontSize: 13, lineHeight: 20 },
   linenColumn: { flex: 1, minWidth: 0, gap: 4 },
   linenLine: { fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 15, lineHeight: 26 },
   squareGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", rowGap: 8 },

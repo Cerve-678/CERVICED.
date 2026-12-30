@@ -113,7 +113,10 @@ describe('make-your-own colours on a page with no content card', () => {
     expect(describe_(changedBy(key, 'backdrop', before).filter(p => fills(p) && isBox(p) && !glazeMenuCard(key, p)))).toEqual([]);
   });
 
-  it.each(BARE)('%s: no box is filled with the Accent', key => {
+  // Brand board's tiles take five colours worked out from all of theirs, its
+  // policies in turn (owner, 2026-12-30: "these designs were supposed to use
+  // multiple colours like the inspos"), so its boxes follow the Accent too.
+  it.each(BARE.filter(key => key !== 'brandBoard'))('%s: no box is filled with the Accent', key => {
     const before = draw(key, FIRST);
     // A Book button inside a box is the accent's; the box round it isn't.
     const boxes = changedBy(key, 'accent', before).filter(p => fills(p) && isBox(p) && !/^book( now)?$/i.test(p.words));
