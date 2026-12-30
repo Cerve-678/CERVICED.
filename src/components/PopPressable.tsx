@@ -1,8 +1,8 @@
 // A round button that pops when tapped: it squeezes in, bounces back a touch
-// bigger, then settles, and only then does what it opens (owner, 2026-12-30:
-// Home's search and notification buttons should "pop or bounce" rather than
-// drop). The light haptic fires on the tap itself, so the press still feels
-// instant while the bounce plays. With Reduce Motion on it just opens.
+// bigger, then settles, and what it opens starts at the top of the bounce
+// (owner, 2026-12-30: Home's search and notification buttons should "pop or
+// bounce" rather than drop). The light haptic fires on the tap itself, so the
+// press still feels instant. With Reduce Motion on it just opens.
 //
 // The ref lands on an outer view that never scales, so anything measuring
 // the button (the coach-mark tour, Search's grow from the icon) gets its
@@ -57,12 +57,14 @@ export const PopPressable = forwardRef<ViewInstance, Props>(function PopPressabl
       return;
     }
     busyRef.current = true;
+    // What it opens starts at the top of the bounce; the settle back to full
+    // size plays underneath, so nothing waits on it.
     scale.value = withSequence(
       withTiming(SQUEEZE, { duration: SQUEEZE_MS, easing: Easing.out(Easing.quad) }),
-      withTiming(OVERSHOOT, { duration: OVERSHOOT_MS, easing: Easing.out(Easing.quad) }),
-      withTiming(1, { duration: SETTLE_MS, easing: Easing.inOut(Easing.quad) }, () => {
+      withTiming(OVERSHOOT, { duration: OVERSHOOT_MS, easing: Easing.out(Easing.quad) }, () => {
         runOnJS(finish)();
       }),
+      withTiming(1, { duration: SETTLE_MS, easing: Easing.inOut(Easing.quad) }),
     );
   }, [finish, onPress, reduceMotion, scale]);
 

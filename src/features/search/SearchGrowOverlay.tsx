@@ -44,9 +44,10 @@ import { searchBarCovered, searchGrowProgress } from './searchBarCover';
 import { searchGrowFrame } from './searchGrowFrame';
 
 const SEARCH_GROW_MS = 300;
-// An even ease in and out: the bar gathers, stretches, and settles, rather
-// than shooting out of the icon.
-const GROW_EASING = Easing.bezier(0.45, 0, 0.2, 1);
+// Changes fastest at the start and settles gently: the icon starts turning
+// into the bar the moment it's tapped, rather than sitting as a dot first
+// (owner, 2026-12-30: it "changes from the dot too late").
+const GROW_EASING = Easing.bezier(0.2, 0.7, 0.2, 1);
 // Inside the bar, matching SearchScreen's searchBar: 14pt padding, a 16pt
 // icon, then a 10pt gap before the text.
 const HOME_ICON = 18;
