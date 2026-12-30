@@ -42,10 +42,12 @@ export const BookingCard = React.memo<BookingCardProps>(
       ));
     }, [highlight, isHighlighted]);
 
+    // Only the colours it reads go to the UI thread, not the whole palette.
     const restBorder = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const { accent, card, accentDim } = P;
     const highlightStyle = useAnimatedStyle(() => ({
-      borderColor: interpolateColor(highlight.get(), [0, 1], [restBorder, P.accent]),
-      backgroundColor: interpolateColor(highlight.get(), [0, 1], [P.card, P.accentDim]),
+      borderColor: interpolateColor(highlight.get(), [0, 1], [restBorder, accent]),
+      backgroundColor: interpolateColor(highlight.get(), [0, 1], [card, accentDim]),
     }));
 
     const showStatusBadge =
