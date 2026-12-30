@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **197 files**
+Curated: [[Address Release]] · **198 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **197 files**
 - `supabase/stamp_booking_address_snapshot_fallback_location_text.sql` _(26)_
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
-- … +167 more
+- … +168 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **347 files**
@@ -66,19 +66,19 @@ Curated: [[Availability & Slots]] · **347 files**
 - `src/screens/client/RescheduleScreen.tsx` _(41)_
 - `src/screens/provider/SchedulingScreen.tsx` _(40)_
 - `supabase/prevent_overlapping_bookings.sql` _(40)_
+- `supabase/import_listings_muse_2026-12-29.sql` _(34)_
 - `src/features/providers/AvailabilityCard.tsx` _(31)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(31)_
 - `supabase/add_providers_availability_rpc.sql` _(31)_
 - `src/features/bookings/BookingSheet.tsx` _(30)_
-- `src/i18n/catalogs/en/cart.ts` _(29)_
 - … +317 more
 
 ## Payments
 Curated: [[Payments]] · **309 files**
+- `supabase/import_listings_muse_2026-12-29.sql` _(440)_
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
-- `supabase/import_listings_muse_2026-12-29.sql` _(223)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
 - `src/types/supabase.ts` _(175)_
 - `src/features/payments/ProviderStripePayments.tsx` _(128)_
@@ -278,7 +278,7 @@ Curated: [[Booking Flow]] · **338 files**
 - … +308 more
 
 ## Auth
-Curated: [[Contexts]] · **303 files**
+Curated: [[Contexts]] · **304 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -309,7 +309,7 @@ Curated: [[Contexts]] · **303 files**
 - `src/services/databaseService.ts` _(23)_
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `src/lib/supabase.ts` _(21)_
-- … +273 more
+- … +274 more
 
 ## Becca / AI
 Curated: [[Services]] · **111 files**
