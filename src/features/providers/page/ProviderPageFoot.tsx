@@ -2,7 +2,7 @@
 //
 // What a style puts under its last section: Arc's name huge and faint, the
 // thank-yous (Bulletin, Pinstripe, Parlour, Linen, Afterglow, Zebra, Reel), the
-// tag-me parts (Zine, After Dark, Plush) and Brand board's Book. One place for both the profile
+// tag-me parts (Zine, After Dark, Plush), Teahouse's Book pill and Brand board's Book. One place for both the profile
 // (ProviderPageSheet) and Branding's Preview (ProfileStylePreview).
 
 import React from "react";
@@ -15,6 +15,7 @@ import { BulletinThankYou } from "../heroes/BulletinHero";
 import { PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
 import { ParlourThankYou, parlourColours } from "../heroes/ParlourHero";
 import { LinenFoot, linenColours } from "../heroes/LinenHero";
+import { TeahouseFoot, teahouseColours } from "../heroes/TeahouseHero";
 import { BrandBoardBook } from "../heroes/BrandBoardHero";
 import { brandBoardColours } from "../heroes/brandBoardColours";
 import { ZineTagMe, zineColours } from "../heroes/ZineHero";
@@ -98,6 +99,11 @@ export function ProviderPageFoot({
           onBook={isLinkOnly ? undefined : onChooseService}
           onInstagram={openInstagram}
         />
+      ) : null}
+
+      {/* Teahouse: a pill of their colour the page's width, "book with {name}". */}
+      {pageStyle.teahousePage ? (
+        <TeahouseFoot name={name} colours={teahouseColours(accentFill, pageBg)} onBook={isLinkOnly ? undefined : onChooseService} />
       ) : null}
 
       {/* Zine: "TAG ME in your selfies" and their handle, when they have an Instagram. */}

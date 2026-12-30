@@ -26,6 +26,7 @@ import {
   ProviderParlourHoursContact,
   ProviderLinenHoursContact,
   ProviderSalonFoot,
+  ProviderTeahouseHoursContact,
   ProviderBrandBoardHoursContact,
   ProviderPinstripeHoursContact,
   ProviderZineHoursContact,
@@ -131,6 +132,16 @@ export function ProviderPageHoursContact({
   ) : pageStyle.linenPage ? (
     // Linen: "Hours" and "Find me" as two columns under small spaced labels.
     <ProviderLinenHoursContact
+      contact={contact}
+      openingHours={shownHours}
+      palette={orderedPalette}
+      onOpenLink={onOpenLink}
+      onOpenPublicLink={onOpenPublicLink}
+      onGetInTouch={onGetInTouch}
+    />
+  ) : pageStyle.teahousePage ? (
+    // Teahouse: "Hours" and "Find me" as two columns on a white card under a brown rule.
+    <ProviderTeahouseHoursContact
       contact={contact}
       openingHours={shownHours}
       palette={orderedPalette}

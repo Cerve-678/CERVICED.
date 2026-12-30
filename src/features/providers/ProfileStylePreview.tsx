@@ -122,6 +122,7 @@ import { afterglowColours } from "./heroes/AfterglowHero";
 import { ZINE_PAPER, zineColours } from "./heroes/ZineHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours, parlourSheetStyle } from "./heroes/ParlourHero";
 import { SalonServicesOutline, salonColours } from "./heroes/SalonHero";
+import { teahouseColours } from "./heroes/TeahouseHero";
 import { LINEN_PHOTO_RATIO, LINEN_SANS_MEDIUM, LINEN_SERIF, linenColours } from "./heroes/LinenHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
@@ -500,6 +501,10 @@ export function ProfileStylePreview({
   const parlourRows = pageStyle.serviceLayout === "parlourRadios";
   const parlourBook = pageStyle.buttonShape === "parlourLink";
   const parlour = pageStyle.parlourPage || parlourRows || parlourBook ? parlourColours(accent, OP.bg) : null;
+  // Teahouse: rows on the brown panel with no photo, a faint rule between, the price as Book.
+  const teahouseRows = pageStyle.serviceLayout === "teahouseRows";
+  const teahouseBook = pageStyle.buttonShape === "teahouseRow";
+  const teahouseRow = teahouseRows || teahouseBook ? teahouseColours(fill, OP.bg, byRole ? OP.card : null).onPanel : null;
   // Linen: the glossy pill in their colour.
   const linenBook = pageStyle.buttonShape === "linenPill";
   const linen = pageStyle.linenPage || linenSwipe || linenBook ? linenColours(accent, OP.bg) : null;
@@ -1065,7 +1070,7 @@ export function ProfileStylePreview({
           key={index}
           intensity={surface ? 0 : blurIntensity}
           tint={blurTint}
-          style={[styles.serviceCard, { backgroundColor: cardBg, borderColor: OP.border }, surface, pageStyle.cards === "capsule" && capsuleServiceSurface(accent, OP.bg, OP.card, index), pageStyle.serviceLayout === "insertCards" && insertCardTilt(index), parlourRows && styles.parlourCard, zineRows && [styles.zineStrip, insertCardTilt(index)], squareCards && !(pageStyle.serviceLayout === "glamRows" && pageStyle.policies === "glamCapsules") && styles.square, tiles && styles.tile]}
+          style={[styles.serviceCard, { backgroundColor: cardBg, borderColor: OP.border }, surface, pageStyle.cards === "capsule" && capsuleServiceSurface(accent, OP.bg, OP.card, index), pageStyle.serviceLayout === "insertCards" && insertCardTilt(index), parlourRows && styles.parlourCard, teahouseRows && teahouseRow && [styles.teahouseCard, { borderBottomColor: teahouseRow.rule }], zineRows && [styles.zineStrip, insertCardTilt(index)], squareCards && !(pageStyle.serviceLayout === "glamRows" && pageStyle.policies === "glamCapsules") && styles.square, tiles && styles.tile]}
         >
           {surface ? null : <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />}
           {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
@@ -1076,7 +1081,7 @@ export function ProfileStylePreview({
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
             {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || plushPills || zebraRows || brandRows || glowCards || pinRows || zineRows || parlourRows || reelRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns || billboardRows || maisonRows ? null : (
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || plushPills || zebraRows || brandRows || glowCards || pinRows || zineRows || parlourRows || teahouseRows || reelRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns || billboardRows || maisonRows ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, deck && styles.deckThumb, turning && styles.linenThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               <Text style={[styles.serviceThumbText, { color: accent }]}>
                 {pageStyle.numberedServices ? `${index + 1 < 10 ? "0" : ""}${index + 1}` : "S"}
@@ -1087,6 +1092,10 @@ export function ProfileStylePreview({
                 <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
                 <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
               </View>
+            {teahouseBook && teahouseRow ? (
+              // Teahouse: the price is the button, in their colour on the panel.
+              <View style={[styles.teahousePrice, { backgroundColor: teahouseRow.price }]} />
+            ) : (
             <View style={bookButton}>
               {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
               {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
@@ -1099,6 +1108,7 @@ export function ProfileStylePreview({
                 </View>
               ) : null}
             </View>
+            )}
           </View>
           {billboardRows ? (() => {
             // Billboard's poster: the page draws one under each service with
@@ -1733,6 +1743,8 @@ const styles = StyleSheet.create({
   bookSoftBox: { borderRadius: 7 },
   bookPinstripe: { borderStyle: "dashed" },
   parlourCard: { padding: 0, paddingBottom: 16 },
+  teahouseCard: { paddingHorizontal: 0, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth * 2 },
+  teahousePrice: { width: 28, height: 8, borderRadius: 4, alignSelf: "flex-start", marginTop: 4 },
   parlourAbout: { fontFamily: PARLOUR_BODY, fontSize: 16, lineHeight: 25 },
   bookParlour: { backgroundColor: "transparent", paddingHorizontal: 0 },
   bookParlourText: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 12, letterSpacing: 1.6, textDecorationLine: "underline" },

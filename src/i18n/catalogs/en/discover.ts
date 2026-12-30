@@ -760,6 +760,8 @@ export const discover = {
   'discover.page.linenEndLabel': 'Your next appointment',
   'discover.page.linenEndFirst': 'Ready for',
   'discover.page.linenEndSecond': 'your next look?',
+  // Teahouse's Book pill at the page's foot, all lowercase.
+  'discover.page.teahouseBookWith': 'book with {name}',
   'discover.page.pinstripeWelcome': 'Welcome to',
   'discover.page.pinstripeReadFirst': 'Please read all info before booking',
   'discover.page.pinstripeFinal': 'Final',

@@ -58,6 +58,7 @@ import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/Af
 import { ParlourPolicies, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
 import { LinenFolds, LinenTitle, linenColours } from "./heroes/LinenHero";
 import { SalonPolicies, SalonTitle, salonColours } from "./heroes/SalonHero";
+import { TeahousePolicies, TeahouseTitle, teahouseColours, teahousePolicyBox } from "./heroes/TeahouseHero";
 import { BILLBOARD_PAGE, BillboardCircles, BillboardTitle, billboardColours } from "./heroes/BillboardHero";
 import { PinstripePolicies, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
 import { ZineNotes, ZineTitle, zineColours } from "./heroes/ZineHero";
@@ -133,6 +134,7 @@ export function slotOf(palette: PageStylePalette, section: PageSectionKey): Page
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
   if (palette.pageStyle?.brandBoardPage) return brandBoardSectionPalette(palette, section);
   if (palette.pageStyle?.billboardPage || palette.pageStyle?.linenPage || palette.pageStyle?.salonPage) return bandSectionPalette(palette, section);
+  if (palette.pageStyle?.teahousePage) return teahousePanelPalette(palette, section);
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
   const band = sectionBand(palette.pageStyle, palette.accent, sheet, slotOf(palette, section));
@@ -161,6 +163,7 @@ export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
   if (palette.pageStyle?.billboardPage) return onBillboardBand(palette) ? { ...surfaceStyles.billboardBand, backgroundColor: palette.background } : null;
   if (palette.pageStyle?.linenPage) return onLinenBand(palette) ? { ...surfaceStyles.linenBand, backgroundColor: palette.background, borderColor: palette.separator } : null;
   if (palette.pageStyle?.salonPage) return onSalonBand(palette) ? { ...surfaceStyles.salonBand, backgroundColor: palette.background } : null;
+  if (palette.pageStyle?.teahousePage) return onTeahousePanel(palette) ? { ...surfaceStyles.teahousePanel, backgroundColor: palette.background } : null;
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return null;
   const shape = palette.pageStyle.cards === "torn" || palette.pageStyle.cards === "cocoa" ? surfaceStyles.torn : surfaceStyles.pour;
   return { ...shape, backgroundColor: palette.background };
@@ -198,6 +201,23 @@ function bandSectionPalette(palette: PageStylePalette, section: PageSectionKey):
   // is their Card colour itself, so its title stays their accent, lifted to
   // read on it.
   return { ...palette, pourSheet: sheet, background: band, text: ink.text, sub: ink.sub, border: ink.border, separator: ink.separator, cardBackground: band, roleCard: salon ? roleBand : null };
+}
+
+/** Teahouse: the services on its brown panel, a step in from the page's
+ *  sides, in the words that read on it. With make-your-own colours the panel
+ *  is their Card colour, as every box is (colourParts.spreadsColoursByRole). */
+function teahousePanelPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
+  if (section !== "services") return palette;
+  const sheet = palette.pourSheet ?? palette.background;
+  if (!isSolidHex(sheet)) return palette;
+  const panel = teahouseColours(palette.accent, sheet, palette.roleCard).panel;
+  const ink = readableInk(panel);
+  return { ...palette, pourSheet: sheet, background: panel, text: ink.text, sub: ink.sub, border: ink.border, separator: ink.separator, cardBackground: panel, roleCard: null };
+}
+
+/** Teahouse: whether this palette is its services panel's. */
+export function onTeahousePanel(palette: PageStylePalette): boolean {
+  return !!palette.pageStyle?.teahousePage && !!palette.pourSheet && palette.pourSheet !== palette.background;
 }
 
 /** Brand board's five colours for this page (heroes/brandBoardColours):
@@ -962,6 +982,9 @@ export function PageSectionHeading({
       // Salon: small spaced capitals on the left, in a soft ink.
       // With make-your-own colours every title is their accent, as on every bare style.
       return <SalonTitle section={section} custom={custom} title={title} colours={{ soft: palette.roleCard ? accent : salonColours(palette.accent, palette.background).soft }} />;
+    case "teahouseLower":
+      // Teahouse: lowercase rounded type in their colour.
+      return <TeahouseTitle section={section} custom={custom} title={title} colours={teahouseColours(palette.accent, palette.background)} />;
     case "brandLabel": {
       // Brand board: small spaced capitals in their colour, as it reads on the tile.
       const colours = brandBoardColoursOf(palette);
@@ -2368,6 +2391,10 @@ function styleServiceCardSurface(
     // Salon: its cards and rows draw their own outlines and rules (heroes/SalonHero).
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 };
   }
+  if (style.serviceLayout === "teahouseRows") {
+    // Teahouse: rows straight on the brown panel, a faint rule drawn between them.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0, shadowOpacity: 0 };
+  }
   if (style.serviceLayout === "brandRows") {
     // Brand board: ruled rows in the services' outlined tile.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: brandBoardColours(colours.sheet, colours.card, colours.accent).line, borderRadius: 0, marginBottom: 0, elevation: 0 };
@@ -2797,7 +2824,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "brandTiles" || layout === "salonLines" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "linenFolds" || layout === "teahouseRows" || layout === "salonLines" || layout === "brandTiles" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2927,6 +2954,11 @@ function PolicyRowsLayout({
   if (layout === "salonLines") {
     // Salon: plain lines, the label in a medium weight, then its words.
     return <SalonPolicies rows={rows} colours={salonColours(palette.accent, palette.background)} />;
+  }
+  if (layout === "teahouseRows") {
+    // Teahouse: mint rows stacked, the name in a fixed column; their Card
+    // colour with make-your-own colours.
+    return <TeahousePolicies rows={rows} box={inRoleBoxes(teahousePolicyBox(teahouseColours(palette.accent, palette.background)), palette.roleCard)} />;
   }
   if (layout === "brandTiles") {
     // Brand board: tiles two across in the five colours in turn.
@@ -4203,6 +4235,8 @@ const surfaceStyles = StyleSheet.create({
   // Linen: the sand band the page's width, a fine rule along its top and foot.
   // Salon: the nude band the page's width under the services; its cards come a little nearer the sides.
   salonBand: { marginHorizontal: -20, paddingHorizontal: 14, paddingTop: 36, paddingBottom: 40, marginTop: 4, marginBottom: 40 },
+  // Teahouse: the brown panel under the services, inside the page's own sides.
+  teahousePanel: { paddingHorizontal: 22, paddingTop: 24, paddingBottom: 10, marginTop: 4, marginBottom: 34 },
   linenBand: { marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 48, paddingBottom: 40, marginTop: 4, marginBottom: 44, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   torn: {
     marginHorizontal: -20,
