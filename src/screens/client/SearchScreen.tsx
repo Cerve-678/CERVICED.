@@ -1,6 +1,6 @@
 import { SKIN_TONES } from '../../constants/skinTones';
 // SearchScreen.tsx
-import React, { useState, useCallback, useMemo, memo, useRef, useLayoutEffect, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, memo, useRef, useLayoutEffect, useEffect, useDeferredValue } from 'react';
 import {
   View,
   Text,
@@ -719,7 +719,13 @@ export default function SearchScreen({ navigation, route }: Props) {
   // scoped fetch landed a beat later, which is what caused badges (and the
   // whole grid) to visibly wipe and re-pop when Search was opened with a
   // query already in hand (e.g. from Home's search bar).
-  const [searchQuery, setSearchQuery]     = useState(() => cleanSearch(route?.params?.initialQuery ?? ''));
+  // What's in the box, drawn the moment it's typed. Everything that filters
+  // or searches reads searchQuery, which follows a beat behind
+  // (useDeferredValue): a letter never waits for the results to redraw, and
+  // a redraw still going when the next letter lands is dropped (owner,
+  // 2026-12-30: typing should feel smoother).
+  const [searchText, setSearchQuery]      = useState(() => cleanSearch(route?.params?.initialQuery ?? ''));
+  const searchQuery = useDeferredValue(searchText);
   const { history, remember, clear } = useSearchHistory(user?.id);
   const [searchNote,setSearchNote] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
@@ -1795,8 +1801,11 @@ export default function SearchScreen({ navigation, route }: Props) {
 
   // Provider rows with matching services scattered between them, two after
   // each row (see searchResultsLayout).
-  const resultRows = useMemo(
-    () => (providersLoading ? [] : scatterServicesBetweenProviders(filteredProviders, visibleServices, {
+  // While a new search loads, the last results stay on screen (dimmed, see
+  // staleResultsStyle) rather than the grid emptying to a spinner on every
+  // pause in typing; only the very first load shows "Checking".
+  const freshRows = useMemo(
+    () => (providersLoading ? null : scatterServicesBetweenProviders(filteredProviders, visibleServices, {
       columns: gridColumns,
       servicesPerGap: 2,
       providerKey: p => p.id,
@@ -1804,6 +1813,17 @@ export default function SearchScreen({ navigation, route }: Props) {
     })),
     [providersLoading, filteredProviders, visibleServices, gridColumns],
   );
+  const [lastRows, setLastRows] = useState<NonNullable<typeof freshRows>>([]);
+  useEffect(() => {
+    if (freshRows) setLastRows(freshRows);
+  }, [freshRows]);
+  const resultRows = freshRows ?? lastRows;
+  const showingStale = providersLoading && resultRows.length > 0;
+  const staleOpacity = useSharedValue(1);
+  useEffect(() => {
+    staleOpacity.value = withTiming(showingStale ? 0.5 : 1, { duration: showingStale ? 220 : 160, easing: Easing.out(Easing.cubic) });
+  }, [showingStale, staleOpacity]);
+  const staleResultsStyle = useAnimatedStyle(() => ({ opacity: staleOpacity.value }));
 
   // A new search or refresh starts back at the first batch.
   const [visibleRowCount, setVisibleRowCount] = useState(SEARCH_INITIAL_ROWS);
@@ -2019,7 +2039,7 @@ export default function SearchScreen({ navigation, route }: Props) {
             placeholder={tr('discover.search.placeholder')}
             accessibilityLabel={tr('discover.search.inputA11y')}
             placeholderTextColor={P.sub}
-            value={searchQuery}
+            value={searchText}
             onChangeText={handleSearchChange}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
@@ -2027,7 +2047,7 @@ export default function SearchScreen({ navigation, route }: Props) {
             autoCapitalize="none"
             returnKeyType="done"
           />
-          {searchQuery.length > 0 && (
+          {searchText.length > 0 && (
             <TouchableOpacity
               onPress={() => {
                 if (Platform.OS === 'ios') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -2040,7 +2060,7 @@ export default function SearchScreen({ navigation, route }: Props) {
             </TouchableOpacity>
           )}
         </ReAnimated.View>
-        <SearchChoices groups={groups} clear={!searchQuery && searchFocused ? clear : undefined} choose={value=>{
+        <SearchChoices groups={groups} clear={!searchText && searchFocused ? clear : undefined} choose={value=>{
           setSearchQuery(value); setSearchFocused(false); Keyboard.dismiss();
         }}/>
         {!!searchNote && !providersLoading && <Text style={{color:P.sub}}>{searchNote}</Text>}
@@ -2412,7 +2432,7 @@ export default function SearchScreen({ navigation, route }: Props) {
       </Modal>
 
       {/* ── Results area — wraps the FlatList. ── */}
-      <ReAnimated.View style={[{ flex: 1 }, resultsAnimatedStyle]}>
+      <ReAnimated.View style={[{ flex: 1 }, resultsAnimatedStyle, staleResultsStyle]}>
 
       {/* ── Results — rows of provider cards, two across (three on iPad) like
           the bookmarked-providers grid, with full-width service cards

@@ -256,4 +256,23 @@ describe('Search services', () => {
     fireEvent.press(screen.getByLabelText('View Salon nails-studio'));
     expect(navigate).toHaveBeenLastCalledWith('ProviderProfile', { providerId: 'nails-studio', source: 'search' });
   });
+
+  it('keeps the last results up while a typed search loads, instead of blanking to a spinner', async () => {
+    (getProviders as jest.Mock).mockResolvedValue([provider('all-one', 'HAIR')]);
+    // Set here, not inherited: an earlier test swaps this for its own.
+    (searchProvidersAndServices as jest.Mock).mockImplementation(async () => ({
+      providers: [provider('all-one', 'HAIR')], services: [], correctedQuery: null,
+    }));
+    render(<SearchScreen route={{ params: {} } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(), addListener: jest.fn(() => jest.fn()) } as never} />);
+    await waitFor(() => expect(screen.getByText('Salon all-one')).toBeTruthy());
+
+    // The typed search never comes back, so the screen stays loading.
+    (searchProvidersAndServices as jest.Mock).mockImplementationOnce(() => new Promise(() => {}));
+    fireEvent.changeText(screen.getByDisplayValue(''), 'nai');
+    expect(screen.getByDisplayValue('nai')).toBeTruthy();
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 500)); });
+
+    expect(screen.getByText('Salon all-one')).toBeTruthy();
+    expect(screen.queryByText(/^Checking/)).toBeNull();
+  });
 });
