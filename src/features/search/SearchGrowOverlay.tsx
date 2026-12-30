@@ -6,8 +6,15 @@
 // because its bar is already sitting where the grown one ended, the swap
 // can't be seen: it reads as one bar the whole way. Coming back, the bar
 // shrinks into the icon again. With Reduce Motion on, Search just opens.
+//
+// Two things keep it smooth, and both were missing at first (the bar used to
+// appear half-grown, like it burst out of the icon):
+// - The overlay keeps its own state behind a ref, so starting a grow redraws
+//   this small layer, never the whole of Home.
+// - The clock only starts once the bar is on screen (GrowingBar's effect),
+//   and Search opens when the grow finishes, not on a timer.
 
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +22,7 @@ import ReAnimated, {
   Easing,
   interpolate,
   interpolateColor,
+  runOnJS,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -22,15 +30,20 @@ import ReAnimated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { SearchIcon } from '../../components/IconLibrary';
-import TabIcon from '../../components/TabIcon';
 import { searchBarTarget, type ScreenRect } from './searchBarRect';
 
-// Search opens as the grow lands; its own fade (HomeNavigator) is shorter
-// still, so the whole thing is over in about half a second.
-export const SEARCH_GROW_MS = 300;
-const SEARCH_SHRINK_MS = 260;
-// Quick start, soft landing: the bar stretches out and settles.
-const GROW_EASING = Easing.bezier(0.2, 0.9, 0.3, 1);
+const SEARCH_GROW_MS = 340;
+const SEARCH_SHRINK_MS = 300;
+// An even ease in and out: the bar gathers, stretches, and settles, rather
+// than shooting out of the icon.
+const GROW_EASING = Easing.bezier(0.45, 0, 0.2, 1);
+
+// Inside the bar, matching SearchScreen's searchBar: 14pt padding, a 16pt
+// icon, then a 10pt gap before the text.
+const HOME_ICON = 18;
+const BAR_ICON = 16;
+const BAR_ICON_LEFT = 14;
+const BAR_TEXT_LEFT = 40;
 
 // The colours the grown bar has to match on both ends: Home's icon circle
 // and Search's bar.
@@ -41,93 +54,130 @@ export interface SearchGrowColours {
   sub: string;
 }
 
+export interface SearchGrowHandle {
+  // Grows from the icon, then calls onGrown (which opens Search).
+  grow: (iconRef: React.RefObject<ViewInstance | null>, onGrown: () => void) => void;
+  // Called whenever Home is shown again: shrinks back if it had grown.
+  shrinkBack: () => void;
+}
+
 interface GrowRects {
   from: ScreenRect;
   to: ScreenRect;
 }
 
-export function useSearchGrow(onGrown: () => void) {
-  const progress = useSharedValue(0);
-  const [rects, setRects] = useState<GrowRects | null>(null);
-  const reduceMotion = useReducedMotion();
-  const layerRef = useRef<ViewInstance>(null);
-  const grownRef = useRef(false);
-  const { width: windowWidth } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-
-  const grow = useCallback((iconRef: React.RefObject<ViewInstance | null>) => {
-    const icon = iconRef.current;
-    const layer = layerRef.current;
-    if (grownRef.current) return;
-    if (reduceMotion || !icon || !layer) {
-      onGrown();
-      return;
-    }
-    grownRef.current = true;
-    // Both measured in window terms, then made relative to this layer, which
-    // fills Home.
-    layer.measureInWindow((layerX, layerY) => {
-      icon.measureInWindow((x, y, width, height) => {
-        if (!width || !height) {
-          grownRef.current = false;
-          onGrown();
-          return;
-        }
-        const target = searchBarTarget(windowWidth, insets.top, Platform.OS);
-        setRects({
-          from: { x: x - layerX, y: y - layerY, width, height },
-          to: { x: target.x - layerX, y: target.y - layerY, width: target.width, height: target.height },
-        });
-        progress.value = 0;
-        progress.value = withTiming(1, { duration: SEARCH_GROW_MS, easing: GROW_EASING });
-        setTimeout(onGrown, SEARCH_GROW_MS);
-      });
-    });
-  }, [reduceMotion, onGrown, windowWidth, insets.top, progress]);
-
-  // Called when Home is shown again: if the icon grew to get to Search, it
-  // shrinks back now. A no-op any other time Home comes into view.
-  const shrinkBack = useCallback(() => {
-    if (!grownRef.current) return;
-    grownRef.current = false;
-    progress.value = withTiming(0, { duration: SEARCH_SHRINK_MS, easing: GROW_EASING });
-    setTimeout(() => setRects(null), SEARCH_SHRINK_MS);
-  }, [progress]);
-
-  return useMemo(
-    () => ({ grow, shrinkBack, layerRef, rects, progress }),
-    [grow, shrinkBack, rects, progress],
-  );
+interface Run {
+  rects: GrowRects;
+  direction: 'grow' | 'shrink';
+  onDone: () => void;
 }
 
 interface OverlayProps {
-  layerRef: React.RefObject<ViewInstance | null>;
-  rects: GrowRects | null;
-  progress: SharedValue<number>;
   colours: SearchGrowColours;
   placeholder: string;
 }
 
-// Always mounted (so the layer can be measured), drawing nothing until a
-// grow starts. Never takes a touch.
-export function SearchGrowOverlay({ layerRef, rects, progress, colours, placeholder }: OverlayProps) {
+export const SearchGrowOverlay = forwardRef<SearchGrowHandle, OverlayProps>(function SearchGrowOverlay(
+  { colours, placeholder },
+  ref,
+) {
+  const [run, setRun] = useState<Run | null>(null);
+  const layerRef = useRef<ViewInstance>(null);
+  const busyRef = useRef(false);
+  const grownRef = useRef<GrowRects | null>(null);
+  const reduceMotion = useReducedMotion();
+  const { width: windowWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  useImperativeHandle(ref, () => ({
+    grow: (iconRef, onGrown) => {
+      const icon = iconRef.current;
+      const layer = layerRef.current;
+      if (busyRef.current) return;
+      if (reduceMotion || !icon || !layer) {
+        onGrown();
+        return;
+      }
+      busyRef.current = true;
+      // Both measured in window terms, then made relative to this layer,
+      // which fills Home.
+      layer.measureInWindow((layerX, layerY) => {
+        icon.measureInWindow((x, y, width, height) => {
+          if (!width || !height) {
+            busyRef.current = false;
+            onGrown();
+            return;
+          }
+          const target = searchBarTarget(windowWidth, insets.top, Platform.OS);
+          const rects: GrowRects = {
+            from: { x: x - layerX, y: y - layerY, width, height },
+            to: { x: target.x - layerX, y: target.y - layerY, width: target.width, height: target.height },
+          };
+          grownRef.current = rects;
+          setRun({
+            rects,
+            direction: 'grow',
+            onDone: () => {
+              busyRef.current = false;
+              onGrown();
+            },
+          });
+        });
+      });
+    },
+    shrinkBack: () => {
+      const rects = grownRef.current;
+      if (!rects) return;
+      grownRef.current = null;
+      busyRef.current = true;
+      setRun({
+        rects,
+        direction: 'shrink',
+        onDone: () => {
+          busyRef.current = false;
+          setRun(null);
+        },
+      });
+    },
+  }), [reduceMotion, windowWidth, insets.top]);
+
   return (
     <View ref={layerRef} pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {rects && <GrowingBar rects={rects} progress={progress} colours={colours} placeholder={placeholder} />}
+      {run && <GrowingBar key={run.direction} run={run} colours={colours} placeholder={placeholder} />}
     </View>
   );
+});
+
+function GrowingBar({ run, colours, placeholder }: { run: Run; colours: SearchGrowColours; placeholder: string }) {
+  const { rects: { from, to }, direction, onDone } = run;
+  // Starts where this run starts: at the icon to grow, at the bar to shrink.
+  const progress = useSharedValue(direction === 'grow' ? 0 : 1);
+
+  // Runs after the bar is mounted, so the first frame drawn is the start of
+  // the animation, not a point partway through it.
+  useEffect(() => {
+    const end = direction === 'grow' ? 1 : 0;
+    progress.value = withTiming(
+      end,
+      { duration: direction === 'grow' ? SEARCH_GROW_MS : SEARCH_SHRINK_MS, easing: GROW_EASING },
+      (finished) => {
+        if (finished) runOnJS(onDone)();
+      },
+    );
+  }, [direction, onDone, progress]);
+
+  return <Bar progress={progress} from={from} to={to} colours={colours} placeholder={placeholder} />;
 }
 
-function GrowingBar({ rects, progress, colours, placeholder }: {
-  rects: GrowRects;
+function Bar({ progress, from, to, colours, placeholder }: {
   progress: SharedValue<number>;
+  from: ScreenRect;
+  to: ScreenRect;
   colours: SearchGrowColours;
   placeholder: string;
 }) {
-  const { from, to } = rects;
-
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(progress.value, [0, 0.7], [0, 1], 'clamp'),
+    opacity: progress.value,
   }));
 
   const barStyle = useAnimatedStyle(() => {
@@ -142,28 +192,29 @@ function GrowingBar({ rects, progress, colours, placeholder }: {
     };
   });
 
-  // The icon from Home's circle hands over to the one Search's bar draws.
-  const homeIconStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(progress.value, [0, 0.35], [1, 0], 'clamp'),
+  // One icon the whole way: it slides from the middle of the circle to where
+  // Search's bar draws its own, shrinking from 18pt to 16pt as it goes.
+  const iconStartLeft = (from.width - HOME_ICON) / 2;
+  const iconEndLeft = BAR_ICON_LEFT - (HOME_ICON - BAR_ICON) / 2;
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: interpolate(progress.value, [0, 1], [iconStartLeft, iconEndLeft]) },
+      { scale: interpolate(progress.value, [0, 1], [1, BAR_ICON / HOME_ICON]) },
+    ],
   }));
-  const barIconStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(progress.value, [0.25, 0.65], [0, 1], 'clamp'),
-  }));
+
   const placeholderStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(progress.value, [0.55, 1], [0, 1], 'clamp'),
+    opacity: interpolate(progress.value, [0.6, 1], [0, 1], 'clamp'),
   }));
 
   return (
     <>
       <ReAnimated.View style={[StyleSheet.absoluteFill, { backgroundColor: colours.bg }, backdropStyle]} />
       <ReAnimated.View style={[styles.bar, barStyle]}>
-        <ReAnimated.View style={[styles.slot, { left: (from.width - 18) / 2 }, homeIconStyle]}>
-          <SearchIcon size={18} color={colours.sub} />
+        <ReAnimated.View style={[styles.slot, iconStyle]}>
+          <SearchIcon size={HOME_ICON} color={colours.sub} />
         </ReAnimated.View>
-        <ReAnimated.View style={[styles.slot, styles.barIcon, barIconStyle]}>
-          <TabIcon name="magnifying-glass" size={16} color={colours.sub} />
-        </ReAnimated.View>
-        <ReAnimated.View style={[styles.slot, styles.placeholder, { width: to.width - 54 }, placeholderStyle]}>
+        <ReAnimated.View style={[styles.slot, { left: BAR_TEXT_LEFT, width: to.width - BAR_TEXT_LEFT - BAR_ICON_LEFT }, placeholderStyle]}>
           <Text numberOfLines={1} style={[styles.placeholderText, { color: colours.sub }]}>{placeholder}</Text>
         </ReAnimated.View>
       </ReAnimated.View>
@@ -171,12 +222,8 @@ function GrowingBar({ rects, progress, colours, placeholder }: {
   );
 }
 
-// Positions inside the bar match SearchScreen's searchBar: 14pt padding,
-// a 16pt icon, then a 10pt gap before the text.
 const styles = StyleSheet.create({
   bar: { position: 'absolute', overflow: 'hidden' },
-  slot: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
-  barIcon: { left: 14 },
-  placeholder: { left: 40 },
+  slot: { position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' },
   placeholderText: { fontSize: 15, fontFamily: 'Jura-VariableFont_wght' },
 });
