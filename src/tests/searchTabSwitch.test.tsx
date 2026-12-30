@@ -293,7 +293,18 @@ describe('Search services', () => {
 
     // The refresh never comes back: what shows is what was remembered.
     (searchProvidersAndServices as jest.Mock).mockImplementation(() => new Promise(() => {}));
-    render(<SearchScreen route={{ params: {} } as never} navigation={nav()} />);
+    let opened: (() => void) | undefined;
+    const reopenNav = {
+      navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn(),
+      addListener: jest.fn((event: string, listener: () => void) => {
+        if (event === 'transitionEnd') opened = listener;
+        return jest.fn();
+      }),
+    } as never;
+    render(<SearchScreen route={{ params: {} } as never} navigation={reopenNav} />);
+    // The grid waits for Search to finish opening, so it isn't built during the grow.
+    expect(screen.queryByText('Salon all-one')).toBeNull();
+    act(() => opened?.());
     expect(screen.getByText('Salon all-one')).toBeTruthy();
     expect(screen.queryByText('Searching…')).toBeNull();
     expect(screen.queryByLabelText(/^Checking/)).toBeNull();

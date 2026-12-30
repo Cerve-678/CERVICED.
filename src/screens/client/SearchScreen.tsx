@@ -291,6 +291,9 @@ const SEARCH_CARD_MAX_SPECIALITIES = 4;
 // Rows are revealed in batches as the client nears the end, with a spinner
 // underneath while more are still to come.
 const SEARCH_INITIAL_ROWS = 10;
+// Longest the results grid waits for Search's opening to finish.
+const RESULTS_WAIT_MS = 450;
+const NO_ROWS: never[] = [];
 const SEARCH_ROW_BATCH = 10;
 
 // ── Quick-filter pill bar — each filter is its own small dropdown pill;
@@ -860,13 +863,29 @@ export default function SearchScreen({ navigation, route }: Props) {
   // the wrong spot.
   // It also tells Home's growing bar the fade is done, so the two bars can
   // swap (SearchGrowOverlay).
+  // It also lets the results grid in (resultsReady below).
+  const [resultsReady, setResultsReady] = useState(false);
   React.useEffect(
     () => navigation.addListener('transitionEnd', () => {
       rememberBarSpot();
       searchPageShown();
+      setResultsReady(true);
     }),
     [navigation, rememberBarSpot],
   );
+  // The results grid (photos, cards, many views) waits until Search has
+  // finished opening, then fades in. Building it during the opening is what
+  // made the grow from Home's search icon stutter (owner, 2026-12-30: "now
+  // things don't feel that smooth"): the header, bar and tabs still arrive
+  // with the bar. Never waits longer than this if the opening never reports.
+  React.useEffect(() => {
+    const fallback = setTimeout(() => setResultsReady(true), RESULTS_WAIT_MS);
+    return () => clearTimeout(fallback);
+  }, []);
+  const gridOpacity = useSharedValue(0);
+  React.useEffect(() => {
+    if (resultsReady) gridOpacity.value = withTiming(1, { duration: 180, easing: Easing.out(Easing.cubic) });
+  }, [resultsReady, gridOpacity]);
 
   // Hidden while Home's search icon is still growing into this spot.
   const barAnimatedStyle = useAnimatedStyle(() => ({
@@ -877,11 +896,6 @@ export default function SearchScreen({ navigation, route }: Props) {
   const chipsAnimatedStyle = useAnimatedStyle(() => ({
     opacity: chipsOpacity.value,
     transform: [{ translateY: chipsTranslateY.value }],
-  }));
-
-  const resultsAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: resultsOpacity.value,
-    transform: [{ translateY: resultsTranslateY.value }],
   }));
 
   // ── Map DB provider to card data ────────────────────────────────────────────
@@ -1826,7 +1840,7 @@ export default function SearchScreen({ navigation, route }: Props) {
   // Provider rows with matching services scattered between them, two after
   // each row (see searchResultsLayout).
   // While a new search loads, the last results stay on screen (dimmed, see
-  // staleResultsStyle) rather than the grid emptying to a spinner on every
+  // resultsLayerStyle) rather than the grid emptying to a spinner on every
   // pause in typing; only the very first load shows "Checking".
   const freshRows = useMemo(
     () => (providersLoading ? null : scatterServicesBetweenProviders(filteredProviders, visibleServices, {
@@ -1847,7 +1861,14 @@ export default function SearchScreen({ navigation, route }: Props) {
   useEffect(() => {
     staleOpacity.value = withTiming(showingStale ? 0.5 : 1, { duration: showingStale ? 220 : 160, easing: Easing.out(Easing.cubic) });
   }, [showingStale, staleOpacity]);
-  const staleResultsStyle = useAnimatedStyle(() => ({ opacity: staleOpacity.value }));
+  // One style for the results layer, so its three fades multiply rather than
+  // the last one in a style list silently winning: the entrance after a
+  // category tap, the dim while a new search loads, and the grid's arrival
+  // once Search has finished opening.
+  const resultsLayerStyle = useAnimatedStyle(() => ({
+    opacity: resultsOpacity.value * staleOpacity.value * gridOpacity.value,
+    transform: [{ translateY: resultsTranslateY.value }],
+  }));
 
   // A new search or refresh starts back at the first batch.
   const [visibleRowCount, setVisibleRowCount] = useState(SEARCH_INITIAL_ROWS);
@@ -2456,13 +2477,13 @@ export default function SearchScreen({ navigation, route }: Props) {
       </Modal>
 
       {/* ── Results area — wraps the FlatList. ── */}
-      <ReAnimated.View style={[{ flex: 1 }, resultsAnimatedStyle, staleResultsStyle]}>
+      <ReAnimated.View style={[{ flex: 1 }, resultsLayerStyle]}>
 
       {/* ── Results — rows of provider cards, two across (three on iPad) like
           the bookmarked-providers grid, with full-width service cards
           scattered between the rows ── */}
       <FlatList
-        data={visibleRows}
+        data={resultsReady ? visibleRows : NO_ROWS}
         renderItem={renderRow}
         keyExtractor={item => item.key}
         ListHeaderComponent={renderHeader}
@@ -2487,7 +2508,7 @@ export default function SearchScreen({ navigation, route }: Props) {
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={P.accent} colors={[P.accent]} />
         }
         ListEmptyComponent={
-          providersLoading
+          !resultsReady ? undefined : providersLoading
             || (activeFilters.availableOnly && availabilityLoading)
             || (hasServiceCriteria(serviceCriteria) && !serviceMatchByProviderId) ? (
             <SearchResultsSkeleton columns={gridColumns} colour={P.surface} label={tr('discover.search.checking')} />
