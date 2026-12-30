@@ -15,6 +15,7 @@ import { LogoCircle } from '../../components/FramedLogo';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { peekLastShown, rememberLastShown } from '../../stores/lastShown';
 import {
   getUserConversations,
   subscribeToUserConversationChanges,
@@ -49,8 +50,11 @@ export default function MessagesScreen({ navigation }: any) {
   const { user } = useAuth();
   const { t } = useTranslation();
 
-  const [conversations, setConversations] = useState<UserConversationWithProvider[]>([]);
-  const [loading, setLoading] = useState(true);
+  // What this list showed last time it was open (stores/lastShown), so it
+  // opens on that instead of a loader while the fresh read comes back.
+  const [seed] = useState(() => peekLastShown<UserConversationWithProvider[]>('clientConversations', user?.id));
+  const [conversations, setConversations] = useState<UserConversationWithProvider[]>(seed ?? []);
+  const [loading, setLoading] = useState(!seed);
   const [refreshing, setRefreshing] = useState(false);
   // A failed fetch used to be swallowed, which rendered exactly like "you have
   // no conversations yet" (or silently left the last-loaded list on screen).
@@ -72,6 +76,12 @@ export default function MessagesScreen({ navigation }: any) {
       );
     }
   }, []);
+
+  // Remembered whenever it changes, so the next open shows it as it was left.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!loading) rememberLastShown('clientConversations', userId, conversations);
+  }, [conversations, loading, userId]);
 
   useFocusEffect(useCallback(() => {
     let active = true;

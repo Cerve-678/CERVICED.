@@ -21,6 +21,7 @@ import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/R
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { peekLastShown, rememberLastShown } from '../../stores/lastShown';
 import { useAppDialog } from '../../components/AppDialog';
 import { toUserMessage } from '../../utils/userFacingError';
 import {
@@ -276,8 +277,11 @@ export default function ProviderInboxScreen({ navigation, route }: any) {
   const P = dark ? DARK_P : LIGHT_P;
   const bottomInset = useSystemBottomInset();
 
-  const [conversations, setConversations] = useState<ProviderConversationWithClient[]>([]);
-  const [loading,       setLoading]       = useState(true);
+  // What the inbox showed last time it was open (stores/lastShown), so it
+  // opens on that instead of a loader while the fresh read comes back.
+  const [seed] = useState(() => peekLastShown<ProviderConversationWithClient[]>('providerInbox', user?.id));
+  const [conversations, setConversations] = useState<ProviderConversationWithClient[]>(seed ?? []);
+  const [loading,       setLoading]       = useState(!seed);
   const [refreshing,    setRefreshing]    = useState(false);
   const [filter,        setFilter]        = useState<FilterKey>(route?.params?.initialFilter === 'enquiries' ? 'enquiries' : 'messages');
 
@@ -324,6 +328,13 @@ export default function ProviderInboxScreen({ navigation, route }: any) {
       setLoadError(toUserMessage(error, "We couldn't refresh your inbox just now.", '[ProviderInbox] load failed'));
     }
   }, [route?.params?.initialFilter]);
+
+  // Remembered whenever it changes (a chat marked read included), so the
+  // next open shows it as it was left.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!loading) rememberLastShown('providerInbox', userId, conversations);
+  }, [conversations, loading, userId]);
 
   useFocusEffect(useCallback(() => {
     let active = true;
