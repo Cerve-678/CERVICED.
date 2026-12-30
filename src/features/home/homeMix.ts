@@ -26,6 +26,8 @@ export const HOME_ORDER: readonly string[] = [
   // 2026-12-30: it used to sit above them).
   MIX_OCCASION,
   'popular',
+  // Artists who take bookings in the app, before the listings (owner, 2026-12-30).
+  'onCerviced',
   'artists',
   'recentlyViewed',
   // The client's own city when it isn't London (Around Manchester).

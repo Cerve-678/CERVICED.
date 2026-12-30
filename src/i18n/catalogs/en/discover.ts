@@ -196,6 +196,7 @@ export const discover = {
   "discover.home.recommended": "Picked for you",
   "discover.home.trending": "Trending this week",
   "discover.home.newOn": "New on CERVICED",
+  "discover.home.onCerviced": "On CERVICED",
   "discover.home.topRated": "Top rated",
   "discover.home.artistsToKnow": "Artists to know",
   "discover.home.frontalsAndWigs": "Frontals & wigs",
