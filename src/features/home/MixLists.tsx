@@ -100,9 +100,9 @@ export function AvailableList<T extends MixProvider>({
                 {times.length > 0 ? (
                   <View style={styles.freeTimes}>
                     {times.map(slot => (
-                      <View key={slot.key} style={[styles.freeBox, { borderColor: P.border, backgroundColor: P.iconBg }]}>
-                        {slot.day ? <Text style={[styles.freeBoxDay, { color: P.sub }]} numberOfLines={1}>{slot.day}</Text> : null}
-                        <Text style={[styles.freeBoxTime, { color: P.text }]} numberOfLines={1}>{slot.time}</Text>
+                      <View key={slot.key} style={[styles.freeBox, { borderColor: P.text }]}>
+                        {slot.day ? <Text style={[styles.freeBoxDay, { color: P.sub }]} numberOfLines={1} adjustsFontSizeToFit>{slot.day}</Text> : null}
+                        <Text style={[styles.freeBoxTime, { color: P.text }]} numberOfLines={1} adjustsFontSizeToFit>{slot.time}</Text>
                       </View>
                     ))}
                   </View>
@@ -367,19 +367,23 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 1,
   },
-  // Square boxes under the name, one per free time (owner, 2026-12-30).
+  // Square boxes under the name, one per free time: a plain outline in the
+  // text colour, no fill (owner, 2026-12-30: "just black outline").
   freeTimes: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
     marginTop: 8,
   },
+  // Share the row: three boxes stay 64 wide, five on This week narrow to fit.
   freeBox: {
-    minWidth: 64,
-    paddingHorizontal: 8,
+    flex: 1,
+    minWidth: 0,
+    maxWidth: 64,
+    paddingHorizontal: 4,
     paddingVertical: 6,
     borderRadius: 8,
     borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     alignItems: 'center',
   },
   freeBoxDay: {

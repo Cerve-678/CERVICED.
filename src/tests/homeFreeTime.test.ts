@@ -1,4 +1,4 @@
-import { freeSlots } from '../features/home/freeTime';
+import { boxTime, freeSlots } from '../features/home/freeTime';
 
 const TODAY = '2026-12-30'; // a Wednesday
 
@@ -6,19 +6,22 @@ const times = (slots: ReturnType<typeof freeSlots>) => slots.map(s => (s.day ? `
 
 describe("Available this week's time boxes (owner, 2026-12-30)", () => {
   it('shows up to three times on the Today and Tomorrow tabs, no day', () => {
-    expect(times(freeSlots('today', ['2026-12-30T14:30:00', '2026-12-30T15:30:00', '2026-12-30T16:30:00'], TODAY)))
-      .toEqual(['2:30pm', '3:30pm', '4:30pm']);
-    expect(times(freeSlots('tomorrow', ['2026-12-31T09:00:00'], TODAY))).toEqual(['09:00am']);
+    expect(times(freeSlots('today', ['2026-12-30T14:30:00', '2026-12-30T15:00:00', '2026-12-30T16:30:00', '2026-12-30T17:00:00'], TODAY)))
+      .toEqual(['2:30pm', '3pm', '4:30pm']);
+    expect(times(freeSlots('tomorrow', ['2026-12-31T09:00:00'], TODAY))).toEqual(['9am']);
   });
 
-  it('puts the day in each box on This week', () => {
-    expect(times(freeSlots('week', ['2026-12-30T14:30:00', '2026-12-31T09:00:00', '2027-01-01T10:00:00'], TODAY)))
-      .toEqual(['Today 2:30pm', 'Tomorrow 09:00am', 'Fri 10:00am']);
+  it('gives each box on This week its own day, up to five, Today and then short day names', () => {
+    const week = ['2026-12-30T16:30:00', '2026-12-31T09:00:00', '2027-01-01T09:00:00', '2027-01-04T11:00:00', '2027-01-05T09:00:00', '2027-01-06T09:00:00'];
+    expect(times(freeSlots('week', week, TODAY))).toEqual(['Today 4:30pm', 'Thu 9am', 'Fri 9am', 'Mon 11am', 'Tue 9am']);
   });
 
-  it('never shows more than three', () => {
-    const four = ['2026-12-30T10:00:00', '2026-12-30T11:00:00', '2026-12-30T12:00:00', '2026-12-30T13:00:00'];
-    expect(freeSlots('today', four, TODAY)).toHaveLength(3);
+  it('writes times short enough for five boxes', () => {
+    expect(boxTime('09:00')).toBe('9am');
+    expect(boxTime('12:00')).toBe('12pm');
+    expect(boxTime('00:30')).toBe('12:30am');
+    expect(boxTime('23:45')).toBe('11:45pm');
+    expect(boxTime('25:00')).toBeNull();
   });
 
   it('reads the time as written on the UK clock, not through the phone timezone', () => {

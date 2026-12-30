@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/home-free-boxes-week-days (20261230140000_availability_week_one_per_day.sql, written 2026-12-30, NOT applied: awaits the owner's yes)
 ```
 
 ### APPLIED 2026-12-30 (Available this week: up to three free times per provider)
