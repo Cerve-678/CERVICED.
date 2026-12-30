@@ -3,6 +3,7 @@ import {
   MIX_KIDS,
   MIX_MALE,
   MIX_PROFILE,
+  MORE_OCCASIONS,
   keepMixOrder,
   orderHomeMix,
 } from '../features/home/homeMix';
@@ -29,7 +30,7 @@ describe('orderHomeMix', () => {
       const order = run(seed);
       expect(order.slice(0, HOME_ORDER.length)).toEqual([
         'yourProviders', 'popular', 'artists', 'recentlyViewed', 'around',
-        MIX_KIDS, 'recommended', MIX_PROFILE, 'nearYou', MIX_MALE,
+        MIX_KIDS, 'moreOccasions', 'recommended', MIX_PROFILE, 'nearYou', MIX_MALE,
       ]);
       expect(order.slice(HOME_ORDER.length, -1).sort()).toEqual(SHUFFLED.slice().sort());
       expect(order[order.length - 1]).toBe('browse');
@@ -70,6 +71,12 @@ describe('orderHomeMix', () => {
         }
       }
     }
+  });
+
+  it('never puts a second occasion panel straight under the top one (owner, 2026-12-30)', () => {
+    expect(run(1, false, [MORE_OCCASIONS, 'available', 'topRated', 'browse'])[0]).not.toBe(MORE_OCCASIONS);
+    expect(run(1, false, [MORE_OCCASIONS, 'browse'])).toEqual([MORE_OCCASIONS, 'browse']);
+    expect(run(1, false, ALL).indexOf(MORE_OCCASIONS)).toBe(HOME_ORDER.indexOf(MORE_OCCASIONS));
   });
 
   it('copes with only a few sections', () => {

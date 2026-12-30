@@ -16,6 +16,7 @@
 export const MIX_MALE = 'male';
 export const MIX_KIDS = 'kids';
 export const MIX_PROFILE = 'profile';
+export const MORE_OCCASIONS = 'moreOccasions';
 
 /** The owner's order (2026-12-30), top first. */
 export const HOME_ORDER: readonly string[] = [
@@ -25,6 +26,9 @@ export const HOME_ORDER: readonly string[] = [
   'recentlyViewed',
   'around',
   MIX_KIDS,
+  // A second occasion panel on at the same time as the top one (Back to
+  // school beside New Year's Eve): here, apart from it (owner, 2026-12-30).
+  MORE_OCCASIONS,
   'recommended',
   MIX_PROFILE,
   'nearYou',
@@ -84,6 +88,12 @@ export function orderHomeMix({ keys, maleRelevant, seed }: HomeMixInput): string
     const kids = out.indexOf(MIX_KIDS);
     const male = out.indexOf(MIX_MALE);
     move(male < kids ? kids + 1 : kids + 2);
+  }
+  // The second occasion panel never comes first: that would put it straight
+  // under the top one, which is what it's kept apart from.
+  if (out[0] === MORE_OCCASIONS && out.length - last.length > 1) {
+    out.splice(0, 1);
+    out.splice(Math.min(2, out.length - last.length), 0, MORE_OCCASIONS);
   }
   return out;
 }

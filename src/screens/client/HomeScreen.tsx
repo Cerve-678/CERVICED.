@@ -656,6 +656,20 @@ export default function HomeScreen() {
     [occasions, occasionServices, mixSeed],
   );
 
+  const renderOccasionPanel = (panel: (typeof occasionPanels)[number]) => (
+    <View key={panel.occasion.id} style={styles.section}>
+      <OccasionPanel
+        occasion={panel.occasion}
+        cards={panel.cards}
+        screenWidth={screenW}
+        onOpenTreatment={handleServicePress}
+        onOpenLook={openOccasionLook}
+        P={P}
+        isDark={isDarkMode}
+      />
+    </View>
+  );
+
   // Load bookmarks from storage on mount only; also try to fetch live providers from Supabase
   useEffect(() => {
     loadBookmarks().catch(() => {}).finally(() => markHomePart('bookmarks'));
@@ -2208,21 +2222,11 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
-            {/* The occasion panels (owner, 2026-12-30): straight under Choose a
-                service while occasions are on, one each, outside the mix. */}
-            {homeReady && occasionPanels.map(panel => (
-              <View key={panel.occasion.id} style={styles.section}>
-                <OccasionPanel
-                  occasion={panel.occasion}
-                  cards={panel.cards}
-                  screenWidth={screenW}
-                  onOpenTreatment={handleServicePress}
-                  onOpenLook={openOccasionLook}
-                  P={P}
-                  isDark={isDarkMode}
-                />
-              </View>
-            ))}
+            {/* The occasion panels (owner, 2026-12-30): the soonest straight
+                under Choose a service, outside the mix; any other that's on at
+                the same time further down, never beside it ('moreOccasions'
+                in homeMix.ts: "not together, separated"). */}
+            {homeReady && occasionPanels.slice(0, 1).map(renderOccasionPanel)}
             {/* The mix (owner, 2026-12-29): every section below Choose a service.
                 The owner's order first and Browse by provider last (2026-12-30),
                 the rest in a new order each time Home opens (homeMix.ts), and
@@ -2467,6 +2471,9 @@ export default function HomeScreen() {
               );
               if (homeReady && hasMaleSectionData) sections[MIX_MALE] = renderMaleSection();
               if (homeReady && hasKidsSectionData) sections[MIX_KIDS] = renderKidsSection();
+              if (homeReady && occasionPanels.length > 1) sections['moreOccasions'] = (
+                <View>{occasionPanels.slice(1).map(renderOccasionPanel)}</View>
+              );
               const keys = Object.keys(sections);
               const rules = `${maleSectionRelevant}`;
               const fresh = orderHomeMix({ keys, maleRelevant: maleSectionRelevant, seed: mixSeed });
