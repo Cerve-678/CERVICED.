@@ -19,7 +19,6 @@ export const shared: AreaCatalog<typeof en> = {
   "shared.nav.providerRegistration": "Registrierung als Anbieter:in",
   "shared.nav.portfolio": "Portfolio",
   "shared.nav.myServices": "Meine Services",
-  "shared.nav.searchProvidersPlaceholder": "Anbieter:innen suchen...",
   "shared.modeSwitch.leavingClient": "Kundenmodus wird verlassen",
   "shared.modeSwitch.leavingProvider": "Anbietermodus wird verlassen",
   "shared.modeSwitch.toProvider": "Wechsel in den Anbietermodus",

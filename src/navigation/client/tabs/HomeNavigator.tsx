@@ -76,24 +76,22 @@ export default function HomeNavigator() {
         }}
       />
 
-      {/* Search fades in quickly: Home's search icon has already grown into
-          Search's bar by then (SearchGrowOverlay), so the fade only brings in
-          the header and results around it. */}
+      {/* Search fades in while Home's search icon grows into its bar
+          (SearchGrowOverlay), so the header and results arrive with the bar,
+          not after it. */}
       <HomeStack.Screen
         name="Search"
         component={SearchScreen}
         options={{
           title: t('shared.nav.findYourCervice'),
           animation: 'fade',
-          animationDuration: 180,
+          animationDuration: 300,
           headerBackTitle: t('common.back'),
-          headerTransparent: true,
-          headerSearchBarOptions: {
-            placeholder: t('shared.nav.searchProvidersPlaceholder'),
-            hideWhenScrolling: false,
-            autoCapitalize: 'none',
-            placement: 'stacked',
-          },
+          // Opaque and with no native search field from the very first
+          // frame, the way SearchScreen draws its header: a see-through
+          // header that Search only swapped out after mounting moved the
+          // page just as the grown bar handed over, which read as a jump.
+          headerTransparent: false,
         }}
       />
 

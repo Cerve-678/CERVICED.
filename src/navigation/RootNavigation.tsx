@@ -40,6 +40,7 @@ import ReactivateAccountScreen from '../screens/auth/ReactivateAccountScreen';
 import { useCircleEnabledSync } from '../stores/useCircleStore';
 import { tr } from '../i18n';
 import { useTranslation } from '../i18n';
+import { SearchGrowLayer } from '../features/search/SearchGrowOverlay';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -325,6 +326,9 @@ export default function RootNavigation() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
+    {/* Above every screen, so Home's search icon can keep growing into
+        Search's bar while Search fades in over Home. */}
+    <SearchGrowLayer />
     <DialogHost />
     </>
   );

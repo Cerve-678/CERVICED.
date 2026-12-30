@@ -78,6 +78,22 @@ export const discover = {
   "discover.category.mua": "MUA",
   "discover.category.brows": "Brows",
   "discover.category.aesthetics": "Aesthetics",
+  // Home's occasion panel (src/config/occasions.ts): occasion names, and the
+  // card titles where the treatment's own label isn't the plain word.
+  "discover.occasion.valentines": "Valentine's Day",
+  "discover.occasion.mothersDay": "Mother's Day",
+  "discover.occasion.eidAlFitr": "Eid al-Fitr",
+  "discover.occasion.eidAlAdha": "Eid al-Adha",
+  "discover.occasion.prom": "Prom",
+  "discover.occasion.summerHolidays": "Summer holidays",
+  "discover.occasion.carnival": "Notting Hill Carnival",
+  "discover.occasion.backToSchool": "Back to school",
+  "discover.occasion.diwali": "Diwali",
+  "discover.occasion.halloween": "Halloween",
+  "discover.occasion.christmas": "Christmas",
+  "discover.occasion.newYearsEve": "New Year's Eve",
+  "discover.occasion.card.mua": "Makeup",
+  "discover.occasion.card.aesthetics": "Skin",
 
   // Saved providers (BookmarkedProvidersScreen)
   "discover.saved.title": "YOUR PROVIDERS",
