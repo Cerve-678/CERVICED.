@@ -91,6 +91,12 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['services', 'about', 'reviews', 'photos', 'policies', 'ownSections', 'additionalInfo', 'policyPictures'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
   }
+  if (style.salonPage) {
+    // Salon, as its mockup: About, the services on their band, the work, the
+    // policies, the rest, and the dark foot of hours and Find me last.
+    const head: PageBlockKey[] = ['about', 'services', 'photos', 'policies'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
+  }
   if (style.parlourPage) {
     // Parlour, as its mockup: About, the services, the policies, their own
     // lists ("Before your appointment", "Questions"), the hours and contact,

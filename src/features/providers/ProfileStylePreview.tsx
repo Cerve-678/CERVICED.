@@ -121,6 +121,7 @@ import { nameLines } from "./heroes/nameLines";
 import { afterglowColours } from "./heroes/AfterglowHero";
 import { ZINE_PAPER, zineColours } from "./heroes/ZineHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours, parlourSheetStyle } from "./heroes/ParlourHero";
+import { SalonServicesOutline, salonColours } from "./heroes/SalonHero";
 import { LINEN_PHOTO_RATIO, LINEN_SANS_MEDIUM, LINEN_SERIF, linenColours } from "./heroes/LinenHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
@@ -1016,6 +1017,12 @@ export function ProfileStylePreview({
           </ScrollView>
           <TonalDots count={2} index={0} colours={tonal} />
         </View>
+      )) : pageStyle.serviceLayout === "salonCards" ? zone("services", "Services", (
+        // Salon: two outline cards, each tag and photo side in its own colour, then the rest as rows.
+        <SalonServicesOutline
+          photos={[content?.services[0]?.imageUri ?? null, content?.services[1]?.imageUri ?? null]}
+          colours={salonColours(accent, OP.bg, byRole ? OP.card : null)}
+        />
       )) : backdropCards ? zone("services", "Services", (
         <View>
           {[[0, 1, 2]].map((row, rowIndex) => (
@@ -1191,6 +1198,7 @@ export function ProfileStylePreview({
       <ProviderPageHoursContact
         pageStyle={pageStyle}
         name={name}
+        area={location}
         contact={details?.contact ?? NO_CONTACT}
         openingHours={openingHours}
         openingHoursLoading={false}
@@ -1200,6 +1208,7 @@ export function ProfileStylePreview({
         onOpenLink={noop}
         onOpenPublicLink={noop}
         onGetInTouch={noop}
+        onBookNow={noop}
       />
     ),
   };

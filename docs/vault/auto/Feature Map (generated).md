@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **200 files**
+Curated: [[Address Release]] · **202 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **200 files**
 - `supabase/stamp_booking_address_snapshot_fallback_location_text.sql` _(26)_
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
-- … +170 more
+- … +172 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **350 files**
@@ -210,7 +210,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **142 files**
 - … +112 more
 
 ## Waitlist
-Curated: [[Booking Flow]] · **139 files**
+Curated: [[Booking Flow]] · **140 files**
 - `src/screens/client/ProviderProfileScreen.tsx` _(274)_
 - `src/screens/client/BookingsScreen.tsx` _(189)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(129)_
@@ -218,9 +218,9 @@ Curated: [[Booking Flow]] · **139 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(67)_
 - `src/services/database/waitlist.ts` _(57)_
 - `src/services/becca/capabilities/client.ts` _(54)_
+- `src/features/providers/page/ProviderPageServices.tsx` _(46)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(40)_
 - `src/i18n/catalogs/en/providerBookings.ts` _(40)_
-- `src/features/providers/page/ProviderPageServices.tsx` _(39)_
 - `src/screens/provider/ProviderAutomationsScreen.tsx` _(37)_
 - `src/i18n/catalogs/de/providerBookings.ts` _(36)_
 - `src/i18n/catalogs/es/providerBookings.ts` _(36)_
@@ -241,7 +241,7 @@ Curated: [[Booking Flow]] · **139 files**
 - `supabase/waitlist_schema.sql` _(20)_
 - `src/features/bookings/useWaitlistHoldActions.ts` _(19)_
 - `supabase/booking_flow_fixes.sql` _(19)_
-- … +109 more
+- … +110 more
 
 ## Reschedule / cancel
 Curated: [[Booking Flow]] · **340 files**

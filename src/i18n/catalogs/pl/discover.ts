@@ -736,6 +736,8 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.zineInYourSelfies': 'na swoich selfie',
   'discover.page.parlourThankYou': 'Dziękuję, że mnie wybierasz',
   'discover.page.linenTopPhoto': 'Zdjęcie mojej pracy',
+  'discover.page.salonRestOfMenu': 'Reszta menu',
+  'discover.page.salonSeeYouSoon': 'Do zobaczenia',
   'discover.page.linenEndLabel': 'Twoja następna wizyta',
   'discover.page.linenEndFirst': 'Czas na',
   'discover.page.linenEndSecond': 'twój następny look?',
