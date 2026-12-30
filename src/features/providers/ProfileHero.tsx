@@ -56,6 +56,7 @@ import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ParlourHero } from "./heroes/ParlourHero";
 import { LinenHero } from "./heroes/LinenHero";
+import { SalonHero } from "./heroes/SalonHero";
 import { TeahouseHero } from "./heroes/TeahouseHero";
 import { BrandBoardHero } from "./heroes/BrandBoardHero";
 import { BillboardHero } from "./heroes/BillboardHero";
@@ -2163,6 +2164,26 @@ function ProfileHeroLayoutBody({
           portraitUri={portraitUri}
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "salonTop":
+      // Salon: a slim row of the name and an outlined Book, their photo with
+      // what they do in huge outlined lowercase off its foot and the name in
+      // a tilted script, then what they do as a phrase (heroes/SalonHero).
+      return (
+        <SalonHero pickedFont={pickedNameFont}
+          name={name}
+          kicker={kicker}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           onBookNow={onBookNow}
           tick={tick}
           details={details}

@@ -140,6 +140,8 @@ export type PageStyleKey =
   | 'parlour'
   // 2026-12-24: after an ivory nail-studio site (smbtouch.com).
   | 'linen'
+  // 2026-12-30, round eight: after an editorial hair-studio site.
+  | 'salon'
   // 2026-12-30, round eight: after a brown and pink tea-house brand board.
   | 'teahouse'
   // 2026-12-30, round eight: a brand identity board made from what the app knows.
@@ -217,6 +219,7 @@ export type PageHeading =
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
   | 'zineCaps' // heavy capitals, the last word in their colour ("THE MENU") (Zine)
   | 'parlourCaps' // tall light serif capitals on the left in their colour (Parlour)
+  | 'salonLabel' // the section's name in small spaced capitals on the left, in a soft ink (Salon)
   | 'teahouseLower' // the section's name in lowercase rounded heavy type in their colour ("services") (Teahouse)
   | 'brandLabel' // the section's name in small spaced capitals in their colour, as a board labels its tiles (Brand board)
   | 'linenPair' // the section's name as a small spaced label over two lines of a light serif, the second in their colour ("Pick your" / "next look.") (Linen)
@@ -321,6 +324,7 @@ export type PagePolicies =
   | 'dieCutNumbered' // two across on die-cut white stickers tilting in turn, each numbered in a circle of their colour (Custom's Numbered Stickers)
   | 'zineNotes' // notes two across, outlined in white and taped on, the name in felt-tip over its words (Zine)
   | 'parlourRadios' // a filled-in form: each policy beside a drawn round button, filled (Parlour)
+  | 'salonLines' // plain lines: the label in a medium weight, then " · " and its words (Salon)
   | 'teahouseRows' // mint rows stacked, the name in heavy type in a fixed column on the left and its words beside it (Teahouse)
   | 'brandTiles' // tiles two across, each in the next of the board's five colours, the label in small capitals over its words (Brand board)
   | 'linenFolds' // ruled rows numbered 01, 02…, each open with its words, no plus or minus (Linen)
@@ -431,6 +435,7 @@ export type PageHero =
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
   | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
   | 'parlourTop' // the head of the page's one fine-edged panel: their logo, the name in tall light serif capitals, what they do and where in italic, and a flat Book now the panel's width (Parlour)
+  | 'salonTop' // a slim row of the name and what they do beside an outlined Book, then their photo with what they do in huge thin outlined lowercase off its foot and the name in a tilted script over it, then what they do as a phrase and the area (Salon)
   | 'teahouseTop' // a wide photo with the name in their colour in big lowercase over it and what they do and where in spaced capitals, then six square tiles three across (the name on their colour, their photos, their logo on mint, the name pressed into a dusty tile), then a strip of the five colours (Teahouse)
   | 'brandBoardTop' // a tall rounded tile of their photo with the name centred over it in their font, what they do and where and Book at its foot; their five colours with hex codes beside a type sample; their logo, a round stamp and their photo as three squares (Brand board)
   | 'linenTop' // centred: what they do and where in small spaced capitals, the name in light serif small capitals with its second half in their colour, their logo over it, two of their photos tilted at the edges, their round photo and a glossy Book pill (Linen)
@@ -639,6 +644,11 @@ export interface PageStyle {
    *  hours and contact as two columns, and a sand card asking if they're
    *  ready before the name large in lowercase (Linen). */
   linenPage?: boolean;
+  /** The services on a nude band the page's width, the first three as
+   *  outlined photo cards with coloured tags and the rest as ruled rows
+   *  under "The rest of the menu" in a script; and the hours and contact on
+   *  a dark foot under "See you soon", with Book across it (Salon). */
+  salonPage?: boolean;
   /** Their About on a big panel of their colour beside their initials, the
    *  services on a brown panel, the policies as mint rows, the work two
    *  across, hours and contact on a white card, and a full-width pill "book
@@ -729,6 +739,7 @@ export type ServiceLayout =
   | 'zineStrips' // no photos: torn paper strips tilting in turn, the name in heavy capitals over its length and price (Zine)
   | 'parlourRadios' // no photos: rows on the panel, a drawn round button beside the name, its length in italic under it and the price on the right (Parlour)
   | 'photoWheel' // Custom only: every service's photo on a wheel that turns under a finger, the middle one's card centred and still under it
+  | 'salonCards' // the first three as outlined cards, a coloured tag, the name, its length and price and a round arrow, their photo filling the right; the rest as ruled rows under a script title (Salon)
   | 'teahouseRows' // no photos: rows on a brown panel, the name in medium rounded type over its length, the price on the right in their colour, a faint rule between; the row books (Teahouse)
   | 'brandRows' // no photos: ruled rows in an outlined tile, the name in their font, the length, the price and an arrow to book (Brand board)
   | 'linenSwipe' // one photo at a time, the next leaning in either side, swinging round under a finger, the middle one's card under it: the name big in a light serif, the length and price in one capsule, its own Book (Linen)
@@ -1752,6 +1763,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // The site it's after: ivory with a warm taupe.
     ownColours: { backdrop: '#FBF9F4', card: '#F2EDE4', accent: '#7A6351', sheet: '#FBF9F4' },
   },
+  // Salon (owner 2026-12-30, round eight, the second version, after an
+  // editorial hair-studio site): built from its mockup (heroes/SalonHero).
+  {
+    key: 'salon', name: 'Salon', description: 'An editorial hair-studio page: your photo with what you do in huge outlined letters and your name in a script, your services as photo cards with coloured tags, and a dark foot to book',
+    heading: 'salonLabel', cards: 'open', policies: 'salonLines', logo: 'circle',
+    hero: 'salonTop', aboutInHero: false, barePage: true, photoLayout: 'swipe',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'salonCards', buttonShape: 'outline', salonPage: true,
+    // The site it's after: white with a red script.
+    ownColours: { backdrop: '#FFFFFF', card: '#F6ECE5', accent: '#A8332B', sheet: '#FFFFFF' },
+  },
   // Parlour (owner 2026-12-20, round six, after the cocoa serif intake form;
   // "go with 11": its capitals are Cormorant Garamond Light): built from its
   // mockup (heroes/ParlourHero).
@@ -1872,6 +1894,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'reelTop': return 2; // Reel's two frames of film
     case 'brandBoardTop': return 1; // Brand board's tall photo tile
     case 'linenTop': return 2; // Linen's two little tilted cards
+    case 'salonTop': return 1; // Salon's photo under the name
     case 'teahouseTop': return 4; // Teahouse's wide photo, then three of its tiles
     case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'pinstripeTop': return 1; // Pinstripe's photo, washed pale behind the name
@@ -1921,6 +1944,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'reelTop': return 92 / 148; // Reel's frames of film
     case 'teahouseTop': return index === 0 ? 350 / 250 : 1; // Teahouse's wide photo, then its square tiles
     case 'afterDarkTop': return 390 / 400; // After Dark's photo across the top
+    case 'salonTop': return 366 / 500; // Salon's photo, a step in from the sides
     case 'pinstripeTop': return 390 / 340; // Pinstripe's photo behind the name
     case 'zineTop': return 220 / 330; // Zine's arch in the collage
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides

@@ -58,6 +58,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "reelTop",          // Reel: its strip of film at the right edge
   "afterDarkTop",     // After Dark: its photo runs out to the sides
   "parlourTop",       // Parlour: its panel runs nearly to the sides
+  "salonTop",         // Salon: the name at the left edge, Book at the right
   "teahouseTop",      // Teahouse: its wide photo runs nearly to the sides
   "brandBoardTop",    // Brand board: its photo tile runs nearly to the sides
   "billboardTop",     // Billboard: its strips run out to the sides

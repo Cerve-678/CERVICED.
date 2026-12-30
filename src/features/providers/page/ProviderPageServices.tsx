@@ -10,6 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours } from "../heroes/ParlourHero";
+import { SalonServices, salonColours, type SalonServiceItem, type SalonServiceNote } from "../heroes/SalonHero";
 import { TEAHOUSE_BODY, TEAHOUSE_BODY_MEDIUM, TEAHOUSE_MEDIUM, teahouseColours } from "../heroes/TeahouseHero";
 import { LINEN_PHOTO_RATIO, LINEN_SANS, LINEN_SANS_MEDIUM, LINEN_SERIF, LINEN_SIDE_ROOM, LinenCarousel, linenColours, PHOTO_WHEEL_SIDE_ROOM } from "../heroes/LinenHero";
 import { BILLBOARD_PLAIN, BILLBOARD_SCRIPT, BillboardTabs, billboardCapsStep, billboardColours, billboardPosterTitle } from "../heroes/BillboardHero";
@@ -467,6 +468,11 @@ function ProviderPageServicesInner({
   const teahouseRowButtons = pageStyle.buttonShape === "teahouseRow";
   const teahouse = serviceTeahouse || teahouseRowButtons ? teahouseColours(accentFill, OP.bg, roleCard).onPanel : null;
   const linenPillButtons = pageStyle.buttonShape === "linenPill";
+  // Salon: the first three as outlined photo cards with coloured tags, the
+  // rest as ruled rows under a script; a tap anywhere on one books it. While
+  // several are being picked the usual rows show, with their checkboxes.
+  const serviceSalon = pageStyle.serviceLayout === "salonCards";
+  const salon = serviceSalon ? salonColours(adaptiveAccentColor, OP.bg, roleCard) : null;
   const linen = serviceLinen || linenPillButtons ? linenColours(accentFill, OP.bg) : null;
   // The deck and Linen show one service's card at a time, with its first photo.
   // Custom's Photo Wheel (owner, 2026-12-24): Linen's turning photos in a
@@ -1629,6 +1635,45 @@ function ProviderPageServicesInner({
           );
   };
 
+  /** Salon: a service as its card or row draws it, with what a tap does:
+   *  Book, as Book does on every other layout; or, when it can't be booked,
+   *  the waitlist line the other layouts show beside Book. */
+  const salonItem = (service: ServiceData): SalonServiceItem => {
+    const fullyBooked = DEBUG_FORCE_FULLY_BOOKED || !takingBookings || serviceFullyBooked[service.dbId] === true;
+    const bookable = canBook && (!fullyBooked || ownerPreview);
+    const wEntry = waitlistPlaces[service.dbId];
+    const photo = service.images?.[0] ?? service.image ?? null;
+    let note: SalonServiceNote | null = null;
+    if (canBook && wEntry?.status === "notified") {
+      note = { text: tr('discover.page.heldForYou'), a11yLabel: tr('discover.page.aSlotIsHeldForYou'), onPress: () => runAction(() => onOpenHeldPlace(wEntry)) };
+    } else if (canBook && wEntry) {
+      note = {
+        text: placeInLineLabel(wEntry.placeInLine),
+        a11yLabel: tr('discover.page.waitlistTicketA11y', { place: placeInLineLabel(wEntry.placeInLine), service: service.name }),
+        onPress: () => runAction(() => onOpenWaitlistPlace(wEntry)),
+      };
+    } else if (canBook && !takingBookings) {
+      note = { text: tr('discover.page.notTakingTwoLines').replace(/\n/g, " ") };
+    } else if (canBook && (fullyBooked || serviceNearTermAvailability[service.dbId] === false)) {
+      note = provider.waitlistEnabled
+        ? { text: tr('discover.page.joinWaitlist'), onPress: ownerPreview ? undefined : () => runAction(() => onJoinWaitlist(service)) }
+        : { text: fullyBooked ? tr('discover.page.fullyBooked') : tr('discover.profile.noOpenings') };
+    }
+    return {
+      key: String(service.id),
+      name: service.name,
+      tag: selectedCategory,
+      meta: `${service.duration} · £${service.price}`,
+      price: `£${service.price}`,
+      photo,
+      onBook: bookable ? () => runAction(() => onBook(service)) : undefined,
+      bookLabel: `${tr('discover.page.book')} ${service.name}, £${service.price}`,
+      onOpenPhoto: photo ? () => onOpenImages(service.images?.length ? service.images : [photo], 0) : undefined,
+      note,
+      previouslyBooked: previouslyBookedServiceIds?.has(service.dbId) ?? false,
+    };
+  };
+
   return (
     <>
       {/* ── Service-type switch ───────────────────────────────────────────
@@ -1874,6 +1919,8 @@ function ProviderPageServicesInner({
                 </ServiceDeck>
               ) : serviceBoard && services.length > 0 ? (
                 <LetterBoard heading={selectedCategory}>{services.map(renderServiceCard)}</LetterBoard>
+              ) : salon && !selectMode && services.length > 0 ? (
+                <SalonServices items={services.map(salonItem)} colours={salon} />
               ) : services.map(renderServiceCard)}
             </>
           )}

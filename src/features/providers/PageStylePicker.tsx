@@ -28,6 +28,7 @@ import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
 import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
 import { PARLOUR_CAPS, parlourColours } from './heroes/ParlourHero';
 import { LINEN_SERIF, linenColours } from './heroes/LinenHero';
+import { SALON_SCRIPT, salonColours } from './heroes/SalonHero';
 import { TEAHOUSE_HEAVY, TEAHOUSE_MEDIUM, teahouseColours } from './heroes/TeahouseHero';
 import { BOARD_SANS_MEDIUM } from './heroes/BrandBoardHero';
 import { brandBoardColours } from './heroes/brandBoardColours';
@@ -244,6 +245,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   zine: { lead: 'THE', text: 'MENU' },
   parlour: { text: 'POLICIES' },
   linen: { lead: 'Pick your', text: 'next look.' },
+  salon: { text: 'POLICIES' },
   teahouse: { text: 'services' },
   brandBoard: { text: 'SERVICES' },
   reel: { lead: 'Recent', text: 'WORK' },
@@ -509,6 +511,19 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={[mini.zineStrip, { backgroundColor: ZINE_PAPER }]}>
             <View style={[mini.bar, { flex: 1, backgroundColor: '#151517' }]} />
             <View style={[mini.zineSticker, { backgroundColor: z.second }]} />
+          </View>
+        );
+      }
+      case 'salonCards': {
+        // Salon: an outlined card with a coloured tag, its photo side in the nude of the reference.
+        const c = salonColours(accent, sheet);
+        return (
+          <View style={[mini.salonCard, { borderColor: c.rule, backgroundColor: c.card }]}>
+            <View style={mini.salonWords}>
+              <View style={[mini.salonTag, { backgroundColor: c.tones[2].tag }]} />
+              <View style={[mini.bar, { width: '70%', backgroundColor: c.ink }]} />
+            </View>
+            <View style={[mini.salonPhoto, { backgroundColor: c.tones[0].tint[1] }]} />
           </View>
         );
       }
@@ -1099,6 +1114,9 @@ export const MiniProfile = React.memo(function MiniProfile({
           </Text>
         );
       }
+      case 'salonLabel':
+        // Salon: small spaced capitals on the left, in a soft ink.
+        return <Text style={[mini.salonLabel, { color: salonColours(accent, sheet).soft }]} numberOfLines={1}>{heading.text}</Text>;
       case 'teahouseLower':
         // Teahouse: lowercase rounded type in their colour.
         return <Text style={[mini.teahouseTitle, { color: teahouseColours(accent, sheet).title }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1606,6 +1624,11 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.zineDot, { backgroundColor: zineColours(accent, sheet).second }]} />
             <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'salonTop' ? (
+          // Salon: the photo in the reference's nude to brown, the name in a tilted script over it.
+          <View style={[mini.salonHero, { backgroundColor: salonColours(accent, sheet).photo[1] }]}>
+            <Text style={withScriptRoom([mini.salonName])} numberOfLines={1}>Name</Text>
           </View>
         ) : style.hero === 'teahouseTop' ? (
           // Teahouse: the name in their colour over a wide photo, a row of tiles, the strip of five colours.
@@ -2555,6 +2578,13 @@ const mini = StyleSheet.create({
   zineDot: { position: 'absolute', right: -14, top: -14, width: 40, height: 40, borderRadius: 20, opacity: 0.55 },
   zineWelcome: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 17 },
   zineName: { fontFamily: 'Anton-Regular', fontSize: 22, lineHeight: 27, marginTop: -4 },
+  salonCard: { flexDirection: 'row', height: 34, borderWidth: 1, borderRadius: 2, overflow: 'hidden' },
+  salonWords: { flex: 1, justifyContent: 'space-between', padding: 4 },
+  salonTag: { width: 16, height: 6, borderRadius: 3 },
+  salonPhoto: { width: 30, alignSelf: 'stretch' },
+  salonLabel: { fontFamily: 'Jost-Regular', fontSize: 8, lineHeight: 11, letterSpacing: 1.4 },
+  salonHero: { alignSelf: 'stretch', height: 70, borderRadius: 2, justifyContent: 'flex-end', alignItems: 'flex-end', paddingHorizontal: 8, paddingBottom: 6 },
+  salonName: { fontFamily: SALON_SCRIPT, fontSize: 22, lineHeight: 30, color: '#FFFFFF', transform: [{ rotate: '-8deg' }] },
   teahouseRow: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 16, paddingHorizontal: 5 },
   teahousePrice: { width: 12, height: 4, borderRadius: 2 },
   teahouseTitle: { fontFamily: TEAHOUSE_MEDIUM, fontSize: 15, lineHeight: 19 },

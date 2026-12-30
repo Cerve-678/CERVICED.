@@ -64,6 +64,7 @@ import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
 import { LINEN_SANS, LINEN_SANS_MEDIUM, LinenFolds, LinenReviewCard, LinenTitle, linenColours } from "./heroes/LinenHero";
+import { SalonFoot, salonColours, type SalonFootWay } from "./heroes/SalonHero";
 import { TEAHOUSE_BODY, TeahouseTitle, teahouseColours } from "./heroes/TeahouseHero";
 import { BOARD_RADIUS, BOARD_SANS, BrandBoardPhotos, BrandBoardTitle } from "./heroes/BrandBoardHero";
 import { boardLabelOn } from "./heroes/brandBoardColours";
@@ -1331,6 +1332,63 @@ export const ProviderLinenHoursContact = React.memo(function ProviderLinenHoursC
         {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
       </View>
     </View>
+  );
+});
+
+/**
+ * Salon (owner, 2026-12-30): the page's dark foot, "See you soon", then
+ * Hours and Find me as two columns and Book across it. Find me is their area
+ * (never the address, owner's brief), their handles and a message here in
+ * the app. With no hours set, Find me takes the row.
+ */
+export const ProviderSalonFoot = React.memo(function ProviderSalonFoot({
+  area,
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+  onBookNow,
+}: {
+  /** Their area ("Walthamstow"), never the street address. */
+  area: string;
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+  onBookNow?: (() => void) | undefined;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const place = area.trim();
+  const ways: SalonFootWay[] = [
+    ...(place ? [{ key: "area", text: place, label: tr('discover.profile.contactRow.location') }] : []),
+    ...contactRowsOf(contact)
+      .filter(row => row.kind !== "location")
+      .map(row => ({
+        key: row.kind,
+        text: namedContactLineText(row),
+        label: row.label,
+        onPress: row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+      })),
+    { key: "message", text: tr('discover.page.hereInTheApp'), label: tr('discover.page.messageLabel'), onPress: onGetInTouch },
+  ];
+  const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
+    ? salonColours(palette.accent, palette.background)
+    : salonColours("#A8332B", "#FFFFFF");
+  return (
+    <SalonFoot
+      hours={runs}
+      ways={ways}
+      hoursTitle={ownSectionTitle(palette.sectionTitles, "hours")}
+      contactTitle={ownSectionTitle(palette.sectionTitles, "contact")}
+      onBook={onBookNow}
+      colours={colours}
+    />
   );
 });
 
