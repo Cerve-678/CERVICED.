@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/home-available-next-time (20261230120000_availability_next_free_time.sql, written 2026-12-30, NOT applied: awaits the owner's yes)
 ```
 
 ### APPLIED 2026-12-29 (Who's it for: They/them replaces Everyone)
