@@ -2130,6 +2130,7 @@ function ProfileHeroLayoutBody({
       return (
         <BrandBoardHero pickedFont={pickedNameFont}
           name={name}
+          ringName={cased(name, "upper")}
           kicker={kicker}
           location={location}
           accent={fill}

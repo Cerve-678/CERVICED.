@@ -162,8 +162,10 @@ describe('Brand board\'s lettering', () => {
   });
 
   it('runs the name and area round the stamp a whole number of turns', () => {
-    const ring = brandBoardRing('keke nails.', 'Stratford', 2 * Math.PI * 34);
+    const ring = brandBoardRing('KEKE NAILS.', 'Stratford', 2 * Math.PI * 34);
     expect(ring.text.startsWith('KEKE NAILS. · STRATFORD · ')).toBe(true);
+    // The name comes lettered as they picked (AA / Ab / aa); only the area is set in capitals here.
+    expect(brandBoardRing('keke nails.', 'Stratford', 2 * Math.PI * 34).text.startsWith('keke nails. · STRATFORD · ')).toBe(true);
     expect(ring.letterSpacing).toBeGreaterThan(0);
     expect(brandBoardRing('A very long business name that goes on and on', 'Somewhere far away', 2 * Math.PI * 34).text.length).toBeGreaterThan(0);
     expect(boardInitial('  keke')).toBe('k');
@@ -172,7 +174,7 @@ describe('Brand board\'s lettering', () => {
 
 describe('Brand board\'s top', () => {
   const props = {
-    name: 'keke nails.', kicker: 'GEL · BIAB', location: 'Stratford', accent: BRAND_BOARD_ACCENT,
+    name: 'keke nails.', ringName: 'KEKE NAILS.', kicker: 'GEL · BIAB', location: 'Stratford', accent: BRAND_BOARD_ACCENT,
     page: BRAND_BOARD_PAGE, card: BRAND_BOARD_CARD, photoUri: null, portraitUri: null, tick: null, details: null,
   };
 

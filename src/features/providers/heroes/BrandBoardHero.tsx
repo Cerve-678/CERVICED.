@@ -107,10 +107,11 @@ export function brandBoardNameFit(
   return fit ? { lines: fit.lines, size: Math.max(14, fit.size) } : { lines: [words.join(" ")], size: most };
 }
 
-/** The ring's words: their name and area, round and round, sized so a whole
- *  number of turns fills the ring. */
+/** The ring's words: their name (already lettered: capitals unless they
+ *  picked AA / Ab / aa) and area, round and round, sized so a whole number of
+ *  turns fills the ring. */
 export function brandBoardRing(name: string, area: string, circumference: number): { text: string; fontSize: number; letterSpacing: number } {
-  const unit = `${[name.trim(), area.trim()].filter(Boolean).join(" · ").toUpperCase()} · `;
+  const unit = `${[name.trim(), area.trim().toUpperCase()].filter(Boolean).join(" · ")} · `;
   // Jost's capitals average a little over half the size across.
   const glyph = 0.62;
   for (const fontSize of [8.5, 7.5, 6.5]) {
@@ -125,7 +126,7 @@ export function brandBoardRing(name: string, area: string, circumference: number
   // Too long for one turn even small: the name alone, cut to fit.
   const fontSize = 6.5;
   const fits = Math.max(4, Math.floor(circumference / (fontSize * glyph + 0.6)) - 2);
-  const text = `${name.trim().toUpperCase().slice(0, fits)} · `;
+  const text = `${name.trim().slice(0, fits)} · `;
   return { text, fontSize, letterSpacing: 0.6 };
 }
 
@@ -143,6 +144,7 @@ const TOP_HEIGHT = 440;
 export function BrandBoardHero({
   pickedFont = null,
   name,
+  ringName,
   kicker,
   location,
   accent,
@@ -160,6 +162,9 @@ export function BrandBoardHero({
   /** Their Business Name Font, once they pick one (pickedNameFont). */
   pickedFont?: string | null;
   name: string;
+  /** Their name for the stamp's ring: in capitals unless they picked a
+   *  lettering (ProfileHero's cased(name, "upper")). */
+  ringName: string;
   /** What they do ("LASHES · BROWS"). */
   kicker: string;
   location: string;
@@ -270,7 +275,7 @@ export function BrandBoardHero({
           )}
         </View>
         <View style={[styles.tile, styles.square, { width: third, height: third, backgroundColor: colours.blush.hex }]}>
-          <BrandBoardStamp name={name} area={location} face={face} ink={colours.blush.ink} size={Math.round(third * 0.86)} />
+          <BrandBoardStamp name={ringName} area={location} face={face} ink={colours.blush.ink} size={Math.round(third * 0.86)} />
         </View>
         <View style={[styles.tile, { width: third, height: third, backgroundColor: colours.warm.hex }]}>
           {portraitUri ? (
