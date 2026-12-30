@@ -28,11 +28,12 @@ describe('provider fonts', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('carries the owner’s fifteen picks, the six from the Acuity templates, Archivo, Ballet, Mea Culpa and the nine from the 2026-12-29 rounds alongside the original nine', () => {
-    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(33);
+  it('carries the owner’s fifteen picks, the six from the Acuity templates, Archivo, Ballet, Mea Culpa and the fourteen from the 2026-12-29 rounds alongside the original nine', () => {
+    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(38);
     expect(PROVIDER_FONTS.map(f => f.key)).toEqual(expect.arrayContaining([
       'bodoni-moda', 'cormorant', 'cormorant-italic', 'allura', 'parisienne', 'bricolage', 'archivo', 'ballet', 'mea-culpa',
       'moirai-one', 'kalnia', 'asset', 'gajraj-one', 'bruno-ace-sc', 'codystar', 'hurricane', 'splash', 'lavishly-yours',
+      'cherry-bomb-one', 'climate-crisis', 'hachi-maru-pop', 'fraunces-soft', 'sour-gummy',
     ]));
     expect(PROVIDER_FONTS.filter(f => f.collection === 'classics')).toHaveLength(9);
   });
