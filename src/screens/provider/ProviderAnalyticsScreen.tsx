@@ -1,7 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Animated,
-  Easing,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -10,6 +8,17 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import Svg, { Path, Line as SvgLine, Circle as SvgCircle } from 'react-native-svg';
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedProps,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { SafeAreaView } from '../../components/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -217,17 +226,27 @@ function TopServices({
   );
 }
 
+// Analytics bars and lines animate on the UI thread (Reanimated), so the
+// screen's data arriving and re-rendering never makes them stutter. Spring
+// numbers are RN's old tension/friction converted with RN's own formula
+// (stiffness = (tension - 30) * 3.62 + 194, damping = (friction - 8) * 3 + 25),
+// so the motion feels the same as before.
+const FILL_SPRING = { stiffness: 266, damping: 28, mass: 1 }; // was tension 50, friction 9
+const STAR_SPRING = { stiffness: 303, damping: 31, mass: 1 }; // was tension 60, friction 10
+
 function AnimatedFillBar({ fraction, color, height }: { fraction: number; color: string; height?: number }) {
-  const anim = useRef(new Animated.Value(0)).current;
+  const anim = useSharedValue(0);
   useEffect(() => {
-    Animated.spring(anim, { toValue: fraction, tension: 50, friction: 9, useNativeDriver: false }).start();
+    anim.set(withSpring(fraction, FILL_SPRING));
   }, [anim, fraction]);
+  const widthStyle = useAnimatedStyle(() => ({ width: `${anim.get() * 100}%` }));
   return (
     <Animated.View
       style={[
         svc.fill,
         height !== undefined && { height, borderRadius: 0 },
-        { backgroundColor: color, width: anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) },
+        { backgroundColor: color },
+        widthStyle,
       ]}
     />
   );
@@ -390,26 +409,27 @@ function CompletionRing({
   const { t, tp } = useTranslation();
   // Green, like the legend's Completed dot and the Completed tile above.
   const ringColor = CHART.green;
-  const anim = useRef(new Animated.Value(0)).current;
+  const anim = useSharedValue(0);
   const [displayPct, setDisplayPct] = useState(0);
   useEffect(() => {
-    anim.setValue(0);
-    Animated.timing(anim, {
-      toValue: rate,
-      duration: 1100,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
-    const id = anim.addListener(({ value: v }) => setDisplayPct(Math.round(v * 100)));
-    return () => anim.removeListener(id);
+    anim.set(0);
+    anim.set(withTiming(rate, { duration: 1100, easing: Easing.out(Easing.cubic) }));
   }, [anim, rate]);
+  // The number counts up with the ring, but only re-renders when the whole
+  // percentage actually changes, not on every frame.
+  useAnimatedReaction(
+    () => Math.round(anim.get() * 100),
+    (pct, prev) => {
+      if (pct !== prev) runOnJS(setDisplayPct)(pct);
+    },
+  );
 
   const SIZE  = 110;
   const THICK = 10;
   const R     = (SIZE - THICK) / 2;
   const CIRC  = 2 * Math.PI * R;
 
-  const dashOffset = anim.interpolate({ inputRange: [0, 1], outputRange: [CIRC, 0] });
+  const ringProps = useAnimatedProps(() => ({ strokeDashoffset: CIRC * (1 - anim.get()) }));
 
   return (
     <DeckCard dark={dark} style={{ marginBottom: 16 }}>
@@ -435,7 +455,7 @@ function CompletionRing({
                 fill="none"
                 strokeLinecap="round"
                 strokeDasharray={`${CIRC} ${CIRC}`}
-                strokeDashoffset={dashOffset}
+                animatedProps={ringProps}
                 rotation={-90}
                 originX={SIZE / 2}
                 originY={SIZE / 2}
@@ -491,10 +511,11 @@ function StarDistRow({
   star: number; count: number; total: number; dark: boolean; theme: any;
 }) {
   const pct  = total > 0 ? count / total : 0;
-  const anim = useRef(new Animated.Value(0)).current;
+  const anim = useSharedValue(0);
   useEffect(() => {
-    Animated.spring(anim, { toValue: pct, tension: 60, friction: 10, useNativeDriver: false }).start();
+    anim.set(withSpring(pct, STAR_SPRING));
   }, [anim, pct]);
+  const widthStyle = useAnimatedStyle(() => ({ width: `${anim.get() * 100}%` }));
   const color = star >= 4 ? CHART.green : star === 3 ? CHART.amber : CHART.pink;
   return (
     <View style={rta.starRow}>
@@ -507,10 +528,8 @@ function StarDistRow({
         <Animated.View
           style={[
             rta.trackFill,
-            {
-              backgroundColor: color,
-              width: anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
-            },
+            { backgroundColor: color },
+            widthStyle,
           ]}
         />
       </View>
@@ -579,11 +598,11 @@ function RatingAnalytics({
       .slice(0, 4);
   }, [reviews, bookingServiceMap]);
 
-  const trendAnim = useRef(new Animated.Value(0)).current;
+  const trendAnim = useSharedValue(0);
   useEffect(() => {
     if (!stats) return;
-    trendAnim.setValue(0);
-    Animated.timing(trendAnim, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    trendAnim.set(0);
+    trendAnim.set(withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
   }, [stats, trendAnim]);
 
   if (!stats) return null;
@@ -742,8 +761,9 @@ const AnimatedSvgPath = Animated.createAnimatedComponent(Path);
 function AnimatedPath({
   d, stroke, strokeWidth, length, anim,
 }: {
-  d: string; stroke: string; strokeWidth: number; length: number; anim: Animated.Value;
+  d: string; stroke: string; strokeWidth: number; length: number; anim: SharedValue<number>;
 }) {
+  const drawProps = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - anim.get()) }));
   return (
     <AnimatedSvgPath
       d={d}
@@ -753,7 +773,7 @@ function AnimatedPath({
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeDasharray={`${length} ${length}`}
-      strokeDashoffset={anim.interpolate({ inputRange: [0, 1], outputRange: [length, 0] })}
+      animatedProps={drawProps}
     />
   );
 }

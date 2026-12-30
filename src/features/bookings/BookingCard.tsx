@@ -1,5 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { BookingStatus } from '../../contexts/BookingContext';
@@ -18,26 +27,26 @@ export const BookingCard = React.memo<BookingCardProps>(
     const { isDarkMode, palette: P } = useTheme();
     const { t, tp } = useTranslation();
     const styles = useMemo(() => createStyles(isDarkMode, P), [isDarkMode, P]);
-    const highlightAnim = useRef(new Animated.Value(isHighlighted ? 1 : 0)).current;
+    // The highlight runs on the UI thread: it colours the card while the
+    // Bookings list is still loading around it, so a busy JS thread must not
+    // make it stutter.
+    const highlight = useSharedValue(isHighlighted ? 1 : 0);
 
     useEffect(() => {
       if (!isHighlighted) return;
 
-      Animated.sequence([
-        Animated.timing(highlightAnim, { toValue: 1, duration: 300, useNativeDriver: false }),
-        Animated.delay(2200),
-        Animated.timing(highlightAnim, { toValue: 0, duration: 1000, useNativeDriver: false }),
-      ]).start();
-    }, [highlightAnim, isHighlighted]);
+      const ease = Easing.inOut(Easing.ease);
+      highlight.set(withSequence(
+        withTiming(1, { duration: 300, easing: ease }),
+        withDelay(2200, withTiming(0, { duration: 1000, easing: ease })),
+      ));
+    }, [highlight, isHighlighted]);
 
-    const highlightBorderColor = highlightAnim.interpolate({
-      inputRange: [0, 1],
-      outputRange: [isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)', P.accent],
-    });
-    const highlightBackgroundColor = highlightAnim.interpolate({
-      inputRange: [0, 1],
-      outputRange: [P.card, P.accentDim],
-    });
+    const restBorder = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const highlightStyle = useAnimatedStyle(() => ({
+      borderColor: interpolateColor(highlight.get(), [0, 1], [restBorder, P.accent]),
+      backgroundColor: interpolateColor(highlight.get(), [0, 1], [P.card, P.accentDim]),
+    }));
 
     const showStatusBadge =
       booking.status === BookingStatus.CANCELLED ||
@@ -73,7 +82,7 @@ export const BookingCard = React.memo<BookingCardProps>(
     return (
       <View style={styles.wrapper}>
         <Pressable onPress={handlePress}>
-          <Animated.View style={[styles.card, { borderColor: highlightBorderColor, backgroundColor: highlightBackgroundColor }]}>
+          <Animated.View style={[styles.card, highlightStyle]}>
             <View style={styles.imageWrapper}>
               {booking.providerImage ? (
                 <Image source={typeof booking.providerImage === 'string' ? { uri: booking.providerImage } : booking.providerImage} style={styles.logo} contentFit="cover" transition={0} />

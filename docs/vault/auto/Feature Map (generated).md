@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **140 files**
 - … +110 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **340 files**
+Curated: [[Booking Flow]] · **342 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(394)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **340 files**
 - `src/services/bookingService.ts` _(60)_
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
-- … +310 more
+- … +312 more
 
 ## Auth
 Curated: [[Contexts]] · **306 files**
@@ -321,7 +321,7 @@ Curated: [[Services]] · **111 files**
 - `src/i18n/catalogs/pl/shared.ts` _(58)_
 - `src/i18n/catalogs/de/shared.ts` _(54)_
 - `src/i18n/catalogs/es/shared.ts` _(54)_
-- `src/components/ChatComponents.tsx` _(46)_
+- `src/components/ChatComponents.tsx` _(47)_
 - `src/services/becca/types.ts` _(43)_
 - `src/navigation/provider/tabs/ProviderBeccaNavigator.tsx` _(40)_
 - `src/services/database/becca.ts` _(39)_

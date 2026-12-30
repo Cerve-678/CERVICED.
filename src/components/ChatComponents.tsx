@@ -1,6 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Platform, Animated, Easing } from 'react-native';
 import { Image } from 'expo-image';
+import ReAnimated, {
+  Easing as ReEasing,
+  cancelAnimation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { LogoCircle } from './FramedLogo';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -47,18 +57,14 @@ interface AmbientMarkProps {
 
 export function AmbientMark({ size = 68 }: AmbientMarkProps) {
   const { isDarkMode, palette: P } = useTheme();
-  const glow = useRef(new Animated.Value(0)).current;
+  const glow = useSharedValue(0);
 
   useEffect(() => {
-    // shadowOpacity has no native-driver support, so this stays JS-driven.
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(glow, { toValue: 1, duration: 1150, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-        Animated.timing(glow, { toValue: 0, duration: 1150, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    // Breathes on the UI thread. shadowOpacity and shadowRadius can't run on
+    // RN's native driver, so this used to tick on the JS thread and stutter
+    // whenever Becca was busy answering; Reanimated animates them natively.
+    glow.set(withRepeat(withTiming(1, { duration: 1150, easing: ReEasing.inOut(ReEasing.sin) }), -1, true));
+    return () => cancelAnimation(glow);
   }, [glow]);
 
   // BlurView does a real backdrop blur — it samples and darkens whatever
@@ -74,9 +80,8 @@ export function AmbientMark({ size = 68 }: AmbientMarkProps) {
   // matter how high shadowOpacity is set. Each caster's fill is the accent
   // color itself (same as its shadow color) and sits fully behind the
   // opaque `Mark` on top, so it's never visible as a shape — only its
-  // shadow is. Both shadowOpacity/shadowRadius are JS-driver-only props
-  // (no native-driver support), so these nodes stay off the native driver
-  // rather than mixing drivers on one node.
+  // shadow is. shadowOpacity/shadowRadius have no RN native-driver support,
+  // so they're animated with Reanimated, which runs them on the UI thread.
   // Shape matches Mark's rounded-square (not a circle) — a circular glow
   // node larger than the square mark on top let its round edge peek out
   // past the mark's corners, reading as unwanted extra curvature.
@@ -134,63 +139,15 @@ export function AmbientMark({ size = 68 }: AmbientMarkProps) {
         overflow: 'visible',
       }}
     >
-      {LAYERS.map((layer) => {
-        const castSize = size * layer.scale;
-        return (
-          <Animated.View
-            key={layer.scale}
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              width: castSize,
-              height: castSize,
-              borderRadius: castSize * 0.3,
-              backgroundColor: glowColor,
-              shadowColor: glowColor,
-              shadowOffset: { width: 0, height: 0 },
-              shadowRadius: glow.interpolate({
-                inputRange: [0, 1],
-                outputRange: [size * layer.rMin, size * layer.rMax],
-              }),
-              shadowOpacity:
-                Platform.OS === 'ios'
-                  ? glow.interpolate({ inputRange: [0, 1], outputRange: [layer.min, layer.max] })
-                  : 0,
-              elevation: 0,
-            }}
-          />
-        );
-      })}
+      {LAYERS.map((layer) => (
+        <GlowCaster key={layer.scale} glow={glow} size={size} layer={layer} color={glowColor} />
+      ))}
       {/* Android has no blurred-shadow equivalent (elevation casts a fixed
           grey, not a colored bloom), so emission is faked with stacked
           low-opacity fills instead — larger and fainter as they go out. */}
       {Platform.OS === 'android' &&
         LAYERS.map((layer, i) => (
-          <Animated.View
-            key={`a-${layer.scale}`}
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              width: size * (1.35 + i * 0.75),
-              height: size * (1.35 + i * 0.75),
-              borderRadius: size * 0.3,
-              backgroundColor: glowColor,
-              opacity: glow.interpolate({
-                inputRange: [0, 1],
-                outputRange: [layer.min * 0.42, layer.max * 0.42],
-              }),
-              // Android can't swell a shadow, so the fill itself scales to
-              // carry the same size-change cue as iOS's shadowRadius travel.
-              transform: [
-                {
-                  scale: glow.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [1, 1.06 + i * 0.04],
-                  }),
-                },
-              ],
-            }}
-          />
+          <GlowFill key={`a-${layer.scale}`} glow={glow} size={size} layer={layer} index={i} color={glowColor} />
         ))}
       {/* The square breathes too, in sync with its own light — a mark that
           sat perfectly still while the glow pulsed read as a static shape
@@ -198,18 +155,71 @@ export function AmbientMark({ size = 68 }: AmbientMarkProps) {
           Kept very small (2%) on purpose: this should be felt, not watched,
           and anything larger starts to look like a throb. Scale only — the
           fill colour stays put so it never reads as a flashing element. */}
-      <Animated.View
-        style={{
-          transform: [
-            {
-              scale: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.02] }),
-            },
-          ],
-        }}
-      >
-        <Mark size={size} />
-      </Animated.View>
+      <BreathingMark glow={glow} size={size} />
     </View>
+  );
+}
+
+interface GlowLayer { scale: number; rMin: number; rMax: number; min: number; max: number }
+
+function GlowCaster({ glow, size, layer, color }: { glow: SharedValue<number>; size: number; layer: GlowLayer; color: string }) {
+  const castSize = size * layer.scale;
+  const breathe = useAnimatedStyle(() => ({
+    shadowRadius: interpolate(glow.get(), [0, 1], [size * layer.rMin, size * layer.rMax]),
+    shadowOpacity: Platform.OS === 'ios' ? interpolate(glow.get(), [0, 1], [layer.min, layer.max]) : 0,
+  }));
+  return (
+    <ReAnimated.View
+      pointerEvents="none"
+      style={[
+        {
+          position: 'absolute',
+          width: castSize,
+          height: castSize,
+          borderRadius: castSize * 0.3,
+          backgroundColor: color,
+          shadowColor: color,
+          shadowOffset: { width: 0, height: 0 },
+          elevation: 0,
+        },
+        breathe,
+      ]}
+    />
+  );
+}
+
+function GlowFill({ glow, size, layer, index, color }: { glow: SharedValue<number>; size: number; layer: GlowLayer; index: number; color: string }) {
+  const breathe = useAnimatedStyle(() => ({
+    opacity: interpolate(glow.get(), [0, 1], [layer.min * 0.42, layer.max * 0.42]),
+    // Android can't swell a shadow, so the fill itself scales to
+    // carry the same size-change cue as iOS's shadowRadius travel.
+    transform: [{ scale: interpolate(glow.get(), [0, 1], [1, 1.06 + index * 0.04]) }],
+  }));
+  return (
+    <ReAnimated.View
+      pointerEvents="none"
+      style={[
+        {
+          position: 'absolute',
+          width: size * (1.35 + index * 0.75),
+          height: size * (1.35 + index * 0.75),
+          borderRadius: size * 0.3,
+          backgroundColor: color,
+        },
+        breathe,
+      ]}
+    />
+  );
+}
+
+function BreathingMark({ glow, size }: { glow: SharedValue<number>; size: number }) {
+  const breathe = useAnimatedStyle(() => ({
+    transform: [{ scale: interpolate(glow.get(), [0, 1], [1, 1.02]) }],
+  }));
+  return (
+    <ReAnimated.View style={breathe}>
+      <Mark size={size} />
+    </ReAnimated.View>
   );
 }
 
