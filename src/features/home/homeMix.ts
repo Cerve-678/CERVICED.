@@ -24,14 +24,21 @@ export const HOME_ORDER: readonly string[] = [
   'popular',
   'artists',
   'recentlyViewed',
+  // The client's own city when it isn't London (Around Manchester).
   'around',
   MIX_KIDS,
   // A second occasion panel on at the same time as the top one (Back to
   // school beside New Year's Eve): here, apart from it (owner, 2026-12-30).
   MORE_OCCASIONS,
   'recommended',
+  // Collections, then Beauty Profile & maintenance straight under it (owner,
+  // 2026-12-30). Home draws the two as one section when the pair shows; this
+  // spot is for Collections on its own, so it never joins the shuffle.
+  'collections',
   MIX_PROFILE,
   'nearYou',
+  // Around London, for everyone, under Near you (owner, 2026-12-30).
+  'aroundLondon',
   MIX_MALE,
 ];
 /** Always last, in this order. */
