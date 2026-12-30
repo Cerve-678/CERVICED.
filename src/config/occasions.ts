@@ -38,7 +38,10 @@ export interface Occasion {
 }
 
 // Henna, braids and kids' hair have no category of their own, so they ride on
-// Hair and Makeup (MUA). Skin is AESTHETICS.
+// Hair and Makeup (MUA). Skin is AESTHETICS: facials and peels as well as
+// injectables (owner, 2026-12-30: "lots of options"), so it's on most
+// occasions, but never Back to school, whose panel reaches under-18s, who
+// can't legally have botox or fillers in England.
 export const OCCASIONS: readonly Occasion[] = [
   // This year's New Year's Eve (owner, 2026-12-30: "cant see panel"), so the
   // panel shows now rather than first on 1 Feb.
@@ -48,7 +51,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2026-12-26',
     end: '2026-12-31',
     colours: { light: { panel: '#EFE6D6', ink: '#4D3A1C' }, dark: { panel: '#24201A', ink: '#E9D3A6' } },
-    categories: ['MUA', 'NAILS', 'LASHES', 'HAIR'],
+    categories: ['MUA', 'NAILS', 'LASHES', 'HAIR', 'AESTHETICS'],
   },
   // Back to school after the Christmas holidays, from the start of the break
   // (owner, 2026-12-30), beside New Year's Eve.
@@ -58,7 +61,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2026-12-26',
     end: '2027-01-08',
     colours: { light: { panel: '#DCE8F5', ink: '#24456F' }, dark: { panel: '#1B2533', ink: '#C7DAF0' } },
-    categories: ['HAIR'],
+    categories: ['HAIR', 'NAILS', 'LASHES', 'BROWS'],
   },
   {
     id: 'valentines-2027',
@@ -66,7 +69,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-02-01',
     end: '2027-02-14',
     colours: { light: { panel: '#F9DDE5', ink: '#6B1F3A' }, dark: { panel: '#3A1C28', ink: '#F6C9D6' } },
-    categories: ['MUA', 'LASHES', 'NAILS', 'BROWS'],
+    categories: ['MUA', 'LASHES', 'NAILS', 'BROWS', 'AESTHETICS'],
   },
   {
     id: 'mothers-day-2027',
@@ -83,7 +86,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-03-07',
     end: '2027-03-11',
     colours: { light: { panel: '#DFF0DC', ink: '#26502A' }, dark: { panel: '#1A2D1B', ink: '#C2E4C0' } },
-    categories: ['MUA', 'HAIR', 'LASHES', 'NAILS'],
+    categories: ['MUA', 'HAIR', 'LASHES', 'NAILS', 'AESTHETICS'],
   },
   // Back to school after the Easter holidays (owner, 2026-12-30).
   {
@@ -92,7 +95,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-04-06',
     end: '2027-04-12',
     colours: { light: { panel: '#DCE8F5', ink: '#24456F' }, dark: { panel: '#1B2533', ink: '#C7DAF0' } },
-    categories: ['HAIR'],
+    categories: ['HAIR', 'NAILS', 'LASHES', 'BROWS'],
   },
   {
     // Moon-dated (about 16 May): the run-up, with slack after.
@@ -101,7 +104,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-05-05',
     end: '2027-05-18',
     colours: { light: { panel: '#D8EEEA', ink: '#1D4F47' }, dark: { panel: '#172D2A', ink: '#B4E0D7' } },
-    categories: ['MUA', 'HAIR', 'LASHES', 'NAILS'],
+    categories: ['MUA', 'HAIR', 'LASHES', 'NAILS', 'AESTHETICS'],
   },
   {
     id: 'prom-2027',
@@ -109,7 +112,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-06-01',
     end: '2027-07-05',
     colours: { light: { panel: '#F4E1F4', ink: '#5B2160' }, dark: { panel: '#2C1A2E', ink: '#EBC4EE' } },
-    categories: ['MUA', 'HAIR', 'LASHES', 'NAILS'],
+    categories: ['MUA', 'HAIR', 'LASHES', 'NAILS', 'AESTHETICS'],
   },
   {
     id: 'summer-holidays-2027',
@@ -125,7 +128,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-08-16',
     end: '2027-08-30',
     colours: { light: { panel: '#FFD6CC', ink: '#7A2116' }, dark: { panel: '#3A1D19', ink: '#FFB9A9' } },
-    categories: ['HAIR', 'NAILS', 'LASHES', 'MUA'],
+    categories: ['HAIR', 'NAILS', 'LASHES', 'MUA', 'AESTHETICS'],
   },
   {
     // One card only, so the 2-card rule keeps it hidden until Hair can be
@@ -135,7 +138,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-08-31',
     end: '2027-09-06',
     colours: { light: { panel: '#DCE8F5', ink: '#24456F' }, dark: { panel: '#1B2533', ink: '#C7DAF0' } },
-    categories: ['HAIR'],
+    categories: ['HAIR', 'NAILS', 'LASHES', 'BROWS'],
   },
   {
     id: 'diwali-2027',
@@ -143,7 +146,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-10-15',
     end: '2027-10-29',
     colours: { light: { panel: '#FCEBB8', ink: '#5E4300' }, dark: { panel: '#302915', ink: '#F2D684' } },
-    categories: ['MUA', 'HAIR', 'NAILS'],
+    categories: ['MUA', 'HAIR', 'NAILS', 'LASHES', 'AESTHETICS'],
   },
   {
     id: 'halloween-2027',
@@ -159,7 +162,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-12-01',
     end: '2027-12-24',
     colours: { light: { panel: '#F7D9D4', ink: '#7A1F17' }, dark: { panel: '#331816', ink: '#F5BDB4' } },
-    categories: ['MUA', 'NAILS', 'LASHES', 'HAIR'],
+    categories: ['MUA', 'NAILS', 'LASHES', 'HAIR', 'AESTHETICS'],
   },
   {
     id: 'new-years-eve-2027',
@@ -167,7 +170,7 @@ export const OCCASIONS: readonly Occasion[] = [
     start: '2027-12-26',
     end: '2027-12-31',
     colours: { light: { panel: '#EFE6D6', ink: '#4D3A1C' }, dark: { panel: '#24201A', ink: '#E9D3A6' } },
-    categories: ['MUA', 'NAILS', 'LASHES', 'HAIR'],
+    categories: ['MUA', 'NAILS', 'LASHES', 'HAIR', 'AESTHETICS'],
   },
 ];
 
