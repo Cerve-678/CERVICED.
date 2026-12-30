@@ -1,8 +1,8 @@
 // Home's search icon grows into Search's search bar.
 //
-// Tapping the round icon drops it straight down, then opens it out both ways
+// Tapping the round icon pops it (PopPressable on Home), then grows it straight
 // into a bar the exact size and spot of Search's own bar. Search starts
-// opening on the same tap (owner, 2026-12-30: the header and everything else
+// opening as the grow starts (owner, 2026-12-30: the header and everything else
 // "sort of loads after"), fading in underneath while the bar grows, so its
 // header, chips and results arrive with the bar rather than after it, and
 // its results start loading sooner. It plays on the way in only: coming
@@ -41,12 +41,13 @@ import ReAnimated, {
 import { SearchIcon } from '../../components/IconLibrary';
 import { searchBarTarget, type ScreenRect } from './searchBarRect';
 import { searchBarCovered, searchGrowProgress } from './searchBarCover';
-import { OPEN_STARTS, searchGrowFrame } from './searchGrowFrame';
+import { searchGrowFrame } from './searchGrowFrame';
 
 const SEARCH_GROW_MS = 300;
-// An even ease in and out: the bar gathers, stretches, and settles, rather
-// than shooting out of the icon.
-const GROW_EASING = Easing.bezier(0.45, 0, 0.2, 1);
+// Changes fastest at the start and settles gently: the icon starts turning
+// into the bar the moment it's tapped, rather than sitting as a dot first
+// (owner, 2026-12-30: it "changes from the dot too late").
+const GROW_EASING = Easing.bezier(0.2, 0.7, 0.2, 1);
 // Inside the bar, matching SearchScreen's searchBar: 14pt padding, a 16pt
 // icon, then a 10pt gap before the text.
 const HOME_ICON = 18;
@@ -222,7 +223,7 @@ function Bar({ progress, from, to, colours, placeholder }: {
   colours: SearchGrowColours;
   placeholder: string;
 }) {
-  // It falls straight down, then opens out both ways (searchGrowFrame).
+  // Every edge moves at once from the icon to the bar (searchGrowFrame).
   const barStyle = useAnimatedStyle(() => {
     const frame = searchGrowFrame(from, to, progress.value);
     return {
@@ -241,9 +242,8 @@ function Bar({ progress, from, to, colours, placeholder }: {
   // Search's bar draws its own, shrinking from 18pt to 16pt as it goes.
   const iconStartLeft = (from.width - HOME_ICON) / 2;
   const iconEndLeft = BAR_ICON_LEFT - (HOME_ICON - BAR_ICON) / 2;
-  // It stays in the middle of the circle while it drops, and moves over as the bar opens.
   const iconStyle = useAnimatedStyle(() => {
-    const open = interpolate(progress.value, [OPEN_STARTS, 1], [0, 1], 'clamp');
+    const open = progress.value;
     return {
       transform: [
         { translateX: interpolate(open, [0, 1], [iconStartLeft, iconEndLeft]) },

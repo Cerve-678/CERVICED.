@@ -15,7 +15,7 @@ import { onSearchGrowChange } from './SearchGrowOverlay';
 // Soft, not frosted: Home stays recognisable behind the bar (owner,
 // 2026-12-30: 22 was a bit much).
 const SOFT_BLUR = 14;
-// Reaches full softness while the icon is still dropping.
+// Reaches full softness halfway through the grow.
 const BLUR_FULL_AT = 0.5;
 
 const AnimatedBlur = ReAnimated.createAnimatedComponent(BlurView);
