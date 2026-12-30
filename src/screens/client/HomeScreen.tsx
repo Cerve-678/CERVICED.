@@ -75,7 +75,7 @@ import { KidsServicesPanel, type AudienceItem } from '../../features/home/Audien
 import { MIX_KIDS, MIX_MALE, MIX_PROFILE, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
 import { OccasionPanel } from '../../features/home/OccasionPanel';
 import { OCCASION_SERVICE_LIMIT, pickOccasionCards, type OccasionLook } from '../../features/home/occasionLooks';
-import { activeOccasion, type Occasion } from '../../config/occasions';
+import { activeOccasions, type Occasion } from '../../config/occasions';
 import { computeBeautyProfileStats, type BeautyProfileStats } from '../../utils/beautyProfileStats';
 import { beautyDataFromRow } from '../../features/beauty-profile/profileRow';
 import { maintenancePillCards } from '../../features/home/maintenancePills';
@@ -434,9 +434,9 @@ export default function HomeScreen() {
   // The mix's order for this visit (features/home/homeMix.ts): a new seed
   // on each new visit to the app, never between screens (useNewOrderEachVisit).
   const [mixSeed, setMixSeed] = useState(newMixSeed);
-  // The occasion on today (src/config/occasions.ts), looked at again on each
-  // new visit, so an open app moves on to the next one.
-  const [occasion, setOccasion] = useState<Occasion | null>(() => activeOccasion(new Date()));
+  // The occasions on today (src/config/occasions.ts), each its own panel,
+  // looked at again on each new visit, so an open app moves on to the next.
+  const [occasions, setOccasions] = useState<Occasion[]>(() => activeOccasions(new Date()));
   const mixOrderRef = useRef<{ seed: number; rules: string; order: string[] } | null>(null);
   const [profileStats, setProfileStats] = useState<BeautyProfileStats | null>(null);
   const unreadCount = useUnreadNotificationCount('client');
@@ -521,7 +521,12 @@ export default function HomeScreen() {
     setNewProviders(current => (current.length > 1 ? shuffleWithDifferentFirst(current) : current));
     setTopRated(current => (current.length > 1 ? shuffleWithDifferentFirst(current) : current));
     setMixSeed(newMixSeed());
-    setOccasion(activeOccasion(new Date()));
+    setOccasions(current => {
+      const next = activeOccasions(new Date());
+      // The same occasions keep the same array, so a new visit on the same
+      // day doesn't read their looks again.
+      return next.length === current.length && next.every((occasion, i) => occasion === current[i]) ? current : next;
+    });
   }, []);
   useNewOrderEachVisit(reshuffleForNewVisit);
   const [availabilityBySlug, setAvailabilityBySlug] = useState<Map<string, ProviderAvailabilityInfo>>(new Map());
@@ -626,27 +631,30 @@ export default function HomeScreen() {
   const [maleServiceCards, setMaleServiceCards] = useState<PortfolioItem[]>([]);
   const [kidsServiceCards, setKidsServiceCards] = useState<PortfolioItem[]>([]);
 
-  // The occasion panel's services: one read for every treatment it shows,
-  // waited for with the rest of Home. Its looks are drawn from them with the
+  // The occasion panels' services: one read for every treatment they show,
+  // waited for with the rest of Home. Their looks are drawn from them with the
   // visit's seed (features/home/occasionLooks.ts).
   const [occasionServices, setOccasionServices] = useState<DiscoverServiceWithProvider[]>([]);
-  // `occasion` is an entry of OCCASIONS, so the same occasion is the same
-  // object and a new visit on the same day doesn't read again.
   useEffect(() => {
-    if (!occasion) {
+    if (occasions.length === 0) {
       markHomePart('occasion');
       return undefined;
     }
     let cancelled = false;
-    getDiscoverServices(undefined, OCCASION_SERVICE_LIMIT, undefined, { categories: occasion.categories })
+    const categories = Array.from(new Set(occasions.flatMap(occasion => occasion.categories)));
+    getDiscoverServices(undefined, OCCASION_SERVICE_LIMIT, undefined, { categories })
       .then(data => { if (!cancelled) setOccasionServices(data); })
       .catch(error => logger.warn('[Home] occasion looks could not be read', error))
       .finally(() => markHomePart('occasion'));
     return () => { cancelled = true; };
-  }, [occasion, user?.id, markHomePart]);
-  const occasionCards = useMemo(
-    () => (occasion ? pickOccasionCards(occasion.categories, occasionServices, mixSeed) : []),
-    [occasion, occasionServices, mixSeed],
+  }, [occasions, user?.id, markHomePart]);
+  // Each panel draws with its own seed, so two panels sharing a treatment
+  // don't show the same looks.
+  const occasionPanels = useMemo(
+    () => occasions
+      .map((occasion, index) => ({ occasion, cards: pickOccasionCards(occasion.categories, occasionServices, mixSeed + index * 7919) }))
+      .filter(panel => panel.cards.length > 0),
+    [occasions, occasionServices, mixSeed],
   );
 
   // Load bookmarks from storage on mount only; also try to fetch live providers from Supabase
@@ -2214,13 +2222,13 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
-            {/* The occasion panel (owner, 2026-12-30): straight under Choose a
-                service while an occasion is on, outside the mix. */}
-            {homeReady && occasion && occasionCards.length > 0 && (
-              <View style={styles.section}>
+            {/* The occasion panels (owner, 2026-12-30): straight under Choose a
+                service while occasions are on, one each, outside the mix. */}
+            {homeReady && occasionPanels.map(panel => (
+              <View key={panel.occasion.id} style={styles.section}>
                 <OccasionPanel
-                  occasion={occasion}
-                  cards={occasionCards}
+                  occasion={panel.occasion}
+                  cards={panel.cards}
                   screenWidth={screenW}
                   onOpenTreatment={handleServicePress}
                   onOpenLook={openOccasionLook}
@@ -2228,7 +2236,7 @@ export default function HomeScreen() {
                   isDark={isDarkMode}
                 />
               </View>
-            )}
+            ))}
             {/* The mix (owner, 2026-12-29): every section below Choose a service,
                 in a new order each time Home opens, under homeMix.ts's rules, and
                 drawn to the mockup's sections (features/home/MixParts.tsx,

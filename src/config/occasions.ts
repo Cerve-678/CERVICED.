@@ -2,16 +2,17 @@
 //
 // The occasions Home's occasion panel follows (owner, 2026-12-30; design in
 // docs/superpowers/specs/2026-12-30-home-occasion-panel-design.md). While one
-// is on, Home shows a single coloured panel titled with its name, holding one
-// card of bookable looks per treatment listed here.
+// is on, Home shows a coloured panel titled with its name, holding one card of
+// bookable looks per treatment listed here.
 //
 // Dates are UK dates (Europe/London), both ends included. The list is written
 // out year by year because the moon-dated ones (the two Eids, Diwali) move;
 // once a year's list runs out no panel shows until the next is added.
 //
-// One occasion at a time. When two windows overlap, the one whose day comes
-// first wins until its day has passed. An occasion's day is the last day of
-// its window (Valentine's Day ends on the 14th, Mother's Day on the day itself).
+// Every occasion that's on shows, each as its own panel (owner, 2026-12-30:
+// New Year's Eve and Back to school "both … at a time separately"), the one
+// whose day comes first on top. An occasion's day is the last day of its
+// window (Valentine's Day ends on the 14th, Mother's Day on the day itself).
 
 import type { TranslationKey } from '../i18n';
 import type { ServiceCategory } from '../types/database';
@@ -39,6 +40,26 @@ export interface Occasion {
 // Henna, braids and kids' hair have no category of their own, so they ride on
 // Hair and Makeup (MUA). Skin is AESTHETICS.
 export const OCCASIONS: readonly Occasion[] = [
+  // This year's New Year's Eve (owner, 2026-12-30: "cant see panel"), so the
+  // panel shows now rather than first on 1 Feb.
+  {
+    id: 'new-years-eve-2026',
+    nameKey: 'discover.occasion.newYearsEve',
+    start: '2026-12-26',
+    end: '2026-12-31',
+    colours: { light: { panel: '#EFE6D6', ink: '#4D3A1C' }, dark: { panel: '#24201A', ink: '#E9D3A6' } },
+    categories: ['MUA', 'NAILS', 'LASHES', 'HAIR'],
+  },
+  // Back to school after the Christmas holidays, from the start of the break
+  // (owner, 2026-12-30), beside New Year's Eve.
+  {
+    id: 'back-to-school-jan-2027',
+    nameKey: 'discover.occasion.backToSchool',
+    start: '2026-12-26',
+    end: '2027-01-08',
+    colours: { light: { panel: '#DCE8F5', ink: '#24456F' }, dark: { panel: '#1B2533', ink: '#C7DAF0' } },
+    categories: ['HAIR'],
+  },
   {
     id: 'valentines-2027',
     nameKey: 'discover.occasion.valentines',
@@ -63,6 +84,15 @@ export const OCCASIONS: readonly Occasion[] = [
     end: '2027-03-11',
     colours: { light: { panel: '#DFF0DC', ink: '#26502A' }, dark: { panel: '#1A2D1B', ink: '#C2E4C0' } },
     categories: ['MUA', 'HAIR', 'LASHES', 'NAILS'],
+  },
+  // Back to school after the Easter holidays (owner, 2026-12-30).
+  {
+    id: 'back-to-school-apr-2027',
+    nameKey: 'discover.occasion.backToSchool',
+    start: '2027-04-06',
+    end: '2027-04-12',
+    colours: { light: { panel: '#DCE8F5', ink: '#24456F' }, dark: { panel: '#1B2533', ink: '#C7DAF0' } },
+    categories: ['HAIR'],
   },
   {
     // Moon-dated (about 16 May): the run-up, with slack after.
@@ -142,16 +172,15 @@ export const OCCASIONS: readonly Occasion[] = [
 ];
 
 /**
- * The occasion on at `now` (a UK date), or null. Of the ones whose window
- * holds the day, the one whose own day comes first; on a tie, the earlier in
- * the list. 'YYYY-MM-DD' strings compare correctly as text.
+ * Every occasion on at `now` (a UK date), the one whose own day comes first
+ * first; on a tie, the earlier in the list. 'YYYY-MM-DD' strings compare
+ * correctly as text.
  */
-export function activeOccasion(now: Date, occasions: readonly Occasion[] = OCCASIONS): Occasion | null {
+export function activeOccasions(now: Date, occasions: readonly Occasion[] = OCCASIONS): Occasion[] {
   const today = ukTodayYMD(now);
-  let best: Occasion | null = null;
-  for (const occasion of occasions) {
-    if (today < occasion.start || today > occasion.end) continue;
-    if (!best || occasion.end < best.end) best = occasion;
-  }
-  return best;
+  return occasions
+    .map((occasion, index) => ({ occasion, index }))
+    .filter(({ occasion }) => today >= occasion.start && today <= occasion.end)
+    .sort((a, b) => (a.occasion.end < b.occasion.end ? -1 : a.occasion.end > b.occasion.end ? 1 : a.index - b.index))
+    .map(({ occasion }) => occasion);
 }

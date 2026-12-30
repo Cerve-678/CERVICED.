@@ -1,8 +1,9 @@
-import { OCCASIONS, activeOccasion, type Occasion } from '../config/occasions';
+import { OCCASIONS, activeOccasions, type Occasion } from '../config/occasions';
 import { en } from '../i18n';
 
 const at = (iso: string) => new Date(iso);
-const idAt = (iso: string, list?: readonly Occasion[]) => activeOccasion(at(iso), list)?.id ?? null;
+const idAt = (iso: string, list?: readonly Occasion[]) => activeOccasions(at(iso), list)[0]?.id ?? null;
+const idsAt = (iso: string) => activeOccasions(at(iso)).map(occasion => occasion.id);
 
 function luminance(hex: string): number {
   const channel = (i: number) => {
@@ -17,8 +18,15 @@ function contrast(a: string, b: string): number {
 }
 
 describe('the occasion calendar', () => {
-  it('has no occasion on today (30 Dec 2026)', () => {
-    expect(idAt('2026-12-30T12:00:00Z')).toBeNull();
+  it('shows this year\'s New Year\'s Eve now, and nothing over Christmas Day', () => {
+    expect(idAt('2026-12-30T12:00:00Z')).toBe('new-years-eve-2026');
+    expect(idAt('2026-12-25T12:00:00Z')).toBeNull();
+  });
+
+  it('shows every occasion that is on, each its own panel, the soonest day first', () => {
+    expect(idsAt('2026-12-30T12:00:00Z')).toEqual(['new-years-eve-2026', 'back-to-school-jan-2027']);
+    expect(idsAt('2027-01-04T12:00:00Z')).toEqual(['back-to-school-jan-2027']);
+    expect(idsAt('2027-03-07T12:00:00Z')).toEqual(['mothers-day-2027', 'eid-al-fitr-2027']);
   });
 
   it('finds the occasion on a day inside its window, both ends included', () => {
@@ -27,6 +35,9 @@ describe('the occasion calendar', () => {
     expect(idAt('2027-02-15T09:00:00Z')).toBeNull();
     expect(idAt('2027-10-31T12:00:00Z')).toBe('halloween-2027');
     expect(idAt('2027-12-31T12:00:00Z')).toBe('new-years-eve-2027');
+    expect(idAt('2027-01-04T12:00:00Z')).toBe('back-to-school-jan-2027');
+    expect(idAt('2027-01-09T12:00:00Z')).toBeNull();
+    expect(idAt('2027-04-09T12:00:00Z')).toBe('back-to-school-apr-2027');
   });
 
   it('reads the UK date, not the UTC one', () => {

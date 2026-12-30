@@ -89,8 +89,13 @@ describe('pickOccasionCards', () => {
   it('hides the whole panel with fewer than two cards', () => {
     const services = [...many('HAIR', ['a', 'b', 'c'], 2), service('NAILS', 'd')];
     expect(pickOccasionCards(['HAIR', 'NAILS'], services, 1)).toEqual([]);
-    expect(pickOccasionCards(['HAIR'], services, 1)).toEqual([]);
     expect(pickOccasionCards(['MUA', 'LASHES'], services, 1)).toEqual([]);
+  });
+
+  it('shows one card for an occasion with only one treatment', () => {
+    const services = [...many('HAIR', ['a', 'b', 'c'], 2), service('NAILS', 'd')];
+    expect(pickOccasionCards(['HAIR'], services, 1).map(card => card.category)).toEqual(['HAIR']);
+    expect(pickOccasionCards(['NAILS'], services, 1)).toEqual([]);
   });
 
   it('keeps the same looks for the same seed, whatever order the read returned', () => {
