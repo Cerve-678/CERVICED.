@@ -34,6 +34,8 @@ import { useTheme } from '../../contexts/ThemeContext';
 import type { AppTheme } from '../../constants/theme';
 import TabIcon from '../../components/TabIcon';
 import { rememberSearchBarRect } from '../../features/search/searchBarRect';
+import { recallDefaultSearch, rememberDefaultSearch } from '../../features/search/searchResultsMemory';
+import { SearchResultsSkeleton } from '../../features/search/SearchResultsSkeleton';
 import { searchBarCovered } from '../../features/search/searchBarCover';
 import { searchPageShown } from '../../features/search/SearchGrowOverlay';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
@@ -753,17 +755,32 @@ export default function SearchScreen({ navigation, route }: Props) {
     if (!code) return 'All';
     return Object.keys(CATEGORY_CODE_MAP).find(k => CATEGORY_CODE_MAP[k] === code) ?? 'All';
   });
-  const [providerData, setProviderData]   = useState<ProviderCardData[]>([]);
+  // Opening with nothing typed and no tab or area picked starts from what
+  // that view showed last time (searchResultsMemory), then refreshes quietly.
+  const [remembered] = useState(() =>
+    !route?.params?.initialQuery && !route?.params?.category && !route?.params?.area
+      ? recallDefaultSearch<ProviderCardData, ServiceSearchResult>()
+      : null);
+  const [providerData, setProviderData]   = useState<ProviderCardData[]>(() => remembered?.providers ?? []);
   // Directory listings matching the same query/category, kept apart from
   // providerData so the availability/price/facet lookups below never run
   // for businesses that aren't on CERVICED.
-  const [listingData, setListingData]     = useState<ProviderCardData[]>([]);
-  const [providersLoading, setProvidersLoading] = useState(true);
+  const [listingData, setListingData]     = useState<ProviderCardData[]>(() => remembered?.listings ?? []);
+  const [providersLoading, setProvidersLoading] = useState(!remembered);
+  // True while the refresh behind remembered results runs: those results
+  // stay as they are (not dimmed, no "Searching").
+  const [quietRefresh, setQuietRefresh] = useState(!!remembered);
+  const quietRefreshStartedRef = useRef(false);
+  useEffect(() => {
+    if (!quietRefresh) return;
+    if (providersLoading) quietRefreshStartedRef.current = true;
+    else if (quietRefreshStartedRef.current) setQuietRefresh(false);
+  }, [quietRefresh, providersLoading]);
   const [providersError, setProvidersError] = useState<string | null>(null);
   // Individual services matching a typed query, best first, plus the query
   // as the server read it after fixing typos ("frsnch" → "french"). Both
   // arrive with providerData from the same search, so they never disagree.
-  const [serviceResults, setServiceResults] = useState<ServiceSearchResult[]>([]);
+  const [serviceResults, setServiceResults] = useState<ServiceSearchResult[]>(() => remembered?.services ?? []);
   const [correctedQuery, setCorrectedQuery] = useState<string | null>(null);
   // The header filters button opens this single sheet — no more per-pill
   // popovers anchored under an always-visible row.
@@ -981,6 +998,13 @@ export default function SearchScreen({ navigation, route }: Props) {
     setListingData(matched.filter(c=>c.isListing));
     setServiceResults(services);
     setCorrectedQuery(intent.link ? null : result.correctedQuery);
+    if (!q && !catCode) {
+      rememberDefaultSearch({
+        providers: matched.filter(c=>!c.isListing),
+        listings: matched.filter(c=>c.isListing),
+        services,
+      });
+    }
     setNearNameMatches(null);
     const {serviceText} = parseSearchQuery(intent.query);
     const named = matched.some(c=>[c.name,c.listingInstagram].some(name=>name && businessMatch(name,serviceText)));
@@ -1818,7 +1842,7 @@ export default function SearchScreen({ navigation, route }: Props) {
     if (freshRows) setLastRows(freshRows);
   }, [freshRows]);
   const resultRows = freshRows ?? lastRows;
-  const showingStale = providersLoading && resultRows.length > 0;
+  const showingStale = providersLoading && resultRows.length > 0 && !quietRefresh;
   const staleOpacity = useSharedValue(1);
   useEffect(() => {
     staleOpacity.value = withTiming(showingStale ? 0.5 : 1, { duration: showingStale ? 220 : 160, easing: Easing.out(Easing.cubic) });
@@ -2013,7 +2037,7 @@ export default function SearchScreen({ navigation, route }: Props) {
       ) : null}
       <View style={[styles.listHeaderBar, { borderBottomColor: P.sep }]}>
         <Text style={[styles.countText, { color: P.sub }]}>
-          {providersLoading
+          {providersLoading && !quietRefresh
             ? tr('discover.search.searching')
             : [
                 visibleServices.length > 0
@@ -2024,7 +2048,7 @@ export default function SearchScreen({ navigation, route }: Props) {
         </Text>
       </View>
     </>
-  ), [filteredProviders.length, providersLoading, P, correctedQuery, visibleServices.length]);
+  ), [filteredProviders.length, providersLoading, quietRefresh, P, correctedQuery, visibleServices.length]);
 
   return (
     <View style={[styles.root, { backgroundColor: P.bg }]}>
@@ -2463,15 +2487,12 @@ export default function SearchScreen({ navigation, route }: Props) {
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={P.accent} colors={[P.accent]} />
         }
         ListEmptyComponent={
+          providersLoading
+            || (activeFilters.availableOnly && availabilityLoading)
+            || (hasServiceCriteria(serviceCriteria) && !serviceMatchByProviderId) ? (
+            <SearchResultsSkeleton columns={gridColumns} colour={P.surface} label={tr('discover.search.checking')} />
+          ) : (
           <View style={styles.emptyWrap}>
-            {providersLoading
-              || (activeFilters.availableOnly && availabilityLoading)
-              || (hasServiceCriteria(serviceCriteria) && !serviceMatchByProviderId) ? (
-              <>
-                <ActivityIndicator size="large" color={P.accent} />
-                <Text style={[styles.emptyTitle, { color: P.text }]}>{tr('discover.search.checking')}</Text>
-              </>
-            ) : (
               <>
                 <TabIcon name="magnifying-glass" size={44} color={P.border} />
                 <Text style={[styles.emptyTitle, { color: P.text }]}>{providersError ? tr('discover.search.loadFailed') : tr('discover.search.noneFound')}</Text>
@@ -2501,8 +2522,8 @@ export default function SearchScreen({ navigation, route }: Props) {
                   </TouchableOpacity>
                 )}
               </>
-            )}
           </View>
+          )
         }
       />
       </ReAnimated.View>
