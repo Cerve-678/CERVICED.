@@ -20,7 +20,7 @@
 // What keeps it smooth:
 // - The layer keeps its own state, so starting a grow redraws this small
 //   layer, never the whole of Home (the bar used to appear half-grown).
-// - Search is opened first, as the icon's pop finishes, and the bar only
+// - Search is opened first, as the finger lifts off the icon, and the bar only
 //   starts growing once Search's page has been built (searchPageMounted).
 //   Building Search used to land partway through the grow and hold it still
 //   (owner, 2026-12-30: it opened "the search bar in the middle for a sec
