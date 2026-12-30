@@ -139,6 +139,10 @@ export function TicketDesign({
             ) : null}
           </View>
 
+          {/* Who this business is to CERVICED, read before the menu (owner,
+              2026-12-30: up from the foot of the page). */}
+          <Text style={[styles.notice, { color: P.sub }]}>{listingNotice(hasLink)}</Text>
+
           {/* The receipt */}
           <View style={styles.receiptWrap}>
             <View style={[styles.receipt, { backgroundColor: P.card }]}>
@@ -238,8 +242,6 @@ export function TicketDesign({
               </TouchableOpacity>
             ) : null}
           </View>
-
-          <Text style={[styles.notice, { color: P.sub }]}>{listingNotice(hasLink)}</Text>
         </View>
       </ScrollView>
     </>
@@ -425,5 +427,6 @@ const styles = StyleSheet.create({
   nudgeButton: { alignSelf: 'flex-start', marginTop: 14, borderRadius: 100, height: 46, paddingHorizontal: 28, justifyContent: 'center' },
   nudgeButtonText: { fontFamily: BAKBAK, fontSize: 14, letterSpacing: 1 },
 
-  notice: { fontFamily: JURA, fontWeight: '500', fontSize: 12, lineHeight: 19, marginTop: 20, marginHorizontal: 22, marginBottom: 20 },
+  // Between the ticket and the receipt, which brings its own 32 on top.
+  notice: { fontFamily: JURA, fontWeight: '500', fontSize: 12, lineHeight: 19, marginTop: 22, marginHorizontal: 22, marginBottom: -8 },
 });
