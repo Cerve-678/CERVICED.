@@ -5,7 +5,7 @@
 
 #generated
 
-**6255 functions** across **944 files**.
+**6259 functions** across **944 files**.
 
 ### `src/components/` (39)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -212,7 +212,7 @@
 - `AudienceSections.tsx` — KidsServicesPanelInner
 - `bookAgain.ts` — **bookAgainRows** · dayMonth · **lastVisitLine**
 - `comingUp.ts` — **bookingsCountBadge** · **comingUpCards** · **comingUpSoonLabel** · logoUriOf · startOfDay · **toComingUpCard**
-- `freeTime.ts` — **freeTimeLabel**
+- `freeTime.ts` — dayWord · **freeSlots**
 - `HairTypeSelector.tsx` — **HairTypeSelector**
 - `homeAreas.ts` — **areaFor** · **aroundLondon** · **aroundOwnCity** · **homeAreaByKey** · **isInArea** · **milesBetween**
 - `HomeCollections.tsx` — **HomeCollections** · HomeFolder · open
@@ -227,7 +227,7 @@
 - `NextAppointmentCard.tsx` — **NextAppointmentCard**
 - `occasionLooks.ts` — dealByArtist · **lookFromService** · **pickOccasionCards** · shuffled
 - `OccasionPanel.tsx` — LookCell · **OccasionPanel** · open
-- `ProfileUpkeepPair.tsx` — **ProfileUpkeepPair** · Ring
+- `ProfileUpkeepPair.tsx` — **profileToDo** · **profileToDoLine** · **ProfileUpkeepPair** · Ring
 - `ProviderRail.tsx` — ProviderRailInner
 - `SkeletonSection.tsx` — block · **HomeMixSkeleton** · row · **SkeletonSection** · title · useShimmer
 - `useNewOrderEachVisit.ts` — **createNewVisitClock** · **useNewOrderEachVisit**
@@ -649,7 +649,7 @@
 - `ClientIntakeFormScreen.tsx` — ClientIntakeFormScreen · handleSubmit · setAnswer
 - `ExploreScreen.tsx` — backToTopOpacity · backToTopTranslateY · columnWidth · dedupeByImageUri · editingCollection · exploreSeenKey · filters · filterTabs · finishTour · getItemHeight · handleBackToTop · handleBookNow · handleCloseCollection · handleCloseDetail · handleCloseEditor · handleCollectionDeleted · handleDiscoverScrollSettled · handleEditCollection · handleFavouritesScrollSettled · handleFlightDone · handleImagePress · handleNewCollection · handleOpenCollection · handleOpenSearch · handleRefreshDiscover · handleSelectSimilarItem · handleViewProfile · interleaveDiscoverFeed · isNearGridEnd · load · loadDiscoverFeed · loadDiscoverTotal · loadNextDiscoverPage · mapDbPortfolioItem · mapDbServiceToCards · markCardEntered · measuredUris · mixExploreCards · openCollection · prepareDetailItem · renderPortfolioCard · shownFavouriteItems · SkeletonMasonryGrid · tourCardId · updateBackToTop · visibleFavouriteItems · visiblePortfolioItems · visibleTourSteps
 - `ExternalBookingDetailScreen.tsx` — createStyles · ExternalBookingDetailScreen · handleAddToCalendar · handleMessage · handleOpenPage · handleRemove · load · retry
-- `HomeScreen.tsx` — AreaTileRail · aroundLdn · aroundOwn · aroundSection · availableThisWeekProviders · bookAgain · bookWithProvider · browseKinds · cardMeta · categoryAndDistance · categoryOf · categoryOrListing · changeComingUp · clearRecentlyViewed · comingUp · currentOffers · finishTour · flag · handleBackPress · handleRadiusChange · handleSelectPlace · handleServicePress · handleViewAllOffers · homeArea · HomeScreen · kidsItems · kidsProvidersDisplay · listingTileFact · loadSecondaryRails · londonOptions · maintenancePills · maleProvidersDisplay · maleSectionRelevant · mapListingToCard · messageComingUp · navigateToAudienceService · navigateToBookings · navigateToBookmarks · navigateToNotifications · navigateToProvider · navigateToSearch · nearbyProviders · nextFreeTime · occasionPanels · openAudienceItem · openBeautyProfile · openCollection · openComingUpBooking · openComingUpDetails · openLocationModal · openMaintenance · openMaintenanceItem · openOccasionLook · openRecommendProvider · openSearch · optionsFor · ownCityOptions · previouslyBookedProviders · recommendationCandidates · renderKidsSection · renderMaleSection · resetFilters · reshuffleForNewVisit · serviceProviders · settleRail · toggleFilters · toggleViewAllMaleServices · toggleViewAllProviders · toggleViewAllServices · topRatedLine · treatmentOptions · updateFilter · updateProviderData · visibleTourSteps
+- `HomeScreen.tsx` — AreaTileRail · aroundLdn · aroundOwn · aroundSection · availableThisWeekProviders · bookAgain · bookWithProvider · browseKinds · cardMeta · categoryAndDistance · categoryOf · categoryOrListing · changeComingUp · clearRecentlyViewed · comingUp · currentOffers · finishTour · flag · freeTimesOf · handleBackPress · handleRadiusChange · handleSelectPlace · handleServicePress · handleViewAllOffers · homeArea · HomeScreen · kidsItems · kidsProvidersDisplay · listingTileFact · loadSecondaryRails · londonOptions · maintenancePills · maleProvidersDisplay · maleSectionRelevant · mapListingToCard · messageComingUp · navigateToAudienceService · navigateToBookings · navigateToBookmarks · navigateToNotifications · navigateToProvider · navigateToSearch · nearbyProviders · occasionPanels · openAudienceItem · openBeautyProfile · openCollection · openComingUpBooking · openComingUpDetails · openLocationModal · openMaintenance · openMaintenanceItem · openOccasionLook · openRecommendProvider · openSearch · optionsFor · ownCityOptions · previouslyBookedProviders · recommendationCandidates · renderKidsSection · renderMaleSection · resetFilters · reshuffleForNewVisit · serviceProviders · settleRail · toggleFilters · toggleViewAllMaleServices · toggleViewAllProviders · toggleViewAllServices · topRatedLine · treatmentOptions · updateFilter · updateProviderData · visibleTourSteps
 - `MessagesScreen.tsx` — fetchConversations · initials · MessagesScreen · onRefresh · openChat · renderItem · timeAgo
 - `NotificationsSettingsScreen.tsx` — NotificationsSettingsScreen
 - `OffersScreen.tsx` — allOffers · expDate · filteredOffers · goToProvider · handleRefresh · load · mapPromotion · OffersScreen
@@ -821,7 +821,7 @@
 - `addressRelease.ts` — **isAddressReleasedByPolicy**
 - `analyticsPeriod.ts` — **addDays** · calendarBuckets · **chartBuckets** · **currentWindow** · **inWindow** · monthRangeStart · parseYMD · **previousPeriodLabel** · **previousWindow** · shiftMonthStart
 - `appReviewSchedule.ts` — **isReviewPromptDue** · **isReviewPromptRoute**
-- `beautyProfileStats.ts` — **categoryLabel** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
+- `beautyProfileStats.ts` — **categoryLabel** · **categoryName** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
 - `beautyProfileTodo.ts` — **beautyProfileTodo** · isBlank
 - `bookingHorizon.ts` — **bookableDayCount** · fromUkWall · **isBeyondHorizon** · **isMonthlyRelease** · **isReleaseTime** · **lastBookableDate** · lastSundayUtc · **nextReleaseMoment** · **parseBookingWindowDays** · releaseMinutes · releaseMomentFor · **releaseMomentInMonth** · **releaseSettingsPatch** · **releaseTimeLabel** · **rollingWindowExplainer** · **toReleaseDay** · **toReleaseTime** · **ukOffsetMinutes** · **ukTodayYMD** · ukWall · **ukWallToInstant** · **whenDateOpens**
 - `bottomSafeGap.ts` — **useSystemBottomInset**

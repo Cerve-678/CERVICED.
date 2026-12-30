@@ -379,13 +379,13 @@ export interface ProviderAvailabilityInfo {
   availableTomorrow: boolean;
   availableThisWeek: boolean;
   /**
-   * The first open start time in each window, on the UK clock as
-   * 'YYYY-MM-DDTHH:MM:SS' (no zone; read as written). Null when there's none,
-   * or from a server older than 20261230120000.
+   * Up to the first three open start times in each window, earliest first,
+   * on the UK clock as 'YYYY-MM-DDTHH:MM:SS' (no zone; read as written).
+   * Empty when there's none, or from a server older than 20261230130000.
    */
-  nextToday: string | null;
-  nextTomorrow: string | null;
-  nextThisWeek: string | null;
+  timesToday: string[];
+  timesTomorrow: string[];
+  timesThisWeek: string[];
   /**
    * Whether the provider's providers.hair_types_catered matches the
    * requested hair type, per the same empty-means-all rule as
@@ -406,7 +406,7 @@ export interface ProviderAvailabilityInfo {
  * each) across a 200-provider result set would be a textbook N+1. The RPC
  * rolls the whole set into one query and is has_gone_live/is_active gated
  * server-side, returning only a coarse status, yes/no flags and the first
- * open start time per window (no booking details).
+ * few open start times per window (no booking details).
  *
  * hairType folds in what used to be a separate provider-table lookup
  * (getProviderHairTypeMatches, removed) — same rows, same visibility gate,
@@ -439,9 +439,9 @@ export async function getProvidersAvailability(
     available_today: boolean;
     available_tomorrow: boolean;
     available_this_week: boolean;
-    next_today?: string | null;
-    next_tomorrow?: string | null;
-    next_this_week?: string | null;
+    times_today?: string[] | null;
+    times_tomorrow?: string[] | null;
+    times_this_week?: string[] | null;
   }[]) {
     result.set(row.slug, {
       status: row.status,
@@ -449,9 +449,9 @@ export async function getProvidersAvailability(
       availableToday: row.available_today,
       availableTomorrow: row.available_tomorrow,
       availableThisWeek: row.available_this_week,
-      nextToday: row.next_today ?? null,
-      nextTomorrow: row.next_tomorrow ?? null,
-      nextThisWeek: row.next_this_week ?? null,
+      timesToday: row.times_today ?? [],
+      timesTomorrow: row.times_tomorrow ?? [],
+      timesThisWeek: row.times_this_week ?? [],
     });
   }
   return result;

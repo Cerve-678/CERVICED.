@@ -12,6 +12,7 @@ import { initialsFor } from '../social/presentation';
 import { mixCardShadow } from './mixStyles';
 import SlidingTabs from '../../components/SlidingTabs';
 import type { MixProvider } from './MixParts';
+import type { FreeSlot } from './freeTime';
 
 function RoundLogo({ item, size, P }: { item: MixProvider; size: number; P: AppTheme }) {
   return (
@@ -39,7 +40,7 @@ export function AvailableList<T extends MixProvider>({
   labels,
   noneLabels,
   metaOf,
-  timeOf,
+  timesOf,
   onPress,
   P,
   isDark,
@@ -49,8 +50,8 @@ export function AvailableList<T extends MixProvider>({
   /** "None today": what a day with nobody free says, instead of an empty card. */
   noneLabels: Record<FreeWindow, string>;
   metaOf: (item: T) => string | null;
-  /** When they're next free in this tab's window ("2:30pm", "Fri 10:00am"). */
-  timeOf: (item: T, window: FreeWindow) => string | null;
+  /** Their next free times in this tab's window, drawn as boxes under the name. */
+  timesOf: (item: T, window: FreeWindow) => readonly FreeSlot[];
   onPress: (item: T) => void;
   P: AppTheme;
   isDark: boolean;
@@ -83,7 +84,7 @@ export function AvailableList<T extends MixProvider>({
               <Text style={[styles.freeNoneText, { color: P.sub }]}>{noneLabels[key]}</Text>
             </View>
           ) : rows.map((item, i) => {
-            const time = timeOf(item, key);
+            const times = timesOf(item, key);
             return (
             <TouchableOpacity
               key={item.id}
@@ -96,15 +97,24 @@ export function AvailableList<T extends MixProvider>({
               <View style={styles.rowText}>
                 <Text style={[styles.rowName, { color: P.text }]} numberOfLines={1}>{item.name}</Text>
                 {metaOf(item) ? <Text style={[styles.rowMeta, { color: P.sub }]} numberOfLines={1}>{metaOf(item)}</Text> : null}
+                {times.length > 0 ? (
+                  <View style={styles.freeTimes}>
+                    {times.map(slot => (
+                      <View key={slot.key} style={[styles.freeBox, { borderColor: P.border, backgroundColor: P.iconBg }]}>
+                        {slot.day ? <Text style={[styles.freeBoxDay, { color: P.sub }]} numberOfLines={1}>{slot.day}</Text> : null}
+                        <Text style={[styles.freeBoxTime, { color: P.text }]} numberOfLines={1}>{slot.time}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
               </View>
-              {time ? <Text style={[styles.freeTime, { color: P.text }]} numberOfLines={1}>{time}</Text> : null}
             </TouchableOpacity>
             );
           })}
         </View>
       </View>
     );
-  }, [byWindow, isDark, metaOf, noneLabels, onPress, P, pageWidth, timeOf]);
+  }, [byWindow, isDark, metaOf, noneLabels, onPress, P, pageWidth, timesOf]);
 
   return (
     <View onLayout={event => setPageWidth(event.nativeEvent.layout.width)}>
@@ -357,11 +367,29 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 1,
   },
-  freeTime: {
-    fontSize: 14,
+  // Square boxes under the name, one per free time (owner, 2026-12-30).
+  freeTimes: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 8,
+  },
+  freeBox: {
+    minWidth: 64,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+  },
+  freeBoxDay: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+  freeBoxTime: {
+    fontSize: 13,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
-    flexShrink: 0,
   },
   againRow: {
     height: 72,

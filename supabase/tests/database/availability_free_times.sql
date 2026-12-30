@@ -1,5 +1,6 @@
--- get_providers_availability says when each provider is next free, for Home's
--- Available this week (owner, 2026-12-30), and still only for live providers.
+-- get_providers_availability gives the next three free start times in each
+-- window, for the boxes under each name in Home's Available this week (owner,
+-- 2026-12-30), and still only for live providers.
 -- Run by scripts/sql-harness.sh.
 BEGIN;
 \ir _helpers/setup.sql
@@ -21,6 +22,11 @@ LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT slug FROM public.providers WHERE id = p_provider
 $$;
 
+CREATE FUNCTION tests.at(p_day integer, VARIADIC p_times text[]) RETURNS timestamp[]
+LANGUAGE sql AS $$
+  SELECT array_agg((current_date + p_day) + t::time ORDER BY t) FROM unnest(p_times) AS t
+$$;
+
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tests TO anon, authenticated, service_role;
 
 DO $$
@@ -30,21 +36,27 @@ DECLARE
   v_slug text := tests.slug_of(v_provider);
   v_row record;
 BEGIN
+  -- A second service on the same hours: its starts are the same times, and
+  -- each is counted once.
+  INSERT INTO public.services (provider_id, category_name, name, price, duration_minutes, is_active)
+  VALUES (v_provider, 'Nails', 'Gel Pedicure', 30, 60, true);
+  UPDATE public.providers SET has_gone_live = true WHERE id = v_provider;
+
   PERFORM tests.sign_in(v_client);
   SELECT * INTO v_row FROM public.get_providers_availability(ARRAY[v_slug]);
-  PERFORM tests.is(v_row.next_tomorrow, (current_date + 1) + time '09:00',
-    'next free tomorrow is the first start of the day');
-  PERFORM tests.ok(v_row.next_this_week <= v_row.next_tomorrow,
-    'next free this week is never later than tomorrow''s');
+  PERFORM tests.is(v_row.times_tomorrow, tests.at(1, '09:00', '10:00', '11:00'),
+    'tomorrow''s first three free starts, earliest first, each once');
+  PERFORM tests.ok(cardinality(v_row.times_this_week) = 3 AND v_row.times_this_week[1] <= v_row.times_tomorrow[1],
+    'this week gives three too, never later than tomorrow''s');
   PERFORM tests.ok(v_row.available_tomorrow, 'the flags still come back as before');
   PERFORM tests.sign_out();
 
-  -- Tomorrow at 9 is taken: tomorrow's next free start moves to 10.
+  -- Tomorrow at 10 is taken: it's skipped.
   PERFORM tests.paid_booking(v_client, v_provider,
-    jsonb_build_object('booking_date', (current_date + 1)::text, 'booking_time', '09:00'));
+    jsonb_build_object('booking_date', (current_date + 1)::text, 'booking_time', '10:00'));
   PERFORM tests.sign_in(v_client);
   SELECT * INTO v_row FROM public.get_providers_availability(ARRAY[v_slug]);
-  PERFORM tests.is(v_row.next_tomorrow, (current_date + 1) + time '10:00',
+  PERFORM tests.is(v_row.times_tomorrow, tests.at(1, '09:00', '11:00', '12:00'),
     'a booked start is skipped');
   PERFORM tests.sign_out();
 
@@ -52,8 +64,8 @@ BEGIN
   DELETE FROM public.provider_availability_windows WHERE provider_id = v_provider;
   PERFORM tests.sign_in(v_client);
   SELECT * INTO v_row FROM public.get_providers_availability(ARRAY[v_slug]);
-  PERFORM tests.ok(v_row.next_today IS NULL AND v_row.next_tomorrow IS NULL AND v_row.next_this_week IS NULL,
-    'no hours, no next free time');
+  PERFORM tests.ok(v_row.times_today IS NULL AND v_row.times_tomorrow IS NULL AND v_row.times_this_week IS NULL,
+    'no hours, no free times');
   PERFORM tests.sign_out();
 
   -- A provider who isn't live isn't returned at all.
