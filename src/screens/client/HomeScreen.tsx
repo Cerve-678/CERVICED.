@@ -76,6 +76,7 @@ import { ProfileUpkeepPair } from '../../features/home/ProfileUpkeepPair';
 import { ProviderRail, providerRailStyles as railCards } from '../../features/home/ProviderRail';
 import { KidsServicesPanel, type AudienceItem } from '../../features/home/AudienceSections';
 import { MIX_KIDS, MIX_MALE, MIX_OCCASION, MIX_PROFILE, MORE_OCCASIONS, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
+import { pickOnCerviced } from '../../features/home/onCerviced';
 import { OccasionPanel } from '../../features/home/OccasionPanel';
 import { OCCASION_SERVICE_LIMIT, pickOccasionCards, type OccasionLook } from '../../features/home/occasionLooks';
 import { activeOccasions, type Occasion } from '../../config/occasions';
@@ -1055,6 +1056,23 @@ export default function HomeScreen() {
       .finally(() => markHomePart('availability'));
     return () => { cancelled = true; };
   }, [liveProviders, markHomePart]);
+
+  // On CERVICED: artists bookable in the app, a new order each visit, the
+  // ones on screen kept in place as later pages of providers land.
+  const [onCervicedState, setOnCervicedState] = useState(() => ({
+    pool: recommendationCandidates,
+    seed: mixSeed,
+    picks: pickOnCerviced(recommendationCandidates, mixSeed),
+  }));
+  if (onCervicedState.pool !== recommendationCandidates || onCervicedState.seed !== mixSeed) {
+    const previous = onCervicedState.seed === mixSeed ? onCervicedState.picks.map(provider => provider.id) : [];
+    setOnCervicedState({
+      pool: recommendationCandidates,
+      seed: mixSeed,
+      picks: pickOnCerviced(recommendationCandidates, mixSeed, previous),
+    });
+  }
+  const onCerviced = onCervicedState.picks;
 
   const availableThisWeekProviders = useMemo(
     () => liveProviders.filter(provider => availabilityBySlug.get(provider.slug)?.availableThisWeek),
@@ -2340,6 +2358,14 @@ export default function HomeScreen() {
                   </View>
                 );
               }
+              // On CERVICED: only artists who take bookings in the app (owner,
+              // 2026-12-30), in Your providers' small rectangles.
+              if (homeReady && onCerviced.length > 0) sections['onCerviced'] = (
+                <View style={styles.section}>
+                  <SectionHead title={tr('discover.home.onCerviced')} P={P} />
+                  <ProviderRail providers={onCerviced} keyPrefix="onCerviced" onProviderPress={navigateToProvider} cardStyle={railCards.smallCard} blurStyle={railCards.smallBlur} logoSlot="small" />
+                </View>
+              );
               if (homeReady && artistsToKnow.length > 0) sections['artists'] = (
                 <View style={styles.section}>
                   <SectionHead title={tr('discover.home.artistsToKnow')} P={P} />

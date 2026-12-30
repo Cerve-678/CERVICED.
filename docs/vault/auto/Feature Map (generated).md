@@ -108,7 +108,7 @@ Curated: [[Payments]] · **309 files**
 - … +279 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **613 files**
+Curated: [[Booking Flow]] · **614 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(634)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **613 files**
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +583 more
+- … +584 more
 
 ## Notifications
 Curated: [[Notifications]] · **280 files**
@@ -176,7 +176,7 @@ Curated: [[Notifications]] · **280 files**
 - … +250 more
 
 ## Provider onboarding
-Curated: [[Provider Onboarding & Go-Live]] · **142 files**
+Curated: [[Provider Onboarding & Go-Live]] · **143 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
 - `src/screens/provider/ProviderMyProfileScreen.tsx` _(55)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
@@ -207,7 +207,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **142 files**
 - `src/features/provider-registration/signupAnswers.ts` _(7)_
 - `src/services/becca/capabilities/client.ts` _(7)_
 - `src/features/provider-registration/draftPageData.ts` _(6)_
-- … +112 more
+- … +113 more
 
 ## Waitlist
 Curated: [[Booking Flow]] · **140 files**
