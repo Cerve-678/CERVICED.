@@ -25,17 +25,18 @@ import ReAnimated, {
   runOnJS,
   useAnimatedStyle,
   useReducedMotion,
+  useSharedValue,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { SearchIcon } from '../../components/IconLibrary';
 import { searchBarTarget, type ScreenRect } from './searchBarRect';
 
-const SEARCH_GROW_MS = 280;
-const SEARCH_SHRINK_MS = 230;
+const SEARCH_GROW_MS = 340;
+const SEARCH_SHRINK_MS = 300;
 // An even ease in and out: the bar gathers, stretches, and settles, rather
 // than shooting out of the icon.
-const GROW_EASING = Easing.bezier(0.3, 0, 0.25, 1);
+const GROW_EASING = Easing.bezier(0.45, 0, 0.2, 1);
 
 // Inside the bar, matching SearchScreen's searchBar: 14pt padding, a 16pt
 // icon, then a 10pt gap before the text.
@@ -72,13 +73,12 @@ interface Run {
 }
 
 interface OverlayProps {
-  progress: SharedValue<number>;
   colours: SearchGrowColours;
   placeholder: string;
 }
 
 export const SearchGrowOverlay = forwardRef<SearchGrowHandle, OverlayProps>(function SearchGrowOverlay(
-  { progress, colours, placeholder },
+  { colours, placeholder },
   ref,
 ) {
   const [run, setRun] = useState<Run | null>(null);
@@ -143,13 +143,15 @@ export const SearchGrowOverlay = forwardRef<SearchGrowHandle, OverlayProps>(func
 
   return (
     <View ref={layerRef} pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {run && <GrowingBar progress={progress} run={run} colours={colours} placeholder={placeholder} />}
+      {run && <GrowingBar key={run.direction} run={run} colours={colours} placeholder={placeholder} />}
     </View>
   );
 });
 
-function GrowingBar({ run, progress, colours, placeholder }: OverlayProps & { run: Run }) {
+function GrowingBar({ run, colours, placeholder }: { run: Run; colours: SearchGrowColours; placeholder: string }) {
   const { rects: { from, to }, direction, onDone } = run;
+  // Starts where this run starts: at the icon to grow, at the bar to shrink.
+  const progress = useSharedValue(direction === 'grow' ? 0 : 1);
 
   // Runs after the bar is mounted, so the first frame drawn is the start of
   // the animation, not a point partway through it.
@@ -178,32 +180,17 @@ function Bar({ progress, from, to, colours, placeholder }: {
     opacity: progress.value,
   }));
 
-  // Two fixed-size rounded clips reveal the bar from opposite ends.
-  // The outer clip follows the left edge. The inner one slides right until
-  // both coincide. Counter-translate the contents to keep them undistorted.
-  const hiddenWidth = to.width - from.width;
-  const clipStyle = useAnimatedStyle(() => {
+  const barStyle = useAnimatedStyle(() => {
     const p = progress.value;
     return {
-      borderRadius: interpolate(p, [0, 1], [to.height / 2, 18]),
-      transform: [
-        { translateX: from.x + (to.x - from.x) * p },
-        { translateY: interpolate(p, [0, 1], [from.y + (from.height - to.height) / 2, to.y]) },
-        { scaleY: interpolate(p, [0, 1], [from.height / to.height, 1]) },
-      ],
+      left: from.x + (to.x - from.x) * p,
+      top: from.y + (to.y - from.y) * p,
+      width: from.width + (to.width - from.width) * p,
+      height: from.height + (to.height - from.height) * p,
+      borderRadius: interpolate(p, [0, 1], [from.height / 2, 18]),
+      backgroundColor: interpolateColor(p, [0, 1], [colours.iconBg, colours.card]),
     };
   });
-  const fillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: -hiddenWidth * (1 - progress.value) }],
-    borderRadius: interpolate(progress.value, [0, 1], [to.height / 2, 18]),
-    backgroundColor: interpolateColor(progress.value, [0, 1], [colours.iconBg, colours.card]),
-  }));
-  const contentStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: hiddenWidth * (1 - progress.value) },
-      { scaleY: to.height / (from.height + (to.height - from.height) * progress.value) },
-    ],
-  }));
 
   // One icon the whole way: it slides from the middle of the circle to where
   // Search's bar draws its own, shrinking from 18pt to 16pt as it goes.
@@ -223,16 +210,12 @@ function Bar({ progress, from, to, colours, placeholder }: {
   return (
     <>
       <ReAnimated.View style={[StyleSheet.absoluteFill, { backgroundColor: colours.bg }, backdropStyle]} />
-      <ReAnimated.View style={[styles.bar, { width: to.width, height: to.height }, clipStyle]}>
-        <ReAnimated.View style={[StyleSheet.absoluteFill, styles.bar, fillStyle]}>
-          <ReAnimated.View style={[StyleSheet.absoluteFill, contentStyle]}>
-            <ReAnimated.View style={[styles.slot, iconStyle]}>
-              <SearchIcon size={HOME_ICON} color={colours.sub} />
-            </ReAnimated.View>
-            <ReAnimated.View style={[styles.slot, { left: BAR_TEXT_LEFT, width: to.width - BAR_TEXT_LEFT - BAR_ICON_LEFT }, placeholderStyle]}>
-              <Text numberOfLines={1} style={[styles.placeholderText, { color: colours.sub }]}>{placeholder}</Text>
-            </ReAnimated.View>
-          </ReAnimated.View>
+      <ReAnimated.View style={[styles.bar, barStyle]}>
+        <ReAnimated.View style={[styles.slot, iconStyle]}>
+          <SearchIcon size={HOME_ICON} color={colours.sub} />
+        </ReAnimated.View>
+        <ReAnimated.View style={[styles.slot, { left: BAR_TEXT_LEFT, width: to.width - BAR_TEXT_LEFT - BAR_ICON_LEFT }, placeholderStyle]}>
+          <Text numberOfLines={1} style={[styles.placeholderText, { color: colours.sub }]}>{placeholder}</Text>
         </ReAnimated.View>
       </ReAnimated.View>
     </>

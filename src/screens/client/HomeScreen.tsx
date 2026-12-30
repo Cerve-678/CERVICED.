@@ -15,7 +15,6 @@ import {
 import type { ViewInstance } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { Image } from 'expo-image';
-import ReAnimated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
@@ -1264,10 +1263,6 @@ export default function HomeScreen() {
   const openSearch = useCallback(() => {
     navigation.navigate('Search', {});
   }, [navigation]);
-  const searchProgress = useSharedValue(0);
-  const searchButtonStyle = useAnimatedStyle(() => ({
-    opacity: searchProgress.value > 0 ? 0 : 1,
-  }));
   const searchGrowRef = useRef<SearchGrowHandle>(null);
   useFocusEffect(useCallback(() => {
     searchGrowRef.current?.shrinkBack();
@@ -1672,18 +1667,16 @@ export default function HomeScreen() {
             <Text style={[styles.brandText, { color: P.text }]}>CERVICED</Text>
           </View>
           <View style={styles.headerIcons}>
-            <ReAnimated.View style={searchButtonStyle}>
-              <TouchableOpacity
-                ref={searchIconRef}
-                style={[styles.iconBtn, { backgroundColor: P.iconBg }]}
-                onPress={navigateToSearch}
-                activeOpacity={1}
-                accessibilityLabel={tr('discover.home.searchA11y')}
-                accessibilityRole="button"
-              >
-                <SearchIcon size={18} color={P.sub} />
-              </TouchableOpacity>
-            </ReAnimated.View>
+            <TouchableOpacity
+              ref={searchIconRef}
+              style={[styles.iconBtn, { backgroundColor: P.iconBg }]}
+              onPress={navigateToSearch}
+              activeOpacity={0.7}
+              accessibilityLabel={tr('discover.home.searchA11y')}
+              accessibilityRole="button"
+            >
+              <SearchIcon size={18} color={P.sub} />
+            </TouchableOpacity>
             <TouchableOpacity
               ref={bellIconRef}
               style={[styles.iconBtn, { backgroundColor: P.iconBg }]}
@@ -2455,7 +2448,6 @@ export default function HomeScreen() {
       />
       <SearchGrowOverlay
         ref={searchGrowRef}
-        progress={searchProgress}
         colours={P}
         placeholder={tr('discover.search.placeholder')}
       />
