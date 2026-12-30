@@ -73,7 +73,7 @@ import { NextAppointmentCard } from '../../features/home/NextAppointmentCard';
 import { ProfileUpkeepPair } from '../../features/home/ProfileUpkeepPair';
 import { ProviderRail, providerRailStyles as railCards } from '../../features/home/ProviderRail';
 import { KidsServicesPanel, type AudienceItem } from '../../features/home/AudienceSections';
-import { MIX_KIDS, MIX_MALE, MIX_PROFILE, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
+import { MIX_KIDS, MIX_MALE, MIX_OCCASION, MIX_PROFILE, MORE_OCCASIONS, keepMixOrder, newMixSeed, orderHomeMix } from '../../features/home/homeMix';
 import { OccasionPanel } from '../../features/home/OccasionPanel';
 import { OCCASION_SERVICE_LIMIT, pickOccasionCards, type OccasionLook } from '../../features/home/occasionLooks';
 import { activeOccasions, type Occasion } from '../../config/occasions';
@@ -2230,11 +2230,6 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
-            {/* The occasion panels (owner, 2026-12-30): the soonest straight
-                under Choose a service, outside the mix; any other that's on at
-                the same time further down, never beside it ('moreOccasions'
-                in homeMix.ts: "not together, separated"). */}
-            {homeReady && occasionPanels.slice(0, 1).map(renderOccasionPanel)}
             {/* The mix (owner, 2026-12-29): every section below Choose a service.
                 The owner's order first and Browse by provider last (2026-12-30),
                 the rest in a new order each time Home opens (homeMix.ts), and
@@ -2491,7 +2486,11 @@ export default function HomeScreen() {
               );
               if (homeReady && hasMaleSectionData) sections[MIX_MALE] = renderMaleSection();
               if (homeReady && hasKidsSectionData) sections[MIX_KIDS] = renderKidsSection();
-              if (homeReady && occasionPanels.length > 1) sections['moreOccasions'] = (
+              // The occasion panels (owner, 2026-12-30): the soonest under Your
+              // providers; any other that's on at the same time further down,
+              // never beside it (homeMix.ts: "not together, separated").
+              if (homeReady && occasionPanels.length > 0) sections[MIX_OCCASION] = renderOccasionPanel(occasionPanels[0]!);
+              if (homeReady && occasionPanels.length > 1) sections[MORE_OCCASIONS] = (
                 <View>{occasionPanels.slice(1).map(renderOccasionPanel)}</View>
               );
               const keys = Object.keys(sections);

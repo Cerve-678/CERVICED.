@@ -16,11 +16,15 @@
 export const MIX_MALE = 'male';
 export const MIX_KIDS = 'kids';
 export const MIX_PROFILE = 'profile';
+export const MIX_OCCASION = 'occasion';
 export const MORE_OCCASIONS = 'moreOccasions';
 
 /** The owner's order (2026-12-30), top first. */
 export const HOME_ORDER: readonly string[] = [
   'yourProviders',
+  // The soonest occasion panel (New Year's Eve), under Your providers (owner,
+  // 2026-12-30: it used to sit above them).
+  MIX_OCCASION,
   'popular',
   'artists',
   'recentlyViewed',
@@ -96,11 +100,12 @@ export function orderHomeMix({ keys, maleRelevant, seed }: HomeMixInput): string
     const male = out.indexOf(MIX_MALE);
     move(male < kids ? kids + 1 : kids + 2);
   }
-  // The second occasion panel never comes first: that would put it straight
-  // under the top one, which is what it's kept apart from.
-  if (out[0] === MORE_OCCASIONS && out.length - last.length > 1) {
-    out.splice(0, 1);
-    out.splice(Math.min(2, out.length - last.length), 0, MORE_OCCASIONS);
+  // The second occasion panel never sits straight under the first: that's
+  // what it's kept apart from.
+  const more = out.indexOf(MORE_OCCASIONS);
+  if (more > 0 && out[more - 1] === MIX_OCCASION && out.length - last.length > more + 1) {
+    out.splice(more, 1);
+    out.splice(Math.min(more + 2, out.length - last.length), 0, MORE_OCCASIONS);
   }
   return out;
 }
