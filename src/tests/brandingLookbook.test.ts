@@ -132,3 +132,16 @@ describe('madeOwnColours', () => {
     });
   });
 });
+
+describe('the list of styles', () => {
+  // Owner, 2026-12-30: "when i go on a template it goes back to the beginning
+  // when i leave the template". Swapping the list out for the opened style
+  // threw its scroll place away; the style now opens over the list instead.
+  it('stays mounted under an opened style, so Back returns to the same place', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const source = fs.readFileSync(path.join(__dirname, '../features/providers/lookbook/Lookbook.tsx'), 'utf8');
+    expect(source).not.toMatch(/if \(open\) \{\s*return <TemplateWays/);
+    expect(source).toMatch(/\{open && \(\s*<View style=\{StyleSheet\.absoluteFill\}>\s*<TemplateWays/);
+  });
+});
