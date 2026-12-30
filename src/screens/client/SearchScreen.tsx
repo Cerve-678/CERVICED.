@@ -770,8 +770,8 @@ export default function SearchScreen({ navigation, route }: Props) {
   // for businesses that aren't on CERVICED.
   const [listingData, setListingData]     = useState<ProviderCardData[]>(() => remembered?.listings ?? []);
   const [providersLoading, setProvidersLoading] = useState(!remembered);
-  // True while the refresh behind remembered results runs: those results
-  // stay as they are (not dimmed, no "Searching").
+  // True while the refresh behind remembered results runs: the header keeps
+  // its counts instead of saying "Searching".
   const [quietRefresh, setQuietRefresh] = useState(!!remembered);
   const quietRefreshStartedRef = useRef(false);
   useEffect(() => {
@@ -1839,9 +1839,11 @@ export default function SearchScreen({ navigation, route }: Props) {
 
   // Provider rows with matching services scattered between them, two after
   // each row (see searchResultsLayout).
-  // While a new search loads, the last results stay on screen (dimmed, see
-  // resultsLayerStyle) rather than the grid emptying to a spinner on every
-  // pause in typing; only the very first load shows "Checking".
+  // While a new search loads, the last results stay on screen as they are,
+  // and the new ones simply replace them, rather than the grid emptying to a
+  // spinner on every pause in typing; only the very first load shows
+  // "Checking". Not dimmed while they wait (owner, 2026-12-30: didn't like
+  // the faint results).
   const freshRows = useMemo(
     () => (providersLoading ? null : scatterServicesBetweenProviders(filteredProviders, visibleServices, {
       columns: gridColumns,
@@ -1856,17 +1858,11 @@ export default function SearchScreen({ navigation, route }: Props) {
     if (freshRows) setLastRows(freshRows);
   }, [freshRows]);
   const resultRows = freshRows ?? lastRows;
-  const showingStale = providersLoading && resultRows.length > 0 && !quietRefresh;
-  const staleOpacity = useSharedValue(1);
-  useEffect(() => {
-    staleOpacity.value = withTiming(showingStale ? 0.5 : 1, { duration: showingStale ? 220 : 160, easing: Easing.out(Easing.cubic) });
-  }, [showingStale, staleOpacity]);
-  // One style for the results layer, so its three fades multiply rather than
+  // One style for the results layer, so its two fades multiply rather than
   // the last one in a style list silently winning: the entrance after a
-  // category tap, the dim while a new search loads, and the grid's arrival
-  // once Search has finished opening.
+  // category tap, and the grid's arrival once Search has finished opening.
   const resultsLayerStyle = useAnimatedStyle(() => ({
-    opacity: resultsOpacity.value * staleOpacity.value * gridOpacity.value,
+    opacity: resultsOpacity.value * gridOpacity.value,
     transform: [{ translateY: resultsTranslateY.value }],
   }));
 
