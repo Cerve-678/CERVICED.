@@ -83,6 +83,15 @@ export const OCCASIONS: readonly Occasion[] = [
     colours: { light: { panel: '#DFF0DC', ink: '#26502A' }, dark: { panel: '#1A2D1B', ink: '#C2E4C0' } },
     categories: ['MUA', 'HAIR', 'LASHES', 'NAILS'],
   },
+  // Back to school after the Easter holidays (owner, 2026-12-30).
+  {
+    id: 'back-to-school-apr-2027',
+    nameKey: 'discover.occasion.backToSchool',
+    start: '2027-04-06',
+    end: '2027-04-12',
+    colours: { light: { panel: '#DCE8F5', ink: '#24456F' }, dark: { panel: '#1B2533', ink: '#C7DAF0' } },
+    categories: ['HAIR'],
+  },
   {
     // Moon-dated (about 16 May): the run-up, with slack after.
     id: 'eid-al-adha-2027',

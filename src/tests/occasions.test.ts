@@ -30,6 +30,7 @@ describe('the occasion calendar', () => {
     expect(idAt('2027-12-31T12:00:00Z')).toBe('new-years-eve-2027');
     expect(idAt('2027-01-04T12:00:00Z')).toBe('back-to-school-jan-2027');
     expect(idAt('2027-01-09T12:00:00Z')).toBeNull();
+    expect(idAt('2027-04-09T12:00:00Z')).toBe('back-to-school-apr-2027');
   });
 
   it('reads the UK date, not the UTC one', () => {
