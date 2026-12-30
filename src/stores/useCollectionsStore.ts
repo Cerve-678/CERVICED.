@@ -5,9 +5,11 @@ import {
   createCollection,
   deleteCollection,
   getMyCollections,
+  getSavedPortfolioDetails,
   removeItemFromCollection,
   updateCollection,
 } from '../services/databaseService';
+import { savedLookPhotos } from '../features/explore/collections/folderPhotos';
 import type { CollectionColor, ExploreCollection } from '../types/collections';
 import { logger } from '../utils/logger';
 
@@ -31,6 +33,12 @@ interface CollectionsStore {
   /** Whose collections are loaded; reloaded when the signed-in account changes. */
   loadedForUserId: string | null;
   load: (userId: string | null) => Promise<void>;
+  /**
+   * Fetch the photos of each folder's newest looks that no screen has shown
+   * yet, so folders show them anywhere (Home), not only after Explore has
+   * loaded those looks itself.
+   */
+  loadFolderPhotos: () => Promise<void>;
 
   /** Each mutation updates the screen first and puts it back if the save fails, then throws. */
   create: (name: string, color: CollectionColor) => Promise<ExploreCollection>;
@@ -82,10 +90,26 @@ export const useCollectionsStore = create<CollectionsStore>((set, get) => ({
     if (get().loadedForUserId !== userId) set({ collections: [], loadedForUserId: userId });
     try {
       const collections = await getMyCollections();
-      if (get().loadedForUserId === userId) set({ collections });
+      if (get().loadedForUserId !== userId) return;
+      set({ collections });
+      void get().loadFolderPhotos();
     } catch (error) {
       // Favourites still works without folders; the row just stays as it was.
       logger.error('Failed to load collections:', error);
+    }
+  },
+
+  loadFolderPhotos: async () => {
+    const { collections, photos, loadedForUserId } = get();
+    const ids = [...new Set(collections.flatMap(c => c.itemIds.slice(-FOLDER_PHOTO_COUNT)))]
+      .filter(id => !photos[id]);
+    if (ids.length === 0) return;
+    try {
+      const details = await getSavedPortfolioDetails(ids);
+      if (get().loadedForUserId === loadedForUserId) get().rememberPhotos(savedLookPhotos(ids, details));
+    } catch (error) {
+      // The folders still open; they just show no photos until Explore loads them.
+      logger.warn('Failed to load collection folder photos:', error);
     }
   },
 
