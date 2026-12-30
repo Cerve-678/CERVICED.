@@ -1,8 +1,8 @@
 // Home's search icon grows into Search's search bar.
 //
 // Tapping the round icon pops it (PopPressable on Home), then grows it straight
-// into a bar the exact size and spot of Search's own bar. Search starts
-// opening as the grow starts (owner, 2026-12-30: the header and everything else
+// into a bar the exact size and spot of Search's own bar. Search opens just
+// before the grow starts (owner, 2026-12-30: the header and everything else
 // "sort of loads after"), fading in underneath while the bar grows, so its
 // header, chips and results arrive with the bar rather than after it, and
 // its results start loading sooner. It plays on the way in only: coming
@@ -17,12 +17,22 @@
 //
 // While it grows, Home softly blurs behind it (SearchGrowBlur).
 //
-// Two things keep the start smooth (the bar used to appear half-grown):
+// What keeps it smooth:
 // - The layer keeps its own state, so starting a grow redraws this small
-//   layer, never the whole of Home.
-// - The clock starts once the bar is on screen (GrowingBar's effect), and
-//   Search is only asked to open on the frame after, so mounting Search
-//   can't hold up the first frame.
+//   layer, never the whole of Home (the bar used to appear half-grown).
+// - Search is opened first, as the icon's pop finishes, and the bar only
+//   starts growing once Search's page has been built (searchPageMounted).
+//   Building Search used to land partway through the grow and hold it still
+//   (owner, 2026-12-30: it opened "the search bar in the middle for a sec
+//   before taking it to its position"); now nothing heavy is built while
+//   the bar moves, and Search still fades in alongside it.
+// - The clock starts once the bar is on screen (GrowingBar's effect), so
+//   the first frame drawn is the start of the grow.
+//
+// Home's icon, the grown bar and Search's own bar all draw the same
+// magnifying glass (IconLibrary's SearchIcon), so the icon never changes on
+// the way (owner, 2026-12-30). Search's bar used TabIcon's, which only fills
+// its path and so draws a dot, and the glass turned into it on landing.
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -68,7 +78,6 @@ interface Run {
   to: ScreenRect;
   colours: SearchGrowColours;
   placeholder: string;
-  open: () => void;
 }
 
 interface LayerHandle {
@@ -89,6 +98,11 @@ let fallback: ReturnType<typeof setTimeout> | null = null;
 // If Search never says it has finished fading in, show its bar anyway this
 // long after the grow lands.
 const PAGE_WAIT_MS = 300;
+// The grow waiting for Search's page to be built, and how long it waits at
+// most before growing anyway.
+let pendingStart: (() => void) | null = null;
+let startFallback: ReturnType<typeof setTimeout> | null = null;
+const MOUNT_WAIT_MS = 250;
 
 // Who wants to know when a grow starts and ends (SearchGrowBlur).
 const growListeners = new Set<(growing: boolean) => void>();
@@ -122,6 +136,18 @@ export function growLanded(): void {
   else fallback = setTimeout(handOver, PAGE_WAIT_MS);
 }
 
+/**
+ * Search calls this once its page has been built, which starts a grow that
+ * is waiting on it. Does nothing when Search was opened some other way.
+ */
+export function searchPageMounted(): void {
+  if (startFallback) clearTimeout(startFallback);
+  startFallback = null;
+  const start = pendingStart;
+  pendingStart = null;
+  start?.();
+}
+
 /** Search calls this once its opening fade has finished. */
 export function searchPageShown(): void {
   pageShown = true;
@@ -151,7 +177,7 @@ export function SearchGrowLayer() {
   const handle = useMemo<LayerHandle>(() => ({
     grow: (iconRef, colours, placeholder, open) => {
       const icon = iconRef.current;
-      if (run || reduceMotion || !icon) {
+      if (run || pendingStart || reduceMotion || !icon) {
         open();
         return;
       }
@@ -164,17 +190,22 @@ export function SearchGrowLayer() {
         landed = false;
         pageShown = false;
         searchGrowProgress.value = 0;
-        // Set before the bar is drawn, so its very first frame shows (it
+        // Set before Search or the bar is drawn: Search's bar stays hidden
+        // from its first frame, and the grown bar shows from its own (it
         // takes its opacity from this) instead of blinking in a frame late.
         searchBarCovered.value = 1;
         tellGrowing(true);
-        setRun({
+        const next: Run = {
           from: { x, y, width, height },
           to: searchBarTarget(windowWidth, insets.top, Platform.OS),
           colours,
           placeholder,
-          open,
-        });
+        };
+        // Ready before Search opens, since Search may say it's built before
+        // open() returns.
+        pendingStart = () => setRun(next);
+        startFallback = setTimeout(searchPageMounted, MOUNT_WAIT_MS);
+        open();
       });
     },
   }), [run, reduceMotion, windowWidth, insets.top]);
@@ -186,6 +217,9 @@ export function SearchGrowLayer() {
       if (layer === handle) {
         layer = null;
         clearRun = null;
+        if (startFallback) clearTimeout(startFallback);
+        startFallback = null;
+        pendingStart = null;
       }
     };
   }, [handle]);
@@ -198,20 +232,17 @@ export function SearchGrowLayer() {
 }
 
 function GrowingBar({ run }: { run: Run }) {
-  const { from, to, colours, placeholder, open } = run;
+  const { from, to, colours, placeholder } = run;
   // Shared, so Home's soft blur (SearchGrowBlur) moves in step with it.
   const progress = searchGrowProgress;
 
   // Runs after the bar is mounted, so the first frame drawn is the start of
-  // the animation, not a point partway through it. Search opens on the next
-  // frame, once the clock is already running on the UI thread.
+  // the animation, not a point partway through it.
   useEffect(() => {
     progress.value = withTiming(1, { duration: SEARCH_GROW_MS, easing: GROW_EASING }, () => {
       runOnJS(growLanded)();
     });
-    const frame = requestAnimationFrame(open);
-    return () => cancelAnimationFrame(frame);
-  }, [open, progress]);
+  }, [progress]);
 
   return <Bar progress={progress} from={from} to={to} colours={colours} placeholder={placeholder} />;
 }

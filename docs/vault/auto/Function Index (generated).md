@@ -5,9 +5,9 @@
 
 #generated
 
-**6234 functions** across **940 files**.
+**6240 functions** across **941 files**.
 
-### `src/components/` (38)
+### `src/components/` (39)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
@@ -33,6 +33,7 @@
 - `memoWhileHidden.ts` — **memoWhileHidden**
 - `ModalSafeAreaProvider.tsx` — **ModalSafeAreaProvider**
 - `PasswordRequirements.tsx` — **PasswordRequirements**
+- `PopPressable.tsx` — finish · handlePress · handlePressIn · handlePressOut · **PopPressable**
 - `SafeArea.tsx` — **SafeAreaView** · value · **WindowControlsInsetProvider**
 - `SheetBackdrop.tsx` — **SheetBackdrop**
 - `SignUpHeader.tsx` — SignUpHeader
@@ -554,7 +555,7 @@
 - `searchBarRect.ts` — **forgetSearchBarRect** · **rememberSearchBarRect** · **searchBarRectGuess** · **searchBarTarget**
 - `SearchGrowBlur.tsx` — Blur · **SearchGrowBlur**
 - `searchGrowFrame.ts` — clamp01 · **searchGrowFrame**
-- `SearchGrowOverlay.tsx` — Bar · GrowingBar · **growLanded** · **growSearchFromIcon** · handOver · **onSearchGrowChange** · **SearchGrowLayer** · **searchPageShown** · tellGrowing
+- `SearchGrowOverlay.tsx` — Bar · GrowingBar · **growLanded** · **growSearchFromIcon** · handOver · **onSearchGrowChange** · **SearchGrowLayer** · **searchPageMounted** · **searchPageShown** · tellGrowing
 - `searchResultsMemory.ts` — **forgetDefaultSearch** · **recallDefaultSearch** · **rememberDefaultSearch**
 - `SearchResultsSkeleton.tsx` — **SearchResultsSkeleton**
 

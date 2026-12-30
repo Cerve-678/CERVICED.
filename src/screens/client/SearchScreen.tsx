@@ -33,11 +33,12 @@ import { ExploreStackParamList } from '../../navigation/types';
 import { useTheme } from '../../contexts/ThemeContext';
 import type { AppTheme } from '../../constants/theme';
 import TabIcon from '../../components/TabIcon';
+import { SearchIcon } from '../../components/IconLibrary';
 import { rememberSearchBarRect } from '../../features/search/searchBarRect';
 import { recallDefaultSearch, rememberDefaultSearch } from '../../features/search/searchResultsMemory';
 import { SearchResultsSkeleton } from '../../features/search/SearchResultsSkeleton';
 import { searchBarCovered } from '../../features/search/searchBarCover';
-import { searchPageShown } from '../../features/search/SearchGrowOverlay';
+import { searchPageMounted, searchPageShown } from '../../features/search/SearchGrowOverlay';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
 import SlidingTabs from '../../components/SlidingTabs';
 import { resolveClientLocation } from '../../services/clientLocationService';
@@ -857,6 +858,12 @@ export default function SearchScreen({ navigation, route }: Props) {
       rememberSearchBarRect({ x, y, width, height });
     });
   }, [isMorphEntry]);
+
+  // The page is built: Home's search icon starts growing into this bar now,
+  // so building the page never holds the grow still partway (SearchGrowOverlay).
+  useEffect(() => {
+    searchPageMounted();
+  }, []);
 
   // Measured again once the opening fade has finished, so a first layout
   // taken while the header was still settling can't leave Home aiming at
@@ -2074,7 +2081,9 @@ export default function SearchScreen({ navigation, route }: Props) {
       {/* ── Search bar — filled card style, matching ExploreScreen's search bar. ── */}
       <View style={[styles.searchWrap, { backgroundColor: P.bg }]}>
         <ReAnimated.View ref={searchBarRef} onLayout={rememberBarSpot} style={[styles.searchBar, { backgroundColor: P.card, transformOrigin: 'center' }, barAnimatedStyle]}>
-          <TabIcon name="magnifying-glass" size={16} color={P.sub} />
+          {/* The same glass as Home's search icon and the bar that grows from
+              it (SearchGrowOverlay), so the icon never changes on the way in. */}
+          <SearchIcon size={16} color={P.sub} />
           <TextInput
             style={[styles.searchInput, { color: P.text, fontFamily: 'Jura-VariableFont_wght' }]}
             placeholder={tr('discover.search.placeholder')}
