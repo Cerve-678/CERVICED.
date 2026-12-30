@@ -371,27 +371,27 @@ const styles = StyleSheet.create({
   // text colour, no fill (owner, 2026-12-30: "just black outline").
   freeTimes: {
     flexDirection: 'row',
-    gap: 6,
-    marginTop: 8,
+    gap: 5,
+    marginTop: 6,
   },
-  // Share the row: three boxes stay 64 wide, five on This week narrow to fit.
+  // Small boxes the size of their words (owner, 2026-12-30: "smaller"); they
+  // only shrink if five long times would run past the row.
   freeBox: {
-    flex: 1,
+    flexShrink: 1,
     minWidth: 0,
-    maxWidth: 64,
-    paddingHorizontal: 4,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 6,
     borderCurve: 'continuous',
     borderWidth: 1,
     alignItems: 'center',
   },
   freeBoxDay: {
-    fontSize: 11,
+    fontSize: 9.5,
     fontWeight: '500',
   },
   freeBoxTime: {
-    fontSize: 13,
+    fontSize: 11.5,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
