@@ -1964,8 +1964,7 @@ export default function BrandingScreen({ navigation }: any) {
 
           {part === 'name' && (
             // The name's lettering at the top of the page (owner, 2026-12-08:
-            // "AA Ab aa"; Aa for names typed in capitals and the drop cap
-            // added 2026-12-30). Nothing picked keeps the style's own capitals or
+            // "AA Ab aa"; Aa added 2026-12-30 for names typed in capitals). Nothing picked keeps the style's own capitals or
             // lowercase; tapping the picked one again goes back to that.
             <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
               <Text style={[styles.sectionTitle, { color: P.text }]}>Capitals</Text>
@@ -1988,15 +1987,8 @@ export default function BrandingScreen({ navigation }: any) {
                       accessibilityState={{ selected: on }}
                       accessibilityLabel={NAME_CASE_LABELS[choice]}
                     >
-                      {choice === 'dropCap' ? (
-                        <Text style={[styles.nameCaseSample, { color: P.text }]} numberOfLines={1}>
-                          <Text style={styles.nameCaseDropCap}>{NAME_CASE_SAMPLES[choice].charAt(0)}</Text>
-                          {NAME_CASE_SAMPLES[choice].slice(1)}
-                        </Text>
-                      ) : (
-                        <Text style={[styles.nameCaseSample, { color: P.text }]} numberOfLines={1}>{NAME_CASE_SAMPLES[choice]}</Text>
-                      )}
-                      <Text style={[styles.titleChoiceLabel, { color: P.sub }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{NAME_CASE_LABELS[choice]}</Text>
+                      <Text style={[styles.nameCaseSample, { color: P.text }]} numberOfLines={1}>{NAME_CASE_SAMPLES[choice]}</Text>
+                      <Text style={[styles.titleChoiceLabel, { color: P.sub }]}>{NAME_CASE_LABELS[choice]}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -2127,10 +2119,9 @@ function PolicyLookSmallPreview({ look, pageColour, sheet }: { look: Exclude<Pol
   );
 }
 
-/** Branding → Name's lettering choices, drawn as their own letters (the drop
- *  cap's "Ab" with its A drawn big). */
-const NAME_CASE_SAMPLES: Readonly<Record<NameCase, string>> = { upper: 'AA', asWritten: 'Ab', normal: 'Aa', lower: 'aa', dropCap: 'Ab' };
-const NAME_CASE_LABELS: Readonly<Record<NameCase, string>> = { upper: 'Capitals', asWritten: 'As written', normal: 'Normal', lower: 'Lowercase', dropCap: 'Drop cap' };
+/** Branding → Name's four lettering choices, drawn as their own letters. */
+const NAME_CASE_SAMPLES: Readonly<Record<NameCase, string>> = { upper: 'AA', asWritten: 'Ab', normal: 'Aa', lower: 'aa' };
+const NAME_CASE_LABELS: Readonly<Record<NameCase, string>> = { upper: 'Capitals', asWritten: 'As written', normal: 'Normal', lower: 'Lowercase' };
 
 // Each photo spot's name and where it sits, in the Options drawer.
 const PHOTO_SPOT_LABEL = {
@@ -2274,8 +2265,7 @@ const styles = StyleSheet.create({
   titleChoiceCaps: { fontFamily: 'Archivo-ExtraBold', fontSize: 13 },
   titleChoiceScript: { fontFamily: 'GreatVibes_400Regular', fontSize: 20, lineHeight: 26, paddingHorizontal: 4 },
   titleChoiceLabel: { fontSize: 11 },
-  nameCaseSample: { fontFamily: 'Archivo-ExtraBold', fontSize: 22, lineHeight: 30, letterSpacing: 1 },
-  nameCaseDropCap: { fontSize: 32, lineHeight: 30 },
+  nameCaseSample: { fontFamily: 'Archivo-ExtraBold', fontSize: 22, letterSpacing: 1 },
   monogramInput: {
     borderWidth: 1,
     borderRadius: 12,

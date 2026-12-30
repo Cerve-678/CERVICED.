@@ -56,7 +56,6 @@ import { BULLETIN_SLANT } from "../heroes/BulletinHero";
 import { blushColours } from "../heroes/BlushHero";
 import { GLAZE_REGULAR, type GlazeNext } from "../heroes/GlazeHero";
 import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
-import { NameText } from "../heroes/NameText";
 
 const SERIF = "Prata-Regular";
 const NAME_SIZE = HERO_NAME_SIZE;
@@ -302,7 +301,7 @@ function ProviderPageHeroInner({
           <>
               {/* Name + verified */}
               <View style={styles.providerNameRow}>
-                <NameText
+                <Text
                   style={withScriptRoom([
                     styles.providerDisplayName,
                     { color: heroText, ...nameStyle },
@@ -312,7 +311,7 @@ function ProviderPageHeroInner({
                   adjustsFontSizeToFit
                 >
                   {letterName(provider.displayName, "asWritten", pageStyle.nameCase ?? null)}
-                </NameText>
+                </Text>
                 {provider.isVerified && (
                   <Ionicons
                     name="checkmark-circle"

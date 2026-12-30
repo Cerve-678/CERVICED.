@@ -35,7 +35,6 @@ import {
   AFTERGLOW_HEAVY_LINE, AFTERGLOW_SCRIPT_LINE, AFTERGLOW_TRACKING,
   afterglowBeside, afterglowCross, afterglowHeavyType, afterglowHeavyWidth, afterglowLower, afterglowName, afterglowPerson, afterglowScriptSize, afterglowScriptWidth, afterglowTitleScript,
 } from "./afterglowType";
-import { NameText } from "./NameText";
 
 export const AFTERGLOW_HEAVY = "LeagueSpartan-ExtraBold";
 export const AFTERGLOW_SCRIPT = "Sacramento_400Regular";
@@ -166,7 +165,7 @@ function Pair({
   return (
     <View style={styles.pair}>
       {lines.map(line => (
-        <NameText dropCap={line === lines[0]} key={line} style={withScriptRoom([styles.heavy, heavyType(heavySize), { color: colours.heavy }, face ? { fontFamily: face } : null])}>{line}</NameText>
+        <Text key={line} style={withScriptRoom([styles.heavy, heavyType(heavySize), { color: colours.heavy }, face ? { fontFamily: face } : null])}>{line}</Text>
       ))}
       {script ? (
         <AfterglowScript

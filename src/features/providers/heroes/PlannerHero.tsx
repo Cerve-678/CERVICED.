@@ -18,7 +18,6 @@ import { tr } from "../../../i18n";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
-import { NameText } from "./NameText";
 /** The tabs Branding's preview shows, where there's no page to jump to. */
 const PREVIEW_TABS: readonly PageSectionKey[] = ["services", "policies", "reviews"];
 
@@ -74,9 +73,9 @@ export function PlannerHero({
         <View style={styles.text}>
           {kicker ? <Text style={[styles.overline, { color: heroSub }, shadow]} numberOfLines={2}>{kicker}</Text> : null}
           <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <NameText style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
+            <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
               {name}
-            </NameText>
+            </Text>
             {tick}
           </View>
           {location ? <Text style={[styles.location, { color: heroSub }, shadow]} numberOfLines={2}>{location.toUpperCase()}</Text> : null}

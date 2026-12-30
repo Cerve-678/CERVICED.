@@ -22,7 +22,6 @@ import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** The small words that join two parts of a name, set small beside the second line. */
 const JOINERS = new Set(["by", "&", "and", "the", "x", "with", "at"]);
@@ -145,7 +144,7 @@ export function BackdropHero({
       <View style={[styles.name, photoUri ? styles.nameOverPhoto : null]} accessible accessibilityRole="header" accessibilityLabel={name}>
         {width > 0 ? (
           <>
-            <NameText style={withScriptRoom([styles.caps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont, { lines: [first, second], ownFamily: "InstrumentSerif-Regular" })])} numberOfLines={1}>{first}</NameText>
+            <Text style={withScriptRoom([styles.caps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont, { lines: [first, second], ownFamily: "InstrumentSerif-Regular" })])} numberOfLines={1}>{first}</Text>
             {second ? (
               <View style={[styles.second, joiner ? { marginLeft: Math.round(size * 0.35) } : null]}>
                 {joiner ? <Text style={[styles.joiner, { color: heroText, fontSize: Math.max(11, Math.round(size * 0.2)) }]}>{joiner}</Text> : null}

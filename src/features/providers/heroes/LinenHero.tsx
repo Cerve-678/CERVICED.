@@ -37,7 +37,6 @@ import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
 // Cormorant Garamond Light's capitals, measured for Parlour, which uses the same face.
 import { parlourWidth } from "./ParlourHero";
-import { NameText } from "./NameText";
 
 export const LINEN_SERIF = "CormorantGaramond-Light";
 export const LINEN_SANS = "Jost-Regular";
@@ -268,7 +267,7 @@ export function LinenHero({
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.name}>
         {asPicked ? (
           <>
-            <NameText style={withScriptRoom([styles.serif, styles.centred, { color: colours.ink, fontSize: size, lineHeight: Math.round(size * 1.2) }, face])}>{halves.opening}</NameText>
+            <Text style={withScriptRoom([styles.serif, styles.centred, { color: colours.ink, fontSize: size, lineHeight: Math.round(size * 1.2) }, face])}>{halves.opening}</Text>
             {halves.close ? <Text style={withScriptRoom([styles.serif, styles.centred, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.2) }, face])}>{halves.close}</Text> : null}
           </>
         ) : (

@@ -26,7 +26,6 @@ import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** Jost Light's capitals run about 0.66 of the size; ABOUT's five letters
  *  fit the square at this share of its width. */
@@ -160,7 +159,7 @@ export function MosaicHero({
   return (
     <View style={styles.wrap}>
       <View style={styles.topLine} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <NameText style={withScriptRoom([styles.topText, { color: heroText }, pickedFace(styles.topText, pickedFont)])} numberOfLines={2}>{line}</NameText>
+        <Text style={withScriptRoom([styles.topText, { color: heroText }, pickedFace(styles.topText, pickedFont)])} numberOfLines={2}>{line}</Text>
         {tick}
       </View>
       {top.length > 0 ? (

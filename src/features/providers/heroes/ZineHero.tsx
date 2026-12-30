@@ -35,7 +35,6 @@ import { useHeroNameCase } from "./heroNameCase";
 import { glazeCutout } from "./GlazeHero";
 import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 export const ZINE_HEAVY = "Anton-Regular";
 export const ZINE_MARKER = "PermanentMarker-Regular";
@@ -165,7 +164,7 @@ function HeavyLines({ lines, size, colour, shadow, align = "left", face = null }
   return (
     <>
       {lines.map((line, index) => (
-        <NameText dropCap={index === 0}
+        <Text
           key={`${index}-${line}`}
           style={withScriptRoom([
             styles.heavy,
@@ -176,7 +175,7 @@ function HeavyLines({ lines, size, colour, shadow, align = "left", face = null }
           ])}
         >
           {line}
-        </NameText>
+        </Text>
       ))}
     </>
   );

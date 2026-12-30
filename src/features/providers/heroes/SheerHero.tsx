@@ -19,7 +19,6 @@ import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** White ink on the veil, and the lines and panels drawn on it. */
 export const VEIL_INK = {
@@ -96,9 +95,9 @@ export function SheerHero({
         {kicker ? <Text style={styles.kicker} numberOfLines={2}>{kicker}</Text> : null}
 
         <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-          <NameText style={withScriptRoom([styles.name, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text style={withScriptRoom([styles.name, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
             {letterName(name, "upper", nameCase)}
-          </NameText>
+          </Text>
           {tick}
         </View>
         {location ? <Text style={styles.location} numberOfLines={2}>{location.toUpperCase()}</Text> : null}

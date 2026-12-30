@@ -13,7 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../../features/providers/ProfileHeroBackdrop';
 import { PAGE_STYLES, isPageStyleKey } from '../../constants/pageStyles';
 import { DEFAULT_CUSTOM_CHOICES, parseCustomChoices, type CustomChoices } from '../../constants/customPageStyle';
-import { isNameCase, type NameCase } from '../../constants/nameCase';
+import type { NameCase } from '../../constants/nameCase';
 import { HERO_MOTIONS, encodeThemeKey, parseThemeKey, type HeroMotion } from '../../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../../features/providers/additionalInfo';
 import { VeilBackdrop } from '../../features/providers/heroes/SheerHero';
@@ -33,12 +33,6 @@ import { SAMPLE_OPENING_HOURS, SAMPLE_PHOTO_PICKS, SAMPLE_PORTRAIT, SAMPLE_REVIE
 /** The page is drawn at phone width, as the app draws it. */
 const PAGE_WIDTH = 430;
 const noop = () => {};
-
-/** A stored profile_theme with Branding → Name's lettering set to `nameCase`. */
-function withNameCase(key: string | null | undefined, nameCase: NameCase): string {
-  const t = parseThemeKey(key);
-  return encodeThemeKey(t.base ?? 'app', t.sheet, t.finish, t.shape, t.pageStyle, t.policyLook, t.custom, t.monogram, t.styleExtra, t.motion, nameCase, t.selfies, t.intro, t.reveal);
-}
 
 export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const pageStyleKey = styleKey && isPageStyleKey(styleKey) ? styleKey : 'classic';
@@ -78,9 +72,6 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
       ...(pageStyleKey === 'custom' && (customParam || topParam)
         ? { profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'custom', undefined, customParam ? parseCustomChoices(customParam) : { ...DEFAULT_CUSTOM_CHOICES, top: topParam as CustomChoices['top'] }, undefined, undefined, undefined, caseParam as NameCase | null) }
         : {}),
-      // ?case=dropCap (or upper, asWritten, normal, lower) on any other style:
-      // that style with that lettering picked.
-      ...(pageStyleKey !== 'custom' && isNameCase(caseParam) ? { profileTheme: withNameCase(sample.profileTheme, caseParam) } : {}),
       ...(nameParam ? { displayName: nameParam } : {}),
       ...(photos ? { portraitUrl: SAMPLE_PORTRAIT, pagePhotoPicks: SAMPLE_PHOTO_PICKS } : {}),
     };

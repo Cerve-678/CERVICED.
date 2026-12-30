@@ -39,7 +39,6 @@ import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
 import { pickedFace, pickedFaceOnly, pickedFitSize } from "./pickedFace";
-import { NameText } from "./NameText";
 
 /** How far Lounge's name line hangs below the panel's foot, as a share of its
  *  size. 0.55 at first, 0.42 (#578), 0.16 once the photo went (owner,
@@ -157,7 +156,7 @@ export function LoungeHero({
             {tick}
           </View>
         ) : null}
-        <NameText
+        <Text
           // Only the face: the name's size and line set how far it drops below
           // the panel. A picked script still gets the room its loops need.
           style={withScriptRoom([lounge.name, { fontSize: size, lineHeight: Math.round(size * 1.3), bottom: -Math.round(size * LOUNGE_NAME_DROP), color: sheetColour }, pickedFaceOnly(pickedFont)])}
@@ -168,7 +167,7 @@ export function LoungeHero({
           accessibilityLabel={name}
         >
           {upper}
-        </NameText>
+        </Text>
       </View>
       <View style={[lounge.strip, { backgroundColor: sheetColour }]}>{details}</View>
     </View>
@@ -213,9 +212,9 @@ export function SoftFocusHero({
         <View style={soft.logo}>{renderLogo(118)}</View>
         <View style={soft.text}>
           <View style={soft.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <NameText style={withScriptRoom([soft.name, { color: ink }, pickedFace(soft.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
+            <Text style={withScriptRoom([soft.name, { color: ink }, pickedFace(soft.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
               {letterName(name, "upper", nameCase)}
-            </NameText>
+            </Text>
             {tick}
           </View>
           {location ? <Text style={[soft.location, { color: withAlpha(ink, 0.7) }]} numberOfLines={2}>{location}</Text> : null}
@@ -285,9 +284,9 @@ export function HushHero({
       {top ? <Text style={[hush.top, { color: heroSub }, shadow]} numberOfLines={2}>{top}</Text> : null}
       <View style={hush.logo}>{renderLogo(66)}</View>
       <View style={hush.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <NameText style={withScriptRoom([hush.name, nameStyle, { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([hush.name, nameStyle, { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "lower", nameCase)}
-        </NameText>
+        </Text>
         {tick}
       </View>
       {phrase ? <Text style={[hush.phrase, { color: heroSub }, shadow]}>{phrase.toUpperCase()}</Text> : null}
@@ -341,9 +340,9 @@ export function StripesHero({
         <PearlRing diameter={64} pearl={7} count={20} onDark={isDarkColor(strong)} />
       </View>
       <View style={stripes.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <NameText style={withScriptRoom([stripes.name, { color: ink.text }, pickedFace(stripes.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([stripes.name, { color: ink.text }, pickedFace(stripes.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "upper", nameCase)}
-        </NameText>
+        </Text>
         {tick}
       </View>
       {phrase ? <Text style={[stripes.phrase, { color: ink.sub }]}>{phrase.toLowerCase()}</Text> : null}
@@ -406,9 +405,9 @@ export function BowHero({
       </View>
       <View style={bow.logo}>{renderLogo(76)}</View>
       <View style={bow.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <NameText style={withScriptRoom([bow.name, { color: heroText }, pickedFace(bow.name, pickedFont), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([bow.name, { color: heroText }, pickedFace(bow.name, pickedFont), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {name}
-        </NameText>
+        </Text>
         {tick}
       </View>
       {phrase ? <Text style={[bow.phrase, { color: heroSub }, shadow]}>{phrase.toUpperCase()}</Text> : null}

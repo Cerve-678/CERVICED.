@@ -47,7 +47,6 @@ import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { pickedFace } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
-import { NameText } from "./NameText";
 
 /** The faces: a heavy grotesque for the wordmark and the big words (rhode's
  *  Rektorat Heavy), a bold sans for the titles, a plain sans for the labels. */
@@ -304,7 +303,7 @@ export function TonalHero({
     <View style={styles.wrap}>
       <TonalCard colour={colours.card} style={styles.wordCard}>
         <View style={styles.wordRow}>
-          <NameText
+          <Text
             accessibilityRole="header"
             accessibilityLabel={name}
             style={withScriptRoom([styles.word, { color: colours.ink }, pickedFace(styles.word, pickedFont)])}
@@ -313,7 +312,7 @@ export function TonalHero({
             minimumFontScale={0.45}
           >
             {letterName(name, "lower", nameCase)}
-          </NameText>
+          </Text>
           {tick ? <View style={styles.tick}>{tick}</View> : null}
         </View>
       </TonalCard>

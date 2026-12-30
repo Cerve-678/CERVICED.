@@ -134,7 +134,6 @@ export function VelvetHero({
           <ChromeText
             text={text}
             fontFamily={pickedFamily(pickedFont, "GreatVibes_400Regular")}
-            dropCap
             fontSize={70}
             // Great Vibes' own widths, or the picked font's.
             measure={pickedMeasure(pickedFont) ?? velvetLineWidth}
