@@ -64,7 +64,9 @@ import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
 import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
 import { Lookbook } from '../../features/providers/lookbook/Lookbook';
-import { lookColourPick, madeOwnColours, tradeFromKicker, type LookbookExample } from '../../features/providers/lookbook/lookbookExamples';
+import { sampleFor } from '../../features/providers/lookbook/lookbookSamples';
+import { Asset } from 'expo-asset';
+import { lookColourPick, madeOwnColours, type LookbookLook } from '../../features/providers/lookbook/lookbookVariations';
 import {
   DEFAULT_PAGE_STYLE,
   DEFAULT_POLICY_PICTURE_LOOK,
@@ -143,6 +145,9 @@ interface LookSnapshot {
   pageStyle: PageStyleKey;
   brandFont: string;
   nameCase: NameCase | null;
+  heroMotion: HeroMotion;
+  sectionOrder: PageBlockKey[] | null;
+  backgroundImage: string | null;
 }
 const BRANDING_PARTS: { key: BrandingPart; label: string }[] = [
   // Owner, 2026-12-02: Colours before Layout, and Branding opens on it.
@@ -912,39 +917,56 @@ export default function BrandingScreen({ navigation }: any) {
   // Get ideas → Use this look: the example's style, colours, name font and
   // lettering, never their photos, words or services. Unsaved, like any
   // other change here, and Undo puts back what it replaced.
-  const applyLook = useCallback((example: LookbookExample, takeColours: boolean) => {
-    const before: LookSnapshot = { themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase };
+  const applyLook = useCallback((look: LookbookLook, label: string, takeColours: boolean) => {
+    const before: LookSnapshot = { themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage };
     keptFontRef.current = null;
     keptColoursRef.current = null;
-    setPageStyle(example.look.pageStyle);
+    setPageStyle(look.pageStyle);
     if (takeColours) {
-      handleThemeChange(lookColourPick(example));
+      handleThemeChange(lookColourPick(look));
       setHeroFinish(DEFAULT_HERO_FINISH);
     }
-    setBrandFont(example.look.brandFont);
-    setNameCase(example.look.nameCase);
-    setTriedLook(prev => ({ name: example.name, before: prev?.before ?? before }));
+    setBrandFont(look.brandFont);
+    setNameCase(look.nameCase);
+    setHeroMotion(look.motion);
+    setSectionOrder(look.sectionOrder ? [...look.sectionOrder] : null);
+    setTriedLook(prev => ({ name: label, before: prev?.before ?? before }));
     setLookbookOpen(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, handleThemeChange]);
+    // A look with a photo behind it: that photo becomes their background,
+    // uploaded the same way as one chosen from their phone.
+    if (look.background) {
+      const source = look.background.source;
+      void (async () => {
+        try {
+          const asset = Asset.fromModule(source as number);
+          await asset.downloadAsync();
+          if (asset.localUri) await handleImageCropped(asset.localUri);
+        } catch (e) {
+          logger.error('[Branding] lookbook background failed:', e);
+          Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not add that background. Please try again.', 'BrandingScreen.lookbookBackground'));
+        }
+      })();
+    }
+  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage, handleThemeChange, handleImageCropped]);
 
-  const takeLook = useCallback((example: LookbookExample) => {
-    if (limited && example.look.pageStyle !== DEFAULT_PAGE_STYLE) {
+  const takeLook = useCallback((look: LookbookLook, label: string) => {
+    if (limited && look.pageStyle !== DEFAULT_PAGE_STYLE) {
       setLookbookOpen(false);
       showLocked();
       return;
     }
     const pick = { themeChoice, customBackdrop, customCard, customAccent, sheetColor };
     if (!madeOwnColours(pick, getPageStyle(pageStyle, customChoices))) {
-      applyLook(example, true);
+      applyLook(look, label, true);
       return;
     }
     Alert.alert(
       'Keep your own colours?',
-      `You made your own colours. ${getPageStyle(example.look.pageStyle).name} can use yours, or the ones in this example.`,
+      `You made your own colours. ${getPageStyle(look.pageStyle).name} can use yours, or the ones in this example.`,
       [
-        { text: "Use the example's", onPress: () => applyLook(example, true) },
-        { text: 'Keep mine', onPress: () => applyLook(example, false) },
+        { text: "Use the example's", onPress: () => applyLook(look, label, true) },
+        { text: 'Keep mine', onPress: () => applyLook(look, label, false) },
       ],
     );
   }, [limited, showLocked, themeChoice, customBackdrop, customCard, customAccent, sheetColor, pageStyle, customChoices, applyLook]);
@@ -959,6 +981,9 @@ export default function BrandingScreen({ navigation }: any) {
     setPageStyle(b.pageStyle);
     setBrandFont(b.brandFont);
     setNameCase(b.nameCase);
+    setHeroMotion(b.heroMotion);
+    setSectionOrder(b.sectionOrder);
+    setBackgroundImage(b.backgroundImage);
     setTriedLook(null);
     Haptics.selectionAsync().catch(() => {});
   }, [triedLook, handleThemeChange]);
@@ -1457,7 +1482,7 @@ export default function BrandingScreen({ navigation }: any) {
       <Lookbook
         visible={lookbookOpen}
         onClose={() => setLookbookOpen(false)}
-        initialTrade={tradeFromKicker(heroKicker)}
+        sample={sampleFor(heroKicker)}
         onUseLook={takeLook}
         palette={P}
       />
@@ -1640,7 +1665,7 @@ export default function BrandingScreen({ navigation }: any) {
           {triedLook ? (
             <View style={[styles.section, styles.ideasCard, { backgroundColor: P.card, borderColor: P.border }]}>
               <View style={styles.ideasWords}>
-                <Text style={[styles.sectionTitle, { color: P.text }]}>{`You're trying ${triedLook.name}'s look`}</Text>
+                <Text style={[styles.sectionTitle, { color: P.text }]}>{`You're trying ${triedLook.name}`}</Text>
                 <Text style={[styles.sectionSub, { color: P.sub }]}>Your photos and words are still yours. Save to keep it.</Text>
               </View>
               <TouchableOpacity onPress={undoLook} activeOpacity={0.7} accessibilityRole="button" style={[styles.ideasButton, { borderColor: P.border }]}>
@@ -1659,7 +1684,7 @@ export default function BrandingScreen({ navigation }: any) {
             >
               <View style={styles.ideasWords}>
                 <Text style={[styles.sectionTitle, { color: P.text }]}>Not sure where to start?</Text>
-                <Text style={[styles.sectionSub, { color: P.sub }]}>See example pages made with these styles, then take the look you like.</Text>
+                <Text style={[styles.sectionSub, { color: P.sub }]}>See every style shown a few different ways, then take the one you like.</Text>
               </View>
               <View style={[styles.ideasButton, { borderColor: P.border }]}>
                 <Text style={[styles.ideasButtonText, { color: P.text }]}>Get ideas</Text>
