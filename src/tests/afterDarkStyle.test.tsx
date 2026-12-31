@@ -117,6 +117,24 @@ describe('After Dark (owner, 2026-12-17, after the dark "LASHED by …" Acuity p
     expect(hero.getAllByText('Nia Grace')).toHaveLength(1);
   });
 
+  // Owner, 2026-12-31: a logo place on After Dark's top.
+  it('puts their logo above the welcome line, and nothing there without one', () => {
+    const withLogo = render(
+      <AfterDarkHero name="Nia Grace" accent="#FFF4E8" page="#0A0909" photoUri="eyes" tick={null} details={null} pickedNameStyle={null} logo={<Text>LOGO</Text>} />,
+    );
+    expect(withLogo.getByText('LOGO')).toBeTruthy();
+    expect(withLogo.getByLabelText('Nia Grace')).toBeTruthy();
+    const without = render(
+      <AfterDarkHero name="Nia Grace" accent="#FFF4E8" page="#0A0909" photoUri="eyes" tick={null} details={null} pickedNameStyle={null} />,
+    );
+    expect(without.queryByText('LOGO')).toBeNull();
+    // The top draws it only for a logo of their own, never their initials.
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const hero = fs.readFileSync(path.join(__dirname, '../features/providers/ProfileHero.tsx'), 'utf8');
+    expect(hero).toMatch(/logo=\{hasLogo \? renderLogo\(AFTER_DARK_LOGO_SIZE\) : null\}/);
+  });
+
   it('titles a serif word beside a script one, a renamed section with its last word in the script', () => {
     const title = render(<AfterDarkTitle section="policies" custom={null} title="Policies" colours={DARK} />);
     expect(title.getByText('BOOKING')).toBeTruthy();

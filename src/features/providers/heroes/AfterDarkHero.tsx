@@ -11,6 +11,8 @@
 // PAGE" in small spaced capitals, the part of the name up to "by" in light
 // serif capitals ("LASHED BY") and the rest in a glowing script ("Nia
 // Grace", in Mea Culpa); with no "by", the whole name is in the script.
+// A provider with a logo of their own has it small above the welcome line
+// (owner, 2026-12-31); without one the top stays as it was, no initials.
 // Titles (heading 'afterDarkPair') are a serif word beside a glowing script
 // one ("BOOKING Policy"). The About (flag `afterDarkPage`) is "INTRODUCING
 // YOUR" and what they do in the glowing script, beside two of their photos as
@@ -180,6 +182,9 @@ function GlowWords({ text, style, glow }: { text: string; style: StyleProp<TextS
 
 const PHOTO_HEIGHT = 400;
 
+/** Their logo above the welcome line: small, so the name stays the star. */
+export const AFTER_DARK_LOGO_SIZE = 64;
+
 export function AfterDarkHero({
   name,
   accent,
@@ -189,6 +194,7 @@ export function AfterDarkHero({
   tick,
   details,
   pickedNameStyle,
+  logo = null,
 }: {
   name: string;
   accent: string;
@@ -200,6 +206,8 @@ export function AfterDarkHero({
   details: React.ReactNode;
   /** The Business Name Font they picked, which the script is then written in. */
   pickedNameStyle: TextStyle | null;
+  /** Their logo, drawn only when they have one of their own. */
+  logo?: React.ReactNode;
 }) {
   useTranslation();
   const nameCase = useHeroNameCase();
@@ -219,7 +227,9 @@ export function AfterDarkHero({
   const scriptInk = onPhoto ? "#FFFFFF" : colours.script;
   const glow = onPhoto ? (HEX.test(accent) ? accent : AFTER_DARK_GLOW) : colours.glow;
   const words = (
-    <View style={[styles.words, onPhoto && styles.wordsOnPhoto]} accessible accessibilityRole="header" accessibilityLabel={name}>
+    <View style={[styles.words, onPhoto && styles.wordsOnPhoto]}>
+      {logo ? <View style={styles.logo}>{logo}</View> : null}
+      <View style={styles.wordsInner} accessible accessibilityRole="header" accessibilityLabel={name}>
       <Text style={[styles.welcome, { color: ink }]}>{tr("discover.page.afterDarkWelcome").toUpperCase()}</Text>
       {leadWord ? (
         <Text style={[styles.lead, { color: ink, fontSize: leadSize, lineHeight: Math.round(leadSize * 1.2), letterSpacing: leadSize * 0.08 }]} numberOfLines={2}>
@@ -233,6 +243,7 @@ export function AfterDarkHero({
           style={withScriptRoom([styles.script, { color: scriptInk, fontFamily: scriptFont, fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.25) }])}
         />
         {tick}
+      </View>
       </View>
     </View>
   );
@@ -486,6 +497,8 @@ const styles = StyleSheet.create({
   stage: { minHeight: PHOTO_HEIGHT, overflow: "hidden" },
   words: { alignItems: "center", paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12 },
   wordsOnPhoto: { paddingTop: 44, paddingBottom: 70 },
+  wordsInner: { alignItems: "center", alignSelf: "stretch" },
+  logo: { marginBottom: 14 },
   welcome: { fontFamily: AFTER_DARK_SMALL, fontSize: 8.5, lineHeight: 12, letterSpacing: 4.2, textAlign: "center" },
   lead: { marginTop: 10, fontFamily: AFTER_DARK_SERIF, textAlign: "center" },
   scriptRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6 },
