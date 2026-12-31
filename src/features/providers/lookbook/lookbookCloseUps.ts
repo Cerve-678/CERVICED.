@@ -102,3 +102,18 @@ export function closeUpsFor(trade: LookbookTrade, seed: number, count = 4): Look
   const start = (Math.max(0, Math.floor(seed)) * 3) % all.length;
   return Array.from({ length: n }, (_, k) => all[(start + k) % all.length]!);
 }
+
+/** Cut-outs of the person, lifted off the white backgrounds of three of the
+ *  owner's photos, for the templates that stand one in their top (Glaze,
+ *  Zine, Billboard; owner, 2026-12-31: "zine for example should be a proper
+ *  cut out"). Shown only on the example pages. */
+export const LOOKBOOK_CUTOUTS: readonly LookbookPhoto[] = [
+  { key: 'cutout-bun', source: require('../../../../assets/lookbook/cutouts/cutout-bun.png') },
+  { key: 'cutout-bob', source: require('../../../../assets/lookbook/cutouts/cutout-bob.png') },
+  { key: 'cutout-long-hair', source: require('../../../../assets/lookbook/cutouts/cutout-long-hair.png') },
+];
+
+/** The cut-out one example page shows. */
+export function cutoutFor(seed: number): LookbookPhoto {
+  return LOOKBOOK_CUTOUTS[Math.max(0, Math.floor(seed)) % LOOKBOOK_CUTOUTS.length]!;
+}

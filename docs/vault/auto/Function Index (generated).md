@@ -5,7 +5,7 @@
 
 #generated
 
-**6338 functions** across **955 files**.
+**6363 functions** across **956 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -518,11 +518,12 @@
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · nudge · openInstagram · openLink
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · **tearBand** · TearLine · **TicketDesign** · TornEdge
 
-### `src/features/providers/lookbook/` (4)
-- `Lookbook.tsx` — backgroundImage · content · gradient · labels · **Lookbook** · LookbookBody · onViewable · photoUris · portfolio · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
-- `lookbookCloseUps.ts` — **closeUpsFor** · tradeCloseUps
+### `src/features/providers/lookbook/` (5)
+- `Lookbook.tsx` — backgroundImage · content · cutoutUri · gradient · labels · **Lookbook** · LookbookBody · onViewable · photoUris · portfolio · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
+- `lookbookCloseUps.ts` — **closeUpsFor** · **cutoutFor** · tradeCloseUps
+- `lookbookColours.ts` — **analogousOf** · clamp · **colourName** · **contrastOf** · **dayOf** · **hexToHsl** · **hslToHex** · leadHue · **nightOf** · to
 - `lookbookSamples.ts` — **sampleFor** · **samplePortfolio** · **samplePreviewContent** · **tradeFromKicker**
-- `lookbookVariations.ts` — **comesInColours** · fontName · **lookColourPick** · **looksForStyle** · **lookThemeKey** · **madeOwnColours** · motionName · orderLeadingWith · **photoShowsOnStyle** · pickFont · same · **styleVariations**
+- `lookbookVariations.ts` — backgroundsFor · buildVariations · bump · can · colourSteps · **comesInColours** · fontName · fontsOf · ideasFor · letteringOf · lookbookPlan · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionFor · motionName · orderWith · orderWords · **photoShowsOnStyle** · pickFont · same · score · **showsCutoutOn** · **styleVariations** · **templateStrengths**
 
 ### `src/features/providers/page/` (25)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
