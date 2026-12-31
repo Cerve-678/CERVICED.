@@ -2,7 +2,6 @@ import { getPageStyle } from '../constants/pageStyles';
 import { PROVIDER_FONTS, DEFAULT_PROVIDER_FONT } from '../constants/providerFonts';
 import { DEFAULT_HERO_MOTION, decodeCustomTheme, isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
-import { motionShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
 import { LOOKBOOK_BACKGROUNDS } from '../features/providers/lookbook/lookbookBackgrounds';
 import { HAND_TUNED_LOOKS } from '../features/providers/lookbook/lookbookHandTuned';
 import { LOOKBOOK_CLOSE_UPS, LOOKBOOK_CUTOUTS, closeUpsFor, cutoutFor } from '../features/providers/lookbook/lookbookCloseUps';
@@ -138,12 +137,11 @@ describe('Get ideas: each template shown several ways', () => {
     expect(glaze.look.background).toBeNull();
   });
 
-  it('uses real fonts, moving backgrounds the style shows, and a reordering of the style’s own sections', () => {
+  it('uses real fonts, moving backgrounds, and a reordering of the style’s own sections', () => {
     const fontKeys = new Set(PROVIDER_FONTS.map(f => f.key));
     for (const style of LOOKBOOK_TEMPLATES) {
       for (const w of styleVariations(style)) {
         expect(fontKeys.has(w.look.brandFont)).toBe(true);
-        expect(motionShowsOnStyle(w.look.motion, style)).toBe(true);
         if (w.look.sectionOrder) {
           const own = styleBlockOrder(style);
           expect([...w.look.sectionOrder].sort()).toEqual([...own].sort());
@@ -274,7 +272,6 @@ describe('the standout templates’ hand-picked looks', () => {
       const tuned = HAND_TUNED_LOOKS[key]!;
       for (const t of tuned) {
         expect(PROVIDER_FONTS.some(f => f.key === t.font)).toBe(true);
-        if (t.motion) expect(motionShowsOnStyle(t.motion, style)).toBe(true);
       }
       expect(new Set(tuned.map(t => t.font)).size).toBe(tuned.length);
       expect(new Set(tuned.map(t => t.idea)).size).toBe(tuned.length);

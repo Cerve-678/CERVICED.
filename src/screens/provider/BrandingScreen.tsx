@@ -59,7 +59,7 @@ import {
 } from '../../constants/providerThemes';
 import { NAME_CASES, type NameCase } from '../../constants/nameCase';
 import ProviderThemePicker, { type ThemeSelection } from '../../features/providers/ProviderThemePicker';
-import ProfileHeroBackdrop, { motionShowsOnStyle } from '../../features/providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { finishShowsOnStyle } from '../../features/providers/ProfileHeroBackdrop';
 import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
 import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
@@ -1820,6 +1820,17 @@ export default function BrandingScreen({ navigation }: any) {
                     ? tr('providerProfile.ui.yourBackgroundPhotoIsShowingInstead')
                     : tr('providerProfile.ui.howYourTwoColoursBlendBehind')}
                 </Text>
+                {/* A page with no content area draws the finish over its own
+                    colour; on Spotlight and Haze, whose page has a background
+                    of its own, only the plain colour shows, and Into the Page
+                    has nothing to fade into on any of them. */}
+                {!backgroundImage && liveStyle.barePage ? (
+                  <Text style={[styles.sectionSub, { color: P.sub }]}>
+                    {liveStyle.hazePage || liveStyle.satinPage
+                      ? tr('providerProfile.ui.styleHasOwnBackground', { style: liveStyle.name })
+                      : tr('providerProfile.ui.styleIsOneColour', { style: liveStyle.name })}
+                  </Text>
+                ) : null}
                 {/* Dimmed while a photo is showing: the photo covers the finish.
                     Eighteen finishes since 2026-12-05, so a rail you swipe,
                     opened at the one that's picked. */}
@@ -1833,16 +1844,18 @@ export default function BrandingScreen({ navigation }: any) {
                   {HERO_FINISHES.map(f => {
                     const selected = heroFinish === f.key;
                     const locked = limited && !LINK_ONLY_HERO_FINISHES.includes(f.key);
+                    const hidden = !finishShowsOnStyle(f.key, liveStyle);
                     return (
                       <TouchableOpacity
                         key={f.key}
-                        style={[styles.finishRailOption, locked && styles.finishLocked]}
+                        style={[styles.finishRailOption, (locked || hidden) && styles.finishLocked]}
                         onLayout={selected ? e => {
                           if (finishRailScrolledRef.current) return;
                           finishRailScrolledRef.current = true;
                           finishRailRef.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false });
                         } : undefined}
                         onPress={() => {
+                          if (hidden && !locked) return;
                           Haptics.selectionAsync().catch(() => {});
                           if (locked) showLocked();
                           else {
@@ -1850,9 +1863,9 @@ export default function BrandingScreen({ navigation }: any) {
                             setHeroFinish(f.key);
                           }
                         }}
-                        activeOpacity={0.8}
+                        activeOpacity={hidden && !locked ? 1 : 0.8}
                         accessibilityRole="button"
-                        accessibilityState={{ selected }}
+                        accessibilityState={{ selected, disabled: hidden && !locked }}
                         accessibilityLabel={`${f.name}: ${f.description}${locked ? ', locked' : ''}`}
                       >
                         <View style={[styles.finishSwatch, { borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>
@@ -1878,13 +1891,6 @@ export default function BrandingScreen({ navigation }: any) {
                     ? tr('providerProfile.ui.yourBackgroundPhotoIsShowingInstead')
                     : tr('providerProfile.ui.somethingMovingGentlyBehindYourName')}
                 </Text>
-                {/* A style whose top paints its own background: only the ones
-                    drawn in front of it show, so the rest are greyed out. */}
-                {!backgroundImage && liveStyle.topHidesMotion ? (
-                  <Text style={[styles.sectionSub, { color: P.sub }]}>
-                    {tr('providerProfile.ui.styleTopHidesMotion', { style: liveStyle.name })}
-                  </Text>
-                ) : null}
                 {/* Each swatch moves as it would on the page, over the finish picked above. */}
                 <ScrollView
                   horizontal
@@ -1895,20 +1901,18 @@ export default function BrandingScreen({ navigation }: any) {
                   {HERO_MOTIONS.map(m => {
                     const selected = heroMotion === m.key;
                     const locked = limited && !LINK_ONLY_HERO_MOTIONS.includes(m.key);
-                    const hidden = !motionShowsOnStyle(m.key, liveStyle);
                     return (
                       <TouchableOpacity
                         key={m.key}
-                        style={[styles.finishRailOption, (locked || hidden) && styles.finishLocked]}
+                        style={[styles.finishRailOption, locked && styles.finishLocked]}
                         onPress={() => {
-                          if (hidden && !locked) return;
                           Haptics.selectionAsync().catch(() => {});
                           if (locked) showLocked();
                           else setHeroMotion(m.key);
                         }}
-                        activeOpacity={hidden && !locked ? 1 : 0.8}
+                        activeOpacity={0.8}
                         accessibilityRole="button"
-                        accessibilityState={{ selected, disabled: hidden && !locked }}
+                        accessibilityState={{ selected }}
                         accessibilityLabel={`${m.name}: ${m.description}${locked ? ', locked' : ''}`}
                       >
                         <View style={[styles.finishSwatch, { borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>

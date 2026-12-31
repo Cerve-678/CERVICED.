@@ -17,7 +17,6 @@ import { PAGE_STYLES, type PageStyle, type PageStyleKey, type StyleColourPick, t
 import { DEFAULT_PROVIDER_FONT, PROVIDER_FONTS, type FontCollectionKey } from '../../../constants/providerFonts';
 import { DEFAULT_HERO_MOTION, HERO_MOTIONS, encodeCustomTheme, encodeThemeKey, isDarkColor, type HeroMotion } from '../../../constants/providerThemes';
 import type { NameCase } from '../../../constants/nameCase';
-import { motionShowsOnStyle } from '../ProfileHeroBackdrop';
 import { styleBlockOrder, type PageBlockKey } from '../page/sectionOrder';
 import { LOOKBOOK_BACKGROUNDS, type LookbookBackground } from './lookbookBackgrounds';
 import { HAND_TUNED_LOOKS, type TunedLook } from './lookbookHandTuned';
@@ -214,7 +213,7 @@ export function templateStrengths(style: PageStyle): LookIdea[] {
   ];
   sections.filter(([, has]) => has).sort((a, b) => (a[2] < 0 ? 999 : a[2]) - (b[2] < 0 ? 999 : b[2])).forEach(([idea]) => out.push(idea));
   if (photoShowsOnStyle(style)) out.push('photo');
-  if (MOTIONS.some(m => motionShowsOnStyle(m, style))) out.push('motion');
+  out.push('motion');
   if (name) out.push('name');
   return out;
 }
@@ -227,7 +226,7 @@ function ideasFor(style: PageStyle, index: number): LookIdea[] {
   const can = (idea: LookIdea) =>
     idea === 'cutout' ? showsCutoutOn(style)
       : idea === 'photo' ? photoShowsOnStyle(style)
-        : idea === 'motion' ? MOTIONS.some(m => motionShowsOnStyle(m, style)) : true;
+        : true;
   const fill: LookIdea[] = ['reviews', 'name', 'story', 'work', 'menu', 'motion', 'photo'];
   const out = [...strengths];
   for (let i = 0; i < fill.length; i++) {
@@ -327,13 +326,12 @@ const SHOWCASE: readonly FontCollectionKey[] = ['soft', 'statement', 'classics',
 
 const MOTIONS: readonly HeroMotion[] = ['sparkle', 'bokeh', 'butterfly', 'bubbles', 'lava', 'flow', 'bee', 'bird', 'polish', 'puff', 'cat'];
 
-/** Something moving that suits the colours and shows on the template:
+/** Something moving that suits the colours:
  *  glints and lights on dark pages, softer things on pale ones. */
-function motionFor(style: PageStyle, colours: StyleColours, turn: number): HeroMotion {
-  const ok = MOTIONS.filter(m => motionShowsOnStyle(m, style));
+function motionFor(colours: StyleColours, turn: number): HeroMotion {
   const suits = isDarkColor(colours.backdrop) ? ['sparkle', 'bokeh', 'lava', 'flow'] : ['butterfly', 'bubbles', 'bee', 'bird', 'puff', 'polish', 'cat', 'sparkle'];
-  const pool = ok.filter(m => suits.includes(m));
-  const from = pool.length ? pool : ok;
+  const pool = MOTIONS.filter(m => suits.includes(m));
+  const from = pool.length ? pool : MOTIONS;
   return from[turn % from.length] ?? 'none';
 }
 
@@ -417,7 +415,7 @@ function buildVariations(style: PageStyle, index: number, tally: Tally): Lookboo
     usedFonts.add(font);
     bump(tally.fonts, font);
     if (background) bump(tally.backgrounds, background.key);
-    const motion = idea === 'motion' ? motionFor(style, colours, index + k) : 'none';
+    const motion = idea === 'motion' ? motionFor(colours, index + k) : 'none';
     const sectionOrder = orderWith(style, IDEA_ORDER[idea]);
     const parts = [colourName(colours.backdrop), fontName(font)];
     if (background) parts.push(`${background.name.toLowerCase()} behind`);

@@ -7,7 +7,8 @@ import React, { useId, useState } from 'react';
 import { Image, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { blend, isDarkColor, SHEET_OPTIONS, type HeroFinish, type HeroMotion } from '../../constants/providerThemes';
+import { blend, isDarkColor, SHEET_OPTIONS, withAlpha, type HeroFinish, type HeroMotion } from '../../constants/providerThemes';
+import type { PageStyle } from '../../constants/pageStyles';
 import ProfileHeroMotion from './ProfileHeroMotion';
 import { ovalGradient } from './ovalGradient';
 
@@ -180,30 +181,67 @@ function SoftGlow({ id, cx, cy, rx, ry, color, opacity }: {
  *  buttons and the name, so they stay behind it. */
 const EDGE_CARTOONS_IN_FRONT: readonly HeroMotion[] = ['cat', 'polish', 'puff'];
 
+/** How strongly a moving background shows when it goes over a top that
+ *  paints its own solid block (pageStyles topHidesMotion: Calling Card,
+ *  Boutique, Lounge, Neon Sign, Latte). Behind the block it didn't show at
+ *  all; over it at full strength it would cover the name, so it goes over
+ *  faded (owner, 2026-12-31: "soft, over the block"). */
+export const MOTION_OVER_TOP_OPACITY = 0.45;
+
+/** The page style parts the moving background and the finish depend on. */
+export type HeroLayerStyle = Partial<Pick<PageStyle, 'barePage' | 'topHidesMotion' | 'hazePage' | 'satinPage'>>;
+
 /** The moving backgrounds that go over the top of the page rather than
  *  behind it. The butterfly rests beside the logo, where a big logo, a name
  *  or Boutique's product card covered it (user, 2026-12-09); the cartoons
- *  that sit on the edge were covered by the page's own blocks. The client
- *  profile draws these in front with ProfileHeroFrontMotion. The rest fill
- *  the whole top, so the page sitting over parts of them is fine. */
-export function motionDrawsInFront(motion: HeroMotion | undefined): boolean {
-  return motion === 'butterfly' || (!!motion && EDGE_CARTOONS_IN_FRONT.includes(motion));
+ *  that sit on the edge were covered by the page's own blocks. On a top with
+ *  a solid block of its own (topHidesMotion) every one goes in front, faded
+ *  (MOTION_OVER_TOP_OPACITY). The client profile draws these in front with
+ *  ProfileHeroFrontMotion. The rest fill the whole top, so the page sitting
+ *  over parts of them is fine. */
+export function motionDrawsInFront(motion: HeroMotion | undefined, topHidesMotion = false): boolean {
+  if (!motion || motion === 'none') return false;
+  return topHidesMotion || motion === 'butterfly' || EDGE_CARTOONS_IN_FRONT.includes(motion);
 }
 
-/** Whether a moving background shows at all on a page in this style. On a
- *  style whose top paints its own solid background (topHidesMotion) only the
- *  ones drawn in front of the top do; Branding greys the rest out. */
-export function motionShowsOnStyle(motion: HeroMotion, style: { topHidesMotion?: boolean | undefined }): boolean {
-  return motion === 'none' || !style.topHidesMotion || motionDrawsInFront(motion);
+/** How strongly a moving background drawn in front shows: in full for the
+ *  ones that always go in front, faded for the rest over a solid top.
+ *  Exported for the test. */
+export function frontMotionOpacity(motion: HeroMotion, topHidesMotion = false): number {
+  return motionDrawsInFront(motion) ? 1 : topHidesMotion ? MOTION_OVER_TOP_OPACITY : 1;
 }
 
 /** A page with no content area (pageStyles barePage: Typeset, Blur, Arc,
  *  Maison and the rest) draws its own colour over the whole backdrop, which
  *  hid every moving background drawn with the finish. There the screen draws
  *  the ones that stay behind the page over that colour instead, with
- *  ProfileHeroPageMotion. Exported for the test. */
+ *  ProfileHeroOnPage. Exported for the test. */
 export function motionDrawsOverPage(motion: HeroMotion | undefined, barePage: boolean): boolean {
   return barePage && !!motion && motion !== 'none' && !motionDrawsInFront(motion);
+}
+
+/** The finishes that are just the page colour on a page with no content
+ *  area, as it has always looked there: Blend and Solid. Into the Page fades
+ *  into a content area that page doesn't have. */
+const FINISHES_FLAT_ON_BARE_PAGE: readonly HeroFinish[] = ['blend', 'solid', 'intopage'];
+
+/** On a page with no content area the page's own colour hid the finish, the
+ *  way it hid the moving background, so the screen draws the finish over
+ *  that colour too, with ProfileHeroOnPage (owner, 2026-12-31). Not on
+ *  Spotlight and Haze, whose page has a background of its own all the way
+ *  down (satin, a blurred photo) that the finish would cover at the top.
+ *  Exported for the test. */
+export function finishDrawsOverPage(finish: HeroFinish, style: HeroLayerStyle): boolean {
+  return !!style.barePage && !style.hazePage && !style.satinPage && !FINISHES_FLAT_ON_BARE_PAGE.includes(finish);
+}
+
+/** Whether picking this finish changes the page in this style. Branding
+ *  greys out the rest. Every finish shows on a page with a content area;
+ *  on one without, all but Into the Page do, and on Spotlight and Haze only
+ *  the plain page colour does. */
+export function finishShowsOnStyle(finish: HeroFinish, style: HeroLayerStyle): boolean {
+  if (!style.barePage || finish === 'blend' || finish === 'solid') return true;
+  return finishDrawsOverPage(finish, style);
 }
 
 /** The backdrop with the moving background the provider picked, if any, on
@@ -214,6 +252,7 @@ export default function ProfileHeroBackdrop({
   cartoonsLeft,
   frontMotionDrawnSeparately = false,
   barePage = false,
+  topHidesMotion = false,
   ...props
 }: React.ComponentProps<typeof FinishBackdrop> & {
   /** Branding's moving background; still when left out. */
@@ -223,8 +262,11 @@ export default function ProfileHeroBackdrop({
   frontMotionDrawnSeparately?: boolean;
   /** The page style draws its own colour over this backdrop (barePage), so
    *  the moving background is left out here and the screen draws it over
-   *  that colour with ProfileHeroPageMotion. */
+   *  that colour with ProfileHeroOnPage. */
   barePage?: boolean;
+  /** The page style's top paints its own solid block (topHidesMotion), so
+   *  the screen draws every moving background in front of it, faded. */
+  topHidesMotion?: boolean;
   /** How far down the content sheet starts, as the screen measured it. The
    *  finish and the moving background are laid out over the part above it,
    *  and the cartoons on the edge stand on it. Left out, a guess from the
@@ -239,7 +281,7 @@ export default function ProfileHeroBackdrop({
   if (
     !motion
     || motion === 'none'
-    || (frontMotionDrawnSeparately && motionDrawsInFront(motion))
+    || (frontMotionDrawnSeparately && motionDrawsInFront(motion, topHidesMotion))
     || motionDrawsOverPage(motion, barePage)
   ) {
     return <FinishBackdrop {...props} ground={ground} />;
@@ -259,7 +301,7 @@ export default function ProfileHeroBackdrop({
  *  view straight after the page's top, so it scrolls away with it and the
  *  sheet still covers it. It never takes a tap. Draws nothing for the other
  *  motions, or before the sheet has been measured. */
-export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0, pageColour, contentArea }: {
+export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0, pageColour, contentArea, topHidesMotion = false }: {
   /** The same colours the backdrop is drawn in. */
   colors: readonly string[];
   /** The saved content-area colour, as the backdrop is given. */
@@ -275,47 +317,75 @@ export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0, page
    *  top (Typeset) it rested right behind the bookmark button (user,
    *  2026-12-09). Left out where nothing sits over the page. */
   below?: number | undefined;
+  /** The page style's top paints its own solid block: every moving
+   *  background goes in front of it, faded. */
+  topHidesMotion?: boolean | undefined;
 }) {
-  if (!motionDrawsInFront(motion) || !motion || ground === undefined) return null;
+  if (!motion || !motionDrawsInFront(motion, topHidesMotion) || ground === undefined) return null;
   const band = ground - below;
   if (band <= 0) return null;
   const from = colors[0] ?? '#000000';
   const second = finishSecondColour(from, colors[1] ?? from, contentArea);
   return (
-    <View style={[styles.front, { top: below, height: band }]} pointerEvents="none">
+    <View style={[styles.front, { top: below, height: band, opacity: frontMotionOpacity(motion, topHidesMotion) }]} pointerEvents="none">
       <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={band} inkOn={pageColour} />
     </View>
   );
 }
 
-/** On a page with no content area (barePage), the moving backgrounds that
- *  stay behind the page, drawn over the page's own colour rather than under
- *  it. Put it in the scroll view straight BEFORE the page's top, so the top
- *  is drawn over it and it scrolls away with it: with no sheet to cover it,
- *  a motion fixed behind the page would carry on behind every section.
- *  Draws nothing on any other page, for a motion that goes in front, or
- *  before the sheet has been measured. */
-export function ProfileHeroPageMotion({ colors, motion, ground, barePage, pageColour, contentArea }: {
+/** On a page with no content area (barePage), the finish and the moving
+ *  backgrounds that stay behind the page, drawn over the page's own colour
+ *  rather than under it. Put it in the scroll view straight BEFORE the
+ *  page's top, so the top is drawn over it and it scrolls away with it: with
+ *  no sheet to cover it, a layer fixed behind the page would carry on behind
+ *  every section. The finish fades into the page colour at the bottom, so
+ *  the top meets the rest of the page without an edge. Draws nothing on any
+ *  other page, when neither shows there, or before the sheet has been
+ *  measured. */
+export function ProfileHeroOnPage({ colors, finish, motion, ground, pageStyle, pageColour, contentArea }: {
   /** The same colours the backdrop is drawn in. */
   colors: readonly string[];
   /** The saved content-area colour, as the backdrop is given. */
   contentArea: string;
+  finish: HeroFinish;
   motion: HeroMotion | undefined;
   /** Where the content sheet starts (useSheetTop). */
   ground: number | undefined;
-  barePage: boolean;
-  /** The page's own colour: the cartoons take their outline from it. */
+  pageStyle: HeroLayerStyle;
+  /** The page's own colour: the finish leads with it and fades into it, and
+   *  the cartoons take their outline from it. */
   pageColour: string;
 }) {
-  if (!motionDrawsOverPage(motion, barePage) || !motion || ground === undefined || ground <= 0) return null;
+  const drawFinish = finishDrawsOverPage(finish, pageStyle);
+  const drawMotion = !!motion && motionDrawsOverPage(motion, !!pageStyle.barePage);
+  if ((!drawFinish && !drawMotion) || ground === undefined || ground <= 0) return null;
   const from = colors[0] ?? '#000000';
   const second = finishSecondColour(from, colors[1] ?? from, contentArea);
   return (
     <View style={[styles.front, { height: ground }]} pointerEvents="none">
-      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} inkOn={pageColour} />
+      {drawFinish ? (
+        <>
+          <FinishBackdrop colors={[pageColour, colors[1] ?? pageColour]} finish={finish} contentArea={contentArea} ground={ground} style={StyleSheet.absoluteFill} />
+          <LinearGradient
+            colors={[withAlpha(pageColour, 0), pageColour]}
+            locations={[ON_PAGE_FADE_FROM, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </>
+      ) : null}
+      {drawMotion && motion ? (
+        <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} inkOn={pageColour} />
+      ) : null}
     </View>
   );
 }
+
+/** Where a finish drawn on the page starts fading into the page colour, as
+ *  a share of the top. Most finishes end on their second colour, which met
+ *  the page colour at a hard line where the sections start. */
+const ON_PAGE_FADE_FROM = 0.72;
 
 function FinishBackdrop({
   colors,

@@ -36,7 +36,7 @@ import { isDarkColor, parseThemeKey } from '../../constants/providerThemes';
 import type { ProviderRegistrationData } from '../../services/providerRegistrationService';
 import type { DbPortfolioItem } from '../../types/database';
 import { tr, useTranslation } from '../../i18n';
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from '../providers/ProfileHeroBackdrop';
 import { heroPhotoFramesOf } from '../providers/HeroPhoto';
 import { heroPhotosForPage } from '../providers/heroPhotos';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../providers/additionalInfo';
@@ -272,6 +272,7 @@ export function InfoRegPagePreview({
           motion={theme.motion}
           frontMotionDrawnSeparately
           barePage={!!pageStyle.barePage}
+          topHidesMotion={!!pageStyle.topHidesMotion}
           ground={sheetTop}
           contentArea={baseTheme.bg}
           style={styles.backdrop}
@@ -294,12 +295,13 @@ export function InfoRegPagePreview({
         nestedScrollEnabled
       >
         {provider.backgroundImage ? null : (
-          <ProfileHeroPageMotion
+          <ProfileHeroOnPage
+            finish={theme.finish}
             colors={heroColours}
             contentArea={baseTheme.bg}
             motion={theme.motion}
             ground={sheetTop}
-            barePage={!!pageStyle.barePage}
+            pageStyle={pageStyle}
             pageColour={OP.bg}
           />
         )}
@@ -328,6 +330,7 @@ export function InfoRegPagePreview({
         />
         {provider.backgroundImage ? null : (
           <ProfileHeroFrontMotion
+            topHidesMotion={!!pageStyle.topHidesMotion}
             colors={heroColours}
             contentArea={baseTheme.bg}
             motion={theme.motion}

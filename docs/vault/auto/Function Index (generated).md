@@ -5,7 +5,7 @@
 
 #generated
 
-**6370 functions** across **958 files**.
+**6369 functions** across **957 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -398,7 +398,7 @@
 - `PolicyPages.tsx` — bottom · edgeOf · go · InlinePage · label · pageLabel · **PolicyPagesCompact** · **PolicyPagesInline** · **PolicyPagesShowcase** · **PolicyStoryRings** · **PolicyStoryViewer** · SizedPage · StoryBody · top · **usePolicyEdgeColours** · withAlphaHex
 - `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom** · **previewDetailsFrom**
 - `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSideBySide** · **detailsSitOnCard** · handlePress · **heroIsDarkForStyle** · **heroLettersInBrandFont** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
-- `ProfileHeroBackdrop.tsx` — FinishBackdrop · **finishHeightShare** · **finishLight** · **finishSecondColour** · **horizonLine** · **intoPageColors** · **intoPageLocations** · **motionDrawsInFront** · **motionDrawsOverPage** · **motionShowsOnStyle** · onLayout · pearlShimmer · ProfileHeroBackdrop · **ProfileHeroFrontMotion** · **ProfileHeroPageMotion** · secondColourIsContentArea · **shadeSteps** · **sheenColors** · SoftGlow
+- `ProfileHeroBackdrop.tsx` — FinishBackdrop · **finishDrawsOverPage** · **finishHeightShare** · **finishLight** · **finishSecondColour** · **finishShowsOnStyle** · **frontMotionOpacity** · **horizonLine** · **intoPageColors** · **intoPageLocations** · **motionDrawsInFront** · **motionDrawsOverPage** · onLayout · pearlShimmer · ProfileHeroBackdrop · **ProfileHeroFrontMotion** · **ProfileHeroOnPage** · secondColourIsContentArea · **shadeSteps** · **sheenColors** · SoftGlow
 - `ProfileHeroCartoons.tsx` — Bee · **beeAt** · Bird · BIRD_HOPS · BIRD_WING · Cat · ch · **channels** · cloud · darken · DoodleFrame · DoodleLine · Doodles · dust · **edgeRestSpans** · Eyes · Grounded · heartPath · hop · num · Part · **pathLength** · Polish · POLISH_WALK · Puff · shrink · Snail · **track** · useBlink · useClock · usePose · useTurn · walk · **wobbled** · Zed
 - `ProfileHeroMotion.tsx` — Bokeh · BokehLight · Bubble · Bubbles · Butterfly · ease · **flightProgress** · Flow · Lava · LavaBlob · onLayout · ProfileHeroMotion · rgba · **seededRandoms** · SoftDisc · Sparkle · Star · useLoop
 - `profileMapper.ts` — **mapProviderProfileData**
@@ -930,9 +930,8 @@
 - `webStripe.ts` — **getWebStripe**
 - `WebText.tsx` — count · drawnLines · FittedText · fontSizeOf · LineCountedText · measure · measureAfterResize · measureScale · ownWidth · past · reachPastParent · set · setElement · setSizes · WebText
 
-### `src/web/dev/` (4)
+### `src/web/dev/` (3)
 - `BrandingPreviewComparison.tsx` — **BrandingPreviewComparison** · details · Pair · provider
-- `LookbookDev.tsx` — labels · **LookbookDev** · ways
 - `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType
 - `samplePageProvider.ts` — dress · **samplePageProvider** · service · standInPhoto · **withServicePhotos**
 
