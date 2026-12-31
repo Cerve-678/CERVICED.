@@ -16,7 +16,7 @@ import { MiniProfile } from '../PageStylePicker';
 import { ProfileStylePreview } from '../ProfileStylePreview';
 import type { PageStyle } from '../../../constants/pageStyles';
 import type { BrandingPreviewPalette } from '../BrandingPreviewFrame';
-import { closeUpsFor } from './lookbookCloseUps';
+import { closeUpsFor, cutoutFor } from './lookbookCloseUps';
 import { samplePortfolio, samplePreviewContent, type LookbookSample } from './lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
@@ -237,6 +237,10 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
     [sample.trade, way.photoSeed],
   );
   const portfolio = useMemo(() => samplePortfolio(photoUris), [photoUris]);
+  const cutoutUri = useMemo(
+    () => (way.showsCutout ? Image.resolveAssetSource(cutoutFor(way.photoSeed).source)?.uri ?? null : null),
+    [way.showsCutout, way.photoSeed],
+  );
   const content = useMemo(() => samplePreviewContent(sample, photoUris), [sample, photoUris]);
   const themeKey = useMemo(() => lookThemeKey(look), [look]);
   const gradient = useMemo(() => [look.colours.backdrop, look.colours.sheet] as const, [look.colours.backdrop, look.colours.sheet]);
@@ -258,6 +262,7 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
       content={content}
       photoUris={photoUris}
       portfolio={portfolio}
+      cutoutUri={cutoutUri}
       rating={sample.rating}
       sectionOrder={look.sectionOrder}
       pinnedBarBottom={bottomRoom + 8}

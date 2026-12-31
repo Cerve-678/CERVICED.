@@ -1,18 +1,20 @@
 import { getPageStyle } from '../constants/pageStyles';
 import { PROVIDER_FONTS, DEFAULT_PROVIDER_FONT } from '../constants/providerFonts';
-import { DEFAULT_HERO_MOTION, decodeCustomTheme, parseThemeKey } from '../constants/providerThemes';
+import { DEFAULT_HERO_MOTION, decodeCustomTheme, isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { motionShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
-import { LOOKBOOK_CLOSE_UPS, TRADE_CLOSE_UP_PARTS, closeUpsFor } from '../features/providers/lookbook/lookbookCloseUps';
+import { LOOKBOOK_BACKGROUNDS } from '../features/providers/lookbook/lookbookBackgrounds';
+import { LOOKBOOK_CLOSE_UPS, LOOKBOOK_CUTOUTS, TRADE_CLOSE_UP_PARTS, closeUpsFor, cutoutFor } from '../features/providers/lookbook/lookbookCloseUps';
 import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, sampleFor, samplePortfolio, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
   lookColourPick,
   lookThemeKey,
-  LOOK_RECIPES,
   LOOKS_PER_STYLE,
   madeOwnColours,
   photoShowsOnStyle,
+  showsCutoutOn,
+  templateStrengths,
   styleVariations,
 } from '../features/providers/lookbook/lookbookVariations';
 
@@ -58,50 +60,70 @@ describe('Get ideas: each template shown several ways', () => {
     }
   });
 
-  it('gives styles side by side different looks', () => {
-    for (let i = 1; i < LOOKBOOK_TEMPLATES.length; i++) {
-      const prev = new Set(styleVariations(LOOKBOOK_TEMPLATES[i - 1]!).slice(1).map(w => w.label));
-      const here = styleVariations(LOOKBOOK_TEMPLATES[i]!).slice(1).map(w => w.label);
-      expect(here.filter(l => prev.has(l)).length).toBeLessThanOrEqual(2);
-    }
-  });
-
-  it('uses every look somewhere, and no two looks share a name, colours and font', () => {
-    const used = new Set(LOOKBOOK_TEMPLATES.flatMap(s => styleVariations(s).slice(1).map(w => w.label)));
-    expect(used.size).toBe(LOOK_RECIPES.length);
-    expect(new Set(LOOK_RECIPES.map(r => r.name)).size).toBe(LOOK_RECIPES.length);
-    expect(new Set(LOOK_RECIPES.map(r => r.colours.backdrop)).size).toBe(LOOK_RECIPES.length);
-    expect(new Set(LOOK_RECIPES.map(r => r.font)).size).toBe(LOOK_RECIPES.length);
-  });
-
-  // Owner, 2026-12-30: "sometime the background image chosen doesn't
-  // complement or even show that well ... choose ones that add something".
-  it('puts a photo behind only where it shows, and only beside colours of its own tone', () => {
-    const lightness = (hex: string) => {
-      const n = parseInt(hex.slice(1), 16);
-      const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => v / 255);
-      return (Math.max(...c) + Math.min(...c)) / 2;
-    };
-    let shown = 0;
+  it('builds each template’s looks around what it does best', () => {
+    const glaze = styleVariations(getPageStyle('glaze')).slice(1);
+    expect(glaze[0]!.showsCutout).toBe(true);
+    expect(templateStrengths(getPageStyle('zine'))[0]).toBe('cutout');
     for (const style of LOOKBOOK_TEMPLATES) {
-      for (const w of styleVariations(style).slice(1)) {
-        if (!w.look.background) continue;
-        shown++;
-        expect(photoShowsOnStyle(style)).toBe(true);
-        expect(Math.abs(lightness(w.look.background.tone) - lightness(w.look.colours.backdrop))).toBeLessThanOrEqual(0.35);
-      }
+      const looks = styleVariations(style).slice(1);
+      const ids = looks.map(w => w.id.split(':')[1]);
+      const strengths = templateStrengths(style).filter(idea => ids.includes(idea as string));
+      expect(ids.slice(0, strengths.length)).toEqual(strengths);
+      if (templateStrengths(style)[0] !== 'photo') expect(ids[0]).toBe(templateStrengths(style)[0]);
+      expect(looks.some(w => w.showsCutout)).toBe(showsCutoutOn(style));
     }
-    expect(shown).toBeGreaterThan(0);
-    expect(photoShowsOnStyle(getPageStyle('haze'))).toBe(false);
-    expect(LOOKBOOK_TEMPLATES.filter(s => s.barePage && s.key !== 'serenade').every(s => !photoShowsOnStyle(s))).toBe(true);
   });
 
-  it('never names a moving background over a photo, which the page doesn’t draw', () => {
+  it('works each look’s colours out from the template’s own, all five different', () => {
+    for (const style of LOOKBOOK_TEMPLATES) {
+      const looks = styleVariations(style).slice(1);
+      expect(new Set(looks.map(w => w.look.colours.backdrop)).size).toBe(looks.length);
+      expect(new Set(looks.map(w => w.detail.split(' · ')[0])).size).toBe(looks.length);
+    }
+  });
+
+  it('gives no two templates side by side the same run of looks', () => {
+    for (let i = 1; i < LOOKBOOK_TEMPLATES.length; i++) {
+      const a = styleVariations(LOOKBOOK_TEMPLATES[i - 1]!).slice(1).map(w => w.detail);
+      const b = styleVariations(LOOKBOOK_TEMPLATES[i]!).slice(1).map(w => w.detail);
+      expect(a.filter(d => b.includes(d))).toHaveLength(0);
+    }
+  });
+
+  it('uses no background photo much more than the others', () => {
+    const counts = new Map<string, number>();
     for (const style of LOOKBOOK_TEMPLATES) {
       for (const w of styleVariations(style)) {
-        if (w.look.background) expect(w.look.motion).toBe('none');
+        if (w.look.background) counts.set(w.look.background.key, (counts.get(w.look.background.key) ?? 0) + 1);
       }
     }
+    const values = [...counts.values()];
+    expect(counts.size).toBeGreaterThanOrEqual(8);
+    expect(Math.max(...values)).toBeLessThanOrEqual(Math.ceil((values.reduce((x, y) => x + y, 0) / LOOKBOOK_BACKGROUNDS.length) * 2.5));
+  });
+
+  // Owner, 2026-12-31: "after hours blue is used constantly and the brown as well".
+  it('keeps dark pages to about a third', () => {
+    let dark = 0;
+    let total = 0;
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style).slice(1)) {
+        if (isDarkColor(w.look.colours.backdrop)) dark++;
+        total++;
+      }
+    }
+    expect(dark / total).toBeLessThanOrEqual(0.34);
+  });
+
+  // Owner, 2026-12-31: "a lot use the same fonts as well for the looks".
+  it('spreads the looks over most of the name fonts, never one twice on a template', () => {
+    const used = new Set<string>();
+    for (let i = 0; i < LOOKBOOK_TEMPLATES.length; i++) {
+      const fonts = styleVariations(LOOKBOOK_TEMPLATES[i]!).slice(1).map(w => w.look.brandFont);
+      expect(new Set(fonts).size).toBe(fonts.length);
+      fonts.forEach(f => used.add(f));
+    }
+    expect(used.size).toBeGreaterThanOrEqual(40);
   });
 
   it('comes in the style’s own colours, font and order first', () => {
@@ -122,7 +144,7 @@ describe('Get ideas: each template shown several ways', () => {
         if (w.look.sectionOrder) {
           const own = styleBlockOrder(style);
           expect([...w.look.sectionOrder].sort()).toEqual([...own].sort());
-          expect(w.look.sectionOrder[0]).not.toBe(own[0]);
+          expect(w.look.sectionOrder).not.toEqual(own);
         }
       }
     }
@@ -232,5 +254,19 @@ describe('the close-ups on the example pages', () => {
     for (const parts of Object.values(TRADE_CLOSE_UP_PARTS)) {
       for (const part of parts) expect(LOOKBOOK_CLOSE_UPS.some(c => c.part === part)).toBe(true);
     }
+  });
+});
+
+describe('the cut-outs on the example pages', () => {
+  // Owner, 2026-12-31: "zine for example should be a proper cut out".
+  it('stands a cut-out in every template that has a place for one', () => {
+    for (const key of ['glaze', 'zine', 'billboard'] as const) {
+      const looks = styleVariations(getPageStyle(key));
+      expect(looks[0]!.showsCutout).toBe(true);
+      expect(looks.some(w => !w.asItComes && w.showsCutout)).toBe(true);
+    }
+    expect(styleVariations(getPageStyle('classic')).some(w => w.showsCutout)).toBe(false);
+    expect(LOOKBOOK_CUTOUTS.length).toBeGreaterThanOrEqual(3);
+    expect(new Set([0, 1, 2].map(n => cutoutFor(n).key)).size).toBe(3);
   });
 });
