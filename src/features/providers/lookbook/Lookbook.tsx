@@ -8,7 +8,7 @@
  * unsaved.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type ListRenderItemInfo } from 'react-native';
+import { FlatList, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type ListRenderItemInfo, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,6 +33,8 @@ const MINI_HEIGHT = 180;
 const GRID_PAD = 16;
 const GRID_GAP = 12;
 const USE_BAR_HEIGHT = 100;
+/** How many ways either side of the one on screen are drawn. */
+const WAYS_DRAWN_AROUND = 1;
 
 interface LookbookProps {
   visible: boolean;
@@ -164,32 +166,38 @@ function TemplateWays({ style, sample, palette: P, onBack, onUse }: {
   const current = ways[at] ?? ways[0]!;
   const labels = useMemo(() => [sample.kicker, sample.location], [sample.kicker, sample.location]);
 
-  const onViewable = useCallback(({ viewableItems }: { viewableItems: ReadonlyArray<{ index?: number | null | undefined }> }) => {
-    const first = viewableItems[0];
-    if (first?.index != null) setAt(first.index);
-  }, []);
-  const viewability = useMemo(() => ({ itemVisiblePercentThreshold: 60 }), []);
-
-  const renderWay = useCallback(({ item }: ListRenderItemInfo<LookbookVariation>) => (
-    <View style={{ width }}>
-      <WayPage way={item} sample={sample} labels={labels} bottomRoom={USE_BAR_HEIGHT + insets.bottom} />
-    </View>
-  ), [width, sample, labels, insets.bottom]);
+  // Which way is on screen, read as the pages slide, so its neighbours are
+  // already drawn by the time one comes into view.
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (width <= 0) return;
+    const index = Math.round(e.nativeEvent.contentOffset.x / width);
+    setAt(Math.min(Math.max(index, 0), ways.length - 1));
+  }, [width, ways.length]);
 
   return (
     <View style={[styles.root, { backgroundColor: P.bg }]}>
-      <FlatList
-        data={ways}
-        keyExtractor={w => w.id}
+      {/* A plain ScrollView, not a FlatList: a sideways list inside another
+          sideways list is drawn as a plain View by React Native, so every
+          page's own swiping rows (Maison's looks and menu cards, Tonal's
+          looks and services) stacked down the side as a column (owner,
+          2026-12-31: "portfolio in some designs should be horizontal not
+          vertical down the side"). Only the ways beside the one on screen
+          are drawn, as the list's window did. */}
+      <ScrollView
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        initialNumToRender={1}
-        windowSize={3}
-        renderItem={renderWay}
-        onViewableItemsChanged={onViewable}
-        viewabilityConfig={viewability}
-      />
+        onScroll={onScroll}
+        scrollEventThrottle={64}
+      >
+        {ways.map((item, index) => (
+          <View key={item.id} style={{ width }}>
+            {Math.abs(index - at) <= WAYS_DRAWN_AROUND ? (
+              <WayPage way={item} sample={sample} labels={labels} bottomRoom={USE_BAR_HEIGHT + insets.bottom} />
+            ) : null}
+          </View>
+        ))}
+      </ScrollView>
       <View style={[styles.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
         <TouchableOpacity onPress={onBack} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Back to the styles" style={styles.back}>
           <Ionicons name="chevron-back" size={22} color="#FFFFFF" />

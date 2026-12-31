@@ -233,6 +233,21 @@ describe('the list of styles', () => {
   });
 });
 
+describe('the ways of one template', () => {
+  // A sideways FlatList inside another sideways FlatList is drawn as a plain
+  // View, so Maison's and Tonal's swiping rows stacked down the side
+  // (owner, 2026-12-31: "portfolio in some designs should be horizontal not
+  // vertical down the side").
+  it('pages the ways in a plain ScrollView, so each page keeps its own swiping rows', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const source = fs.readFileSync(path.join(__dirname, '../features/providers/lookbook/Lookbook.tsx'), 'utf8');
+    const ways = source.slice(source.indexOf('function TemplateWays('), source.indexOf('const WayPage'));
+    expect(ways).toMatch(/<ScrollView\s+horizontal\s+pagingEnabled/);
+    expect(ways).not.toMatch(/<FlatList/);
+  });
+});
+
 describe('the close-ups on the example pages', () => {
   // Owner, 2026-12-30: "use parts like the eyes etc or lips not the whole photo";
   // 2026-12-31: "i think all should have eyes lips mixture".
