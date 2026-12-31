@@ -4,6 +4,7 @@ import { DEFAULT_HERO_MOTION, decodeCustomTheme, isDarkColor, parseThemeKey } fr
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { motionShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
 import { LOOKBOOK_BACKGROUNDS } from '../features/providers/lookbook/lookbookBackgrounds';
+import { HAND_TUNED_LOOKS } from '../features/providers/lookbook/lookbookHandTuned';
 import { LOOKBOOK_CLOSE_UPS, LOOKBOOK_CUTOUTS, TRADE_CLOSE_UP_PARTS, closeUpsFor, cutoutFor } from '../features/providers/lookbook/lookbookCloseUps';
 import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, SAMPLE_OPENING_HOURS, sampleDetails, sampleFor, samplePortfolio, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
 import {
@@ -67,9 +68,11 @@ describe('Get ideas: each template shown several ways', () => {
     for (const style of LOOKBOOK_TEMPLATES) {
       const looks = styleVariations(style).slice(1);
       const ids = looks.map(w => w.id.split(':')[1]);
-      const strengths = templateStrengths(style).filter(idea => ids.includes(idea as string));
-      expect(ids.slice(0, strengths.length)).toEqual(strengths);
-      if (templateStrengths(style)[0] !== 'photo') expect(ids[0]).toBe(templateStrengths(style)[0]);
+      if (!HAND_TUNED_LOOKS[style.key]) {
+        const strengths = templateStrengths(style).filter(idea => ids.includes(idea as string));
+        expect(ids.slice(0, strengths.length)).toEqual(strengths);
+        if (templateStrengths(style)[0] !== 'photo') expect(ids[0]).toBe(templateStrengths(style)[0]);
+      }
       expect(looks.some(w => w.showsCutout)).toBe(showsCutoutOn(style));
     }
   });
@@ -253,6 +256,40 @@ describe('the close-ups on the example pages', () => {
   it('has a close-up of every part a trade asks for', () => {
     for (const parts of Object.values(TRADE_CLOSE_UP_PARTS)) {
       for (const part of parts) expect(LOOKBOOK_CLOSE_UPS.some(c => c.part === part)).toBe(true);
+    }
+  });
+});
+
+describe('the standout templates’ hand-picked looks', () => {
+  // Owner, 2026-12-31: "Rules + hand-tuned", standouts one by one.
+  const standouts = ['zine', 'glaze', 'afterglow', 'billboard', 'linen', 'parlour', 'reel'] as const;
+
+  it('picks five looks by hand for each standout, and they are what Get ideas shows', () => {
+    for (const key of standouts) {
+      const tuned = HAND_TUNED_LOOKS[key]!;
+      expect(tuned).toHaveLength(5);
+      const looks = styleVariations(getPageStyle(key)).slice(1);
+      expect(looks.map(w => w.look.brandFont)).toEqual(tuned.map(t => t.font));
+      expect(looks.map(w => w.look.colours.backdrop)).toEqual(tuned.map(t => t.colours.backdrop));
+    }
+  });
+
+  it('uses real fonts, never one twice in a template, and only motion the template can show', () => {
+    for (const key of standouts) {
+      const style = getPageStyle(key);
+      const tuned = HAND_TUNED_LOOKS[key]!;
+      for (const t of tuned) {
+        expect(PROVIDER_FONTS.some(f => f.key === t.font)).toBe(true);
+        if (t.motion) expect(motionShowsOnStyle(t.motion, style)).toBe(true);
+      }
+      expect(new Set(tuned.map(t => t.font)).size).toBe(tuned.length);
+      expect(new Set(tuned.map(t => t.idea)).size).toBe(tuned.length);
+    }
+  });
+
+  it('keeps the cut-out on every look of a template built round one', () => {
+    for (const key of ['zine', 'glaze', 'billboard'] as const) {
+      expect(styleVariations(getPageStyle(key)).every(w => w.showsCutout)).toBe(true);
     }
   });
 });
