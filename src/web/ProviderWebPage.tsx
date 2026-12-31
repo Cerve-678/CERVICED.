@@ -18,7 +18,7 @@ import { BookingSheet } from '../features/bookings/BookingSheet';
 import type { BookingSheetProps, BookingSheetResult } from '../features/bookings/BookingSheet';
 import { FullImageViewer } from '../components/FullImageViewer';
 import { LogoZoomViewer, type LogoOrigin } from '../features/providers/LogoZoomViewer';
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from '../features/providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { BarePageFinish, finishDrawsOverPage, ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../features/providers/ProfileHeroBackdrop';
 import { heroPhotoPickLimit } from '../constants/pageStyles';
 import { backgroundPhotoBlur, isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../features/providers/additionalInfo';
@@ -500,7 +500,11 @@ function ProviderWebPageContent({
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
           {pageStyle.hazePage ? (
             <HazeBackdrop uri={heroPhotoUris[0] ?? provider.backgroundImage} colour={palette.OP.bg} accent={adaptiveAccentColor} />
-          ) : pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== 'serenade'} /> : null}
+          ) : pageStyle.barePage ? (
+            !provider.backgroundImage && finishDrawsOverPage(parseThemeKey(provider.profileTheme).finish, pageStyle)
+              ? <BarePageFinish colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]} finish={parseThemeKey(provider.profileTheme).finish} pageColour={palette.OP.bg} ground={sheetTop} />
+              : <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== 'serenade'} />
+          ) : null}
           {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? palette.OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           {pageStyle.satinPage ? <SpotlightSatin colour={palette.OP.bg} /> : null}
           <ScrollView
@@ -512,13 +516,12 @@ function ProviderWebPageContent({
           >
             {/* A page with no content area: the moving background over its colour, as in the app. */}
             {provider.backgroundImage ? null : (
-              <ProfileHeroOnPage
-                finish={parseThemeKey(provider.profileTheme).finish}
+              <ProfileHeroPageMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
                 contentArea={palette.baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
-                pageStyle={pageStyle}
+                barePage={!!pageStyle.barePage}
                 pageColour={palette.OP.bg}
               />
             )}

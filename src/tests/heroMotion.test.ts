@@ -224,7 +224,9 @@ describe('the butterfly and the cartoons on the edge go in front of the page top
       'src/features/provider-registration/InfoRegPagePreview.tsx',
     ]) {
       const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
-      expect(source).toMatch(/<ProfileHeroOnPage[\s\S]*?finish=[\s\S]*?pageStyle=\{pageStyle\}/);
+      expect(source).toMatch(/<ProfileHeroPageMotion[\s\S]*?barePage=\{!!pageStyle\.barePage\}/);
+      // The finish goes behind the whole page, in place of the flat page colour.
+      expect(source).toMatch(/finishDrawsOverPage\([\s\S]*?\)\s*\?\s*<BarePageFinish[\s\S]*?: <BarePageWash/);
       expect(source).toMatch(/<ProfileHeroBackdrop[\s\S]*?barePage=\{!!pageStyle\.barePage\}/);
     }
   });
@@ -254,7 +256,20 @@ describe('the hero finish on a page with no content area (owner, 2026-12-31)', (
   const { HERO_FINISHES } = require('../constants/providerThemes') as typeof import('../constants/providerThemes');
   const keys = HERO_FINISHES.map(f => f.key);
 
-  it('draws the picked finish over the page colour, where the colour used to hide it', () => {
+  it('keeps the second colour readable under the sections, which sit straight on the finish', () => {
+    const { readableSecondColour } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
+    const { contrastRatio } = require('../constants/providerThemes') as typeof import('../constants/providerThemes');
+    // A shade of the page colour comes back as it is.
+    expect(readableSecondColour('#4A2C20', '#6B4A3E')).toBe('#6B4A3E');
+    // A pale second colour under white ink on a dark page is pulled toward the page.
+    const pulled = readableSecondColour('#4A2C20', '#F5E6DC');
+    expect(pulled).not.toBe('#F5E6DC');
+    expect(contrastRatio('#F2EDEA', pulled)).toBeGreaterThanOrEqual(4.5);
+    // And a dark one under dark ink on a pale page.
+    expect(contrastRatio('#26201E', readableSecondColour('#F4ECEC', '#3A1F2A'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('draws the picked finish behind the page, where the page colour used to hide it', () => {
     const typeset = getPageStyle('typeset');
     expect(keys.filter(k => finishDrawsOverPage(k, typeset))).toEqual(keys.filter(k => !['blend', 'solid', 'intopage'].includes(k)));
     // Blend and Solid keep the page one colour, as every page in these styles looks today.

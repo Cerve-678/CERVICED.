@@ -50,7 +50,7 @@ import { SafeAreaView, WindowControlsInsetProvider } from "../../components/Safe
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from "../../features/providers/ProfileHeroBackdrop";
+import ProfileHeroBackdrop, { BarePageFinish, finishDrawsOverPage, ProfileHeroFrontMotion, ProfileHeroPageMotion } from "../../features/providers/ProfileHeroBackdrop";
 import { useSheetTop } from "../../features/providers/page/useSheetTop";
 import { FullImageViewer } from "../../components/FullImageViewer";
 import { TapOutPhotoPage } from "../../components/TapOutPhotoPage";
@@ -3655,7 +3655,11 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         {/* Haze: their photo blurred into soft colour behind the whole page. */}
         {pageStyle.hazePage ? (
           <HazeBackdrop uri={heroPhotoUris[0] ?? provider.backgroundImage} colour={OP.bg} accent={adaptiveAccentColor} style={styles.heroImage} />
-        ) : pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== "serenade"} style={styles.heroImage} /> : null}
+        ) : pageStyle.barePage ? (
+            !provider.backgroundImage && finishDrawsOverPage(parseThemeKey(provider.profileTheme).finish, pageStyle)
+              ? <BarePageFinish colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]} finish={parseThemeKey(provider.profileTheme).finish} pageColour={OP.bg} ground={sheetTop} style={styles.heroImage} />
+              : <BarePageWash colour={OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== "serenade"} style={styles.heroImage} />
+          ) : null}
         {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? baseTheme.hero : baseTheme.hero} style={styles.heroImage} /> : null}
         {/* Spotlight: satin in the page colour down the whole page. */}
         {pageStyle.satinPage ? <SpotlightSatin colour={OP.bg} style={styles.heroImage} /> : null}
@@ -4523,13 +4527,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             {/* A page with no content area: the moving background over the
                 page's own colour, which hid it, and behind the top. */}
             {provider.backgroundImage ? null : (
-              <ProfileHeroOnPage
-                finish={parseThemeKey(provider.profileTheme).finish}
+              <ProfileHeroPageMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
                 contentArea={baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
-                pageStyle={pageStyle}
+                barePage={!!pageStyle.barePage}
                 pageColour={OP.bg}
               />
             )}
