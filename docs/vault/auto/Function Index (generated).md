@@ -5,7 +5,7 @@
 
 #generated
 
-**6367 functions** across **957 files**.
+**6370 functions** across **958 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -520,7 +520,7 @@
 
 ### `src/features/providers/lookbook/` (5)
 - `Lookbook.tsx` — backgroundImage · content · cutoutUri · details · gradient · labels · **Lookbook** · LookbookBody · onViewable · photoUris · portfolio · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
-- `lookbookCloseUps.ts` — **closeUpsFor** · **cutoutFor** · tradeCloseUps
+- `lookbookCloseUps.ts` — **closeUpsFor** · **cutoutFor** · mixedCloseUps
 - `lookbookColours.ts` — **analogousOf** · clamp · **colourName** · **contrastOf** · **dayOf** · **hexToHsl** · **hslToHex** · leadHue · **nightOf** · to
 - `lookbookSamples.ts` — **sampleDetails** · **sampleFor** · **samplePortfolio** · **samplePreviewContent** · **tradeFromKicker**
 - `lookbookVariations.ts` — backgroundsFor · buildVariations · bump · can · colourSteps · **comesInColours** · fontName · fontsOf · ideasFor · letteringOf · lookbookPlan · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionFor · motionName · orderWith · orderWords · **photoShowsOnStyle** · pickFont · same · score · **showsCutoutOn** · **styleVariations** · **templateStrengths** · tunedVariation
@@ -930,8 +930,9 @@
 - `webStripe.ts` — **getWebStripe**
 - `WebText.tsx` — count · drawnLines · FittedText · fontSizeOf · LineCountedText · measure · measureAfterResize · measureScale · ownWidth · past · reachPastParent · set · setElement · setSizes · WebText
 
-### `src/web/dev/` (3)
+### `src/web/dev/` (4)
 - `BrandingPreviewComparison.tsx` — **BrandingPreviewComparison** · details · Pair · provider
+- `LookbookDev.tsx` — labels · **LookbookDev** · ways
 - `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType
 - `samplePageProvider.ts` — dress · **samplePageProvider** · service · standInPhoto · **withServicePhotos**
 
