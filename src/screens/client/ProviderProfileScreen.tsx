@@ -110,6 +110,7 @@ import { AddOnPickerModal } from "../../features/bookings/AddOnPickerModal";
 import type { ClientPromotion } from "../../types/database";
 import {
   accentOnSheet,
+  backgroundPhotoBlur,
   blend,
   parseThemeKey,
   resolveProviderTheme,
@@ -3625,6 +3626,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               style={[styles.heroImage, { opacity: 0.88 }]}
               contentFit="cover"
               transition={0}
+              blurRadius={backgroundPhotoBlur(provider.profileTheme)}
             />
             <LinearGradient
               colors={["rgba(0,0,0,0.38)", "rgba(0,0,0,0.18)", "transparent"]}

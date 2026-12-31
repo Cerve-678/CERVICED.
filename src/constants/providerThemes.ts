@@ -681,6 +681,17 @@ const SELFIES_PART = 'selfies';
 /** Written after every other part when the provider turns their photos off
  *  at the top (Branding → Your Photos, owner 2026-12-30). */
 const NO_TOP_PHOTOS_PART = 'notopphotos';
+/** Written after every other part when the provider blurs the photo behind
+ *  their page (Branding → Background image, owner 2026-12-31). */
+const BLUR_BACKGROUND_PART = 'blurbg';
+
+/** How strongly a blurred background photo is softened, wherever it's drawn. */
+export const BACKGROUND_PHOTO_BLUR_RADIUS = 20;
+
+/** The blur for the photo behind a page: none unless the provider switched it on. */
+export function backgroundPhotoBlur(key: string | null | undefined): number {
+  return parseThemeKey(key).blurBackground ? BACKGROUND_PHOTO_BLUR_RADIUS : 0;
+}
 
 export function encodeThemeKey(
   base: string,
@@ -717,8 +728,12 @@ export function encodeThemeKey(
    *  Off writes a thirteenth part, after the intro and reveal, which an older
    *  build skips, so it reads every other part as before and shows the photos. */
   topPhotos = true,
+  /** Branding → Background image: the photo behind the page is blurred. On
+   *  writes a part after every other, which an older build skips, so it reads
+   *  every other part as before and shows the photo sharp. */
+  blurBackground = false,
 ): string {
-  const moving = intro !== DEFAULT_PAGE_INTRO || reveal !== DEFAULT_PAGE_REVEAL || !topPhotos;
+  const moving = intro !== DEFAULT_PAGE_INTRO || reveal !== DEFAULT_PAGE_REVEAL || !topPhotos || blurBackground;
   if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies || moving) {
     const seventh = pageStyle === 'custom'
       ? encodeCustomChoices(custom)
@@ -728,7 +743,8 @@ export function encodeThemeKey(
     const eight = `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
     if (moving) {
       const eleven = `${eight}|${nameCase ?? ''}|${selfies ? SELFIES_PART : ''}|${intro}`;
-      if (!topPhotos) return `${eleven}|${reveal}|${NO_TOP_PHOTOS_PART}`;
+      const after = [!topPhotos && NO_TOP_PHOTOS_PART, blurBackground && BLUR_BACKGROUND_PART].filter((part): part is string => !!part);
+      if (after.length > 0) return `${eleven}|${reveal}|${after.join('|')}`;
       return reveal !== DEFAULT_PAGE_REVEAL ? `${eleven}|${reveal}` : eleven;
     }
     if (selfies) return `${eight}|${nameCase ?? ''}|${SELFIES_PART}`;
@@ -776,13 +792,15 @@ export function parseThemeKey(key: string | null | undefined): {
   reveal: PageReveal;
   /** The style's top shows their photos; false when they turned them off. */
   topPhotos: boolean;
+  /** The photo behind the page is blurred. */
+  blurBackground: boolean;
 } {
   if (!key) {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
       monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false,
-      intro: DEFAULT_PAGE_INTRO, reveal: DEFAULT_PAGE_REVEAL, topPhotos: true,
+      intro: DEFAULT_PAGE_INTRO, reveal: DEFAULT_PAGE_REVEAL, topPhotos: true, blurBackground: false,
     };
   }
   const parts = key.split('|');
@@ -815,6 +833,7 @@ export function parseThemeKey(key: string | null | undefined): {
     intro: isPageIntro(intro) ? intro : DEFAULT_PAGE_INTRO,
     reveal: isPageReveal(reveal) ? reveal : DEFAULT_PAGE_REVEAL,
     topPhotos: !later.includes(NO_TOP_PHOTOS_PART),
+    blurBackground: later.includes(BLUR_BACKGROUND_PART),
   };
 }
 
