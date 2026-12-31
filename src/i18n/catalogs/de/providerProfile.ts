@@ -430,6 +430,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
   "providerProfile.branding.blurPhoto": "Foto weichzeichnen",
   "providerProfile.branding.blurPhotoOn": "Dein Foto liegt weich und verschwommen hinter deiner Seite.",
   "providerProfile.branding.blurPhotoOff": "Dein Foto ist so hinter deiner Seite zu sehen, wie es ist.",
+  "providerProfile.branding.readyBackgrounds": "Oder nimm einen von uns",
+  "providerProfile.branding.useReadyBackground": "{name} hinter deiner Seite verwenden",
   "providerProfile.policies.permissionTitle": "Berechtigung erforderlich",
   "providerProfile.policies.cancel.title": "Stornierung",
   "providerProfile.policies.noticeRequired": "Erforderlicher Vorlauf",

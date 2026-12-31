@@ -430,6 +430,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
   "providerProfile.branding.blurPhoto": "Desenfocar la foto",
   "providerProfile.branding.blurPhotoOn": "Tu foto queda suave y desenfocada detrás de tu página.",
   "providerProfile.branding.blurPhotoOff": "Tu foto se ve tal cual detrás de tu página.",
+  "providerProfile.branding.readyBackgrounds": "O elige uno de los nuestros",
+  "providerProfile.branding.useReadyBackground": "Usar {name} detrás de tu página",
   "providerProfile.policies.permissionTitle": "Permiso necesario",
   "providerProfile.policies.cancel.title": "Cancelación",
   "providerProfile.policies.noticeRequired": "Antelación necesaria",

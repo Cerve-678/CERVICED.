@@ -20,7 +20,7 @@ import { DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL } from '../../../constants/page
 import { finishShowsOnStyle } from '../ProfileHeroBackdrop';
 import type { NameCase } from '../../../constants/nameCase';
 import { styleBlockOrder, type PageBlockKey } from '../page/sectionOrder';
-import { LOOKBOOK_BACKGROUNDS, type LookbookBackground } from './lookbookBackgrounds';
+import { READY_BACKGROUNDS, type ReadyBackground } from '../readyBackgrounds';
 import { HAND_TUNED_LOOKS, type TunedLook } from './lookbookHandTuned';
 import { analogousOf, colourName, contrastOf, dayOf, hexToHsl, nightOf } from './lookbookColours';
 
@@ -35,7 +35,7 @@ export interface LookbookLook {
   /** Null follows the style's own order. */
   sectionOrder: readonly PageBlockKey[] | null;
   /** A photo behind the page, or null for the colours alone. */
-  background: LookbookBackground | null;
+  background: ReadyBackground | null;
   /** How the colours are drawn behind the top: a pattern ("Pattern behind")
    *  or DEFAULT_HERO_FINISH. */
   finish: HeroFinish;
@@ -405,14 +405,14 @@ function finishName(key: HeroFinish): string {
 /** The background photos that suit the colours: close in lightness and
  *  hue. None when nothing suits, and then the look isn't offered (owner,
  *  2026-12-31: "u dont need to overly use background if they dont work"). */
-function backgroundsFor(colours: StyleColours): LookbookBackground[] {
+function backgroundsFor(colours: StyleColours): ReadyBackground[] {
   const want = hexToHsl(colours.backdrop);
-  const score = (b: LookbookBackground) => {
+  const score = (b: ReadyBackground) => {
     const t = hexToHsl(b.tone);
     const hue = want.s > 0.12 && t.s > 0.12 ? Math.min(Math.abs(t.h - want.h), 360 - Math.abs(t.h - want.h)) / 180 : 0.15;
     return Math.abs(t.l - want.l) * 2 + hue;
   };
-  return LOOKBOOK_BACKGROUNDS.filter(b => score(b) <= BACKGROUND_FIT).sort((a, b) => score(a) - score(b));
+  return READY_BACKGROUNDS.filter(b => score(b) <= BACKGROUND_FIT).sort((a, b) => score(a) - score(b));
 }
 
 /** How close a photo has to sit to the colours to be used at all. */

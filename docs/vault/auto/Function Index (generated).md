@@ -5,7 +5,7 @@
 
 #generated
 
-**6377 functions** across **959 files**.
+**6390 functions** across **961 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -519,12 +519,13 @@
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · nudge · openInstagram · openLink
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · **tearBand** · TearLine · **TicketDesign** · TornEdge
 
-### `src/features/providers/lookbook/` (5)
-- `Lookbook.tsx` — backgroundImage · content · cutoutUri · details · gradient · labels · **Lookbook** · LookbookBody · onScroll · photoUris · portfolio · renderTemplate · TemplateCard · TemplateWays · themeKey · WayPage · ways
+### `src/features/providers/lookbook/` (6)
+- `Lookbook.tsx` — backgroundImage · content · cutoutUri · details · gradient · labels · logoUri · **Lookbook** · LookbookBody · onScroll · photoUris · portfolio · renderTemplate · TemplateCard · TemplateWays · themeKey · topPhotoUris · WayPage · ways
 - `lookbookCloseUps.ts` — **closeUpsFor** · **cutoutFor** · mixedCloseUps
 - `lookbookColours.ts` — **analogousOf** · clamp · **colourName** · **contrastOf** · **dayOf** · **hexToHsl** · **hslToHex** · leadHue · **nightOf** · to
+- `lookbookLogos.ts` — **logoFor** · **logoKeyFor**
 - `lookbookSamples.ts` — **sampleDetails** · **samplePortfolio** · **samplePreviewContent**
-- `lookbookVariations.ts` — backgroundsFor · buildVariations · bump · can · colourSteps · **comesInColours** · fontName · fontsOf · ideasFor · letteringOf · lookbookPlan · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionFor · motionName · orderWith · orderWords · **photoShowsOnStyle** · pickFont · same · score · **showsCutoutOn** · **styleVariations** · **templateStrengths** · tunedVariation
+- `lookbookVariations.ts` — backgroundsFor · behindTheName · buildVariations · bump · can · colourSteps · **comesInColours** · finishName · fontName · fontsOf · ideasFor · letteringOf · lookbookPlan · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionFor · motionName · orderWith · orderWords · patternFor · **patternShowsOnStyle** · photoIsTheIdea · **photoShowsOnStyle** · pickFont · same · score · **showsCutoutOn** · **styleVariations** · **templateStrengths** · tunedVariation
 
 ### `src/features/providers/page/` (25)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
@@ -676,7 +677,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — addTopPhoto · applyLook · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · finishTour · handleImageCropped · handleSave · handleThemeChange · jumpPreviewTo · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · previewTourShown · removeCutout · removeImage · removePortrait · removeTopPhoto · replayTour · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · takeLook · toggleInPortfolio · topPhotoItems · undoLook · uploadBackgroundImage
+- `BrandingScreen.tsx` — addTopPhoto · applyLook · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · chooseReadyBackground · finishTour · handleImageCropped · handleSave · handleThemeChange · jumpPreviewTo · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · previewTourShown · removeCutout · removeImage · removePortrait · removeTopPhoto · replayTour · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · takeLook · toggleInPortfolio · topPhotoItems · undoLook · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
@@ -932,8 +933,9 @@
 - `webStripe.ts` — **getWebStripe**
 - `WebText.tsx` — count · drawnLines · FittedText · fontSizeOf · LineCountedText · measure · measureAfterResize · measureScale · ownWidth · past · reachPastParent · set · setElement · setSizes · WebText
 
-### `src/web/dev/` (3)
+### `src/web/dev/` (4)
 - `BrandingPreviewComparison.tsx` — **BrandingPreviewComparison** · details · Pair · provider
+- `LookbookDev.tsx` — labels · **LookbookDev** · ways
 - `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType
 - `samplePageProvider.ts` — dress · **samplePageProvider** · service · standInPhoto · **withServicePhotos**
 

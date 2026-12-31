@@ -438,6 +438,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
   "providerProfile.branding.blurPhoto": "Rozmyj zdjęcie",
   "providerProfile.branding.blurPhotoOn": "Twoje zdjęcie jest miękko rozmyte za Twoją stroną.",
   "providerProfile.branding.blurPhotoOff": "Twoje zdjęcie widać za Twoją stroną takie, jakie jest.",
+  "providerProfile.branding.readyBackgrounds": "Albo wybierz jedno z naszych",
+  "providerProfile.branding.useReadyBackground": "Użyj {name} za swoją stroną",
   "providerProfile.policies.permissionTitle": "Wymagane uprawnienie",
   "providerProfile.policies.cancel.title": "Odwołanie",
   "providerProfile.policies.noticeRequired": "Wymagane wyprzedzenie",
