@@ -149,6 +149,7 @@ interface LookSnapshot {
   heroMotion: HeroMotion;
   sectionOrder: PageBlockKey[] | null;
   backgroundImage: string | null;
+  topPhotos: boolean;
 }
 const BRANDING_PARTS: { key: BrandingPart; label: string }[] = [
   // Owner, 2026-12-02: Colours before Layout, and Branding opens on it.
@@ -930,14 +931,19 @@ export default function BrandingScreen({ navigation }: any) {
   // lettering, never their photos, words or services. Unsaved, like any
   // other change here, and Undo puts back what it replaced.
   const applyLook = useCallback((look: LookbookLook, label: string, takeColours: boolean) => {
-    const before: LookSnapshot = { themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage };
+    const before: LookSnapshot = { themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage, topPhotos };
     keptFontRef.current = null;
     keptColoursRef.current = null;
     setPageStyle(look.pageStyle);
-    if (takeColours) {
-      handleThemeChange(lookColourPick(look));
-      setHeroFinish(DEFAULT_HERO_FINISH);
-    }
+    if (takeColours) handleThemeChange(lookColourPick(look));
+    // A pattern is the look's own idea, so it comes with or without the
+    // example's colours; otherwise their finish goes back to the plain one
+    // only when they take the example's colours.
+    if (takeColours || look.finish !== DEFAULT_HERO_FINISH) setHeroFinish(look.finish);
+    // A pattern is drawn only where there's no photo behind the page, so a
+    // pattern look takes their photo away (Undo puts it back).
+    if (look.finish !== DEFAULT_HERO_FINISH) setBackgroundImage(null);
+    setTopPhotos(look.topPhotos);
     setBrandFont(look.brandFont);
     setNameCase(look.nameCase);
     setHeroMotion(look.motion);
@@ -960,7 +966,7 @@ export default function BrandingScreen({ navigation }: any) {
         }
       })();
     }
-  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage, handleThemeChange, handleImageCropped]);
+  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage, topPhotos, handleThemeChange, handleImageCropped]);
 
   const takeLook = useCallback((look: LookbookLook, label: string) => {
     if (limited && look.pageStyle !== DEFAULT_PAGE_STYLE) {
@@ -996,6 +1002,7 @@ export default function BrandingScreen({ navigation }: any) {
     setHeroMotion(b.heroMotion);
     setSectionOrder(b.sectionOrder);
     setBackgroundImage(b.backgroundImage);
+    setTopPhotos(b.topPhotos);
     setTriedLook(null);
     Haptics.selectionAsync().catch(() => {});
   }, [triedLook, handleThemeChange]);
