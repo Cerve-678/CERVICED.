@@ -183,14 +183,37 @@ describe('the butterfly and the cartoons on the edge go in front of the page top
     expect(motionDrawsOverPage(undefined, true)).toBe(false);
   });
 
-  it('greys out in Branding only what a solid top would hide (owner, 2026-12-11)', () => {
-    const { motionShowsOnStyle } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
-    const { PAGE_STYLES, getPageStyle } = require('../constants/pageStyles') as typeof import('../constants/pageStyles');
-    // Measured: Lava, Bird and the rest don't show on these tops at all.
+  it('draws every one in front of a solid top, faded, rather than greying them out (owner, 2026-12-31)', () => {
+    const { frontMotionOpacity, MOTION_OVER_TOP_OPACITY } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
+    const { PAGE_STYLES } = require('../constants/pageStyles') as typeof import('../constants/pageStyles');
+    // Measured on 2026-12-11: Lava, Bird and the rest didn't show behind these tops at all.
     expect(PAGE_STYLES.filter(p => p.topHidesMotion).map(p => p.key).sort()).toEqual(['boutique', 'callingCard', 'latte', 'lounge', 'neon']);
-    expect(HERO_MOTIONS.filter(m => motionShowsOnStyle(m.key, getPageStyle('lounge'))).map(m => m.key)).toEqual(['none', 'butterfly', 'polish', 'puff', 'cat']);
-    expect(HERO_MOTIONS.every(m => motionShowsOnStyle(m.key, getPageStyle('classic')))).toBe(true);
-    expect(HERO_MOTIONS.every(m => motionShowsOnStyle(m.key, getPageStyle('typeset')))).toBe(true);
+    for (const m of HERO_MOTIONS) {
+      if (m.key === 'none') continue;
+      expect(motionDrawsInFront(m.key, true)).toBe(true);
+    }
+    expect(motionDrawsInFront('none', true)).toBe(false);
+    // The ones that always go in front keep their full strength; the rest are faded over the block.
+    expect(frontMotionOpacity('cat', true)).toBe(1);
+    expect(frontMotionOpacity('butterfly', true)).toBe(1);
+    expect(frontMotionOpacity('lava', true)).toBe(MOTION_OVER_TOP_OPACITY);
+    expect(frontMotionOpacity('bird', true)).toBe(MOTION_OVER_TOP_OPACITY);
+    expect(frontMotionOpacity('lava', false)).toBe(1);
+    expect(MOTION_OVER_TOP_OPACITY).toBeLessThan(0.6);
+  });
+
+  it('tells every screen that draws a page when its top is solid, so a motion is drawn once', () => {
+    for (const file of [
+      'src/screens/client/ProviderProfileScreen.tsx',
+      'src/web/ProviderWebPage.tsx',
+      'src/web/dev/PageStylePreview.tsx',
+      'src/features/providers/ProfileStylePreview.tsx',
+      'src/features/provider-registration/InfoRegPagePreview.tsx',
+    ]) {
+      const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
+      expect(source).toMatch(/<ProfileHeroBackdrop[\s\S]*?topHidesMotion=\{!!(palette\.)?pageStyle\.topHidesMotion\}/);
+      expect(source).toMatch(/<ProfileHeroFrontMotion[\s\S]*?topHidesMotion=\{!!(palette\.)?pageStyle\.topHidesMotion\}/);
+    }
   });
 
   it('draws them over the page colour wherever a page with no content area shows', () => {
@@ -198,9 +221,10 @@ describe('the butterfly and the cartoons on the edge go in front of the page top
       'src/screens/client/ProviderProfileScreen.tsx',
       'src/web/ProviderWebPage.tsx',
       'src/features/providers/ProfileStylePreview.tsx',
+      'src/features/provider-registration/InfoRegPagePreview.tsx',
     ]) {
       const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
-      expect(source).toContain('<ProfileHeroPageMotion');
+      expect(source).toMatch(/<ProfileHeroOnPage[\s\S]*?finish=[\s\S]*?pageStyle=\{pageStyle\}/);
       expect(source).toMatch(/<ProfileHeroBackdrop[\s\S]*?barePage=\{!!pageStyle\.barePage\}/);
     }
   });
@@ -221,5 +245,37 @@ describe('the butterfly and the cartoons on the edge go in front of the page top
   it('keeps its flight under the buttons over the client profile', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'screens', 'client', 'ProviderProfileScreen.tsx'), 'utf8');
     expect(source).toMatch(/<ProfileHeroFrontMotion[\s\S]*?below=\{headerBottom\}/);
+  });
+});
+
+describe('the hero finish on a page with no content area (owner, 2026-12-31)', () => {
+  const { finishDrawsOverPage, finishShowsOnStyle } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
+  const { getPageStyle, PAGE_STYLES } = require('../constants/pageStyles') as typeof import('../constants/pageStyles');
+  const { HERO_FINISHES } = require('../constants/providerThemes') as typeof import('../constants/providerThemes');
+  const keys = HERO_FINISHES.map(f => f.key);
+
+  it('draws the picked finish over the page colour, where the colour used to hide it', () => {
+    const typeset = getPageStyle('typeset');
+    expect(keys.filter(k => finishDrawsOverPage(k, typeset))).toEqual(keys.filter(k => !['blend', 'solid', 'intopage'].includes(k)));
+    // Blend and Solid keep the page one colour, as every page in these styles looks today.
+    expect(finishDrawsOverPage('blend', typeset)).toBe(false);
+    expect(finishDrawsOverPage('solid', typeset)).toBe(false);
+  });
+
+  it('leaves a page with a content area to the backdrop, which already shows it', () => {
+    expect(keys.some(k => finishDrawsOverPage(k, getPageStyle('classic')))).toBe(false);
+    expect(keys.every(k => finishShowsOnStyle(k, getPageStyle('classic')))).toBe(true);
+  });
+
+  it('greys out in Branding only what still cannot show', () => {
+    const bare = PAGE_STYLES.filter(p => p.barePage && !p.hazePage && !p.satinPage);
+    expect(bare.length).toBeGreaterThan(20);
+    for (const style of bare) {
+      expect(keys.filter(k => !finishShowsOnStyle(k, style))).toEqual(['intopage']);
+    }
+    // Spotlight's satin and Haze's blurred photo run all the way down: a finish would cover them at the top.
+    for (const key of ['spotlight', 'haze'] as const) {
+      expect(keys.filter(k => finishShowsOnStyle(k, getPageStyle(key)))).toEqual(['blend', 'solid']);
+    }
   });
 });

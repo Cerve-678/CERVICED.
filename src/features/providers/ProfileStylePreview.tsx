@@ -17,7 +17,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from "./ProfileHeroBackdrop";
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from "./ProfileHeroBackdrop";
 import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
 import { getPageStyle, policyPicturePlacement, withTitleFont, type PageSectionKey } from "../../constants/pageStyles";
@@ -1263,7 +1263,7 @@ export function ProfileStylePreview({
             />
           </>
         ) : (
-          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} frontMotionDrawnSeparately barePage={!!pageStyle.barePage} ground={sheetTop} contentArea={baseTheme.bg} style={StyleSheet.absoluteFill} />
+          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} frontMotionDrawnSeparately barePage={!!pageStyle.barePage} topHidesMotion={!!pageStyle.topHidesMotion} ground={sheetTop} contentArea={baseTheme.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.hazePage ? (
@@ -1275,7 +1275,7 @@ export function ProfileStylePreview({
     <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false}>
       <View>
         {/* A page with no content area: the moving background over its colour. */}
-        {backgroundImage ? null : <ProfileHeroPageMotion colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} barePage={!!pageStyle.barePage} pageColour={OP.bg} />}
+        {backgroundImage ? null : <ProfileHeroOnPage finish={finish} colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} pageStyle={pageStyle} pageColour={OP.bg} />}
         <View style={styles.heroInfo}>
           {zone("top", "Top", <ProfileHeroLayout
             pageStyle={pageStyle}
@@ -1417,7 +1417,7 @@ export function ProfileStylePreview({
         </View>
 
         {/* The butterfly and the cartoons on the edge go over the top, as on the profile. */}
-        {backgroundImage ? null : <ProfileHeroFrontMotion colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} pageColour={pageStyle.barePage ? OP.bg : undefined} />}
+        {backgroundImage ? null : <ProfileHeroFrontMotion topHidesMotion={!!pageStyle.topHidesMotion} colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} pageColour={pageStyle.barePage ? OP.bg : undefined} />}
 
         <View
           onLayout={e => onSheetTop(e.nativeEvent.layout.y)}

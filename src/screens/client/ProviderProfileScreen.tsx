@@ -50,7 +50,7 @@ import { SafeAreaView, WindowControlsInsetProvider } from "../../components/Safe
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from "../../features/providers/ProfileHeroBackdrop";
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from "../../features/providers/ProfileHeroBackdrop";
 import { useSheetTop } from "../../features/providers/page/useSheetTop";
 import { FullImageViewer } from "../../components/FullImageViewer";
 import { TapOutPhotoPage } from "../../components/TapOutPhotoPage";
@@ -3639,6 +3639,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             motion={parseThemeKey(provider.profileTheme).motion}
             frontMotionDrawnSeparately
             barePage={!!pageStyle.barePage}
+            topHidesMotion={!!pageStyle.topHidesMotion}
             ground={sheetTop}
             contentArea={baseTheme.bg}
             style={styles.heroImage}
@@ -4520,12 +4521,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             {/* A page with no content area: the moving background over the
                 page's own colour, which hid it, and behind the top. */}
             {provider.backgroundImage ? null : (
-              <ProfileHeroPageMotion
+              <ProfileHeroOnPage
+                finish={parseThemeKey(provider.profileTheme).finish}
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
                 contentArea={baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
-                barePage={!!pageStyle.barePage}
+                pageStyle={pageStyle}
                 pageColour={OP.bg}
               />
             )}
@@ -4560,6 +4562,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                 can't cover them. */}
             {provider.backgroundImage ? null : (
               <ProfileHeroFrontMotion
+                topHidesMotion={!!pageStyle.topHidesMotion}
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
                 contentArea={baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}

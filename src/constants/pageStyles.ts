@@ -512,8 +512,9 @@ export interface PageStyle {
   satinPage?: boolean;
   /** The top paints a solid background of its own over the whole backdrop
    *  (Lounge's colour block, Neon's wall), so a moving background drawn
-   *  behind the page can't show; only the ones drawn in front of the top
-   *  (motionDrawsInFront) do. Branding greys the rest out (owner, 2026-12-11). */
+   *  behind the page can't show. Every moving background is drawn in front
+   *  of the top instead, faded so the name stays easy to read
+   *  (motionDrawsInFront; owner, 2026-12-31). */
   topHidesMotion?: boolean;
   /** Portfolio photos with big round corners (Lounge, Soft Focus, Bow). */
   roundedPhotos?: boolean;

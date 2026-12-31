@@ -18,7 +18,7 @@ import { BookingSheet } from '../features/bookings/BookingSheet';
 import type { BookingSheetProps, BookingSheetResult } from '../features/bookings/BookingSheet';
 import { FullImageViewer } from '../components/FullImageViewer';
 import { LogoZoomViewer, type LogoOrigin } from '../features/providers/LogoZoomViewer';
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../features/providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from '../features/providers/ProfileHeroBackdrop';
 import { heroPhotoPickLimit } from '../constants/pageStyles';
 import { isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../features/providers/additionalInfo';
@@ -491,6 +491,7 @@ function ProviderWebPageContent({
               motion={parseThemeKey(provider.profileTheme).motion}
               frontMotionDrawnSeparately
               barePage={!!pageStyle.barePage}
+              topHidesMotion={!!pageStyle.topHidesMotion}
               ground={sheetTop}
               contentArea={palette.baseTheme.bg}
               style={StyleSheet.absoluteFill}
@@ -511,12 +512,13 @@ function ProviderWebPageContent({
           >
             {/* A page with no content area: the moving background over its colour, as in the app. */}
             {provider.backgroundImage ? null : (
-              <ProfileHeroPageMotion
+              <ProfileHeroOnPage
+                finish={parseThemeKey(provider.profileTheme).finish}
                 colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
                 contentArea={palette.baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
-                barePage={!!pageStyle.barePage}
+                pageStyle={pageStyle}
                 pageColour={palette.OP.bg}
               />
             )}
@@ -553,6 +555,7 @@ function ProviderWebPageContent({
             {/* The butterfly and the cartoons on the edge go over the top rather than behind it, as in the app. */}
             {provider.backgroundImage ? null : (
               <ProfileHeroFrontMotion
+                topHidesMotion={!!pageStyle.topHidesMotion}
                 colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
                 contentArea={palette.baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
