@@ -5,7 +5,7 @@
 
 #generated
 
-**6363 functions** across **956 files**.
+**6366 functions** across **956 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -404,7 +404,7 @@
 - `profileMapper.ts` — **mapProviderProfileData**
 - `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · **accentFillOf** · **accentOnPage** · AccordionPolicies · **bandEdge** · bandSectionPalette · **barePageLineAccent** · boardRowsPalette · **bookByRole** · **boxesServices** · **brandBoardColoursOf** · **capsuleServiceSurface** · **customTextStyle** · fold · **framesOwnSections** · **GlossShine** · HeadingLine · **headingSitsInBoxLine** · **inkRowBookWord** · **inkRowBox** · **inRoleBoxes** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · isGreyAccent · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **onBillboardBand** · **onLinenBand** · **onSalonBand** · **onTeahousePanel** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · PolicyRowsLayout · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · Squiggle · **StyledPolicyList** · styleServiceCardSurface · teahousePanelPalette · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
-- `ProfileStylePreview.tsx` — aboutBody · categories · heroAbout · lines · list · maisonFactList · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · serviceTypes · spotSet · typeCounts · zone
+- `ProfileStylePreview.tsx` — aboutBody · categories · heroAbout · lines · list · maisonFactList · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · ReviewQuote · serviceTypes · spotSet · typeCounts · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
@@ -519,10 +519,10 @@
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · **tearBand** · TearLine · **TicketDesign** · TornEdge
 
 ### `src/features/providers/lookbook/` (5)
-- `Lookbook.tsx` — backgroundImage · content · cutoutUri · gradient · labels · **Lookbook** · LookbookBody · onViewable · photoUris · portfolio · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
+- `Lookbook.tsx` — backgroundImage · content · cutoutUri · details · gradient · labels · **Lookbook** · LookbookBody · onViewable · photoUris · portfolio · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
 - `lookbookCloseUps.ts` — **closeUpsFor** · **cutoutFor** · tradeCloseUps
 - `lookbookColours.ts` — **analogousOf** · clamp · **colourName** · **contrastOf** · **dayOf** · **hexToHsl** · **hslToHex** · leadHue · **nightOf** · to
-- `lookbookSamples.ts` — **sampleFor** · **samplePortfolio** · **samplePreviewContent** · **tradeFromKicker**
+- `lookbookSamples.ts` — **sampleDetails** · **sampleFor** · **samplePortfolio** · **samplePreviewContent** · **tradeFromKicker**
 - `lookbookVariations.ts` — backgroundsFor · buildVariations · bump · can · colourSteps · **comesInColours** · fontName · fontsOf · ideasFor · letteringOf · lookbookPlan · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionFor · motionName · orderWith · orderWords · **photoShowsOnStyle** · pickFont · same · score · **showsCutoutOn** · **styleVariations** · **templateStrengths**
 
 ### `src/features/providers/page/` (25)

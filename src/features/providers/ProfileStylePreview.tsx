@@ -232,6 +232,8 @@ export interface ProfileStylePreviewProps {
   details?: PreviewDetails | undefined;
   /** Their week, for the hours at the page's foot; null hides the hours, as on the page. */
   openingHours?: WeeklyOpeningHoursDay[] | null;
+  /** Reviews to show in place of the grey lines (Get ideas' example pages). */
+  reviews?: readonly PreviewReview[] | undefined;
 }
 
 export interface PreviewService {
@@ -240,6 +242,14 @@ export interface PreviewService {
   price: number;
   /** Its first photo, when it has one. */
   imageUri?: string | null;
+}
+
+/** One review as the page shows it. */
+export interface PreviewReview {
+  name: string;
+  text: string;
+  /** Out of 5. */
+  stars: number;
 }
 
 /** What Branding has of the provider's page, for the preview. */
@@ -310,6 +320,7 @@ export function ProfileStylePreview({
   editParts,
   details,
   openingHours = null,
+  reviews,
   jumpTo = null,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
@@ -1182,16 +1193,25 @@ export function ProfileStylePreview({
           <GlazeCard colour={glaze.card} style={styles.glazeReviews}>
             <GlazeTitle section="reviews" custom={ownSectionTitle(sectionTitles, "reviews")} title={sectionLabel(sectionTitles, "reviews")} ink={glaze.ink} />
             <View style={styles.glazeReviewRow}>
-              {[0, 1].map(index => (
-                <View key={index} style={[styles.glazeReview, { backgroundColor: glaze.white }]}>
-                  {lines(glaze.faint, [80, 100, 56])}
-                </View>
-              ))}
+              {[0, 1].map(index => {
+                const review = reviews?.[index];
+                return (
+                  <View key={review?.name ?? index} style={[styles.glazeReview, { backgroundColor: glaze.white }]}>
+                    {review ? <ReviewQuote review={review} text={glaze.ink} sub={glaze.soft} star={accent} /> : lines(glaze.faint, [80, 100, 56])}
+                  </View>
+                );
+              })}
             </View>
           </GlazeCard>
         ) : (
           <PageSection section="reviews" palette={reviewsPalette} style={styles.reviews}>
-            {lines(sectionInk(reviewsPalette).separator, [100, 76])}
+            {reviews?.length
+              ? reviews.slice(0, 2).map(review => (
+                  <View key={review.name} style={styles.reviewItem}>
+                    <ReviewQuote review={review} text={sectionInk(reviewsPalette).text} sub={sectionInk(reviewsPalette).sub} star={accent} />
+                  </View>
+                ))
+              : lines(sectionInk(reviewsPalette).separator, [100, 76])}
           </PageSection>
         )}
         {glaze && previewHandle ? (
@@ -1514,6 +1534,18 @@ export function ProfileStylePreview({
   );
 }
 
+/** One review: its stars, its words and who wrote it. */
+function ReviewQuote({ review, text, sub, star }: { review: PreviewReview; text: string; sub: string; star: string }) {
+  const stars = Math.max(0, Math.min(5, Math.round(review.stars)));
+  return (
+    <>
+      <Text style={[styles.reviewStars, { color: star }]}>{"★".repeat(stars)}</Text>
+      <Text style={[styles.reviewText, { color: text }]} numberOfLines={3}>{review.text}</Text>
+      <Text style={[styles.reviewName, { color: sub }]} numberOfLines={1}>{review.name}</Text>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   // Tonal, as ProviderPageServices and ProviderPageSheet draw it.
   tonalBlock: { marginBottom: 22 },
@@ -1777,6 +1809,10 @@ const styles = StyleSheet.create({
   bookOutline: { borderWidth: 1.5 },
   bookSquareText: { textTransform: "uppercase", letterSpacing: 1.4 },
   reviews: { marginTop: 12 },
+  reviewItem: { marginTop: 10 },
+  reviewStars: { fontSize: 11, letterSpacing: 1.5 },
+  reviewText: { fontSize: 13, lineHeight: 18, marginTop: 3 },
+  reviewName: { fontSize: 11, fontWeight: "600", marginTop: 4 },
   zone: { marginHorizontal: -8, paddingHorizontal: 6.5, paddingTop: 6, borderRadius: 20, marginBottom: 12 },
   zoneHero: { marginHorizontal: 8, paddingTop: 6, borderRadius: 24, marginBottom: 12 },
   zoneLabel: { position: "absolute", top: -11, left: 14, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100 },

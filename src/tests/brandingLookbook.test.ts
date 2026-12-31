@@ -5,7 +5,7 @@ import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { motionShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
 import { LOOKBOOK_BACKGROUNDS } from '../features/providers/lookbook/lookbookBackgrounds';
 import { LOOKBOOK_CLOSE_UPS, LOOKBOOK_CUTOUTS, TRADE_CLOSE_UP_PARTS, closeUpsFor, cutoutFor } from '../features/providers/lookbook/lookbookCloseUps';
-import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, sampleFor, samplePortfolio, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
+import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, SAMPLE_OPENING_HOURS, sampleDetails, sampleFor, samplePortfolio, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
   lookColourPick,
@@ -268,5 +268,28 @@ describe('the cut-outs on the example pages', () => {
     expect(styleVariations(getPageStyle('classic')).some(w => w.showsCutout)).toBe(false);
     expect(LOOKBOOK_CUTOUTS.length).toBeGreaterThanOrEqual(3);
     expect(new Set([0, 1, 2].map(n => cutoutFor(n).key)).size).toBe(3);
+  });
+});
+
+describe('the example pages are filled in', () => {
+  // Owner, 2026-12-31: "the service reviews etc should be filled in".
+  it('gives every trade two reviews, its details, policies and hours', () => {
+    for (const trade of LOOKBOOK_TRADES) {
+      const sample = LOOKBOOK_SAMPLES[trade];
+      expect(sample.reviews).toHaveLength(2);
+      expect(sample.instagram).toMatch(/^example\./);
+      const details = sampleDetails(sample);
+      expect(details.policyRows.length).toBeGreaterThanOrEqual(2);
+      expect(details.yearsExperience).toBeTruthy();
+      expect(details.contact.location).toBe(sample.location);
+    }
+    expect(SAMPLE_OPENING_HOURS.filter(d => d.isOpen)).toHaveLength(5);
+  });
+
+  it('labels every page as an example', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const source = fs.readFileSync(path.join(__dirname, '../features/providers/lookbook/Lookbook.tsx'), 'utf8');
+    expect(source).toMatch(/>Example<\/Text>/);
   });
 });

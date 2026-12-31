@@ -4,8 +4,10 @@
  * example. None is a real business, every page is labelled as an example,
  * and none should be renamed to look like one.
  */
-import type { PreviewContent, PreviewService } from '../ProfileStylePreview';
-import type { DbPortfolioItem } from '../../../types/database';
+import type { PreviewContent, PreviewDetails, PreviewReview, PreviewService } from '../ProfileStylePreview';
+import { previewDetailsFrom } from '../previewContent';
+import type { WeeklyOpeningHoursDay } from '../../../services/AvailabilityService';
+import type { BusinessType, DbPortfolioItem } from '../../../types/database';
 
 export const LOOKBOOK_TRADES = ['lashes', 'nails', 'hair', 'brows', 'skin', 'makeup'] as const;
 export type LookbookTrade = typeof LOOKBOOK_TRADES[number];
@@ -20,6 +22,12 @@ export interface LookbookSample {
   /** Menu categories, each with its services, in the order the page shows them. */
   menu: ReadonlyArray<{ category: string; services: readonly PreviewService[] }>;
   rating: string;
+  /** Two made-up reviews, so the reviews section reads like a page's. */
+  reviews: readonly PreviewReview[];
+  yearsExperience: string;
+  businessType: BusinessType;
+  /** Always has "example" in it, so it can't be a real account. */
+  instagram: string;
 }
 
 const svc = (name: string, minutes: number, price: number): PreviewService => ({ name, minutes, price });
@@ -36,6 +44,13 @@ export const LOOKBOOK_SAMPLES: Record<LookbookTrade, LookbookSample> = {
       { category: 'Infills', services: [svc('Classic infill', 60, 35), svc('Volume infill', 75, 45)] },
     ],
     rating: '4.9',
+    reviews: [
+      { name: 'Amira K.', text: "My infill matched the set exactly, even after five weeks. Soft, and still me.", stars: 5 },
+      { name: 'Jess O.', text: "She mapped my eyes before starting and talked me through it. The best set I've had.", stars: 5 },
+    ],
+    yearsExperience: '6',
+    businessType: 'home_based',
+    instagram: 'example.noorlashes',
   },
   nails: {
     trade: 'nails',
@@ -48,6 +63,13 @@ export const LOOKBOOK_SAMPLES: Record<LookbookTrade, LookbookSample> = {
       { category: 'Gel', services: [svc('Gel manicure', 45, 28), svc('Gel toes', 45, 30)] },
     ],
     rating: '5.0',
+    reviews: [
+      { name: 'Kemi A.', text: "Brought a screenshot and she made it better. Three weeks in and not one chip.", stars: 5 },
+      { name: 'Hannah L.', text: "Tiny florals, done freehand. People keep asking where I had them done.", stars: 5 },
+    ],
+    yearsExperience: '4',
+    businessType: 'studio',
+    instagram: 'example.polishedbytia',
   },
   hair: {
     trade: 'hair',
@@ -60,6 +82,13 @@ export const LOOKBOOK_SAMPLES: Record<LookbookTrade, LookbookSample> = {
       { category: 'Boho', services: [svc('Boho knotless', 360, 150)] },
     ],
     rating: '4.9',
+    reviews: [
+      { name: 'Precious M.', text: "Neat at the root and no tension headache, which is a first for me.", stars: 5 },
+      { name: 'Zara T.', text: "Took her time and my edges are still thanking her. Booked again before I left.", stars: 5 },
+    ],
+    yearsExperience: '8',
+    businessType: 'home_based',
+    instagram: 'example.cocobraids',
   },
   brows: {
     trade: 'brows',
@@ -71,6 +100,13 @@ export const LOOKBOOK_SAMPLES: Record<LookbookTrade, LookbookSample> = {
       { category: 'Brows', services: [svc('Brow lamination', 45, 40), svc('Wax and tint', 30, 22), svc('Lami, wax and tint', 60, 48)] },
     ],
     rating: '4.9',
+    reviews: [
+      { name: 'Leah D.', text: "Shaped to my face, not to a trend. Exactly what I asked for.", stars: 5 },
+      { name: 'Sophie R.', text: "The lamination lasted the full six weeks. Quiet, calm and on time.", stars: 5 },
+    ],
+    yearsExperience: '5',
+    businessType: 'studio',
+    instagram: 'example.thebrowroom',
   },
   skin: {
     trade: 'skin',
@@ -83,6 +119,13 @@ export const LOOKBOOK_SAMPLES: Record<LookbookTrade, LookbookSample> = {
       { category: 'Peels', services: [svc('Lactic peel', 45, 70)] },
     ],
     rating: '4.8',
+    reviews: [
+      { name: 'Grace N.', text: "She remembered what my skin did last time and changed the facial to suit.", stars: 5 },
+      { name: 'Ellie W.', text: "Calm room, no hard sell, and my skin looked rested for days.", stars: 5 },
+    ],
+    yearsExperience: '7',
+    businessType: 'salon',
+    instagram: 'example.sageskinstudio',
   },
   makeup: {
     trade: 'makeup',
@@ -95,6 +138,13 @@ export const LOOKBOOK_SAMPLES: Record<LookbookTrade, LookbookSample> = {
       { category: 'Bridal', services: [svc('Bridal trial', 90, 85)] },
     ],
     rating: '4.9',
+    reviews: [
+      { name: 'Maya S.', text: "Photographed beautifully and still looked like my face. Lasted the whole wedding.", stars: 5 },
+      { name: 'Rachel B.', text: "The trial took the nerves away. On the day it was exactly what we planned.", stars: 5 },
+    ],
+    yearsExperience: '9',
+    businessType: 'mobile',
+    instagram: 'example.facesbyines',
   },
 };
 
@@ -160,3 +210,32 @@ export function samplePortfolio(photoUris: readonly string[]): DbPortfolioItem[]
     skin_tone_shown: null,
   }));
 }
+
+/** The example's top details, policies and Contact, read the way the page
+ *  reads a provider's: a deposit and 48 hours' notice, the area only. */
+export function sampleDetails(sample: LookbookSample): PreviewDetails {
+  return previewDetailsFrom({
+    instagram: sample.instagram,
+    yearsExperience: sample.yearsExperience,
+    businessType: sample.businessType,
+    bookingPolicies: {
+      depositMode: 'deposit_required',
+      depositRequired: true,
+      depositType: 'fixed',
+      depositAmount: '15',
+      cancelPenalty: 'deposit',
+      noShowAction: 'deposit',
+      noShowGraceMinutes: '15',
+    },
+    cancellationNoticeHours: 48,
+    location: sample.location,
+  });
+}
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** The example's week: Tuesday to Saturday, ten till six. */
+export const SAMPLE_OPENING_HOURS: WeeklyOpeningHoursDay[] = DAY_NAMES.map((label, dayOfWeek) => {
+  const isOpen = dayOfWeek >= 2;
+  return { dayOfWeek, label, isOpen, hours: isOpen ? '10:00am - 6:00pm' : null };
+});

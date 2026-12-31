@@ -17,7 +17,7 @@ import { ProfileStylePreview } from '../ProfileStylePreview';
 import type { PageStyle } from '../../../constants/pageStyles';
 import type { BrandingPreviewPalette } from '../BrandingPreviewFrame';
 import { closeUpsFor, cutoutFor } from './lookbookCloseUps';
-import { samplePortfolio, samplePreviewContent, type LookbookSample } from './lookbookSamples';
+import { SAMPLE_OPENING_HOURS, sampleDetails, samplePortfolio, samplePreviewContent, type LookbookSample } from './lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
   comesInColours,
@@ -194,6 +194,9 @@ function TemplateWays({ style, sample, palette: P, onBack, onUse }: {
         <TouchableOpacity onPress={onBack} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Back to the styles" style={styles.back}>
           <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
         </TouchableOpacity>
+        <View style={styles.example}>
+          <Text style={styles.exampleText}>Example</Text>
+        </View>
         <View style={styles.dots}>
           {ways.map((w, i) => (
             <View key={w.id} style={[styles.dot, i === at && styles.dotOn]} />
@@ -242,6 +245,7 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
     [way.showsCutout, way.photoSeed],
   );
   const content = useMemo(() => samplePreviewContent(sample, photoUris), [sample, photoUris]);
+  const details = useMemo(() => sampleDetails(sample), [sample]);
   const themeKey = useMemo(() => lookThemeKey(look), [look]);
   const gradient = useMemo(() => [look.colours.backdrop, look.colours.sheet] as const, [look.colours.backdrop, look.colours.sheet]);
   const backgroundImage = useMemo(() => (look.background ? Image.resolveAssetSource(look.background.source)?.uri ?? null : null), [look.background]);
@@ -263,6 +267,9 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
       photoUris={photoUris}
       portfolio={portfolio}
       cutoutUri={cutoutUri}
+      details={details}
+      openingHours={SAMPLE_OPENING_HOURS}
+      reviews={sample.reviews}
       rating={sample.rating}
       sectionOrder={look.sectionOrder}
       pinnedBarBottom={bottomRoom + 8}
@@ -290,9 +297,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center',
   },
   dots: {
-    flexDirection: 'row', gap: 5, marginLeft: 12, paddingHorizontal: 10, paddingVertical: 7,
+    flexDirection: 'row', gap: 5, marginLeft: 8, paddingHorizontal: 10, paddingVertical: 7,
     borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.45)',
   },
+  example: {
+    marginLeft: 10, paddingHorizontal: 10, paddingVertical: 5,
+    borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  exampleText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.45)' },
   dotOn: { backgroundColor: '#FFFFFF' },
   useBar: {
