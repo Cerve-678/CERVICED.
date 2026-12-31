@@ -160,7 +160,9 @@ function TemplateWays({ style, sample, palette: P, onBack, onUse }: {
   onUse: (look: LookbookLook, label: string) => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  // The ways fill the screen: each page is given its height outright, so its
+  // own scroll view scrolls rather than growing to its whole length.
+  const { width, height } = useWindowDimensions();
   const ways = useMemo(() => styleVariations(style), [style]);
   const [at, setAt] = useState(0);
   const current = ways[at] ?? ways[0]!;
@@ -191,7 +193,7 @@ function TemplateWays({ style, sample, palette: P, onBack, onUse }: {
         scrollEventThrottle={64}
       >
         {ways.map((item, index) => (
-          <View key={item.id} style={{ width }}>
+          <View key={item.id} style={{ width, height }}>
             {Math.abs(index - at) <= WAYS_DRAWN_AROUND ? (
               <WayPage way={item} sample={sample} labels={labels} bottomRoom={USE_BAR_HEIGHT + insets.bottom} />
             ) : null}
