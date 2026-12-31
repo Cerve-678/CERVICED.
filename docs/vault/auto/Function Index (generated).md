@@ -5,7 +5,7 @@
 
 #generated
 
-**6373 functions** across **958 files**.
+**6375 functions** across **959 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -168,7 +168,7 @@
 - `WaitlistPlaceCard.tsx` — createStyles · styles
 - `WaitlistTicket.tsx` — createStyles · HoldRing · placeNumber · queueDots · row · styles · tick · ticketCut · ticketEdge · **WaitlistTicket**
 
-### `src/features/business-details/` (7)
+### `src/features/business-details/` (8)
 - `bookingInstructions.ts` — **selectedBookingInstructions** · **toggleBookingInstruction**
 - `BusinessDetailsKit.tsx` — **Card** · **ChipGroup** · **Field** · **MinusButton** · **RadioGroup** · **SaveButton** · **SectionLabel** · **Toast** · **ToggleRow** · **useBusinessPalette**
 - `options.ts` — **appointmentVenue** · **businessTypeLabel** · **isAddressReleaseAllowed** · **localizeOptions** · **maxPerDayChoice** · **maxPerDayToSave** · **optionText** · **providerTravelsToClient** · **reconcileAddressReleasePolicy** · **styleAestheticOptions**
@@ -176,6 +176,7 @@
 - `productBrands.ts` — brandKey · **joinProductsUsed** · **productBrandSections** · **splitProductsUsed**
 - `ReleaseDayPicker.tsx` — **ReleaseDayPicker**
 - `useLearnedSpecialities.ts` — **useSpecialityOptionsWithLearned**
+- `useLeaveWithoutSaving.ts` — leaveAfterSave · **useLeaveWithoutSaving**
 
 ### `src/features/cart/` (9)
 - `checkoutIntent.ts` — **buildCheckoutIntentItem**

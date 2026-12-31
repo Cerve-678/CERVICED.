@@ -49,6 +49,8 @@ import {
   Card, Field, ChipGroup, RadioGroup, ToggleRow, SectionLabel, Toast, SaveButton,
   useBusinessPalette, s,
 } from '../../features/business-details/BusinessDetailsKit';
+import { useAppDialog } from '../../components/AppDialog';
+import { useLeaveWithoutSaving } from '../../features/business-details/useLeaveWithoutSaving';
 import {
   LANGUAGE_OPTS, ACCESSIBILITY_OPTS, PATCH_OPTS, CLIENTELE_OPTS, providerTravelsToClient,
 } from '../../features/business-details/options';
@@ -94,6 +96,16 @@ export default function AboutYouScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving]   = useState(false);
   const [toast, setToast]     = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const { showConfirm, DialogHost } = useAppDialog();
+  const { leaveAfterSave } = useLeaveWithoutSaving({
+    navigation,
+    ready: !loading,
+    showConfirm,
+    form: {
+      serviceLocations, clientele, skinTones, hairTypesCatered, qualifications, isInsured,
+      dbsChecked, onlineConsult, patchTest, languages, languagesOther, accessibility,
+    },
+  });
 
   // LANGUAGE_OPTS plus anything already saved that it doesn't cover — a
   // language typed into signup's "Other" free-text input would otherwise have
@@ -193,7 +205,7 @@ export default function AboutYouScreen({ navigation }: any) {
       });
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      navigation.goBack();
+      leaveAfterSave();
     } catch (e: any) {
       flash(toUserMessage(e, tr('providerProfile.common2.saveFailed'), 'AboutYouScreen.save'), 'error');
     } finally {
@@ -323,6 +335,7 @@ export default function AboutYouScreen({ navigation }: any) {
             <SaveButton saving={saving} onPress={handleSave} />
           </ScrollView>
         </KeyboardDismissView>
+        <DialogHost />
       </SafeAreaView>
     </View>
   );

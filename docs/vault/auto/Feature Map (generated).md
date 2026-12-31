@@ -25,7 +25,7 @@ Curated: [[Address Release]] · **201 files**
 - `src/types/booking.ts` _(35)_
 - `supabase/restrict_provider_full_address.sql` _(35)_
 - `src/i18n/catalogs/en/discover.ts` _(34)_
-- `src/screens/provider/BusinessInfoScreen.tsx` _(33)_
+- `src/screens/provider/BusinessInfoScreen.tsx` _(34)_
 - `supabase/address_release_notification.sql` _(33)_
 - `supabase/require_provider_address.sql` _(32)_
 - `src/features/business-details/options.ts` _(31)_
@@ -63,8 +63,8 @@ Curated: [[Availability & Slots]] · **351 files**
 - `src/types/supabase.ts` _(50)_
 - `src/screens/client/CartScreen.tsx` _(46)_
 - `supabase/waitlist_holds.sql` _(43)_
+- `src/screens/provider/SchedulingScreen.tsx` _(42)_
 - `src/screens/client/RescheduleScreen.tsx` _(41)_
-- `src/screens/provider/SchedulingScreen.tsx` _(40)_
 - `supabase/prevent_overlapping_bookings.sql` _(40)_
 - `src/features/providers/AvailabilityCard.tsx` _(31)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(31)_
@@ -108,7 +108,7 @@ Curated: [[Payments]] · **310 files**
 - … +280 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **616 files**
+Curated: [[Booking Flow]] · **618 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(634)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **616 files**
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +586 more
+- … +588 more
 
 ## Notifications
 Curated: [[Notifications]] · **281 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **140 files**
 - … +110 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **343 files**
+Curated: [[Booking Flow]] · **344 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(394)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **343 files**
 - `src/services/bookingService.ts` _(60)_
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
-- … +313 more
+- … +314 more
 
 ## Auth
 Curated: [[Contexts]] · **308 files**

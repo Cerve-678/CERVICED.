@@ -40,6 +40,8 @@ import {
   Card, Field, ChipGroup, RadioGroup, ToggleRow, SectionLabel, Toast, SaveButton,
   useBusinessPalette, s,
 } from '../../features/business-details/BusinessDetailsKit';
+import { useAppDialog } from '../../components/AppDialog';
+import { useLeaveWithoutSaving } from '../../features/business-details/useLeaveWithoutSaving';
 import {
   SPECIALTIES_MAP, TEAM_SIZE_OPTS,
   ALL_SERVICE_TYPE_OPTS, styleAestheticOptions,
@@ -74,6 +76,13 @@ export default function ServicesPricingScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving]   = useState(false);
   const [toast, setToast]     = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const { showConfirm, DialogHost } = useAppDialog();
+  const { leaveAfterSave } = useLeaveWithoutSaving({
+    navigation,
+    ready: !loading,
+    showConfirm,
+    form: { specialties, priceBands, teamSize, styleAesthetic, products, otherProducts, isVegan },
+  });
 
   useEffect(() => {
     (async () => {
@@ -144,7 +153,7 @@ export default function ServicesPricingScreen({ navigation }: any) {
       ]);
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      navigation.goBack();
+      leaveAfterSave();
     } catch (e: any) {
       flash(toUserMessage(e, tr('providerProfile.common2.saveFailed'), 'ServicesPricingScreen.save'), 'error');
     } finally {
@@ -288,6 +297,7 @@ export default function ServicesPricingScreen({ navigation }: any) {
             <SaveButton saving={saving} onPress={handleSave} />
           </ScrollView>
         </KeyboardDismissView>
+        <DialogHost />
       </SafeAreaView>
     </View>
   );

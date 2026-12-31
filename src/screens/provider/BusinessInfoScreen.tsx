@@ -50,6 +50,7 @@ import { normalizeExternalBookingUrl } from '../../features/providers/externalBo
 import {
   Card, ChipGroup, Field, RadioGroup, Toast, SaveButton, useBusinessPalette, s,
 } from '../../features/business-details/BusinessDetailsKit';
+import { useLeaveWithoutSaving } from '../../features/business-details/useLeaveWithoutSaving';
 import {
   ACCESSIBILITY_OPTS,
   ADDRESS_RELEASE_OPTS,
@@ -115,6 +116,15 @@ export default function BusinessInfoScreen({ navigation }: any) {
   const [saving, setSaving]   = useState(false);
   const [toast, setToast]     = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const { showConfirm, DialogHost } = useAppDialog();
+  const { leaveAfterSave } = useLeaveWithoutSaving({
+    navigation,
+    ready: !loading,
+    showConfirm,
+    form: {
+      businessName, serviceCategory, customServiceType, businessType, addressReleasePolicy,
+      businessEmail, bookingEmail, instagram, website, externalBookingUrl, accessibility, paymentMethods,
+    },
+  });
 
   useEffect(() => {
     (async () => {
@@ -348,7 +358,7 @@ export default function BusinessInfoScreen({ navigation }: any) {
       if (nameChanged) {
         await updateUser({ businessName: trimmedName });
       }
-      navigation.goBack();
+      leaveAfterSave();
     } catch (e: any) {
       // AllowingDbGuard, not the plain version: the service-type cooldown
       // raises a P0001 that names the exact date the provider can change it
