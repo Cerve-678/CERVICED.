@@ -59,6 +59,8 @@ import {
   Card, ChipGroup, Field, RadioGroup, ToggleRow, SectionLabel, Toast, SaveButton,
   useBusinessPalette, s,
 } from '../../features/business-details/BusinessDetailsKit';
+import { useAppDialog } from '../../components/AppDialog';
+import { useLeaveWithoutSaving } from '../../features/business-details/useLeaveWithoutSaving';
 import {
   AVAILABILITY_OPTS, NEW_CLIENTS_OPTS,
   BUFFER_OPTS, BOOKING_WINDOW_OPTS, MIN_NOTICE_OPTS, SLOT_INTERVAL_OPTS, MAX_PER_DAY_OPTS,
@@ -144,6 +146,18 @@ export default function SchedulingScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving]   = useState(false);
   const [toast, setToast]     = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const { showConfirm, DialogHost } = useAppDialog();
+  const { leaveAfterSave } = useLeaveWithoutSaving({
+    navigation,
+    ready: !loading,
+    showConfirm,
+    form: {
+      availWindows, acceptsNew, walkIns, groupBookings, bufferMins, bookingWindowDays,
+      horizonMode, releaseDay, releaseTime, minBookingNoticeHrs, slotIntervalMins,
+      maxBookingsPerDay, customMaxPerDay, allowOutOfHours, allowBlockedDates,
+      allowShortNotice, allowBeyondWindow, requestBefore, requestAfter,
+    },
+  });
 
   useEffect(() => {
     (async () => {
@@ -289,7 +303,7 @@ export default function SchedulingScreen({ navigation }: any) {
       ]);
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      navigation.goBack();
+      leaveAfterSave();
     } catch (e: any) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
       flash(toUserMessage(e, tr('providerProfile.common2.saveFailed'), 'SchedulingScreen.save'), 'error');
@@ -301,7 +315,7 @@ export default function SchedulingScreen({ navigation }: any) {
     providerId, availWindows, acceptsNew, walkIns, groupBookings,
     bufferMins, bookingWindowDays, minBookingNoticeHrs, slotIntervalMins,
     maxBookingsPerDay, customMaxPerDay, allowOutOfHours, allowBlockedDates, allowShortNotice,
-    allowBeyondWindow, requestBefore, requestAfter, navigation,
+    allowBeyondWindow, requestBefore, requestAfter, leaveAfterSave,
   ]);
 
   const chooseHorizonMode = (value: string) => {
@@ -570,6 +584,7 @@ export default function SchedulingScreen({ navigation }: any) {
         onSelect={setReleaseDay}
         onClose={() => setReleasePickerOpen(false)}
       />
+      <DialogHost />
     </View>
   );
 }

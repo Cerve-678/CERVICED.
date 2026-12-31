@@ -80,6 +80,8 @@ import {
   Card, ChipGroup, Field, MINUS_ON_FIELD, MinusButton, SectionLabel, Toast, SaveButton, ToggleRow,
   useBusinessPalette, s,
 } from '../../features/business-details/BusinessDetailsKit';
+import { useAppDialog } from '../../components/AppDialog';
+import { useLeaveWithoutSaving } from '../../features/business-details/useLeaveWithoutSaving';
 import {
   BOOKING_INSTRUCTION_SUGGESTIONS,
   selectedBookingInstructions,
@@ -293,6 +295,15 @@ export default function PoliciesScreen({ navigation }: any) {
   // A real change to Your Sections (not just spacing) needs the box at the
   // bottom ticked before Save, every time.
   const ownChanged = ownSectionsChanged(ownDraft, loadedOwn);
+  const { showConfirm, DialogHost } = useAppDialog();
+  // The ticked box at the bottom isn't a change on its own: it only goes
+  // with Your Sections, which are already in here.
+  const { leaveAfterSave } = useLeaveWithoutSaving({
+    navigation,
+    ready: !loading,
+    showConfirm,
+    form: { policies, ownDraft },
+  });
   function flash(message: string, type: 'success' | 'error') {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
@@ -452,14 +463,14 @@ export default function PoliciesScreen({ navigation }: any) {
         await updateProviderProfileSections(providerId, ownDraft, new Date().toISOString());
       }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      navigation.goBack();
+      leaveAfterSave();
     } catch (e: any) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
       flash(toUserMessage(e, 'Could not save your changes.', 'PoliciesScreen.save'), 'error');
     } finally {
       setSaving(false);
     }
-  }, [userId, providerId, policies, imageEdges, loadedNotice, carriedPolicies, loadFailed, navigation, isLinkOnly, ownDraft, ownChanged, termsAcknowledged]);
+  }, [userId, providerId, policies, imageEdges, loadedNotice, carriedPolicies, loadFailed, leaveAfterSave, isLinkOnly, ownDraft, ownChanged, termsAcknowledged]);
 
   if (loading) {
     return (
@@ -850,6 +861,7 @@ export default function PoliciesScreen({ navigation }: any) {
             <SaveButton saving={saving} onPress={handleSave} />
           </ScrollView>
         </KeyboardDismissView>
+        <DialogHost />
       </SafeAreaView>
 
     </View>
