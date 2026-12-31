@@ -7,6 +7,13 @@
  * originals are kept outside the repo, in
  * ~/Developer/cerviced-import/2026-12-30/faces.
  *
+ * Each close-up is cut around the feature's measured position (face
+ * landmarks), one eye, one brow or the lips in the middle with room all
+ * round, because the page's cards crop to the centre in whatever shape they
+ * are: a feature near an edge was cut off in a tall or wide card (owner,
+ * 2026-12-31: "they need to be better positioned in the cards"). None takes
+ * in a watermark, signature or mark from the originals.
+ *
  * These are only ever shown on the made-up example pages: taking a look
  * never puts them on a provider's own page.
  */
@@ -26,51 +33,71 @@ export interface LookbookCloseUp extends LookbookPhoto {
 }
 
 export const LOOKBOOK_CLOSE_UPS: readonly LookbookCloseUp[] = [
+  { key: '1-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/1-brows.jpg') },
   { key: '1-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/1-eyes.jpg') },
   { key: '1-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/1-hair.jpg') },
+  { key: '1-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/1-lashes.jpg') },
   { key: '1-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/1-lips.jpg') },
+  { key: '2-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/2-brows.jpg') },
   { key: '2-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/2-eyes.jpg') },
-  { key: '2-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/2-hair.jpg') },
+  { key: '2-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/2-lashes.jpg') },
   { key: '2-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/2-lips.jpg') },
+  { key: '3-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/3-brows.jpg') },
   { key: '3-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/3-eyes.jpg') },
   { key: '3-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/3-hair.jpg') },
-  { key: '3-lashes-left', part: 'lashes', source: require('../../../../assets/lookbook/closeups/3-lashes-left.jpg') },
-  { key: '3-lashes-right', part: 'lashes', source: require('../../../../assets/lookbook/closeups/3-lashes-right.jpg') },
+  { key: '3-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/3-lashes.jpg') },
   { key: '3-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/3-lips.jpg') },
+  { key: '4-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/4-brows.jpg') },
   { key: '4-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/4-eyes.jpg') },
+  { key: '4-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/4-lashes.jpg') },
   { key: '4-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/4-lips.jpg') },
   { key: '4-nails-left', part: 'nails', source: require('../../../../assets/lookbook/closeups/4-nails-left.jpg') },
   { key: '4-nails-right', part: 'nails', source: require('../../../../assets/lookbook/closeups/4-nails-right.jpg') },
+  { key: '4-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/4-skin.jpg') },
+  { key: '5-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/5-brows.jpg') },
   { key: '5-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/5-eyes.jpg') },
   { key: '5-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/5-hair.jpg') },
+  { key: '5-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/5-lashes.jpg') },
   { key: '5-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/5-lips.jpg') },
+  { key: '6-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/6-brows.jpg') },
   { key: '6-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/6-eyes.jpg') },
   { key: '6-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/6-hair.jpg') },
-  { key: '6-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/6-lips.jpg') },
+  { key: '6-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/6-lashes.jpg') },
   { key: '7-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/7-brows.jpg') },
+  { key: '7-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/7-eyes.jpg') },
   { key: '7-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/7-lashes.jpg') },
   { key: '7-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/7-lips.jpg') },
   { key: '7-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/7-skin.jpg') },
+  { key: '8-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/8-brows.jpg') },
   { key: '8-clips-left', part: 'hair', source: require('../../../../assets/lookbook/closeups/8-clips-left.jpg') },
   { key: '8-clips-right', part: 'hair', source: require('../../../../assets/lookbook/closeups/8-clips-right.jpg') },
   { key: '8-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/8-eyes.jpg') },
+  { key: '8-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/8-lashes.jpg') },
   { key: '8-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/8-skin.jpg') },
+  { key: '9-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/9-brows.jpg') },
   { key: '9-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/9-eyes.jpg') },
   { key: '9-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/9-hair.jpg') },
+  { key: '9-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/9-lashes.jpg') },
   { key: '9-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/9-lips.jpg') },
+  { key: '10-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/10-brows.jpg') },
   { key: '10-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/10-eyes.jpg') },
   { key: '10-hair', part: 'hair', source: require('../../../../assets/lookbook/closeups/10-hair.jpg') },
+  { key: '10-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/10-lashes.jpg') },
   { key: '10-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/10-lips.jpg') },
   { key: '10-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/10-skin.jpg') },
   { key: '11-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/11-brows.jpg') },
   { key: '11-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/11-eyes.jpg') },
+  { key: '11-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/11-lashes.jpg') },
   { key: '11-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/11-lips.jpg') },
+  { key: '11-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/11-skin.jpg') },
+  { key: '12-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/12-brows.jpg') },
   { key: '12-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/12-eyes.jpg') },
+  { key: '12-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/12-lashes.jpg') },
   { key: '12-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/12-lips.jpg') },
-  { key: '12-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/12-skin.jpg') },
+  { key: '13-brows', part: 'brows', source: require('../../../../assets/lookbook/closeups/13-brows.jpg') },
   { key: '13-eyes', part: 'eyes', source: require('../../../../assets/lookbook/closeups/13-eyes.jpg') },
+  { key: '13-lashes', part: 'lashes', source: require('../../../../assets/lookbook/closeups/13-lashes.jpg') },
   { key: '13-lips', part: 'lips', source: require('../../../../assets/lookbook/closeups/13-lips.jpg') },
-  { key: '13-skin', part: 'skin', source: require('../../../../assets/lookbook/closeups/13-skin.jpg') },
 ];
 
 /** The close-ups each trade's example shows, its own work first. There are
