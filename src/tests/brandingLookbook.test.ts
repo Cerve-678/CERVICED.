@@ -5,7 +5,7 @@ import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { LOOKBOOK_BACKGROUNDS } from '../features/providers/lookbook/lookbookBackgrounds';
 import { HAND_TUNED_LOOKS } from '../features/providers/lookbook/lookbookHandTuned';
 import { LOOKBOOK_CLOSE_UPS, LOOKBOOK_CUTOUTS, closeUpsFor, cutoutFor } from '../features/providers/lookbook/lookbookCloseUps';
-import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, SAMPLE_OPENING_HOURS, sampleDetails, sampleFor, samplePortfolio, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
+import { LOOKBOOK_SAMPLE, SAMPLE_OPENING_HOURS, sampleDetails, samplePortfolio, samplePreviewContent } from '../features/providers/lookbook/lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
   lookColourPick,
@@ -162,33 +162,23 @@ describe('Get ideas: each template shown several ways', () => {
 });
 
 describe('the made-up artist on the pages', () => {
-  it('has one per trade, each with a menu', () => {
-    for (const trade of LOOKBOOK_TRADES) {
-      const content = samplePreviewContent(LOOKBOOK_SAMPLES[trade]);
-      expect(content.services.length).toBeGreaterThan(0);
-      for (const c of content.categories) expect(content.servicesByCategory?.[c]?.length).toBeGreaterThan(0);
-    }
+  // Owner, 2026-12-31: "Coco Lashes & Brows for all".
+  it('is one lash and brow artist for every provider, with a menu', () => {
+    expect(LOOKBOOK_SAMPLE.name).toBe('Coco Lashes & Brows');
+    const content = samplePreviewContent(LOOKBOOK_SAMPLE);
+    expect(content.categories).toEqual(['Lashes', 'Brows']);
+    for (const c of content.categories) expect(content.servicesByCategory?.[c]?.length).toBeGreaterThan(0);
   });
 
   it('puts the example photos on the menu and in the work, never real photos', () => {
     const uris = ['a.jpg', 'b.jpg'];
-    const content = samplePreviewContent(LOOKBOOK_SAMPLES.nails, uris);
+    const content = samplePreviewContent(LOOKBOOK_SAMPLE, uris);
     const all = Object.values(content.servicesByCategory ?? {}).flat();
     expect(all.every(s => s.imageUri && uris.includes(s.imageUri))).toBe(true);
-    expect(samplePreviewContent(LOOKBOOK_SAMPLES.nails).services.every(s => !s.imageUri)).toBe(true);
+    expect(samplePreviewContent(LOOKBOOK_SAMPLE).services.every(s => !s.imageUri)).toBe(true);
     const work = samplePortfolio(uris);
     expect(work.map(w => w.image_url)).toEqual(uris);
     expect(work.every(w => w.provider_id === 'example')).toBe(true);
-  });
-
-  it('follows the provider’s own trade, or lashes when it can’t tell', () => {
-    expect(tradeFromKicker('LASHES · BROWS')).toBe('lashes');
-    expect(tradeFromKicker('Braids · Locs')).toBe('hair');
-    expect(tradeFromKicker('AESTHETICS')).toBe('skin');
-    expect(tradeFromKicker('MUA')).toBe('makeup');
-    expect(tradeFromKicker('Massage')).toBeNull();
-    expect(sampleFor('NAILS').trade).toBe('nails');
-    expect(sampleFor('').trade).toBe('lashes');
   });
 });
 
@@ -248,13 +238,13 @@ describe('the ways of one template', () => {
 
 describe('the close-ups on the example pages', () => {
   // Owner, 2026-12-30: "use parts like the eyes etc or lips not the whole photo";
-  // 2026-12-31: "i think all should have eyes lips mixture".
-  it('shows every page four different photos, eyes and lips in turn', () => {
+  // 2026-12-31: "no lips, just lash and brows in the images".
+  it('shows every page four different photos, lashes and brows in turn', () => {
     for (let seed = 0; seed < 24; seed++) {
       const photos = closeUpsFor(seed);
       expect(photos).toHaveLength(4);
       expect(new Set(photos.map(p => p.key)).size).toBe(4);
-      expect(new Set(photos.map(p => p.part))).toEqual(new Set(['eyes', 'lips']));
+      expect(new Set(photos.map(p => p.part))).toEqual(new Set(['lashes', 'brows']));
     }
   });
 
@@ -262,8 +252,8 @@ describe('the close-ups on the example pages', () => {
     expect(closeUpsFor(1)[0]!.key).not.toBe(closeUpsFor(2)[0]!.key);
   });
 
-  it('keeps only eyes and lips', () => {
-    expect(LOOKBOOK_CLOSE_UPS.every(c => c.part === 'eyes' || c.part === 'lips')).toBe(true);
+  it('keeps only lashes and brows', () => {
+    expect(LOOKBOOK_CLOSE_UPS.every(c => c.part === 'lashes' || c.part === 'brows')).toBe(true);
   });
 });
 
@@ -316,16 +306,14 @@ describe('the cut-outs on the example pages', () => {
 
 describe('the example pages are filled in', () => {
   // Owner, 2026-12-31: "the service reviews etc should be filled in".
-  it('gives every trade two reviews, its details, policies and hours', () => {
-    for (const trade of LOOKBOOK_TRADES) {
-      const sample = LOOKBOOK_SAMPLES[trade];
-      expect(sample.reviews).toHaveLength(2);
-      expect(sample.instagram).toMatch(/^example\./);
-      const details = sampleDetails(sample);
-      expect(details.policyRows.length).toBeGreaterThanOrEqual(2);
-      expect(details.yearsExperience).toBeTruthy();
-      expect(details.contact.location).toBe(sample.location);
-    }
+  it('gives the example two reviews, its details, policies and hours', () => {
+    const sample = LOOKBOOK_SAMPLE;
+    expect(sample.reviews).toHaveLength(2);
+    expect(sample.instagram).toMatch(/^example\./);
+    const details = sampleDetails(sample);
+    expect(details.policyRows.length).toBeGreaterThanOrEqual(2);
+    expect(details.yearsExperience).toBeTruthy();
+    expect(details.contact.location).toBe(sample.location);
     expect(SAMPLE_OPENING_HOURS.filter(d => d.isOpen)).toHaveLength(5);
   });
 

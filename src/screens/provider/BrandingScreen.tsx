@@ -65,7 +65,7 @@ import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
 import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
 import { Lookbook } from '../../features/providers/lookbook/Lookbook';
-import { sampleFor } from '../../features/providers/lookbook/lookbookSamples';
+import { LOOKBOOK_SAMPLE } from '../../features/providers/lookbook/lookbookSamples';
 import { Asset } from 'expo-asset';
 import { lookColourPick, madeOwnColours, type LookbookLook } from '../../features/providers/lookbook/lookbookVariations';
 import {
@@ -1514,7 +1514,7 @@ export default function BrandingScreen({ navigation }: any) {
       <Lookbook
         visible={lookbookOpen}
         onClose={() => setLookbookOpen(false)}
-        sample={sampleFor(heroKicker)}
+        sample={LOOKBOOK_SAMPLE}
         onUseLook={takeLook}
         palette={P}
       />
