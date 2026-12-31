@@ -56,6 +56,7 @@ import {
   type CardShape,
   CARD_SHAPES,
   DEFAULT_CARD_SHAPE,
+  BACKGROUND_PHOTO_BLUR_RADIUS,
 } from '../../constants/providerThemes';
 import { NAME_CASES, type NameCase } from '../../constants/nameCase';
 import ProviderThemePicker, { type ThemeSelection } from '../../features/providers/ProviderThemePicker';
@@ -234,6 +235,7 @@ export default function BrandingScreen({ navigation }: any) {
   // Your Photos: the style's top with their photos (the default) or without
   // (owner, 2026-12-30). One setting for every style, like the picks.
   const [topPhotos, setTopPhotos]           = useState(true);
+  const [blurBackground, setBlurBackground] = useState(false);
   // Branding → Layout: the intro the page opens with and how the rest of it
   // arrives (owner's picks, 2026-12-09). Both start off. introPlaying is the
   // "Watch it" replay over the full-screen preview.
@@ -344,7 +346,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies, intro: cachedIntro, reveal: cachedReveal, topPhotos: cachedTopPhotos } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies, intro: cachedIntro, reveal: cachedReveal, topPhotos: cachedTopPhotos, blurBackground: cachedBlurBackground } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
@@ -354,6 +356,7 @@ export default function BrandingScreen({ navigation }: any) {
         setNameCase(cachedNameCase);
         setSelfies(cachedSelfies);
         setTopPhotos(cachedTopPhotos);
+        setBlurBackground(cachedBlurBackground);
         setPageIntro(cachedIntro);
         setPageReveal(cachedReveal);
         setSectionOrder(cached.sectionOrder ?? null);
@@ -389,7 +392,7 @@ export default function BrandingScreen({ navigation }: any) {
           setPortraitUrl(data.portrait_url ?? null);
           setCutoutUrl(data.cutout_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, intro: savedIntro, reveal: savedReveal, topPhotos: savedTopPhotos } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, intro: savedIntro, reveal: savedReveal, topPhotos: savedTopPhotos, blurBackground: savedBlurBackground } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
@@ -399,6 +402,7 @@ export default function BrandingScreen({ navigation }: any) {
           setNameCase(savedNameCase);
           setSelfies(savedSelfies);
           setTopPhotos(savedTopPhotos);
+          setBlurBackground(savedBlurBackground);
           setPageIntro(savedIntro);
           setPageReveal(savedReveal);
           setSectionOrder(normalizeSectionOrder(data.section_order));
@@ -766,7 +770,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies, pageIntro, pageReveal, topPhotos);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies, pageIntro, pageReveal, topPhotos, blurBackground);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -833,7 +837,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, topPhotos, sectionOrder, ownSectionNames, pagePhotoPicks, brandFont, heroPicked, heroFrames, inPortfolio, portraitUrl, cutoutUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, topPhotos, blurBackground, sectionOrder, ownSectionNames, pagePhotoPicks, brandFont, heroPicked, heroFrames, inPortfolio, portraitUrl, cutoutUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -879,6 +883,7 @@ export default function BrandingScreen({ navigation }: any) {
     pageIntro,
     pageReveal,
     topPhotos,
+    blurBackground,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -1662,7 +1667,7 @@ export default function BrandingScreen({ navigation }: any) {
           <View style={styles.previewWrapper}>
             {backgroundImage ? (
               <>
-                <Image source={{ uri: backgroundImage }} style={styles.previewBg} resizeMode="cover" fadeDuration={0} />
+                <Image source={{ uri: backgroundImage }} style={styles.previewBg} resizeMode="cover" fadeDuration={0} blurRadius={blurBackground ? BACKGROUND_PHOTO_BLUR_RADIUS : 0} />
                 <LinearGradient
                   colors={['rgba(0,0,0,0.18)', 'transparent', 'rgba(0,0,0,0.35)']}
                   locations={[0, 0.5, 1]}
@@ -1964,6 +1969,29 @@ export default function BrandingScreen({ navigation }: any) {
                     )}
                   </View>
                 </View>
+                {/* Blur the photo behind the page, so it reads as colour and
+                    light rather than a picture (owner, 2026-12-31). Off to
+                    start with; only shown once there's a photo to blur. */}
+                {backgroundImage ? (
+                  <View style={[styles.switchRow, styles.blurRow, { borderTopColor: P.border }]}>
+                    <View style={styles.switchText}>
+                      <Text style={[styles.blurTitle, { color: P.text }]}>{tr('providerProfile.branding.blurPhoto')}</Text>
+                      <Text style={[styles.sectionSub, styles.blurSub, { color: P.sub }]}>
+                        {blurBackground ? tr('providerProfile.branding.blurPhotoOn') : tr('providerProfile.branding.blurPhotoOff')}
+                      </Text>
+                    </View>
+                    <Switch
+                      value={blurBackground}
+                      onValueChange={on => {
+                        Haptics.selectionAsync().catch(() => {});
+                        setBlurBackground(on);
+                      }}
+                      trackColor={{ false: isDarkMode ? '#3A3A3C' : '#D1D1D6', true: P.accent }}
+                      thumbColor={blurBackground ? '#fff' : isDarkMode ? '#E5E5EA' : '#f4f3f4'}
+                      accessibilityLabel={tr('providerProfile.branding.blurPhoto')}
+                    />
+                  </View>
+                ) : null}
               </View>
             </>
           )}
@@ -2340,6 +2368,9 @@ const styles = StyleSheet.create({
   watchIntro: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: 12, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 999 },
   watchIntroText: { fontFamily: 'BakbakOne-Regular', fontSize: 13 },
   switchText: { flex: 1 },
+  blurRow: { marginTop: 14, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  blurTitle: { fontSize: 15, fontWeight: '600' },
+  blurSub: { marginTop: 2, marginBottom: 0 },
   sectionSub: {
     fontFamily: 'Jura-VariableFont_wght',
     fontWeight: '700',

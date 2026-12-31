@@ -30,7 +30,7 @@ import { Image as ExpoImage } from "expo-image";
 import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import { BOARD } from "./page/LetterBoard";
 import { DECK_PHOTO_RATIO } from "./page/ServiceDeck";
-import { accentOnSheet, isDarkColor, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
+import { BACKGROUND_PHOTO_BLUR_RADIUS, accentOnSheet, isDarkColor, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
 import type { DbPortfolioItem, LogoFraming } from "../../types/database";
 import { ProviderPortfolioSection, type ContactDetails } from "./ProviderProfileSections";
 import { ProviderPageHoursContact } from "./page/ProviderPageHoursContact";
@@ -350,7 +350,7 @@ export function ProfileStylePreview({
       </TouchableOpacity>
     );
   };
-  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, nameCase, selfies, topPhotos } = parseThemeKey(themeKey);
+  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, nameCase, selfies, topPhotos, blurBackground } = parseThemeKey(themeKey);
   // As on the page: Maison letters its titles in the picked Business Name Font too.
   const pageStyle = withTitleFont(getPageStyle(styleKey, custom, monogram, styleExtra, nameCase, selfies, topPhotos), brandFont);
   const bodyFont = customTextStyle(pageStyle);
@@ -1255,7 +1255,7 @@ export function ProfileStylePreview({
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         {backgroundImage ? (
           <>
-            <Image source={{ uri: backgroundImage }} style={[StyleSheet.absoluteFill, styles.backgroundPhoto]} resizeMode="cover" fadeDuration={0} />
+            <Image source={{ uri: backgroundImage }} style={[StyleSheet.absoluteFill, styles.backgroundPhoto]} resizeMode="cover" fadeDuration={0} blurRadius={blurBackground ? BACKGROUND_PHOTO_BLUR_RADIUS : 0} />
             <LinearGradient
               colors={["rgba(0,0,0,0.38)", "rgba(0,0,0,0.18)", "transparent"]}
               locations={[0, 0.35, 0.62]}

@@ -93,7 +93,7 @@ import {
 } from '../../services/databaseService';
 import FullyBookedCertificate from '../../features/providers/FullyBookedCertificate';
 import type { DbPortfolioItem, DbService } from '../../types/database';
-import { accentOnLightSurfaces, accentOnSheet, parseThemeKey, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
+import { accentOnLightSurfaces, accentOnSheet, backgroundPhotoBlur, parseThemeKey, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
 import { onAccentInk, readableInk } from '../../features/providers/ProfilePageStyle';
 import { AvailabilityService } from '../../services/AvailabilityService';
 import type { AvailabilitySummary } from '../../services/AvailabilityService';
@@ -1911,6 +1911,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
             style={[styles.heroImage, { opacity: 0.88 }]}
             resizeMode="cover"
             fadeDuration={0}
+            blurRadius={backgroundPhotoBlur(providerData.profileTheme)}
           />
           <LinearGradient
             colors={['rgba(0,0,0,0.38)', 'rgba(0,0,0,0.18)', 'transparent']}

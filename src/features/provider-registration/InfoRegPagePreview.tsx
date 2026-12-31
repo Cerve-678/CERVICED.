@@ -32,7 +32,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
 import { heroPhotoPickLimit } from '../../constants/pageStyles';
-import { isDarkColor, parseThemeKey } from '../../constants/providerThemes';
+import { BACKGROUND_PHOTO_BLUR_RADIUS, isDarkColor, parseThemeKey } from '../../constants/providerThemes';
 import type { ProviderRegistrationData } from '../../services/providerRegistrationService';
 import type { DbPortfolioItem } from '../../types/database';
 import { tr, useTranslation } from '../../i18n';
@@ -258,7 +258,7 @@ export function InfoRegPagePreview({
       <FocusAwareStatusBar barStyle={chromeDark ? 'light-content' : 'dark-content'} />
       {provider.backgroundImage ? (
         <>
-          <Image source={{ uri: provider.backgroundImage }} style={[styles.backdrop, { opacity: 0.88 }]} contentFit="cover" transition={0} />
+          <Image source={{ uri: provider.backgroundImage }} style={[styles.backdrop, { opacity: 0.88 }]} contentFit="cover" transition={0} blurRadius={theme.blurBackground ? BACKGROUND_PHOTO_BLUR_RADIUS : 0} />
           <LinearGradient
             colors={['rgba(0,0,0,0.38)', 'rgba(0,0,0,0.18)', 'transparent']}
             locations={[0, 0.35, 0.62]}

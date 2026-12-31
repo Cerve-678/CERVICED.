@@ -20,7 +20,7 @@ import { FullImageViewer } from '../components/FullImageViewer';
 import { LogoZoomViewer, type LogoOrigin } from '../features/providers/LogoZoomViewer';
 import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../features/providers/ProfileHeroBackdrop';
 import { heroPhotoPickLimit } from '../constants/pageStyles';
-import { isDarkColor, parseThemeKey } from '../constants/providerThemes';
+import { backgroundPhotoBlur, isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../features/providers/additionalInfo';
 import { heroPhotoFramesOf } from '../features/providers/HeroPhoto';
 import { heroPhotosForPage } from '../features/providers/heroPhotos';
@@ -477,7 +477,7 @@ function ProviderWebPageContent({
           {/* The app's backdrop: their photo dimmed under a darker top, or the theme's gradient. */}
           {provider.backgroundImage ? (
             <>
-              <Image source={{ uri: provider.backgroundImage }} style={[StyleSheet.absoluteFill, styles.backdropPhoto]} contentFit="cover" transition={0} />
+              <Image source={{ uri: provider.backgroundImage }} style={[StyleSheet.absoluteFill, styles.backdropPhoto]} contentFit="cover" transition={0} blurRadius={backgroundPhotoBlur(provider.profileTheme)} />
               <LinearGradient
                 colors={['rgba(0,0,0,0.38)', 'rgba(0,0,0,0.18)', 'transparent']}
                 locations={[0, 0.35, 0.62]}
