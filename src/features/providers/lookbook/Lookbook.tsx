@@ -233,11 +233,11 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
   bottomRoom: number;
 }) {
   const { look } = way;
-  // Close-ups of the example's kind of work, at the top, in the work and on
-  // the menu, so the page reads as somebody's rather than empty shapes.
+  // Close-ups of eyes and lips, at the top, in the work and on the menu, so
+  // the page reads as somebody's rather than empty shapes.
   const photoUris = useMemo(
-    () => closeUpsFor(sample.trade, way.photoSeed).map(p => Image.resolveAssetSource(p.source)?.uri).filter((u): u is string => !!u),
-    [sample.trade, way.photoSeed],
+    () => closeUpsFor(way.photoSeed).map(p => Image.resolveAssetSource(p.source)?.uri).filter((u): u is string => !!u),
+    [way.photoSeed],
   );
   const portfolio = useMemo(() => samplePortfolio(photoUris), [photoUris]);
   const cutoutUri = useMemo(

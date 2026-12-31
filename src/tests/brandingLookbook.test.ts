@@ -5,7 +5,7 @@ import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { motionShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
 import { LOOKBOOK_BACKGROUNDS } from '../features/providers/lookbook/lookbookBackgrounds';
 import { HAND_TUNED_LOOKS } from '../features/providers/lookbook/lookbookHandTuned';
-import { LOOKBOOK_CLOSE_UPS, LOOKBOOK_CUTOUTS, TRADE_CLOSE_UP_PARTS, closeUpsFor, cutoutFor } from '../features/providers/lookbook/lookbookCloseUps';
+import { LOOKBOOK_CLOSE_UPS, LOOKBOOK_CUTOUTS, closeUpsFor, cutoutFor } from '../features/providers/lookbook/lookbookCloseUps';
 import { LOOKBOOK_SAMPLES, LOOKBOOK_TRADES, SAMPLE_OPENING_HOURS, sampleDetails, sampleFor, samplePortfolio, samplePreviewContent, tradeFromKicker } from '../features/providers/lookbook/lookbookSamples';
 import {
   LOOKBOOK_TEMPLATES,
@@ -234,29 +234,23 @@ describe('the list of styles', () => {
 });
 
 describe('the close-ups on the example pages', () => {
-  // Owner, 2026-12-30: "use parts like the eyes etc or lips not the whole photo".
-  it('shows each trade its own kind of work first, four different photos a page', () => {
-    for (const trade of LOOKBOOK_TRADES) {
-      for (let seed = 0; seed < 12; seed++) {
-        const photos = closeUpsFor(trade, seed);
-        expect(photos).toHaveLength(4);
-        expect(new Set(photos.map(p => p.key)).size).toBe(4);
-        for (const p of photos) expect(TRADE_CLOSE_UP_PARTS[trade]).toContain(p.part);
-      }
-      expect(closeUpsFor(trade, 0)[0]!.part).toBe(TRADE_CLOSE_UP_PARTS[trade][0]);
+  // Owner, 2026-12-30: "use parts like the eyes etc or lips not the whole photo";
+  // 2026-12-31: "i think all should have eyes lips mixture".
+  it('shows every page four different photos, eyes and lips in turn', () => {
+    for (let seed = 0; seed < 24; seed++) {
+      const photos = closeUpsFor(seed);
+      expect(photos).toHaveLength(4);
+      expect(new Set(photos.map(p => p.key)).size).toBe(4);
+      expect(new Set(photos.map(p => p.part))).toEqual(new Set(['eyes', 'lips']));
     }
   });
 
   it('opens two looks side by side on different photos', () => {
-    for (const trade of LOOKBOOK_TRADES) {
-      expect(closeUpsFor(trade, 1)[0]!.key).not.toBe(closeUpsFor(trade, 2)[0]!.key);
-    }
+    expect(closeUpsFor(1)[0]!.key).not.toBe(closeUpsFor(2)[0]!.key);
   });
 
-  it('has a close-up of every part a trade asks for', () => {
-    for (const parts of Object.values(TRADE_CLOSE_UP_PARTS)) {
-      for (const part of parts) expect(LOOKBOOK_CLOSE_UPS.some(c => c.part === part)).toBe(true);
-    }
+  it('keeps only eyes and lips', () => {
+    expect(LOOKBOOK_CLOSE_UPS.every(c => c.part === 'eyes' || c.part === 'lips')).toBe(true);
   });
 });
 
