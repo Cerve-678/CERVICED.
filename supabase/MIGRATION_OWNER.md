@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  copy/saved-digest-no-your-providers (20261231130000, not applied yet)
 ```
 
 ### APPLIED 2026-12-31 (a long service can run into the break)
