@@ -703,7 +703,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.movingBackground': "Fondo en movimiento",
   'providerProfile.ui.somethingMovingGentlyBehindYourName': "Algo que se mueve suavemente detrás de tu nombre. Se queda quieto para quien haya desactivado el movimiento en su teléfono.",
   'providerProfile.ui.styleHasOwnBackground': "{style} tiene su propio fondo arriba, así que los que aparecen en gris no se ven en él.",
-  'providerProfile.ui.styleIsOneColour': "{style} es de un solo color de arriba abajo, así que Into the Page no tiene en qué fundirse.",
   'providerProfile.ui.heroMotionNone': "Nada se mueve, solo tu acabado",
   'providerProfile.ui.heroMotionLava': "Dos formas suaves de tus colores flotando despacio, como una lámpara de lava",
   'providerProfile.ui.heroMotionBokeh': "Círculos de luz desenfocados que flotan, como las luces detrás de un retrato",

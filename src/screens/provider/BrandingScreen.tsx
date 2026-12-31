@@ -1820,15 +1820,12 @@ export default function BrandingScreen({ navigation }: any) {
                     ? tr('providerProfile.ui.yourBackgroundPhotoIsShowingInstead')
                     : tr('providerProfile.ui.howYourTwoColoursBlendBehind')}
                 </Text>
-                {/* A page with no content area draws the finish over its own
-                    colour; on Spotlight and Haze, whose page has a background
-                    of its own, only the plain colour shows, and Into the Page
-                    has nothing to fade into on any of them. */}
-                {!backgroundImage && liveStyle.barePage ? (
+                {/* Spotlight and Haze have a background of their own all the
+                    way down, so only the plain colour shows: say why the rest
+                    are greyed out. */}
+                {!backgroundImage && liveStyle.barePage && (liveStyle.hazePage || liveStyle.satinPage) ? (
                   <Text style={[styles.sectionSub, { color: P.sub }]}>
-                    {liveStyle.hazePage || liveStyle.satinPage
-                      ? tr('providerProfile.ui.styleHasOwnBackground', { style: liveStyle.name })
-                      : tr('providerProfile.ui.styleIsOneColour', { style: liveStyle.name })}
+                    {tr('providerProfile.ui.styleHasOwnBackground', { style: liveStyle.name })}
                   </Text>
                 ) : null}
                 {/* Dimmed while a photo is showing: the photo covers the finish.

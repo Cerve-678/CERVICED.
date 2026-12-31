@@ -704,7 +704,6 @@ export const providerProfile = {
   'providerProfile.ui.movingBackground': "Moving Background",
   'providerProfile.ui.somethingMovingGentlyBehindYourName': "Something moving gently behind your name. It stays still for anyone who's turned motion off on their phone.",
   'providerProfile.ui.styleHasOwnBackground': "{style} has its own background at the top, so the greyed-out ones don't show on it.",
-  'providerProfile.ui.styleIsOneColour': "{style} is one colour all the way down, so Into the Page has nothing to fade into.",
   'providerProfile.ui.heroMotionNone': "Nothing moving, just your finish",
   'providerProfile.ui.heroMotionLava': "Two soft shapes of your colours slowly floating, like a lava lamp",
   'providerProfile.ui.heroMotionBokeh': "Out-of-focus circles of light drifting, like the lights behind a portrait photo",
