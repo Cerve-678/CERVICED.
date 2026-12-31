@@ -23,8 +23,6 @@ import {
   Linking,
   Modal,
   Pressable,
-  Keyboard,
-  TextInput,
   Platform,
   findNodeHandle,
   UIManager,
@@ -44,7 +42,6 @@ import { VelvetCurtain } from "../../features/providers/heroes/VelvetHero";
 import { SpotlightSatin } from "../../features/providers/heroes/SpotlightHero";
 import { BarePageWash } from "../../features/providers/page/BarePageWash";
 import { HazeBackdrop } from "../../features/providers/heroes/HazeHero";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SafeAreaView, WindowControlsInsetProvider } from "../../components/SafeArea";
 import { BlurView } from "expo-blur";
@@ -82,7 +79,6 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { resolveProviderFontFamily } from "../../constants/providerFonts";
 import { scrolledHeaderTitle } from "../../features/providers/page/scrolledHeaderTitle";
 import { ThemedBackground } from "../../components/ThemedBackground";
-import { KeyboardDismissView } from "../../components/KeyboardDismissView";
 import { useAppDialog } from "../../components/AppDialog";
 import { FLOATING_TAB_BAR_CLEARANCE } from "../../components/IslandPillTabBar";
 import {
@@ -153,6 +149,7 @@ import { JoinNudgeBar } from "../../features/providers/JoinNudgeBar";
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from "../../features/providers/additionalInfo";
 import { WAITLIST_HOLD_MINUTES } from "../../constants/waitlist";
 import { WaitlistTicket } from "../../features/bookings/WaitlistTicket";
+import { WaitlistJoinSheet, type WaitlistJoinChoice } from "../../features/bookings/WaitlistJoinSheet";
 import { WaitlistDatesSheet } from "../../features/bookings/WaitlistDatesSheet";
 import { useWaitlistHoldActions } from "../../features/bookings/useWaitlistHoldActions";
 import { durationToMinutes } from "../../features/cart/presentation";
@@ -1174,6 +1171,10 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     heroPillLabels,
   } = palette;
   const sheetAccent = accentOnSheet(adaptiveAccentColor, OP.bg);
+  const waitlistSheetColours = useMemo(
+    () => ({ bg: OP.bg, surface: OP.surface, accent: sheetAccent, fill: accentFill }),
+    [OP.bg, OP.surface, sheetAccent, accentFill],
+  );
 
   // ===== CRITICAL: CART CONTEXT INTEGRATION =====
   const { addToCart, totalItems } = useCart();
@@ -1292,7 +1293,6 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     visible: boolean;
     service: ServiceData | null;
   }>({ visible: false, service: null });
-  const [waitlistNotes, setWaitlistNotes] = useState("");
   const [waitlistJoining, setWaitlistJoining] = useState(false);
   const [waitlistError, setWaitlistError] = useState<string | null>(null);
   const [leaveConfirmEntry, setLeaveConfirmEntry] =
@@ -1308,13 +1308,6 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // a "slot opened" notification can tell a held slot from one that's gone.
   const [waitlistLoaded, setWaitlistLoaded] = useState(false);
   const [holdBusyId, setHoldBusyId] = useState<string | null>(null);
-  const [waitlistDateMode, setWaitlistDateMode] = useState<"anytime" | "range">(
-    "anytime",
-  );
-  const [waitlistDateFrom, setWaitlistDateFrom] = useState<Date | null>(null);
-  const [waitlistDateTo, setWaitlistDateTo] = useState<Date | null>(null);
-  const [showDatePickerFrom, setShowDatePickerFrom] = useState(false);
-  const [showDatePickerTo, setShowDatePickerTo] = useState(false);
   const [showNotification, setShowNotification] = useState(false);
   const [showReviewsModal, setShowReviewsModal] = useState(false);
   const handleOpenReviews = useCallback(() => setShowReviewsModal(true), []);
@@ -1974,74 +1967,23 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
 
   const closeWaitlistModal = useCallback(() => {
     setWaitlistModal({ visible: false, service: null });
-    setWaitlistNotes("");
-    setWaitlistDateMode("anytime");
-    setWaitlistDateFrom(null);
-    setWaitlistDateTo(null);
-    setShowDatePickerFrom(false);
-    setShowDatePickerTo(false);
     setWaitlistError(null);
   }, []);
 
-  const handleOpenDatePicker = useCallback(
-    (which: "from" | "to") => {
-      if (Platform.OS === "android") {
-         
-        const {
-          DateTimePickerAndroid,
-        } = require("@react-native-community/datetimepicker"); // eslint-disable-line @typescript-eslint/no-require-imports -- Android-only module
-        DateTimePickerAndroid.open({
-          value:
-            (which === "from" ? waitlistDateFrom : waitlistDateTo) ??
-            new Date(),
-          mode: "date",
-          minimumDate:
-            which === "to" ? (waitlistDateFrom ?? new Date()) : new Date(),
-          onChange: (_: unknown, date?: Date) => {
-            if (date) {
-              if (which === "from") setWaitlistDateFrom(date);
-              else setWaitlistDateTo(date);
-            }
-          },
-        });
-      } else {
-        const alreadyOpen = showDatePickerFrom || showDatePickerTo;
-        setShowDatePickerFrom(false);
-        setShowDatePickerTo(false);
-        if (alreadyOpen) {
-          setTimeout(() => {
-            if (which === "from") setShowDatePickerFrom(true);
-            else setShowDatePickerTo(true);
-          }, 200);
-        } else {
-          if (which === "from") setShowDatePickerFrom(true);
-          else setShowDatePickerTo(true);
-        }
-      }
-    },
-    [waitlistDateFrom, waitlistDateTo, showDatePickerFrom, showDatePickerTo],
-  );
-
-  const handleJoinWaitlist = useCallback(async () => {
+  const handleJoinWaitlist = useCallback(async (choice: WaitlistJoinChoice) => {
     if (!provider || !providerDbId || !currentUserId || !waitlistModal.service)
       return;
-    // "Date range" with no dates used to join for any date without saying so.
-    if (waitlistDateMode === "range" && !waitlistDateFrom) {
-      setWaitlistError(tr('discover.profile.pickFirstDay'));
-      return;
-    }
-    Keyboard.dismiss();
     setWaitlistJoining(true);
+    setWaitlistError(null);
     try {
-      let preferredDates: string[] | undefined;
-      if (waitlistDateMode === "range" && waitlistDateFrom) {
-        // Local calendar dates: toISOString() went through UTC and could
-        // slip a day back during British Summer Time.
-        const fromStr = dateToYMD(waitlistDateFrom);
-        preferredDates = waitlistDateTo
-          ? [fromStr, dateToYMD(waitlistDateTo)]
-          : [fromStr];
-      }
+      // A stretch of days, [first] or [first, last], as the waitlist RPCs
+      // read it. Local calendar dates: toISOString() went through UTC and
+      // could slip a day back during British Summer Time.
+      const preferredDates = choice.from
+        ? choice.to
+          ? [dateToYMD(choice.from), dateToYMD(choice.to)]
+          : [dateToYMD(choice.from)]
+        : undefined;
       await joinWaitlist({
         providerId: providerDbId,
         userId: currentUserId,
@@ -2050,7 +1992,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         providerNameSnapshot: provider.displayName,
         ...(currentUserName ? { userNameSnapshot: currentUserName } : {}),
         ...(preferredDates ? { preferredDates } : {}),
-        ...(waitlistNotes.trim() ? { notes: waitlistNotes.trim() } : {}),
+        ...(choice.notes.trim() ? { notes: choice.notes.trim() } : {}),
       });
       closeWaitlistModal();
       await loadWaitlistMap();
@@ -2064,10 +2006,6 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     currentUserId,
     currentUserName,
     waitlistModal.service,
-    waitlistNotes,
-    waitlistDateMode,
-    waitlistDateFrom,
-    waitlistDateTo,
     closeWaitlistModal,
     loadWaitlistMap,
   ]);
@@ -3342,7 +3280,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       return next;
     }), []);
   const openWaitlistJoin = useCallback((service: ServiceData) => {
-    setWaitlistNotes("");
+    setWaitlistError(null);
     setWaitlistModal({ visible: true, service });
   }, []);
   const openAllServices = useCallback(() => {
@@ -3959,353 +3897,16 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           )}
         </Modal>
 
-        {/* Waitlist Join Modal — centered popup */}
-        <Modal
-          visible={waitlistModal.visible}
-          transparent statusBarTranslucent navigationBarTranslucent
-          animationType="fade"
-          onRequestClose={closeWaitlistModal}
-        >
-          <KeyboardDismissView style={styles.waitlistPopupBackdrop}>
-            <TouchableOpacity
-              style={StyleSheet.absoluteFill}
-              activeOpacity={1}
-              onPress={closeWaitlistModal}
-            />
-            <View
-              style={[
-                styles.waitlistPopupCard,
-                { backgroundColor: OP.bg, borderColor: pageInk.border },
-              ]}
-            >
-              {/* Header row */}
-              <View style={styles.waitlistPopupHeader}>
-                <View
-                  style={[
-                    styles.waitlistPopupIconWrap,
-                    { backgroundColor: adaptiveAccentColor + "18" },
-                  ]}
-                >
-                  <Ionicons
-                    name="time-outline"
-                    size={20}
-                    color={sheetAccent}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.waitlistPopupTitle, { color: pageInk.text }]}>
-                    {tr('discover.profile.joinWaitlist')}
-                  </Text>
-                  {waitlistModal.service && (
-                    <Text
-                      style={[
-                        styles.waitlistPopupService,
-                        { color: sheetAccent },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {waitlistModal.service.name}
-                    </Text>
-                  )}
-                </View>
-                <TouchableOpacity
-                  onPress={closeWaitlistModal}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  activeOpacity={0.6}
-                >
-                  <Ionicons name="close" size={20} color={pageInk.sub} />
-                </TouchableOpacity>
-              </View>
-
-              <Text style={[styles.waitlistPopupSub, { color: pageInk.sub }]}>
-                If a slot that suits you is offered to you, it's held for {WAITLIST_HOLD_MINUTES} minutes to confirm and pay, deposit and fee included. If you don't pay in time, you come off the waitlist and can rejoin.
-              </Text>
-
-              {/* Availability toggle */}
-              <Text style={[styles.waitlistPopupLabel, { color: pageInk.sub }]}>
-                {tr('discover.home.availability')}
-              </Text>
-              <View
-                style={[
-                  styles.waitlistSegment,
-                  { backgroundColor: OP.surface, borderColor: pageInk.border },
-                ]}
-              >
-                <TouchableOpacity
-                  style={[
-                    styles.waitlistSegmentBtn,
-                    waitlistDateMode === "anytime" && {
-                      backgroundColor: accentFill,
-                    },
-                  ]}
-                  onPress={() => setWaitlistDateMode("anytime")}
-                  activeOpacity={0.8}
-                >
-                  <Text
-                    style={[
-                      styles.waitlistSegmentText,
-                      {
-                        color: waitlistDateMode === "anytime" ? onAccentInk(accentFill).text : pageInk.sub,
-                      },
-                    ]}
-                  >
-                    {tr('discover.profile.anytime')}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.waitlistSegmentBtn,
-                    waitlistDateMode === "range" && {
-                      backgroundColor: accentFill,
-                    },
-                  ]}
-                  onPress={() => setWaitlistDateMode("range")}
-                  activeOpacity={0.8}
-                >
-                  <Text
-                    style={[
-                      styles.waitlistSegmentText,
-                      { color: waitlistDateMode === "range" ? onAccentInk(accentFill).text : pageInk.sub },
-                    ]}
-                  >
-                    {tr('discover.profile.dateRange')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* Date range rows */}
-              {waitlistDateMode === "range" && (
-                <View
-                  style={[styles.waitlistDateBlock, { borderColor: pageInk.border }]}
-                >
-                  <TouchableOpacity
-                    style={[
-                      styles.waitlistDateRow,
-                      { borderBottomColor: pageInk.separator },
-                    ]}
-                    onPress={() => handleOpenDatePicker("from")}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons
-                      name="calendar-outline"
-                      size={15}
-                      color={pageInk.sub}
-                    />
-                    <Text style={[styles.waitlistDateLabel, { color: pageInk.sub }]}>
-                      {tr('discover.profile.from')}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.waitlistDateValue,
-                        {
-                          color: waitlistDateFrom ? pageInk.text : pageInk.sub,
-                          opacity: waitlistDateFrom ? 1 : 0.5,
-                        },
-                      ]}
-                    >
-                      {waitlistDateFrom
-                        ? waitlistDateFrom.toLocaleDateString("en-GB", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })
-                        : tr('discover.profile.selectDate')}
-                    </Text>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={13}
-                      color={pageInk.sub}
-                      style={{ opacity: 0.4 }}
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.waitlistDateRow}
-                    onPress={() => handleOpenDatePicker("to")}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons
-                      name="calendar-outline"
-                      size={15}
-                      color={pageInk.sub}
-                    />
-                    <Text style={[styles.waitlistDateLabel, { color: pageInk.sub }]}>
-                      {tr('discover.profile.to')}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.waitlistDateValue,
-                        {
-                          color: waitlistDateTo ? pageInk.text : pageInk.sub,
-                          opacity: waitlistDateTo ? 1 : 0.5,
-                        },
-                      ]}
-                    >
-                      {waitlistDateTo
-                        ? waitlistDateTo.toLocaleDateString("en-GB", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })
-                        : tr('discover.profile.selectDate')}
-                    </Text>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={13}
-                      color={pageInk.sub}
-                      style={{ opacity: 0.4 }}
-                    />
-                  </TouchableOpacity>
-                </View>
-              )}
-
-              {/* iOS inline date pickers — onChange only updates value, Done button closes */}
-              {Platform.OS === "ios" &&
-                showDatePickerFrom &&
-                waitlistDateMode === "range" && (
-                  <View>
-                    <TouchableOpacity
-                      style={[
-                        styles.waitlistPickerDone,
-                        { borderBottomColor: pageInk.border },
-                      ]}
-                      onPress={() => setShowDatePickerFrom(false)}
-                      activeOpacity={0.7}
-                    >
-                      <Text
-                        style={[
-                          styles.waitlistPickerDoneText,
-                          { color: sheetAccent },
-                        ]}
-                      >
-                        {tr('common.done')}
-                      </Text>
-                    </TouchableOpacity>
-                    <DateTimePicker
-                      value={waitlistDateFrom ?? new Date()}
-                      mode="date"
-                      display="spinner"
-                      minimumDate={new Date()}
-                      onChange={(_, date) => {
-                        if (date) setWaitlistDateFrom(date);
-                      }}
-                      themeVariant={isDarkColor(OP.bg) ? "dark" : "light"}
-                    />
-                  </View>
-                )}
-              {Platform.OS === "ios" &&
-                showDatePickerTo &&
-                waitlistDateMode === "range" && (
-                  <View>
-                    <TouchableOpacity
-                      style={[
-                        styles.waitlistPickerDone,
-                        { borderBottomColor: pageInk.border },
-                      ]}
-                      onPress={() => setShowDatePickerTo(false)}
-                      activeOpacity={0.7}
-                    >
-                      <Text
-                        style={[
-                          styles.waitlistPickerDoneText,
-                          { color: sheetAccent },
-                        ]}
-                      >
-                        {tr('common.done')}
-                      </Text>
-                    </TouchableOpacity>
-                    <DateTimePicker
-                      value={
-                        waitlistDateTo ??
-                        (waitlistDateFrom
-                          ? new Date(waitlistDateFrom.getTime() + 7 * 86400000)
-                          : new Date())
-                      }
-                      mode="date"
-                      display="spinner"
-                      minimumDate={waitlistDateFrom ?? new Date()}
-                      onChange={(_, date) => {
-                        if (date) setWaitlistDateTo(date);
-                      }}
-                      themeVariant={isDarkColor(OP.bg) ? "dark" : "light"}
-                    />
-                  </View>
-                )}
-
-              {/* Notes */}
-              <Text
-                style={[
-                  styles.waitlistPopupLabel,
-                  { color: pageInk.sub, marginTop: 16 },
-                ]}
-              >
-                NOTES (OPTIONAL)
-              </Text>
-              <TextInput
-                style={[
-                  styles.waitlistNotesField,
-                  {
-                    color: pageInk.text,
-                    backgroundColor: OP.surface,
-                    borderColor: pageInk.border,
-                  },
-                ]}
-                value={waitlistNotes}
-                onChangeText={setWaitlistNotes}
-                placeholder={tr('discover.profile.waitlistNotesPlaceholder')}
-                placeholderTextColor={pageInk.sub}
-                multiline
-                maxLength={280}
-                returnKeyType="done"
-                onSubmitEditing={Keyboard.dismiss}
-              />
-
-              {waitlistError ? (
-                <Text style={[styles.waitlistErrorText, { color: "#FF3B30" }]}>
-                  {waitlistError}
-                </Text>
-              ) : waitlistDateMode === "range" && !waitlistDateFrom ? (
-                // Join stays off until there's a first day to wait for.
-                <Text style={[styles.waitlistErrorText, { color: pageInk.sub }]}>
-                  {tr('discover.profile.pickFirstDay')}
-                </Text>
-              ) : null}
-
-              {/* Action buttons */}
-              <View style={styles.waitlistPopupActions}>
-                <TouchableOpacity
-                  style={[
-                    styles.waitlistPopupCancelBtn,
-                    { borderColor: pageInk.border },
-                  ]}
-                  onPress={closeWaitlistModal}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[styles.waitlistPopupCancelText, { color: pageInk.sub }]}
-                  >
-                    {tr('common.cancel')}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.waitlistPopupConfirmBtn,
-                    {
-                      backgroundColor: accentFill,
-                      opacity: waitlistJoining || (waitlistDateMode === "range" && !waitlistDateFrom) ? 0.5 : 1,
-                    },
-                  ]}
-                  onPress={handleJoinWaitlist}
-                  disabled={waitlistJoining || (waitlistDateMode === "range" && !waitlistDateFrom)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[styles.waitlistJoinConfirmText, { color: onAccentInk(accentFill).text }]}>
-                    {waitlistJoining ? tr('discover.profile.joining') : tr('discover.profile.joinWaitlist')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </KeyboardDismissView>
-        </Modal>
+        {/* Join a service's waitlist: the top half of the ticket below. */}
+        <WaitlistJoinSheet
+          service={waitlistModal.visible ? waitlistModal.service : null}
+          providerName={provider.displayName}
+          colours={waitlistSheetColours}
+          joining={waitlistJoining}
+          error={waitlistError}
+          onClose={closeWaitlistModal}
+          onJoin={handleJoinWaitlist}
+        />
 
         {/* The client's waitlist ticket, from their "2nd in line" chip: place
             in line, dates, Change dates and Leave. A held slot is paid for
@@ -5662,125 +5263,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 22,
   },
-  waitlistPopupCard: { ...readableDialog,
-    width: "100%",
-    borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 22,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.18,
-    shadowRadius: 28,
-    elevation: 12,
-  },
-  waitlistPopupHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 10,
-  },
-  waitlistPopupIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  waitlistPopupTitle: { fontFamily: "BakbakOne-Regular", fontSize: 17 },
-  waitlistPopupService: {
-    fontFamily: "Jura-VariableFont_wght",
-    fontWeight: "700",
-    fontSize: 12,
-    marginTop: 1,
-  },
-  waitlistPopupSub: {
-    fontFamily: "Jura-VariableFont_wght",
-    fontWeight: "700",
-    fontSize: 13,
-    marginBottom: 16,
-    opacity: 0.7,
-  },
-  waitlistPopupLabel: {
-    fontFamily: "BakbakOne-Regular",
-    fontSize: 10,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    marginBottom: 8,
-  },
-  waitlistSegment: {
-    flexDirection: "row",
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 3,
-    marginBottom: 14,
-  },
-  waitlistSegmentBtn: {
-    flex: 1,
-    borderRadius: 9,
-    paddingVertical: 9,
-    alignItems: "center",
-  },
-  waitlistSegmentText: {
-    fontFamily: "BakbakOne-Regular",
-    fontSize: 12,
-    letterSpacing: 0.3,
-  },
-  waitlistDateBlock: {
-    borderRadius: 14,
-    borderWidth: 1,
-    marginBottom: 2,
-    overflow: "hidden",
-  },
-  waitlistDateRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  waitlistDateLabel: {
-    fontFamily: "BakbakOne-Regular",
-    fontSize: 11,
-    width: 32,
-    letterSpacing: 0.3,
-  },
-  waitlistDateValue: {
-    flex: 1,
-    fontFamily: "Jura-VariableFont_wght",
-    fontWeight: "700",
-    fontSize: 13,
-  },
-  waitlistPickerDone: {
-    alignItems: "flex-end",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  waitlistPickerDoneText: {
-    fontFamily: "BakbakOne-Regular",
-    fontSize: 14,
-    letterSpacing: 0.3,
-  },
-  waitlistNotesField: {
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontFamily: "Jura-VariableFont_wght",
-    fontWeight: "700",
-    fontSize: 14,
-    minHeight: 72,
-    textAlignVertical: "top",
-    marginBottom: 18,
-  },
-  waitlistErrorText: {
-    fontFamily: "Jura-VariableFont_wght",
-    fontWeight: "700",
-    fontSize: 12,
-    marginBottom: 10,
-    textAlign: "center",
-  },
   waitlistPopupActions: { flexDirection: "row", gap: 10 },
   waitlistPopupCancelBtn: {
     flex: 1,
@@ -5793,18 +5275,6 @@ const styles = StyleSheet.create({
     fontFamily: "BakbakOne-Regular",
     fontSize: 12,
     letterSpacing: 0.3,
-  },
-  waitlistPopupConfirmBtn: {
-    flex: 1.6,
-    borderRadius: 14,
-    paddingVertical: 13,
-    alignItems: "center",
-  },
-  waitlistJoinConfirmText: {
-    fontFamily: "BakbakOne-Regular",
-    fontSize: 13,
-    color: "#fff",
-    letterSpacing: 0.4,
   },
 
   // Leave waitlist confirmation popup

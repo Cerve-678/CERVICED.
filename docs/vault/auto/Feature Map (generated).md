@@ -57,9 +57,9 @@ Curated: [[Availability & Slots]] · **349 files**
 - `src/i18n/catalogs/en/clientBooking.ts` _(57)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(56)_
 - `supabase/availability_v2.sql` _(54)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(53)_
 - `src/contexts/BookingContext.tsx` _(52)_
 - `src/i18n/catalogs/en/discover.ts` _(51)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(50)_
 - `src/types/supabase.ts` _(50)_
 - `src/screens/client/CartScreen.tsx` _(46)_
 - `supabase/waitlist_holds.sql` _(43)_
@@ -127,8 +127,8 @@ Curated: [[Booking Flow]] · **615 files**
 - `src/services/database/edgeFunctions.ts` _(179)_
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(155)_
 - `src/services/becca/engine.ts` _(155)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(151)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(142)_
 - `supabase/waitlist_holds.sql` _(134)_
@@ -142,7 +142,7 @@ Curated: [[Booking Flow]] · **615 files**
 - … +585 more
 
 ## Notifications
-Curated: [[Notifications]] · **281 files**
+Curated: [[Notifications]] · **282 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(427)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **281 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +251 more
+- … +252 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **143 files**
@@ -210,9 +210,9 @@ Curated: [[Provider Onboarding & Go-Live]] · **143 files**
 - … +113 more
 
 ## Waitlist
-Curated: [[Booking Flow]] · **140 files**
-- `src/screens/client/ProviderProfileScreen.tsx` _(274)_
+Curated: [[Booking Flow]] · **141 files**
 - `src/screens/client/BookingsScreen.tsx` _(189)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(153)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(129)_
 - `supabase/waitlist_holds.sql` _(75)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(67)_
@@ -234,14 +234,14 @@ Curated: [[Booking Flow]] · **140 files**
 - `src/i18n/catalogs/es/clientBooking.ts` _(31)_
 - `src/i18n/catalogs/fr/clientBooking.ts` _(31)_
 - `src/i18n/catalogs/pl/clientBooking.ts` _(31)_
+- `src/features/bookings/WaitlistJoinSheet.tsx` _(29)_
 - `src/types/supabase.ts` _(29)_
 - `src/features/bookings/WaitlistPlaceCard.tsx` _(25)_
+- `src/i18n/catalogs/en/discover.ts` _(25)_
 - `src/screens/client/CartScreen.tsx` _(23)_
 - `src/features/bookings/waitlist.ts` _(21)_
 - `supabase/waitlist_schema.sql` _(20)_
-- `src/features/bookings/useWaitlistHoldActions.ts` _(19)_
-- `supabase/booking_flow_fixes.sql` _(19)_
-- … +110 more
+- … +111 more
 
 ## Reschedule / cancel
 Curated: [[Booking Flow]] · **342 files**
