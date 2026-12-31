@@ -539,6 +539,9 @@ export interface PageStyle {
   /** Branding → Name's lettering for the name (AA, Ab, aa), laid over the
    *  style's own capitals or lowercase. Left out keeps the style's own. */
   nameCase?: NameCase;
+  /** Branding → Your Photos switched off: the top leaves out its photo
+   *  frames rather than drawing them empty. Left out shows the photos. */
+  topPhotosOff?: boolean;
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
@@ -1973,11 +1976,13 @@ export function coloursOnStyleSwitch(from: PageStyle, to: PageStyle, pick: Style
   return { pick, kept };
 }
 
-export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false): PageStyle {
+export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false, topPhotos = true): PageStyle {
   const style = baseStyleFor(key, custom, monogram, styleExtra);
   const lettered = nameCase ? { ...style, nameCase } : style;
   // Branding → Layout's selfie sign-off, on any style (owner, 2026-12-08).
-  return selfies ? { ...lettered, selfieSignOff: true } : lettered;
+  const signed = selfies ? { ...lettered, selfieSignOff: true } : lettered;
+  // Branding → Your Photos switched off, on a style whose top picks them.
+  return !topPhotos && heroPhotoPickLimit(signed) > 0 ? { ...signed, topPhotosOff: true } : signed;
 }
 
 function baseStyleFor(key: string | null | undefined, custom: CustomChoices | undefined, monogram: string | undefined, styleExtra: boolean): PageStyle {

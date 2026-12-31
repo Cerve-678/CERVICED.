@@ -84,6 +84,7 @@ export function ArcHero({
   sectionTitles,
   tick,
   details,
+  photosOff = false,
 }: {
   /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
   pickedFont?: string | null;
@@ -102,6 +103,8 @@ export function ArcHero({
   sectionTitles?: SectionTitles | null | undefined;
   tick: React.ReactNode;
   details: React.ReactNode;
+  /** Branding → Your Photos switched off: no row of photos under the name. */
+  photosOff?: boolean;
 }) {
   const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
@@ -165,12 +168,14 @@ export function ArcHero({
           : null}
       </View>
       {lede ? <Text style={[styles.lede, { color: heroSub }]} numberOfLines={3}>{lede}</Text> : null}
-      <View style={styles.strip}>
-        {photo(0, true)}
-        {photo(1, false)}
-        {photo(2, false)}
-        {photo(3, true)}
-      </View>
+      {photosOff ? null : (
+        <View style={styles.strip}>
+          {photo(0, true)}
+          {photo(1, false)}
+          {photo(2, false)}
+          {photo(3, true)}
+        </View>
+      )}
       <View style={styles.details}>{details}</View>
     </View>
   );

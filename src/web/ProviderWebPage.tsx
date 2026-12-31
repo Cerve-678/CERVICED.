@@ -164,10 +164,12 @@ function ProviderWebPageContent({
 
   // ── Hero photos: the style's picks and captions, as the app shows them ───
   const heroPickLimit = heroPhotoPickLimit(pageStyle);
+  // Off when the provider turned photos off at the top (Branding → Your Photos).
+  const topPhotos = parseThemeKey(provider.profileTheme).topPhotos;
   // A photo added for the top only shows there when picked (heroPhotos).
   const heroPhotoItems = useMemo(
-    () => heroPhotosForPage([...topOnlyPortfolio, ...workPortfolio], heroPickLimit),
-    [topOnlyPortfolio, workPortfolio, heroPickLimit],
+    () => heroPhotosForPage([...topOnlyPortfolio, ...workPortfolio], heroPickLimit, topPhotos),
+    [topOnlyPortfolio, workPortfolio, heroPickLimit, topPhotos],
   );
   const heroPhotoUris = useMemo(() => heroPhotoItems.map(item => item.image_url), [heroPhotoItems]);
   const heroPhotoCaptions = useMemo(() => heroPhotoItems.map(item => item.caption ?? ''), [heroPhotoItems]);

@@ -324,6 +324,7 @@ export function SpotlightHero({
   about,
   details,
   onBookNow,
+  photosOff = false,
 }: {
   /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
   pickedFont?: string | null;
@@ -343,6 +344,8 @@ export function SpotlightHero({
   about: React.ReactNode;
   details: React.ReactNode;
   onBookNow?: (() => void) | undefined;
+  /** Branding → Your Photos switched off: no stage kept for a photo, the name straight under the bar. */
+  photosOff?: boolean;
 }) {
   const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
@@ -382,7 +385,7 @@ export function SpotlightHero({
           <Text style={[styles.markText, { color: heroText }]} numberOfLines={1}>{letterName(name, "upper", nameCase)}</Text>
         </View>
       </View>
-      <View style={styles.stage} onLayout={onStageLayout}>
+      <View style={photosOff ? styles.stageNoPhoto : styles.stage} onLayout={onStageLayout}>
         {photoUri ? (
           <TouchableOpacity
             activeOpacity={0.95}
@@ -432,6 +435,8 @@ const styles = StyleSheet.create({
   block: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 1 },
   blockText: { fontFamily: "Montserrat-Medium", fontSize: 10, letterSpacing: 2.4 },
   stage: { height: 380 },
+  // Room for the name alone (two lines of capitals under the script).
+  stageNoPhoto: { height: 210 },
   photo: { position: "absolute", right: 0, top: 0, bottom: 0, width: "68%", overflow: "hidden" },
   name: { position: "absolute", left: 18, right: 18, bottom: 28 },
   // Parisienne's swashes reach past its line: a tall line, the room taken back.

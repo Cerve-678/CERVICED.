@@ -387,13 +387,21 @@ export function BowHero({
   renderLogo,
   details,
   tick,
+  photosOff = false,
 }: { pickedFont?: string | null } & Pick<DemureHeroProps, "name" | "phrase" | "heroText" | "heroSub" | "shadow" | "renderLogo" | "details" | "tick"> & {
   accent: string;
   photoUri: string | undefined;
+  /** Branding → Your Photos switched off: the bow alone over the logo, no photo under it. */
+  photosOff?: boolean;
 }) {
   const ribbon = ribbonColours(accent);
   return (
     <View style={bow.wrap}>
+      {photosOff ? (
+        <View style={bow.knotAlone} pointerEvents="none">
+          <BowGlyph width={108} accent={accent} detailed />
+        </View>
+      ) : (
       <View style={bow.photoWrap}>
         <View style={[bow.photo, { backgroundColor: blend(accent, "#FFFFFF", 0.6) }]}>
           {photoUri ? <HeroPhoto uri={photoUri} /> : null}
@@ -403,7 +411,8 @@ export function BowHero({
           <BowGlyph width={108} accent={accent} detailed />
         </View>
       </View>
-      <View style={bow.logo}>{renderLogo(76)}</View>
+      )}
+      <View style={photosOff ? bow.logoAlone : bow.logo}>{renderLogo(76)}</View>
       <View style={bow.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
         <Text style={withScriptRoom([bow.name, { color: heroText }, pickedFace(bow.name, pickedFont), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {name}
@@ -427,6 +436,8 @@ const bow = StyleSheet.create({
   knot: { position: "absolute", top: -34, left: "30%", marginLeft: 7 - 54 },
   // Over the photo's foot, then HeroLogo's own 20pt gap back under it.
   logo: { marginTop: -38, marginBottom: -10 },
+  knotAlone: { alignItems: "center" },
+  logoAlone: { marginTop: 4, marginBottom: -10 },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   // Sorts Mill Goudy italic: tall loops, so the line is 1.4×.
   name: { fontFamily: "SortsMillGoudy-Italic", fontSize: 40, lineHeight: 56, textAlign: "center", paddingHorizontal: 6, flexShrink: 1 },

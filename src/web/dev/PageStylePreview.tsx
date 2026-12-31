@@ -57,11 +57,13 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const bare = params?.get('bare') === '1';
   // ?photos=1: a photo of them, numbered work photos and picks for the spots.
   const photos = params?.get('photos') === '1';
+  // ?topphotos=0: the provider switched photos off at the top (Branding → Your Photos).
+  const topPhotosOff = params?.get('topphotos') === '0';
   const motionKey: HeroMotion | null = HERO_MOTIONS.some(m => m.key === motionParam) ? motionParam as HeroMotion : null;
   const provider = useMemo(() => {
     const plain = samplePageProvider(pageStyleKey);
     const sample = photos ? withServicePhotos(plain) : plain;
-    return {
+    const drawn = {
       ...sample,
       sectionOrder: normalizeSectionOrder(orderParam?.split(',') ?? null),
       sectionTitles: normalizeSectionTitles(titlesParam
@@ -75,7 +77,13 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
       ...(nameParam ? { displayName: nameParam } : {}),
       ...(photos ? { portraitUrl: SAMPLE_PORTRAIT, pagePhotoPicks: SAMPLE_PHOTO_PICKS } : {}),
     };
-  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam, titlesParam, caseParam, photos]);
+    if (!topPhotosOff) return drawn;
+    const t = parseThemeKey(drawn.profileTheme);
+    return {
+      ...drawn,
+      profileTheme: encodeThemeKey(t.base ?? 'app', t.sheet, t.finish, t.shape, t.pageStyle, t.policyLook, t.custom, t.monogram, t.styleExtra, t.motion, t.nameCase, t.selfies, t.intro, t.reveal, false),
+    };
+  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam, titlesParam, caseParam, photos, topPhotosOff]);
   const motion = motionKey ?? parseThemeKey(provider.profileTheme).motion;
   const palette = useMemo(() => buildProviderPagePalette(provider), [provider]);
   const heroColours = provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg];

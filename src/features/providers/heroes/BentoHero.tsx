@@ -111,6 +111,7 @@ export function BentoHero({
   onBookNow,
   tick,
   details,
+  photosOff = false,
 }: {
   /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
   pickedFont?: string | null;
@@ -132,13 +133,15 @@ export function BentoHero({
   onBookNow?: (() => void) | undefined;
   tick: React.ReactNode;
   details: React.ReactNode;
+  /** Branding → Your Photos switched off: no photo, the name on the page in its ink. */
+  photosOff?: boolean;
 }) {
   const nameCase = useHeroNameCase();
   const [width, setWidth] = React.useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   // Their colour over the photo's dark foot: lifted until it reads there, at
   // 4.5 rather than 3 so the name stands out a little more (owner, 2026-12-09).
-  const onPhoto = accentOnSheet(accent, "#2A2224", 4.5);
+  const onPhoto = photosOff ? heroText : accentOnSheet(accent, "#2A2224", 4.5);
   const shown = tabs ?? PREVIEW_TABS.map(key => ({ key, onPress: undefined }));
   const lines = bentoTagLines(kicker, location);
   // The name fills the width on up to two lines, leaving room for the verified tick.
@@ -171,6 +174,7 @@ export function BentoHero({
         ) : null}
       </View>
       <View style={styles.photoArea}>
+      {photosOff ? null : (
       <TouchableOpacity
         activeOpacity={0.95}
         disabled={!onOpenPhoto}
@@ -199,7 +203,8 @@ export function BentoHero({
           pointerEvents="none"
         />
       </TouchableOpacity>
-      <View style={styles.foot} pointerEvents="box-none">
+      )}
+      <View style={photosOff ? styles.footAlone : styles.foot} pointerEvents="box-none">
         {lines.length > 0 ? (
           <Text style={[styles.tagLines, { color: onPhoto }]} numberOfLines={4}>{lines.join("\n")}</Text>
         ) : null}
@@ -327,6 +332,7 @@ const styles = StyleSheet.create({
   barBook: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 6 },
   barBookText: { fontFamily: "Montserrat-ExtraBold", fontSize: 11 },
   photoArea: { position: "relative" },
+  footAlone: { paddingHorizontal: 18, paddingTop: 22, paddingBottom: 6 },
   foot: { position: "absolute", left: 18, right: 18, top: 0, height: PHOTO_HEIGHT, paddingTop: 16, paddingBottom: 16, justifyContent: "flex-end" },
   tagLines: { fontFamily: "Montserrat-ExtraBold", fontSize: 11, lineHeight: 14, marginBottom: 8 },
   nameRow: { flexDirection: "row", alignItems: "flex-end" },

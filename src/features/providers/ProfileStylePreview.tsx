@@ -339,9 +339,9 @@ export function ProfileStylePreview({
       </TouchableOpacity>
     );
   };
-  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, nameCase, selfies } = parseThemeKey(themeKey);
+  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, nameCase, selfies, topPhotos } = parseThemeKey(themeKey);
   // As on the page: Maison letters its titles in the picked Business Name Font too.
-  const pageStyle = withTitleFont(getPageStyle(styleKey, custom, monogram, styleExtra, nameCase, selfies), brandFont);
+  const pageStyle = withTitleFont(getPageStyle(styleKey, custom, monogram, styleExtra, nameCase, selfies, topPhotos), brandFont);
   const bodyFont = customTextStyle(pageStyle);
   const baseTheme = resolveProviderTheme(themeKey);
   // As on the profile: a veil page (Sheer) puts the content on dark glass.
