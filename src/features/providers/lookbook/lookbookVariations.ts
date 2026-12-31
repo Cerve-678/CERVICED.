@@ -20,6 +20,7 @@ import type { NameCase } from '../../../constants/nameCase';
 import { motionShowsOnStyle } from '../ProfileHeroBackdrop';
 import { styleBlockOrder, type PageBlockKey } from '../page/sectionOrder';
 import { LOOKBOOK_BACKGROUNDS, type LookbookBackground } from './lookbookBackgrounds';
+import { HAND_TUNED_LOOKS, type TunedLook } from './lookbookHandTuned';
 import { analogousOf, colourName, contrastOf, dayOf, hexToHsl, nightOf } from './lookbookColours';
 
 /** Everything "Use this look" takes: never their photos, words or services. */
@@ -392,6 +393,10 @@ function buildVariations(style: PageStyle, index: number, tally: Tally): Lookboo
     showsCutout: showsCutoutOn(style),
   }];
 
+  // The standout templates have their looks picked by hand.
+  const tuned = HAND_TUNED_LOOKS[style.key];
+  if (tuned) return [...ways, ...tuned.map((t, k) => tunedVariation(style, index, t, k, tally))];
+
   const lettering = letteringOf(style);
   const steps = colourSteps(own);
   const usedFonts = new Set<string>();
@@ -437,6 +442,33 @@ function buildVariations(style: PageStyle, index: number, tally: Tally): Lookboo
     });
   }
   return ways;
+}
+
+/** One of a standout template's hand-picked looks. */
+function tunedVariation(style: PageStyle, index: number, t: TunedLook, k: number, tally: Tally): LookbookVariation {
+  bump(tally.fonts, t.font);
+  const motion = t.motion ?? 'none';
+  const sectionOrder = orderWith(style, t.front);
+  const parts = [colourName(t.colours.backdrop), fontName(t.font)];
+  if (motion !== 'none') parts.push(motionName(motion).toLowerCase());
+  if (sectionOrder) parts.push(orderWords(style, sectionOrder));
+  return {
+    id: `${style.key}:${t.idea}`,
+    asItComes: false,
+    label: IDEA_LABELS[t.idea],
+    detail: parts.filter(Boolean).join(' · '),
+    look: {
+      pageStyle: style.key,
+      colours: t.colours,
+      brandFont: t.font,
+      nameCase: t.nameCase,
+      motion,
+      sectionOrder,
+      background: null,
+    },
+    photoSeed: index * (1 + LOOKS_PER_STYLE) + k + 1,
+    showsCutout: !!t.showsCutout,
+  };
 }
 
 /** Every template's looks, planned once in the lookbook's order so fonts

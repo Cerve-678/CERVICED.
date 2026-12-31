@@ -5,7 +5,7 @@
 
 #generated
 
-**6366 functions** across **956 files**.
+**6367 functions** across **957 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -523,7 +523,7 @@
 - `lookbookCloseUps.ts` — **closeUpsFor** · **cutoutFor** · tradeCloseUps
 - `lookbookColours.ts` — **analogousOf** · clamp · **colourName** · **contrastOf** · **dayOf** · **hexToHsl** · **hslToHex** · leadHue · **nightOf** · to
 - `lookbookSamples.ts` — **sampleDetails** · **sampleFor** · **samplePortfolio** · **samplePreviewContent** · **tradeFromKicker**
-- `lookbookVariations.ts` — backgroundsFor · buildVariations · bump · can · colourSteps · **comesInColours** · fontName · fontsOf · ideasFor · letteringOf · lookbookPlan · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionFor · motionName · orderWith · orderWords · **photoShowsOnStyle** · pickFont · same · score · **showsCutoutOn** · **styleVariations** · **templateStrengths**
+- `lookbookVariations.ts` — backgroundsFor · buildVariations · bump · can · colourSteps · **comesInColours** · fontName · fontsOf · ideasFor · letteringOf · lookbookPlan · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionFor · motionName · orderWith · orderWords · **photoShowsOnStyle** · pickFont · same · score · **showsCutoutOn** · **styleVariations** · **templateStrengths** · tunedVariation
 
 ### `src/features/providers/page/` (25)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
