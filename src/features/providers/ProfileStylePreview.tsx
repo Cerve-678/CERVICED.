@@ -210,7 +210,7 @@ export interface ProfileStylePreviewProps {
    *  page (Tag me, the About, the policies, the menu), so the Preview shows
    *  what the page will. Null fills them as the page does with none picked. */
   photoPicks?: PagePhotoPicks | null | undefined;
-  /** More of the page after Reviews (Branding adds room above its Options bar). */
+  /** Room under the very foot of the page, for what the screen puts along the bottom (Branding's Options bar, Get ideas' Use bar). */
   children?: React.ReactNode;
   /** How far above the screen's foot Riviera's pinned Book bar sits, so it
    *  clears whatever the screen puts along the bottom (Branding's Options bar). */
@@ -1218,7 +1218,6 @@ export function ProfileStylePreview({
           // Glaze: Tag me with their Instagram, over the photo picked for it.
           <GlazeTagMe handle={previewHandle} photoUri={spotSet.glazeTagMe} colours={glaze} onOpen={noop} />
         ) : null}
-        {children}
       </>
     ),
     photos: (
@@ -1501,6 +1500,12 @@ export function ProfileStylePreview({
           {pour ? (
             <LatteBookBar palette={palette} price={cheapest ? previewPrice(cheapest.price) : undefined} serviceName={cheapest?.name} />
           ) : null}
+          {/* The screen's room under the page (Branding's Options bar, Get
+              ideas' Use bar): always last. It sat after Reviews when Reviews
+              was the last section, so once a look or the provider's order
+              moved Reviews up, it left a gap mid-page (owner, 2026-12-31:
+              "a lot of gap between services and reviews"). */}
+          {children}
         </View>
       </View>
     </ScrollView>

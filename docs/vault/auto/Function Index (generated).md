@@ -5,7 +5,7 @@
 
 #generated
 
-**6375 functions** across **959 files**.
+**6376 functions** across **959 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -69,7 +69,7 @@
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
-- `providerThemes.ts` — **accentOnHero** · **accentOnLightSurfaces** · **accentOnSheet** · **atLightness** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channel · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **fromHsl** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · isHeroMotion · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **saturation** · **sheetDisplayName** · **stepLightness** · **themeBrandingColours** · **themeDisplayName** · **toHsl** · valid · **withAlpha**
+- `providerThemes.ts` — **accentOnHero** · **accentOnLightSurfaces** · **accentOnSheet** · **atLightness** · **backgroundPhotoBlur** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channel · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **fromHsl** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · isHeroMotion · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **saturation** · **sheetDisplayName** · **stepLightness** · **themeBrandingColours** · **themeDisplayName** · **toHsl** · valid · **withAlpha**
 - `readableWidth.ts` — **readableAbsoluteSheet**
 - `reschedule.ts` — changes
 - `serviceTypes.ts` — **isServiceTypeKey** · **serviceTypeOptionsFor** · withEveryKind
