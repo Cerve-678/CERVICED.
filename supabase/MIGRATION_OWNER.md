@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  copy/saved-digest-no-your-providers (20261231130000, not applied yet)
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-31 (saves notice drops "in Your Providers")
+
+20261231130000_saved_digest_drops_your_providers.sql: `process_provider_saved_digest()` redefined from live behind an md5 guard read 2026-12-31 (`faf67dd4…`); only the message changes, to "They can find you again." (owner's wording). The 14 notices already sent were reworded. Dry run on live in a rolled-back transaction first, then applied on the owner's "yes" via `supabase db query --linked -f` with its ledger row, frontier and md5 re-checked first. Verified live: ledger at 20261231130000 (live max), new md5 `e8607e15…`, 14 rows reworded and 0 left mentioning Your Providers, authenticated still can't run it. `supabase/tests/database/saved_digest_line.sql` green in CI on PR #1591. Lock released.
 
 ### APPLIED 2026-12-31 (a long service can run into the break)
 
