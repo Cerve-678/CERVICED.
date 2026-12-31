@@ -1,6 +1,9 @@
 import { getPageStyle } from '../constants/pageStyles';
 import { PROVIDER_FONTS, DEFAULT_PROVIDER_FONT } from '../constants/providerFonts';
-import { DEFAULT_HERO_MOTION, decodeCustomTheme, isDarkColor, parseThemeKey } from '../constants/providerThemes';
+import { DEFAULT_HERO_FINISH, DEFAULT_HERO_MOTION, decodeCustomTheme, isDarkColor, parseThemeKey } from '../constants/providerThemes';
+import { heroPhotoPickLimit } from '../constants/pageStyles';
+import { finishShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
+import { logoKeyFor } from '../features/providers/lookbook/lookbookLogos';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { LOOKBOOK_BACKGROUNDS } from '../features/providers/lookbook/lookbookBackgrounds';
 import { HAND_TUNED_LOOKS } from '../features/providers/lookbook/lookbookHandTuned';
@@ -12,6 +15,7 @@ import {
   lookThemeKey,
   LOOKS_PER_STYLE,
   madeOwnColours,
+  patternShowsOnStyle,
   photoShowsOnStyle,
   showsCutoutOn,
   templateStrengths,
@@ -54,6 +58,8 @@ describe('Get ideas: each template shown several ways', () => {
           JSON.stringify(w.look.sectionOrder) !== JSON.stringify(base!.look.sectionOrder),
           w.look.motion !== base!.look.motion,
           w.look.background !== base!.look.background,
+          w.look.finish !== base!.look.finish,
+          w.look.topPhotos !== base!.look.topPhotos,
         ].filter(Boolean).length;
         expect(changed).toBeGreaterThanOrEqual(2);
       }
@@ -151,13 +157,85 @@ describe('Get ideas: each template shown several ways', () => {
     }
   });
 
+  // Owner, 2026-12-31: "some design dont need to have an image as one of
+  // the options. get really creative here".
+  it('offers a photo behind the page on only some templates, and patterns or motion on the rest', () => {
+    const looks = LOOKBOOK_TEMPLATES.map(s => styleVariations(s).slice(1));
+    const withPhoto = looks.filter(ws => ws.some(w => w.look.background)).length;
+    const withPattern = looks.filter(ws => ws.some(w => w.look.finish !== DEFAULT_HERO_FINISH)).length;
+    const withMotion = looks.filter(ws => ws.some(w => w.look.motion !== 'none')).length;
+    expect(withPhoto).toBeLessThanOrEqual(Math.ceil(LOOKBOOK_TEMPLATES.length * 0.25));
+    expect(withPattern).toBeGreaterThan(LOOKBOOK_TEMPLATES.length / 3);
+    expect(withMotion).toBeGreaterThan(LOOKBOOK_TEMPLATES.length / 3);
+    expect(withMotion).toBeLessThan(LOOKBOOK_TEMPLATES.length * 0.9);
+  });
+
+  it('puts a pattern only where it shows, and never with a photo', () => {
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style)) {
+        if (w.look.finish === DEFAULT_HERO_FINISH) continue;
+        expect(patternShowsOnStyle(style)).toBe(true);
+        expect(finishShowsOnStyle(w.look.finish, style)).toBe(true);
+        expect(w.look.finish).not.toBe('intopage');
+        expect(w.look.background).toBeNull();
+        expect(w.label).toBe('Pattern behind');
+      }
+    }
+    expect(patternShowsOnStyle(getPageStyle('callingCard'))).toBe(false);
+    expect(patternShowsOnStyle(getPageStyle('haze'))).toBe(false);
+    expect(patternShowsOnStyle(getPageStyle('zebra'))).toBe(false);
+  });
+
+  it('lets the name or a pattern stand without photos up top, where the style picks photos', () => {
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style)) {
+        if (!w.look.topPhotos) {
+          expect(w.id.endsWith(':name') || w.id.endsWith(':pattern')).toBe(true);
+          expect(heroPhotoPickLimit(style)).toBeGreaterThan(0);
+        }
+        // On a top that opens on photos, a pattern takes their place.
+        if (w.id.endsWith(':pattern') && heroPhotoPickLimit(style) > 0) expect(w.look.topPhotos).toBe(false);
+      }
+    }
+    const hush = styleVariations(getPageStyle('hush'));
+    expect(hush.find(w => w.id === 'hush:pattern')?.look.topPhotos).toBe(false);
+    expect(hush.find(w => w.id === 'hush:name')?.look.topPhotos).toBe(true);
+  });
+
   it('draws each way in its own style, colours and motion', () => {
     for (const w of styleVariations(getPageStyle('afterDark'))) {
       const parsed = parseThemeKey(lookThemeKey(w.look));
       expect(parsed.pageStyle).toBe('afterDark');
       expect(parsed.motion).toBe(w.look.motion);
+      expect(parsed.finish).toBe(w.look.finish);
+      expect(parsed.topPhotos).toBe(w.look.topPhotos);
       expect(decodeCustomTheme(parsed.base)).toEqual({ backdrop: w.look.colours.backdrop, card: w.look.colours.card, accent: w.look.colours.accent });
     }
+  });
+});
+
+describe('the example artist’s logo', () => {
+  // Owner, 2026-12-31: "all three, by style".
+  it('is the glowing badge on dark pages, blush on pink ones and the monogram on the rest', () => {
+    expect(logoKeyFor('#0E0D0C')).toBe('glow');
+    expect(logoKeyFor('#2B1A33')).toBe('glow');
+    expect(logoKeyFor('#F2D4DE')).toBe('blush');
+    expect(logoKeyFor('#FBD3C4')).toBe('blush');
+    expect(logoKeyFor('#F4EEE2')).toBe('monogram');
+    expect(logoKeyFor('#C9D6C3')).toBe('monogram');
+  });
+
+  it('is drawn on every example page, and never handed over with a look', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const lookbook = fs.readFileSync(path.join(__dirname, '../features/providers/lookbook/Lookbook.tsx'), 'utf8');
+    expect(lookbook).toMatch(/logoUri=\{logoUri\}/);
+    expect(lookbook).toMatch(/logoFor\(look\.colours\.backdrop\)/);
+    const branding = fs.readFileSync(path.join(__dirname, '../screens/provider/BrandingScreen.tsx'), 'utf8');
+    const apply = branding.slice(branding.indexOf('const applyLook = useCallback'), branding.indexOf('const takeLook = useCallback'));
+    expect(apply).not.toMatch(/setLogo/);
+    expect(apply).toMatch(/setTopPhotos\(look\.topPhotos\)/);
+    expect(apply).toMatch(/setHeroFinish\(look\.finish\)/);
   });
 });
 

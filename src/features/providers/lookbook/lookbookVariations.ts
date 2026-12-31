@@ -13,9 +13,11 @@
  * without anyone writing them. Templates with a look of their own worth
  * more than the rules can say are hand-tuned in TEMPLATE_TUNING.
  */
-import { PAGE_STYLES, type PageStyle, type PageStyleKey, type StyleColourPick, type StyleColours } from '../../../constants/pageStyles';
+import { DEFAULT_POLICY_PICTURE_LOOK, PAGE_STYLES, heroPhotoPickLimit, type PageStyle, type PageStyleKey, type StyleColourPick, type StyleColours } from '../../../constants/pageStyles';
 import { DEFAULT_PROVIDER_FONT, PROVIDER_FONTS, type FontCollectionKey } from '../../../constants/providerFonts';
-import { DEFAULT_HERO_MOTION, HERO_MOTIONS, encodeCustomTheme, encodeThemeKey, isDarkColor, type HeroMotion } from '../../../constants/providerThemes';
+import { DEFAULT_CARD_SHAPE, DEFAULT_HERO_FINISH, DEFAULT_HERO_MOTION, HERO_FINISHES, HERO_MOTIONS, encodeCustomTheme, encodeThemeKey, isDarkColor, type HeroFinish, type HeroMotion } from '../../../constants/providerThemes';
+import { DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL } from '../../../constants/pageMotion';
+import { finishShowsOnStyle } from '../ProfileHeroBackdrop';
 import type { NameCase } from '../../../constants/nameCase';
 import { styleBlockOrder, type PageBlockKey } from '../page/sectionOrder';
 import { LOOKBOOK_BACKGROUNDS, type LookbookBackground } from './lookbookBackgrounds';
@@ -34,6 +36,12 @@ export interface LookbookLook {
   sectionOrder: readonly PageBlockKey[] | null;
   /** A photo behind the page, or null for the colours alone. */
   background: LookbookBackground | null;
+  /** How the colours are drawn behind the top: a pattern ("Pattern behind")
+   *  or DEFAULT_HERO_FINISH. */
+  finish: HeroFinish;
+  /** False draws the top without their photos ("Name in focus", on the
+   *  styles whose top picks photos). */
+  topPhotos: boolean;
 }
 
 export interface LookbookVariation {
@@ -141,6 +149,22 @@ export function photoShowsOnStyle(style: PageStyle): boolean {
   return !style.hazePage && !style.curtainPage && !style.satinPage && !style.topHidesMotion;
 }
 
+/** The templates built around a photo showing through: a glass veil laid
+ *  over it. Every other template shows "Photo behind" now and then rather
+ *  than as a matter of course (owner, 2026-12-31: "some design dont need to
+ *  have an image as one of the options. get really creative here"). */
+function photoIsTheIdea(style: PageStyle): boolean {
+  return !!style.veilPage && photoShowsOnStyle(style);
+}
+
+/** Whether a pattern behind the top shows on a style: not where a solid top
+ *  paints its own wall, a curtain hangs over the page, Zebra lays its own
+ *  print, or Spotlight and Haze keep their page plain. Exported for the test. */
+export function patternShowsOnStyle(style: PageStyle): boolean {
+  if (style.topHidesMotion || style.curtainPage || style.zebraPage || style.satinPage || style.hazePage) return false;
+  return LOOK_PATTERNS.signature.every(f => finishShowsOnStyle(f, style));
+}
+
 /** The templates whose top stands a cut-out of the provider in it. */
 export function showsCutoutOn(style: PageStyle): boolean {
   return !!(style.glazePage || style.zinePage || style.billboardPage);
@@ -149,7 +173,7 @@ export function showsCutoutOn(style: PageStyle): boolean {
 // ── What a template does best ─────────────────────────────────────────
 
 /** One thing a look is built around. */
-export type LookIdea = 'cutout' | 'work' | 'menu' | 'story' | 'reviews' | 'photo' | 'motion' | 'name';
+export type LookIdea = 'cutout' | 'work' | 'menu' | 'story' | 'reviews' | 'photo' | 'pattern' | 'motion' | 'name';
 
 const IDEA_LABELS: Record<LookIdea, string> = {
   cutout: 'With a cut-out of you',
@@ -158,6 +182,7 @@ const IDEA_LABELS: Record<LookIdea, string> = {
   story: 'Your story first',
   reviews: 'Reviews up front',
   photo: 'Photo behind',
+  pattern: 'Pattern behind',
   motion: 'Something moving',
   name: 'Name in focus',
 };
@@ -171,6 +196,7 @@ const IDEA_ORDER: Record<LookIdea, readonly PageBlockKey[]> = {
   story: ['about', 'photos', 'services'],
   reviews: ['reviews', 'services', 'photos'],
   photo: ['photos', 'services', 'about'],
+  pattern: ['services', 'reviews', 'photos'],
   motion: ['services', 'about', 'photos'],
   name: ['about', 'reviews', 'services'],
 };
@@ -212,10 +238,18 @@ export function templateStrengths(style: PageStyle): LookIdea[] {
     ['story', story, words.search(/about|letter|note|story/)],
   ];
   sections.filter(([, has]) => has).sort((a, b) => (a[2] < 0 ? 999 : a[2]) - (b[2] < 0 ? 999 : b[2])).forEach(([idea]) => out.push(idea));
-  if (photoShowsOnStyle(style)) out.push('photo');
-  out.push('motion');
+  if (photoIsTheIdea(style)) out.push('photo');
+  // Something behind the name: a pattern on about half the templates it
+  // shows on, something moving on the rest, so neither is on every one.
+  out.push(behindTheName(style));
   if (name) out.push('name');
   return out;
+}
+
+/** A pattern or something moving, whichever this template takes. */
+function behindTheName(style: PageStyle): 'pattern' | 'motion' {
+  const turn = [...style.key].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  return patternShowsOnStyle(style) && turn % 2 === 0 ? 'pattern' : 'motion';
 }
 
 /** The template's ideas in the order it's shown them: what it does best
@@ -226,15 +260,24 @@ function ideasFor(style: PageStyle, index: number): LookIdea[] {
   const can = (idea: LookIdea) =>
     idea === 'cutout' ? showsCutoutOn(style)
       : idea === 'photo' ? photoShowsOnStyle(style)
-        : true;
-  const fill: LookIdea[] = ['reviews', 'name', 'story', 'work', 'menu', 'motion', 'photo'];
+        : idea === 'pattern' ? patternShowsOnStyle(style)
+          : true;
+  const fill: LookIdea[] = ['reviews', 'name', 'story', 'work', 'menu'];
+  // A photo is one of the ideas on one template in four (beside the ones
+  // built around it), straight after what the template does best.
   const out = [...strengths];
+  if (index % PHOTO_EVERY === 0 && can('photo') && !out.includes('photo')) out.push('photo');
   for (let i = 0; i < fill.length; i++) {
     const idea = fill[(index + i) % fill.length]!;
     if (can(idea) && !out.includes(idea)) out.push(idea);
   }
+  // Only when nothing else is left: the other of pattern and motion.
+  for (const idea of ['pattern', 'motion', 'photo'] as const) if (can(idea) && !out.includes(idea)) out.push(idea);
   return out;
 }
+
+/** "Photo behind" is offered on one template in this many. */
+const PHOTO_EVERY = 4;
 
 // ── Colours, fonts and motion, each from the template's own ────────────
 
@@ -335,6 +378,30 @@ function motionFor(colours: StyleColours, turn: number): HeroMotion {
   return from[turn % from.length] ?? 'none';
 }
 
+/** The patterns that sit well with each kind of lettering: lines, checks
+ *  and dots beside bold or clean type, soft sheens and grain beside serifs
+ *  and scripts. Never Into the Page, which doesn't show on one-colour pages. */
+const LOOK_PATTERNS: Record<FontCollectionKey, readonly HeroFinish[]> = {
+  statement: ['pinstripe', 'swatches', 'duo', 'split', 'dots'],
+  modern: ['pinstripe', 'gingham', 'shaderange', 'horizon', 'duo'],
+  soft: ['dots', 'gingham', 'bloom', 'pebble', 'wave'],
+  editorial: ['satin', 'grain', 'horizon', 'pearl', 'shaderange'],
+  signature: ['pearl', 'satin', 'bloom', 'wave', 'glow'],
+  classics: ['grain', 'pinstripe', 'pearl', 'satin', 'gingham'],
+};
+
+/** A pattern for the template's lettering, the one the lookbook has used
+ *  least so far (ties go to the template's turn). */
+function patternFor(lettering: FontCollectionKey, turn: number, counts: Map<string, number>): HeroFinish {
+  const pool = LOOK_PATTERNS[lettering];
+  return [...pool].sort((a, b) => (counts.get(a) ?? 0) - (counts.get(b) ?? 0)
+    || ((pool.indexOf(a) - turn + 99 * pool.length) % pool.length) - ((pool.indexOf(b) - turn + 99 * pool.length) % pool.length))[0]!;
+}
+
+function finishName(key: HeroFinish): string {
+  return HERO_FINISHES.find(f => f.key === key)?.name ?? key;
+}
+
 /** The background photos that suit the colours: close in lightness and
  *  hue. None when nothing suits, and then the look isn't offered (owner,
  *  2026-12-31: "u dont need to overly use background if they dont work"). */
@@ -365,6 +432,7 @@ function orderWith(style: PageStyle, front: readonly PageBlockKey[]): readonly P
 interface Tally {
   fonts: Map<string, number>;
   backgrounds: Map<string, number>;
+  patterns: Map<string, number>;
 }
 
 const bump = (m: Map<string, number>, key: string) => m.set(key, (m.get(key) ?? 0) + 1);
@@ -380,6 +448,8 @@ function buildVariations(style: PageStyle, index: number, tally: Tally): Lookboo
     motion: DEFAULT_HERO_MOTION,
     sectionOrder: null,
     background: null,
+    finish: DEFAULT_HERO_FINISH,
+    topPhotos: true,
   };
   const ways: LookbookVariation[] = [{
     id: `${style.key}:asItComes`,
@@ -416,9 +486,17 @@ function buildVariations(style: PageStyle, index: number, tally: Tally): Lookboo
     bump(tally.fonts, font);
     if (background) bump(tally.backgrounds, background.key);
     const motion = idea === 'motion' ? motionFor(colours, index + k) : 'none';
+    const finish = idea === 'pattern' ? patternFor(lettering, index + k, tally.patterns) : DEFAULT_HERO_FINISH;
+    if (finish !== DEFAULT_HERO_FINISH) bump(tally.patterns, finish);
+    // On a top that opens on their photos, a pattern takes the photos' place
+    // (they'd cover it), and so does the name on the templates without one.
+    const picksPhotos = heroPhotoPickLimit(style) > 0;
+    const topPhotos = !(picksPhotos && (idea === 'pattern' || (idea === 'name' && behindTheName(style) !== 'pattern')));
     const sectionOrder = orderWith(style, IDEA_ORDER[idea]);
     const parts = [colourName(colours.backdrop), fontName(font)];
     if (background) parts.push(`${background.name.toLowerCase()} behind`);
+    if (finish !== DEFAULT_HERO_FINISH) parts.push(finishName(finish).toLowerCase());
+    if (!topPhotos) parts.push('no photos up top');
     if (motion !== 'none') parts.push(motionName(motion).toLowerCase());
     if (sectionOrder) parts.push(orderWords(style, sectionOrder));
     ways.push({
@@ -434,6 +512,8 @@ function buildVariations(style: PageStyle, index: number, tally: Tally): Lookboo
         motion,
         sectionOrder,
         background,
+        finish,
+        topPhotos,
       },
       photoSeed: index * (1 + LOOKS_PER_STYLE) + k + 1,
       showsCutout: idea === 'cutout',
@@ -463,6 +543,8 @@ function tunedVariation(style: PageStyle, index: number, t: TunedLook, k: number
       motion,
       sectionOrder,
       background: null,
+      finish: DEFAULT_HERO_FINISH,
+      topPhotos: true,
     },
     photoSeed: index * (1 + LOOKS_PER_STYLE) + k + 1,
     showsCutout: !!t.showsCutout,
@@ -475,7 +557,7 @@ let plan: ReadonlyMap<PageStyleKey, LookbookVariation[]> | null = null;
 
 function lookbookPlan(): ReadonlyMap<PageStyleKey, LookbookVariation[]> {
   if (!plan) {
-    const tally: Tally = { fonts: new Map(), backgrounds: new Map() };
+    const tally: Tally = { fonts: new Map(), backgrounds: new Map(), patterns: new Map() };
     plan = new Map(LOOKBOOK_TEMPLATES.map((style, index) => [style.key, buildVariations(style, index, tally)] as const));
   }
   return plan;
@@ -483,7 +565,7 @@ function lookbookPlan(): ReadonlyMap<PageStyleKey, LookbookVariation[]> {
 
 /** The style as it comes, then each of its looks. */
 export function styleVariations(style: PageStyle): LookbookVariation[] {
-  return lookbookPlan().get(style.key) ?? buildVariations(style, 0, { fonts: new Map(), backgrounds: new Map() });
+  return lookbookPlan().get(style.key) ?? buildVariations(style, 0, { fonts: new Map(), backgrounds: new Map(), patterns: new Map() });
 }
 
 /** The profile_theme a look's page is drawn with. */
@@ -492,15 +574,19 @@ export function lookThemeKey(look: LookbookLook): string {
   return encodeThemeKey(
     encodeCustomTheme(c.backdrop, c.card, c.accent),
     c.sheet,
-    undefined,
-    undefined,
+    look.finish,
+    DEFAULT_CARD_SHAPE,
     look.pageStyle,
-    undefined,
+    DEFAULT_POLICY_PICTURE_LOOK,
     undefined,
     undefined,
     undefined,
     look.motion,
     look.nameCase,
+    false,
+    DEFAULT_PAGE_INTRO,
+    DEFAULT_PAGE_REVEAL,
+    look.topPhotos,
   );
 }
 

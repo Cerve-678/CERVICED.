@@ -16,6 +16,7 @@ import { MiniProfile } from '../PageStylePicker';
 import { ProfileStylePreview } from '../ProfileStylePreview';
 import type { PageStyle } from '../../../constants/pageStyles';
 import type { BrandingPreviewPalette } from '../BrandingPreviewFrame';
+import { logoFor } from './lookbookLogos';
 import { closeUpsFor, cutoutFor } from './lookbookCloseUps';
 import { SAMPLE_OPENING_HOURS, sampleDetails, samplePortfolio, samplePreviewContent, type LookbookSample } from './lookbookSamples';
 import {
@@ -250,6 +251,9 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
     [way.photoSeed],
   );
   const portfolio = useMemo(() => samplePortfolio(photoUris), [photoUris]);
+  // With photos at the top switched off, the top is drawn without them, as
+  // on the profile (heroPhotosForPage); the work and menu keep theirs.
+  const topPhotoUris = useMemo(() => (look.topPhotos ? photoUris : []), [look.topPhotos, photoUris]);
   const cutoutUri = useMemo(
     () => (way.showsCutout ? Image.resolveAssetSource(cutoutFor(way.photoSeed).source)?.uri ?? null : null),
     [way.showsCutout, way.photoSeed],
@@ -259,6 +263,8 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
   const themeKey = useMemo(() => lookThemeKey(look), [look]);
   const gradient = useMemo(() => [look.colours.backdrop, look.colours.sheet] as const, [look.colours.backdrop, look.colours.sheet]);
   const backgroundImage = useMemo(() => (look.background ? Image.resolveAssetSource(look.background.source)?.uri ?? null : null), [look.background]);
+  // The example's own logo, the badge that suits this way's colours.
+  const logoUri = useMemo(() => Image.resolveAssetSource(logoFor(look.colours.backdrop).source)?.uri ?? null, [look.colours.backdrop]);
   return (
     <ProfileStylePreview
       themeKey={themeKey}
@@ -267,14 +273,14 @@ const WayPage = React.memo(function WayPage({ way, sample, labels, bottomRoom }:
       backgroundImage={backgroundImage}
       brandFont={look.brandFont}
       name={sample.name}
-      logoUri={null}
+      logoUri={logoUri}
       logoFraming={null}
       metaLabels={labels}
       pillLabels={labels}
       kicker={sample.kicker}
       location={sample.location}
       content={content}
-      photoUris={photoUris}
+      photoUris={topPhotoUris}
       portfolio={portfolio}
       cutoutUri={cutoutUri}
       details={details}
