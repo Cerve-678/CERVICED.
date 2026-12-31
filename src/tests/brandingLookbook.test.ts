@@ -1,6 +1,6 @@
 import { getPageStyle } from '../constants/pageStyles';
 import { PROVIDER_FONTS, DEFAULT_PROVIDER_FONT } from '../constants/providerFonts';
-import { DEFAULT_HERO_MOTION, decodeCustomTheme, parseThemeKey } from '../constants/providerThemes';
+import { DEFAULT_HERO_MOTION, decodeCustomTheme, isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { motionShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
 import { LOOKBOOK_CLOSE_UPS, TRADE_CLOSE_UP_PARTS, closeUpsFor } from '../features/providers/lookbook/lookbookCloseUps';
@@ -70,8 +70,10 @@ describe('Get ideas: each template shown several ways', () => {
     const used = new Set(LOOKBOOK_TEMPLATES.flatMap(s => styleVariations(s).slice(1).map(w => w.label)));
     expect(used.size).toBe(LOOK_RECIPES.length);
     expect(new Set(LOOK_RECIPES.map(r => r.name)).size).toBe(LOOK_RECIPES.length);
-    expect(new Set(LOOK_RECIPES.map(r => r.colours.backdrop)).size).toBe(LOOK_RECIPES.length);
-    expect(new Set(LOOK_RECIPES.map(r => r.font)).size).toBe(LOOK_RECIPES.length);
+    const sets = LOOK_RECIPES.flatMap(r => r.sets);
+    expect(new Set(sets.map(set => set.colours.backdrop)).size).toBe(sets.length);
+    expect(new Set(sets.map(set => set.name)).size).toBe(sets.length);
+    expect(new Set(LOOK_RECIPES.map(r => r.fonts[0])).size).toBe(LOOK_RECIPES.length);
   });
 
   // Owner, 2026-12-30: "sometime the background image chosen doesn't
@@ -102,6 +104,37 @@ describe('Get ideas: each template shown several ways', () => {
         if (w.look.background) expect(w.look.motion).toBe('none');
       }
     }
+  });
+
+  // Owner, 2026-12-31: "after hours blue is used constantly and the brown as well".
+  it('shows no one colour set over and over, and keeps dark pages to about a third', () => {
+    const counts = new Map<string, number>();
+    let dark = 0;
+    let total = 0;
+    for (const style of LOOKBOOK_TEMPLATES) {
+      for (const w of styleVariations(style).slice(1)) {
+        counts.set(w.look.colours.backdrop, (counts.get(w.look.colours.backdrop) ?? 0) + 1);
+        if (isDarkColor(w.look.colours.backdrop)) dark++;
+        total++;
+      }
+    }
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(14);
+    expect(dark / total).toBeLessThanOrEqual(0.36);
+  });
+
+  // Owner, 2026-12-31: "a lot use the same fonts as well for the looks".
+  it('spreads the looks over most of the name fonts, never one twice on a style', () => {
+    const used = new Set<string>();
+    for (let i = 0; i < LOOKBOOK_TEMPLATES.length; i++) {
+      const fonts = styleVariations(LOOKBOOK_TEMPLATES[i]!).slice(1).map(w => w.look.brandFont);
+      expect(new Set(fonts).size).toBe(fonts.length);
+      fonts.forEach(f => used.add(f));
+      if (i > 0) {
+        const prev = new Set(styleVariations(LOOKBOOK_TEMPLATES[i - 1]!).slice(1).map(w => w.look.brandFont));
+        expect(fonts.filter(f => prev.has(f)).length).toBeLessThanOrEqual(2);
+      }
+    }
+    expect(used.size).toBeGreaterThanOrEqual(45);
   });
 
   it('comes in the style’s own colours, font and order first', () => {

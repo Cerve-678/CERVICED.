@@ -5,7 +5,7 @@
 
 #generated
 
-**6337 functions** across **955 files**.
+**6338 functions** across **955 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -522,7 +522,7 @@
 - `Lookbook.tsx` — backgroundImage · content · gradient · labels · **Lookbook** · LookbookBody · onViewable · photoUris · portfolio · renderTemplate · renderWay · TemplateCard · TemplateWays · themeKey · viewability · WayPage · ways
 - `lookbookCloseUps.ts` — **closeUpsFor** · tradeCloseUps
 - `lookbookSamples.ts` — **sampleFor** · **samplePortfolio** · **samplePreviewContent** · **tradeFromKicker**
-- `lookbookVariations.ts` — **comesInColours** · fontName · **lookColourPick** · **looksForStyle** · **lookThemeKey** · **madeOwnColours** · motionName · orderLeadingWith · **photoShowsOnStyle** · same · **styleVariations**
+- `lookbookVariations.ts` — **comesInColours** · fontName · **lookColourPick** · **looksForStyle** · **lookThemeKey** · **madeOwnColours** · motionName · orderLeadingWith · **photoShowsOnStyle** · pickFont · same · **styleVariations**
 
 ### `src/features/providers/page/` (25)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
