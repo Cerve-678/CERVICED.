@@ -10,7 +10,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from '../../features/providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { BarePageFinish, finishDrawsOverPage, ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../../features/providers/ProfileHeroBackdrop';
 import { PAGE_STYLES, isPageStyleKey } from '../../constants/pageStyles';
 import { DEFAULT_CUSTOM_CHOICES, parseCustomChoices, type CustomChoices } from '../../constants/customPageStyle';
 import type { NameCase } from '../../constants/nameCase';
@@ -185,11 +185,15 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
           {palette.pageStyle.hazePage ? (
             <HazeBackdrop uri={provider.backgroundImage} colour={palette.OP.bg} accent={palette.adaptiveAccentColor} />
-          ) : palette.pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage && palette.pageStyle.key !== 'serenade'} /> : null}
+          ) : palette.pageStyle.barePage ? (
+            !provider.backgroundImage && finishDrawsOverPage(finish, palette.pageStyle)
+              ? <BarePageFinish colors={heroColours} finish={finish} pageColour={palette.OP.bg} ground={sheetTop} />
+              : <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage && palette.pageStyle.key !== 'serenade'} />
+          ) : null}
           {palette.pageStyle.curtainPage ? <VelvetCurtain heroColour={palette.pageStyle.barePage ? palette.OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           {palette.pageStyle.satinPage ? <SpotlightSatin colour={palette.OP.bg} /> : null}
           <ScrollView style={styles.flex}>
-            <ProfileHeroOnPage finish={finish} colors={heroColours} contentArea={palette.baseTheme.bg} motion={motion} ground={sheetTop} pageStyle={palette.pageStyle} pageColour={palette.OP.bg} />
+            <ProfileHeroPageMotion colors={heroColours} contentArea={palette.baseTheme.bg} motion={motion} ground={sheetTop} barePage={!!palette.pageStyle.barePage} pageColour={palette.OP.bg} />
             <ProviderPageHero
               provider={provider}
               palette={palette}

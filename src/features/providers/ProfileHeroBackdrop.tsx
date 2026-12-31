@@ -7,7 +7,7 @@ import React, { useId, useState } from 'react';
 import { Image, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { blend, isDarkColor, SHEET_OPTIONS, withAlpha, type HeroFinish, type HeroMotion } from '../../constants/providerThemes';
+import { blend, contrastRatio, isDarkColor, SHEET_OPTIONS, type HeroFinish, type HeroMotion } from '../../constants/providerThemes';
 import type { PageStyle } from '../../constants/pageStyles';
 import ProfileHeroMotion from './ProfileHeroMotion';
 import { ovalGradient } from './ovalGradient';
@@ -215,7 +215,7 @@ export function frontMotionOpacity(motion: HeroMotion, topHidesMotion = false): 
  *  Maison and the rest) draws its own colour over the whole backdrop, which
  *  hid every moving background drawn with the finish. There the screen draws
  *  the ones that stay behind the page over that colour instead, with
- *  ProfileHeroOnPage. Exported for the test. */
+ *  ProfileHeroPageMotion. Exported for the test. */
 export function motionDrawsOverPage(motion: HeroMotion | undefined, barePage: boolean): boolean {
   return barePage && !!motion && motion !== 'none' && !motionDrawsInFront(motion);
 }
@@ -225,11 +225,11 @@ export function motionDrawsOverPage(motion: HeroMotion | undefined, barePage: bo
  *  into a content area that page doesn't have. */
 const FINISHES_FLAT_ON_BARE_PAGE: readonly HeroFinish[] = ['blend', 'solid', 'intopage'];
 
-/** On a page with no content area the page's own colour hid the finish, the
- *  way it hid the moving background, so the screen draws the finish over
- *  that colour too, with ProfileHeroOnPage (owner, 2026-12-31). Not on
- *  Spotlight and Haze, whose page has a background of its own all the way
- *  down (satin, a blurred photo) that the finish would cover at the top.
+/** On a page with no content area the page's own colour hid the finish, so
+ *  the screen draws the finish in place of that colour, behind the whole
+ *  page, with BarePageFinish (owner, 2026-12-31: "should be all the way
+ *  down"). Not on Spotlight and Haze, whose page has a background of its own
+ *  all the way down (satin, a blurred photo) that the finish would cover.
  *  Exported for the test. */
 export function finishDrawsOverPage(finish: HeroFinish, style: HeroLayerStyle): boolean {
   return !!style.barePage && !style.hazePage && !style.satinPage && !FINISHES_FLAT_ON_BARE_PAGE.includes(finish);
@@ -262,7 +262,7 @@ export default function ProfileHeroBackdrop({
   frontMotionDrawnSeparately?: boolean;
   /** The page style draws its own colour over this backdrop (barePage), so
    *  the moving background is left out here and the screen draws it over
-   *  that colour with ProfileHeroOnPage. */
+   *  that colour with ProfileHeroPageMotion. */
   barePage?: boolean;
   /** The page style's top paints its own solid block (topHidesMotion), so
    *  the screen draws every moving background in front of it, faded. */
@@ -333,65 +333,94 @@ export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0, page
   );
 }
 
-/** On a page with no content area (barePage), the finish and the moving
- *  backgrounds that stay behind the page, drawn over the page's own colour
- *  rather than under it. Put it in the scroll view straight BEFORE the
- *  page's top, so the top is drawn over it and it scrolls away with it: with
- *  no sheet to cover it, a layer fixed behind the page would carry on behind
- *  every section. The finish fades into the page colour at the bottom, so
- *  the top meets the rest of the page without an edge. Draws nothing on any
- *  other page, when neither shows there, or before the sheet has been
- *  measured. */
-export function ProfileHeroOnPage({ colors, finish, motion, ground, pageStyle, pageColour, contentArea }: {
+/** On a page with no content area (barePage), the moving backgrounds that
+ *  stay behind the page, drawn over the page's own colour rather than under
+ *  it. Put it in the scroll view straight BEFORE the page's top, so the top
+ *  is drawn over it and it scrolls away with it: with no sheet to cover it,
+ *  a motion fixed behind the page would carry on behind every section.
+ *  Draws nothing on any other page, for a motion that goes in front, or
+ *  before the sheet has been measured. */
+export function ProfileHeroPageMotion({ colors, motion, ground, barePage, pageColour, contentArea }: {
   /** The same colours the backdrop is drawn in. */
   colors: readonly string[];
   /** The saved content-area colour, as the backdrop is given. */
   contentArea: string;
-  finish: HeroFinish;
   motion: HeroMotion | undefined;
   /** Where the content sheet starts (useSheetTop). */
   ground: number | undefined;
-  pageStyle: HeroLayerStyle;
-  /** The page's own colour: the finish leads with it and fades into it, and
-   *  the cartoons take their outline from it. */
+  barePage: boolean;
+  /** The page's own colour: the cartoons take their outline from it. */
   pageColour: string;
 }) {
-  const drawFinish = finishDrawsOverPage(finish, pageStyle);
-  const drawMotion = !!motion && motionDrawsOverPage(motion, !!pageStyle.barePage);
-  if ((!drawFinish && !drawMotion) || ground === undefined || ground <= 0) return null;
+  if (!motionDrawsOverPage(motion, barePage) || !motion || ground === undefined || ground <= 0) return null;
   const from = colors[0] ?? '#000000';
   const second = finishSecondColour(from, colors[1] ?? from, contentArea);
   return (
     <View style={[styles.front, { height: ground }]} pointerEvents="none">
-      {drawFinish ? (
-        <>
-          <FinishBackdrop colors={[pageColour, colors[1] ?? pageColour]} finish={finish} contentArea={contentArea} ground={ground} style={StyleSheet.absoluteFill} />
-          <LinearGradient
-            colors={[withAlpha(pageColour, 0), pageColour]}
-            locations={[ON_PAGE_FADE_FROM, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-        </>
-      ) : null}
-      {drawMotion && motion ? (
-        <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} inkOn={pageColour} />
-      ) : null}
+      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} inkOn={pageColour} />
     </View>
   );
 }
 
-/** Where a finish drawn on the page starts fading into the page colour, as
- *  a share of the top. Most finishes end on their second colour, which met
- *  the page colour at a hard line where the sections start. */
-const ON_PAGE_FADE_FROM = 0.72;
+/** The ink sections are written in straight on a page of this colour, as
+ *  sheetInk picks it (ProfilePageStyle): the soft ink, or full white or
+ *  black where the soft one doesn't read. */
+function pageInk(page: string): string {
+  const dark = isDarkColor(page);
+  const soft = dark ? '#F2EDEA' : '#26201E';
+  return contrastRatio(soft, page) < 4.5 ? (dark ? '#FFFFFF' : '#000000') : soft;
+}
+
+/** The second colour a finish behind a whole page with no content area
+ *  draws with. The sections sit straight on the finish there, in the ink
+ *  picked for the page colour, so the second colour is pulled toward the
+ *  page colour until that ink reads on it as well as it does on the page
+ *  (up to 4.5:1). Most second colours are a shade of the page colour already
+ *  and come back unchanged. The light drawn from it isn't held to this: it
+ *  only shows in the top (Bloom, Pebble, Satin), as on every other style.
+ *  Exported for the test. */
+export function readableSecondColour(page: string, second: string): string {
+  const ink = pageInk(page);
+  const need = Math.min(4.5, contrastRatio(ink, page));
+  if (contrastRatio(ink, second) >= need) return second;
+  for (const k of [0.85, 0.7, 0.55, 0.4, 0.25, 0.1]) {
+    const s = blend(page, second, k);
+    if (contrastRatio(ink, s) >= need) return s;
+  }
+  return page;
+}
+
+/** On a page with no content area, the finish the provider picked, drawn
+ *  in place of the page's flat colour (BarePageWash) behind the whole page,
+ *  still while the page scrolls over it. It's laid out over the top as on
+ *  any other style, so the top looks the same, and carries on down the
+ *  screen from there. It leads with the page colour, and its second colour
+ *  stays readable under the sections (readableSecondColour). Use it only
+ *  where finishDrawsOverPage says so. */
+export function BarePageFinish({ colors, finish, pageColour, ground, style }: {
+  /** The saved hero gradient; its second colour is the finish's second. */
+  colors: readonly string[];
+  finish: HeroFinish;
+  /** The page's own colour. */
+  pageColour: string;
+  /** Where the sections start (useSheetTop): the top the finish is laid out over. */
+  ground: number | undefined;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const second = readableSecondColour(pageColour, finishSecondColour(pageColour, colors[1] ?? pageColour));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: pageColour }, style]}>
+      <FinishBackdrop colors={[pageColour, second]} finish={finish} secondColour={second} ground={ground} style={StyleSheet.absoluteFill} />
+    </View>
+  );
+}
 
 function FinishBackdrop({
   colors,
   finish,
   contentArea,
   ground,
+  secondColour,
   style,
 }: {
   /** The saved hero gradient; the first colour leads in every finish. */
@@ -405,6 +434,9 @@ function FinishBackdrop({
    *  it: the finishes are laid out over the part above it, the part that
    *  shows. Left out, a guess from the width. */
   ground?: number | undefined;
+  /** The second colour to draw with, worked out already (BarePageFinish),
+   *  in place of finishSecondColour. */
+  secondColour?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const from = colors[0] ?? '#000000';
@@ -425,7 +457,7 @@ function FinishBackdrop({
   const HH = H * share;
   // Svg ids are global on the web page, and the Branding row draws many of these.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const second = finishSecondColour(from, to, contentArea);
+  const second = secondColour ?? finishSecondColour(from, to, contentArea);
   const light = finishLight(from, second);
   // Drawn in measured points, stretched to fit until the first layout.
   const svgBox = { width: '100%', height: '100%', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none' } as const;

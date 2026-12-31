@@ -36,7 +36,7 @@ import { BACKGROUND_PHOTO_BLUR_RADIUS, isDarkColor, parseThemeKey } from '../../
 import type { ProviderRegistrationData } from '../../services/providerRegistrationService';
 import type { DbPortfolioItem } from '../../types/database';
 import { tr, useTranslation } from '../../i18n';
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from '../providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { BarePageFinish, finishDrawsOverPage, ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../providers/ProfileHeroBackdrop';
 import { heroPhotoFramesOf } from '../providers/HeroPhoto';
 import { heroPhotosForPage } from '../providers/heroPhotos';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../providers/additionalInfo';
@@ -281,7 +281,11 @@ export function InfoRegPagePreview({
       {veilTheme ? <VeilBackdrop style={styles.backdrop} /> : null}
       {pageStyle.hazePage ? (
         <HazeBackdrop uri={heroPhotoUris[0] ?? provider.backgroundImage} colour={OP.bg} accent={adaptiveAccentColor} style={styles.backdrop} />
-      ) : pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== 'serenade'} style={styles.backdrop} /> : null}
+      ) : pageStyle.barePage ? (
+            !provider.backgroundImage && finishDrawsOverPage(theme.finish, pageStyle)
+              ? <BarePageFinish colors={heroColours} finish={theme.finish} pageColour={OP.bg} ground={sheetTop} style={styles.backdrop} />
+              : <BarePageWash colour={OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== 'serenade'} style={styles.backdrop} />
+          ) : null}
       {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : heroColours[0] ?? baseTheme.hero} style={styles.backdrop} /> : null}
       {pageStyle.satinPage ? <SpotlightSatin colour={OP.bg} style={styles.backdrop} /> : null}
 
@@ -295,13 +299,12 @@ export function InfoRegPagePreview({
         nestedScrollEnabled
       >
         {provider.backgroundImage ? null : (
-          <ProfileHeroOnPage
-            finish={theme.finish}
+          <ProfileHeroPageMotion
             colors={heroColours}
             contentArea={baseTheme.bg}
             motion={theme.motion}
             ground={sheetTop}
-            pageStyle={pageStyle}
+            barePage={!!pageStyle.barePage}
             pageColour={OP.bg}
           />
         )}

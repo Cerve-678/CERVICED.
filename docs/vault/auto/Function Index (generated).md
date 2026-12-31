@@ -5,7 +5,7 @@
 
 #generated
 
-**6375 functions** across **959 files**.
+**6377 functions** across **959 files**.
 
 ### `src/components/` (40)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -69,7 +69,7 @@
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
-- `providerThemes.ts` — **accentOnHero** · **accentOnLightSurfaces** · **accentOnSheet** · **atLightness** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channel · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **fromHsl** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · isHeroMotion · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **saturation** · **sheetDisplayName** · **stepLightness** · **themeBrandingColours** · **themeDisplayName** · **toHsl** · valid · **withAlpha**
+- `providerThemes.ts` — **accentOnHero** · **accentOnLightSurfaces** · **accentOnSheet** · **atLightness** · **backgroundPhotoBlur** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channel · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **fromHsl** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · isHeroMotion · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **saturation** · **sheetDisplayName** · **stepLightness** · **themeBrandingColours** · **themeDisplayName** · **toHsl** · valid · **withAlpha**
 - `readableWidth.ts` — **readableAbsoluteSheet**
 - `reschedule.ts` — changes
 - `serviceTypes.ts` — **isServiceTypeKey** · **serviceTypeOptionsFor** · withEveryKind
@@ -399,7 +399,7 @@
 - `PolicyPages.tsx` — bottom · edgeOf · go · InlinePage · label · pageLabel · **PolicyPagesCompact** · **PolicyPagesInline** · **PolicyPagesShowcase** · **PolicyStoryRings** · **PolicyStoryViewer** · SizedPage · StoryBody · top · **usePolicyEdgeColours** · withAlphaHex
 - `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom** · **previewDetailsFrom**
 - `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSideBySide** · **detailsSitOnCard** · handlePress · **heroIsDarkForStyle** · **heroLettersInBrandFont** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
-- `ProfileHeroBackdrop.tsx` — FinishBackdrop · **finishDrawsOverPage** · **finishHeightShare** · **finishLight** · **finishSecondColour** · **finishShowsOnStyle** · **frontMotionOpacity** · **horizonLine** · **intoPageColors** · **intoPageLocations** · **motionDrawsInFront** · **motionDrawsOverPage** · onLayout · pearlShimmer · ProfileHeroBackdrop · **ProfileHeroFrontMotion** · **ProfileHeroOnPage** · secondColourIsContentArea · **shadeSteps** · **sheenColors** · SoftGlow
+- `ProfileHeroBackdrop.tsx` — **BarePageFinish** · FinishBackdrop · **finishDrawsOverPage** · **finishHeightShare** · **finishLight** · **finishSecondColour** · **finishShowsOnStyle** · **frontMotionOpacity** · **horizonLine** · **intoPageColors** · **intoPageLocations** · **motionDrawsInFront** · **motionDrawsOverPage** · onLayout · pageInk · pearlShimmer · ProfileHeroBackdrop · **ProfileHeroFrontMotion** · **ProfileHeroPageMotion** · **readableSecondColour** · secondColourIsContentArea · **shadeSteps** · **sheenColors** · SoftGlow
 - `ProfileHeroCartoons.tsx` — Bee · **beeAt** · Bird · BIRD_HOPS · BIRD_WING · Cat · ch · **channels** · cloud · darken · DoodleFrame · DoodleLine · Doodles · dust · **edgeRestSpans** · Eyes · Grounded · heartPath · hop · num · Part · **pathLength** · Polish · POLISH_WALK · Puff · shrink · Snail · **track** · useBlink · useClock · usePose · useTurn · walk · **wobbled** · Zed
 - `ProfileHeroMotion.tsx` — Bokeh · BokehLight · Bubble · Bubbles · Butterfly · ease · **flightProgress** · Flow · Lava · LavaBlob · onLayout · ProfileHeroMotion · rgba · **seededRandoms** · SoftDisc · Sparkle · Star · useLoop
 - `profileMapper.ts` — **mapProviderProfileData**
@@ -523,7 +523,7 @@
 - `Lookbook.tsx` — backgroundImage · content · cutoutUri · details · gradient · labels · **Lookbook** · LookbookBody · onScroll · photoUris · portfolio · renderTemplate · TemplateCard · TemplateWays · themeKey · WayPage · ways
 - `lookbookCloseUps.ts` — **closeUpsFor** · **cutoutFor** · mixedCloseUps
 - `lookbookColours.ts` — **analogousOf** · clamp · **colourName** · **contrastOf** · **dayOf** · **hexToHsl** · **hslToHex** · leadHue · **nightOf** · to
-- `lookbookSamples.ts` — **sampleDetails** · **sampleFor** · **samplePortfolio** · **samplePreviewContent** · **tradeFromKicker**
+- `lookbookSamples.ts` — **sampleDetails** · **samplePortfolio** · **samplePreviewContent**
 - `lookbookVariations.ts` — backgroundsFor · buildVariations · bump · can · colourSteps · **comesInColours** · fontName · fontsOf · ideasFor · letteringOf · lookbookPlan · **lookColourPick** · **lookThemeKey** · **madeOwnColours** · motionFor · motionName · orderWith · orderWords · **photoShowsOnStyle** · pickFont · same · score · **showsCutoutOn** · **styleVariations** · **templateStrengths** · tunedVariation
 
 ### `src/features/providers/page/` (25)

@@ -17,7 +17,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroOnPage } from "./ProfileHeroBackdrop";
+import ProfileHeroBackdrop, { BarePageFinish, finishDrawsOverPage, ProfileHeroFrontMotion, ProfileHeroPageMotion } from "./ProfileHeroBackdrop";
 import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
 import { getPageStyle, policyPicturePlacement, withTitleFont, type PageSectionKey } from "../../constants/pageStyles";
@@ -1268,14 +1268,18 @@ export function ProfileStylePreview({
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.hazePage ? (
           <HazeBackdrop uri={photoUris?.[0] ?? backgroundImage} colour={OP.bg} accent={accent} />
-        ) : pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}
+        ) : pageStyle.barePage ? (
+            !backgroundImage && finishDrawsOverPage(finish, pageStyle)
+              ? <BarePageFinish colors={gradient} finish={finish} pageColour={OP.bg} ground={sheetTop} />
+              : <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} />
+          ) : null}
         {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : gradient[0] ?? OP.hero} /> : null}
         {pageStyle.satinPage ? <SpotlightSatin colour={OP.bg} /> : null}
       </View>
     <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false}>
       <View>
         {/* A page with no content area: the moving background over its colour. */}
-        {backgroundImage ? null : <ProfileHeroOnPage finish={finish} colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} pageStyle={pageStyle} pageColour={OP.bg} />}
+        {backgroundImage ? null : <ProfileHeroPageMotion colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} barePage={!!pageStyle.barePage} pageColour={OP.bg} />}
         <View style={styles.heroInfo}>
           {zone("top", "Top", <ProfileHeroLayout
             pageStyle={pageStyle}
