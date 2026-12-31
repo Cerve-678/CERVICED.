@@ -53,12 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/long-service-into-break (20261231120000, written and dry-run, not applied)
+OWNER:  (none)
 ```
 
-### WRITTEN 2026-12-31, NOT APPLIED (a long service can run into the break)
+### APPLIED 2026-12-31 (a long service can run into the break)
 
-20261231120000_long_service_runs_into_break.sql: `enforce_booking_bookability`, `get_services_open_within` and `get_providers_availability` redefined from live (`CREATE OR REPLACE`, same signatures, grants and trigger kept) behind md5 guards read 2026-12-31 (`e1bca641…`, `ad8d4cea…`, `307b3c7d…`). A booking longer than every stretch of the day may start inside a stretch and run into the break, ending by the day's last end; anything that fits one stretch still has to. Lock taken on feat/long-service-into-break; live max `20261230160000`; open PRs hold only `20261224150000`/`20261224160000` and stale November migrations. Forced-rollback dry run on live: guards matched; of 162 live services only CuratedByCilva's 3h30 Freestyle Cornrows changed (fully booked → next free 2027-01-02); Home's free times unchanged for all 19 live providers; live unchanged after. `supabase/tests/database/long_service_into_break.sql` pins it in CI. Waiting for the owner's go to apply.
+20261231120000_long_service_runs_into_break.sql: `enforce_booking_bookability`, `get_services_open_within` and `get_providers_availability` redefined from live (`CREATE OR REPLACE`, same signatures, grants and trigger kept) behind md5 guards read 2026-12-31 (`e1bca641…`, `ad8d4cea…`, `307b3c7d…`). A booking longer than every stretch of the day may start inside a stretch and run into the break, ending by the day's last end; anything that fits one stretch still has to. Lock taken on feat/long-service-into-break; live max `20261230160000`; open PRs hold only `20261224150000`/`20261224160000` and stale November migrations. Forced-rollback dry run on live: guards matched; of 162 live services only CuratedByCilva's 3h30 Freestyle Cornrows changed (fully booked → next free 2027-01-02); Home's free times unchanged for all 19 live providers; live unchanged after. `supabase/tests/database/long_service_into_break.sql` pins it in CI. `supabase/tests/database/long_service_into_break.sql` green in CI on PR #1584. Applied 2026-12-31 on the owner's "yes" via `supabase db query --linked -f` with its ledger row; frontier and all three md5s re-checked first. Verified live: ledger at 20261231120000 (live max), the trigger still bound and carrying the new branch, anon can't run get_providers_availability, authenticated can run both, Freestyle Cornrows open with next free 2027-01-02. Lock released.
 
 ### APPLIED 2026-12-30 (The Weekly: the week's picks, chosen in Admin)
 
