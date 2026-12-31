@@ -22,6 +22,7 @@ import { logger } from '../utils/logger';
 import { bookableDayCount, isBeyondHorizon, type BookingHorizonSettings } from '../utils/bookingHorizon';
 import { formatTime12, formatShortDate } from '../utils/dateUtils';
 import { formatLatestStart, latestStartMinutes, startsTooLate } from '../utils/latestStart';
+import { fitsWorkingDay, type MinuteWindow } from '../utils/workingDayFit';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -399,6 +400,12 @@ const parse24HTimeToMinutes = (timeStr: string): number => {
   return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
 };
 
+// A day's stretches in minutes, for the working-day fit rule
+// (utils/workingDayFit): one stretch normally, or a longer service running
+// on into a break when it is longer than every stretch.
+const toMinuteWindows = (windows: readonly WorkingWindow[]): MinuteWindow[] =>
+  windows.map(w => ({ start: parse24HTimeToMinutes(w.start_time), end: parse24HTimeToMinutes(w.end_time) }));
+
 const buildWeeklyOpeningHours = ({
   windowRows,
   legacyRows,
@@ -773,8 +780,8 @@ async function findBackToBackSlotsForDate(
   const chainBuffers = services.map(s => bufferByServiceId.get(s.serviceId) ?? { before: 0, after: bufferMins });
   const chainLatest = services.map(s => latestByServiceId.get(s.serviceId) ?? null);
 
+  const dayWindows = toMinuteWindows(windows);
   for (const window of windows) {
-    const windowEnd = parse24HTimeToMinutes(window.end_time);
     const candidateStarts = generateSlotsFromRange(window.start_time, window.end_time, intervalMins)
       .map(t => parseTimeToMinutes(t))
       .filter(mins => slotStartMs(date, mins) >= earliestStart);
@@ -786,7 +793,9 @@ async function findBackToBackSlotsForDate(
       for (let i = 0; i < services.length; i++) {
         const start = i === 0 ? cursor : cursor + chainBuffers[i - 1]!.after + chainBuffers[i]!.before;
         const end = start + chainDurations[i]!;
-        if (end > windowEnd) { fits = false; break; }
+        // Inside a stretch, or into a break for a service longer than every
+        // stretch: the same rule the bookability trigger checks per booking.
+        if (!fitsWorkingDay(dayWindows, start, end)) { fits = false; break; }
         // Each service in the chain answers to its own latest start, so a
         // colour that must start by 2pm can't be pushed past it by the
         // service booked before it.
@@ -1019,11 +1028,14 @@ export const AvailabilityService = {
         if (!candidates.has(startMins)) candidates.set(startMins, reasons);
       };
 
-      for (const window of windows) {
-        const openMins = parse24HTimeToMinutes(window.start_time);
-        const closeMins = parse24HTimeToMinutes(window.end_time);
-        for (let mins = openMins; mins + durationMinutes <= closeMins; mins += step) {
-          offer(mins, [...dateReasons]);
+      // Every start inside a stretch where the service fits the day: within
+      // that stretch, or on into a break when it's longer than every stretch.
+      const dayWindows = toMinuteWindows(windows);
+      for (const window of dayWindows) {
+        for (let mins = window.start; mins < window.end; mins += step) {
+          if (fitsWorkingDay(dayWindows, mins, mins + durationMinutes)) {
+            offer(mins, [...dateReasons]);
+          }
         }
       }
 
@@ -1270,10 +1282,7 @@ export const AvailabilityService = {
           bundle.overrides,
           bundle.legacyRows.find(row => row.day_of_week === dayOfWeek) ?? null,
         );
-        const fitsWorkingPeriod = windows.some(window =>
-          newStartMinutes >= parse24HTimeToMinutes(window.start_time)
-          && newEndMinutes <= parse24HTimeToMinutes(window.end_time),
-        );
+        const fitsWorkingPeriod = fitsWorkingDay(toMinuteWindows(windows), newStartMinutes, newEndMinutes);
         // Same precedence as the bookability trigger: a day with no hours of
         // its own answers to the blocked-date opt-in, anything else to the
         // out-of-hours one.
@@ -1345,12 +1354,10 @@ export const AvailabilityService = {
         bundle.legacyRows.find(row => row.day_of_week === dayOfWeek) ?? null,
       );
       const latestStart = latestStartMinutes(bundle.serviceBuffer?.latest_start_time);
+      const dayWindows = toMinuteWindows(windows);
       return times.some(time => {
         const start = parseTimeToMinutes(time);
-        return startsTooLate(start, latestStart) || !windows.some(window =>
-          start >= parse24HTimeToMinutes(window.start_time)
-          && start + lengthMinutes <= parse24HTimeToMinutes(window.end_time),
-        );
+        return startsTooLate(start, latestStart) || !fitsWorkingDay(dayWindows, start, start + lengthMinutes);
       });
     }));
     return days.some(Boolean);
@@ -1707,9 +1714,10 @@ export const AvailabilityService = {
         );
         if (windows.length === 0) continue;
 
+        const dayWindows = toMinuteWindows(windows);
         const daySlots = windows.flatMap(window =>
           generateSlotsFromRange(window.start_time, window.end_time, intervalMins)
-            .filter(t => parseTimeToMinutes(t) + durationMinutes <= parse24HTimeToMinutes(window.end_time))
+            .filter(t => fitsWorkingDay(dayWindows, parseTimeToMinutes(t), parseTimeToMinutes(t) + durationMinutes))
             .filter(t => !startsTooLate(parseTimeToMinutes(t), latestStart))
             .filter(t => slotStartMs(dateStr, parseTimeToMinutes(t)) >= earliestStart),
         );
