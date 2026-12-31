@@ -65,6 +65,7 @@ import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
 import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
 import { Lookbook } from '../../features/providers/lookbook/Lookbook';
+import { READY_BACKGROUNDS, type ReadyBackground } from '../../features/providers/readyBackgrounds';
 import { LOOKBOOK_SAMPLE } from '../../features/providers/lookbook/lookbookSamples';
 import { Asset } from 'expo-asset';
 import { lookColourPick, madeOwnColours, type LookbookLook } from '../../features/providers/lookbook/lookbookVariations';
@@ -271,6 +272,9 @@ export default function BrandingScreen({ navigation }: any) {
   const [heroKicker, setHeroKicker]           = useState('');
   const [heroLocation, setHeroLocation]       = useState('');
   const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
+  // Which of our ready-made backgrounds they picked, if the one behind their
+  // page is one of ours; only for showing it picked in the row.
+  const [readyBackgroundKey, setReadyBackgroundKey] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage]   = useState(false);
   // Branding → A photo of you (providers.portrait_url), beside their About.
   const [portraitUrl, setPortraitUrl]         = useState<string | null>(null);
@@ -448,6 +452,7 @@ export default function BrandingScreen({ navigation }: any) {
       quality: 0.8,
     });
     if (result.canceled || !result.assets[0]) return;
+    setReadyBackgroundKey(null);
     setImageToCrop(result.assets[0].uri);
   }, [userId]);
 
@@ -597,7 +602,25 @@ export default function BrandingScreen({ navigation }: any) {
   const removeImage = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setBackgroundImage(null);
+    setReadyBackgroundKey(null);
   }, []);
+
+  // One of our ready-made backgrounds: uploaded as their own background
+  // photo, the same as one chosen from their phone, so the page, the
+  // website and older builds all draw it the same way.
+  const chooseReadyBackground = useCallback(async (background: ReadyBackground) => {
+    try {
+      const asset = Asset.fromModule(background.source as number);
+      await asset.downloadAsync();
+      if (!asset.localUri) throw new Error(`No local file for ready background ${background.key}`);
+      setReadyBackgroundKey(background.key);
+      await handleImageCropped(asset.localUri);
+    } catch (e) {
+      logger.error('[Branding] ready background failed:', e);
+      setReadyBackgroundKey(null);
+      Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not add that background. Please try again.', 'BrandingScreen.readyBackground'));
+    }
+  }, [handleImageCropped]);
 
   useEffect(() => {
     if (!providerId) return;
@@ -942,7 +965,10 @@ export default function BrandingScreen({ navigation }: any) {
     if (takeColours || look.finish !== DEFAULT_HERO_FINISH) setHeroFinish(look.finish);
     // A pattern is drawn only where there's no photo behind the page, so a
     // pattern look takes their photo away (Undo puts it back).
-    if (look.finish !== DEFAULT_HERO_FINISH) setBackgroundImage(null);
+    if (look.finish !== DEFAULT_HERO_FINISH) {
+      setBackgroundImage(null);
+      setReadyBackgroundKey(null);
+    }
     setTopPhotos(look.topPhotos);
     setBrandFont(look.brandFont);
     setNameCase(look.nameCase);
@@ -951,22 +977,10 @@ export default function BrandingScreen({ navigation }: any) {
     setTriedLook(prev => ({ name: label, before: prev?.before ?? before }));
     setLookbookOpen(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    // A look with a photo behind it: that photo becomes their background,
-    // uploaded the same way as one chosen from their phone.
-    if (look.background) {
-      const source = look.background.source;
-      void (async () => {
-        try {
-          const asset = Asset.fromModule(source as number);
-          await asset.downloadAsync();
-          if (asset.localUri) await handleImageCropped(asset.localUri);
-        } catch (e) {
-          logger.error('[Branding] lookbook background failed:', e);
-          Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not add that background. Please try again.', 'BrandingScreen.lookbookBackground'));
-        }
-      })();
-    }
-  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage, topPhotos, handleThemeChange, handleImageCropped]);
+    // A look with a picture behind it: that picture becomes their
+    // background, uploaded the same way as one chosen from their phone.
+    if (look.background) void chooseReadyBackground(look.background);
+  }, [themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, pageStyle, brandFont, nameCase, heroMotion, sectionOrder, backgroundImage, topPhotos, handleThemeChange, chooseReadyBackground]);
 
   const takeLook = useCallback((look: LookbookLook, label: string) => {
     if (limited && look.pageStyle !== DEFAULT_PAGE_STYLE) {
@@ -1002,6 +1016,7 @@ export default function BrandingScreen({ navigation }: any) {
     setHeroMotion(b.heroMotion);
     setSectionOrder(b.sectionOrder);
     setBackgroundImage(b.backgroundImage);
+    setReadyBackgroundKey(null);
     setTopPhotos(b.topPhotos);
     setTriedLook(null);
     Haptics.selectionAsync().catch(() => {});
@@ -1977,6 +1992,31 @@ export default function BrandingScreen({ navigation }: any) {
                     )}
                   </View>
                 </View>
+                {/* Our ready-made backgrounds, for a provider without a
+                    photo of their own (owner, 2026-12-31: "both"). */}
+                <Text style={[styles.readyTitle, { color: P.sub }]}>{tr('providerProfile.branding.readyBackgrounds')}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.readyRow}>
+                  {READY_BACKGROUNDS.map(bg => {
+                    const picked = !!backgroundImage && readyBackgroundKey === bg.key;
+                    return (
+                      <TouchableOpacity
+                        key={bg.key}
+                        onPress={() => {
+                          Haptics.selectionAsync().catch(() => {});
+                          void chooseReadyBackground(bg);
+                        }}
+                        disabled={uploadingImage}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: picked }}
+                        accessibilityLabel={tr('providerProfile.branding.useReadyBackground', { name: bg.name })}
+                        style={[styles.readyThumb, { borderColor: picked ? accentColor : P.border }, picked && styles.readyThumbPicked]}
+                      >
+                        <Image source={bg.source} style={styles.readyImage} resizeMode="cover" fadeDuration={0} />
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
                 {/* Blur the photo behind the page, so it reads as colour and
                     light rather than a picture (owner, 2026-12-31). Off to
                     start with; only shown once there's a photo to blur. */}
@@ -2377,6 +2417,11 @@ const styles = StyleSheet.create({
   watchIntroText: { fontFamily: 'BakbakOne-Regular', fontSize: 13 },
   switchText: { flex: 1 },
   blurRow: { marginTop: 14, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  readyTitle: { fontFamily: 'Jura-VariableFont_wght', fontWeight: '700', fontSize: 12, marginTop: 16, marginBottom: 8 },
+  readyRow: { gap: 8, paddingRight: 4 },
+  readyThumb: { width: 54, height: 96, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  readyThumbPicked: { borderWidth: 2 },
+  readyImage: { width: '100%', height: '100%' },
   blurTitle: { fontSize: 15, fontWeight: '600' },
   blurSub: { marginTop: 2, marginBottom: 0 },
   sectionSub: {

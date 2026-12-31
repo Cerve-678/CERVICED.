@@ -5,7 +5,7 @@ import { heroPhotoPickLimit } from '../constants/pageStyles';
 import { finishShowsOnStyle } from '../features/providers/ProfileHeroBackdrop';
 import { logoKeyFor } from '../features/providers/lookbook/lookbookLogos';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
-import { LOOKBOOK_BACKGROUNDS } from '../features/providers/lookbook/lookbookBackgrounds';
+import { READY_BACKGROUNDS } from '../features/providers/readyBackgrounds';
 import { HAND_TUNED_LOOKS } from '../features/providers/lookbook/lookbookHandTuned';
 import { LOOKBOOK_CLOSE_UPS, LOOKBOOK_CUTOUTS, closeUpsFor, cutoutFor } from '../features/providers/lookbook/lookbookCloseUps';
 import { LOOKBOOK_SAMPLE, SAMPLE_OPENING_HOURS, sampleDetails, samplePortfolio, samplePreviewContent } from '../features/providers/lookbook/lookbookSamples';
@@ -107,7 +107,7 @@ describe('Get ideas: each template shown several ways', () => {
     }
     const values = [...counts.values()];
     expect(counts.size).toBeGreaterThanOrEqual(8);
-    expect(Math.max(...values)).toBeLessThanOrEqual(Math.ceil((values.reduce((x, y) => x + y, 0) / LOOKBOOK_BACKGROUNDS.length) * 2.5));
+    expect(Math.max(...values)).toBeLessThanOrEqual(Math.ceil((values.reduce((x, y) => x + y, 0) / READY_BACKGROUNDS.length) * 2.5));
   });
 
   // Owner, 2026-12-31: "after hours blue is used constantly and the brown as well".

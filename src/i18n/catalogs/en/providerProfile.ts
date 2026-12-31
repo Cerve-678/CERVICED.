@@ -435,6 +435,8 @@ export const providerProfile = {
   "providerProfile.branding.blurPhoto": "Blur the photo",
   "providerProfile.branding.blurPhotoOn": "Your photo sits soft and blurred behind your page.",
   "providerProfile.branding.blurPhotoOff": "Your photo shows as it is behind your page.",
+  "providerProfile.branding.readyBackgrounds": "Or pick one of ours",
+  "providerProfile.branding.useReadyBackground": "Use {name} behind your page",
   "providerProfile.policies.permissionTitle": "Permission Required",
   "providerProfile.policies.cancel.title": "Cancellation",
   "providerProfile.policies.noticeRequired": "Notice required",
