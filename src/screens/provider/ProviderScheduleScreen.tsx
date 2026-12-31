@@ -32,6 +32,7 @@ import {
   getProviderAvailabilityOverrides,
   addProviderAvailabilityOverride,
   removeProviderAvailabilityOverride,
+  getMyProviderServices,
 } from '../../services/databaseService';
 import type { DbProviderAvailability, DbProviderBlockedDate, DbProviderAvailabilityOverride } from '../../types/database';
 import SlidingTabs from '../../components/SlidingTabs';
@@ -43,6 +44,7 @@ import CloseScheduleSection from '../../features/providers/CloseScheduleSection'
 import { navigateAfterDismiss, openProviderBookingOnCalendar } from '../../navigation/rootNavigate';
 import { toReleaseDay } from '../../utils/bookingHorizon';
 import { readableSheet } from '../../constants/readableWidth';
+import { servicesRunningIntoBreak, type MinuteWindow } from '../../utils/workingDayFit';
 
 // ─── Brand palette ────────────────────────────────────────────────────────────
 const LIGHT = {
@@ -85,6 +87,12 @@ type DayRow = {
   dirty: boolean;
 };
 type ExtraPeriod = { openTime: string; closeTime: string };
+
+// 'HH:MM' or 'HH:MM:SS' → minutes from midnight.
+const clockMinutes = (time: string): number => {
+  const [h, m] = time.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
 
 function makeDefault(): DayRow[] {
   return DISPLAY_ORDER.map(dow => ({
@@ -153,6 +161,9 @@ export default function ProviderScheduleScreen() {
   // Hours tab state
   const [days, setDays] = useState<DayRow[]>(makeDefault());
   const [extraPeriods, setExtraPeriods] = useState<Record<number, ExtraPeriod[]>>({});
+  // Their services' names and lengths, for the note naming any that only fit
+  // a day by running into a break (the booking rule in utils/workingDayFit).
+  const [serviceLengths, setServiceLengths] = useState<{ id: string; name: string; durationMinutes: number }[]>([]);
 
   // Time picker state
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -185,12 +196,18 @@ export default function ProviderScheduleScreen() {
       setProviderId(profile.id);
       setReleaseDay(toReleaseDay(profile.automation_settings?.scheduleReleaseDay));
 
-      const [avail, windows, blocked, ovr] = await Promise.all([
+      const [avail, windows, blocked, ovr, services] = await Promise.all([
         getProviderAvailability(profile.id),
         getProviderAvailabilityWindows(profile.id).catch(() => []),
         getProviderBlockedDates(profile.id),
         getProviderAvailabilityOverrides(profile.id, dateToYMD(new Date())).catch(() => []),
+        // Only feeds the note, so a failure leaves it out rather than the hours.
+        getMyProviderServices().catch((e: unknown) => {
+          logger.warn('ProviderScheduleScreen services for the break note:', e);
+          return [];
+        }),
       ]);
+      setServiceLengths(services.map(sv => ({ id: sv.id, name: sv.name, durationMinutes: sv.duration_minutes ?? 0 })));
 
       if (windows.length > 0 || avail.length > 0) {
         const extras: Record<number, ExtraPeriod[]> = {};
@@ -231,6 +248,18 @@ export default function ProviderScheduleScreen() {
   }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
+
+  // Follows the hours as they're edited, so the note appears the moment a
+  // break makes a service longer than every stretch of a day.
+  const runIntoBreak = useMemo(() => {
+    const week: MinuteWindow[][] = days
+      .filter(day => day.isOpen)
+      .map(day => [
+        { start: clockMinutes(day.openTime), end: clockMinutes(day.closeTime) },
+        ...(extraPeriods[day.dow] ?? []).map(p => ({ start: clockMinutes(p.openTime), end: clockMinutes(p.closeTime) })),
+      ]);
+    return servicesRunningIntoBreak(serviceLengths, week);
+  }, [days, extraPeriods, serviceLengths]);
 
   // ── Hours tab handlers ─────────────────────────────────────────────────────
   function toggleDay(dow: number) {
@@ -548,6 +577,25 @@ export default function ProviderScheduleScreen() {
                 </View>
               ))}
 
+              {runIntoBreak.length > 0 && (
+                <View style={[s.breakNote, { backgroundColor: P.surface }]}>
+                  <Ionicons name="time-outline" size={18} color={P.accent} style={s.breakNoteIcon} />
+                  <View style={s.breakNoteText}>
+                    <Text style={[s.breakNoteTitle, { color: P.text }]}>
+                      {runIntoBreak.length === 1
+                        ? t('providerBookings.schedule.runsIntoBreak.single', { service: runIntoBreak[0]!.name })
+                        : t('providerBookings.schedule.runsIntoBreak.several', {
+                            first: runIntoBreak.slice(0, -1).map(sv => sv.name).join(', '),
+                            last: runIntoBreak[runIntoBreak.length - 1]!.name,
+                          })}
+                    </Text>
+                    <Text style={[s.breakNoteBody, { color: P.sub }]}>
+                      {t(runIntoBreak.length === 1 ? 'providerBookings.schedule.runsIntoBreak.whySingle' : 'providerBookings.schedule.runsIntoBreak.whySeveral')}
+                    </Text>
+                  </View>
+                </View>
+              )}
+
               {/* One interchangeable button, inside the scroll so it's always
                   reachable: "Edit Hours" while read-only, "Save Hours" once
                   editing — same button, same spot. */}
@@ -854,6 +902,11 @@ const s = StyleSheet.create({
   timeBtn:      { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
   timeTxt:      { fontSize: 13, fontWeight: '600' },
   roTime:       { fontSize: 14, fontWeight: '600' },
+  breakNote:      { flexDirection: 'row', borderRadius: 14, padding: 14, marginTop: 16 },
+  breakNoteIcon:  { marginTop: 1, marginRight: 10 },
+  breakNoteText:  { flex: 1 },
+  breakNoteTitle: { fontSize: 14, fontWeight: '700', lineHeight: 19 },
+  breakNoteBody:  { fontSize: 13, lineHeight: 18, marginTop: 4 },
   timeSep:      { fontSize: 12 },
   breakBtn:     { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-end', paddingVertical: 2 },
   breakTxt:     { fontSize: 11, fontWeight: '700' },

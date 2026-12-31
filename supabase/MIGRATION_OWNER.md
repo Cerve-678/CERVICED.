@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/long-service-into-break (20261231120000, written and dry-run, not applied)
 ```
+
+### WRITTEN 2026-12-31, NOT APPLIED (a long service can run into the break)
+
+20261231120000_long_service_runs_into_break.sql: `enforce_booking_bookability`, `get_services_open_within` and `get_providers_availability` redefined from live (`CREATE OR REPLACE`, same signatures, grants and trigger kept) behind md5 guards read 2026-12-31 (`e1bca641…`, `ad8d4cea…`, `307b3c7d…`). A booking longer than every stretch of the day may start inside a stretch and run into the break, ending by the day's last end; anything that fits one stretch still has to. Lock taken on feat/long-service-into-break; live max `20261230160000`; open PRs hold only `20261224150000`/`20261224160000` and stale November migrations. Forced-rollback dry run on live: guards matched; of 162 live services only CuratedByCilva's 3h30 Freestyle Cornrows changed (fully booked → next free 2027-01-02); Home's free times unchanged for all 19 live providers; live unchanged after. `supabase/tests/database/long_service_into_break.sql` pins it in CI. Waiting for the owner's go to apply.
 
 ### APPLIED 2026-12-30 (The Weekly: the week's picks, chosen in Admin)
 

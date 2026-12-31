@@ -2,6 +2,7 @@ import { BookingStatus } from '../types/booking';
 import { to24HourTime } from './dateUtils';
 import { tr } from '../i18n/translate';
 import type { TranslationKey } from '../i18n/types';
+import { fitsWorkingDay, type MinuteWindow } from './workingDayFit';
 
 /**
  * Everything wrong with a booking that a provider can only see by comparing
@@ -14,7 +15,8 @@ export type ScheduleIssueKind =
   | 'overlap'
   /** Doesn't fit inside any of that date's working windows — it starts before
    *  the first one opens, runs past the last one, or sits in a break between
-   *  two of them. This is what a provider who narrowed their hours AFTER
+   *  two of them (unless it's longer than every window and only runs on into
+   *  the break, which the booking rule allows). This is what a provider who narrowed their hours AFTER
    *  taking the booking is looking at. */
   | 'time_unavailable'
   /** The provider isn't working that date at all — a closed weekday, or a
@@ -276,13 +278,18 @@ export function findScheduleIssues(
             ? emergencyIssue()
             : issue('not_working'));
         } else {
-          // Must fit ENTIRELY inside ONE window. Spanning the gap between two
-          // windows is the break the provider deliberately left themselves.
-          const fits = windows.some(w => {
+          // Must fit inside ONE window: the gap between two is the break the
+          // provider deliberately left themselves. The one exception is the
+          // booking rule's own: a service longer than every window that day
+          // may start inside one and run into the break, ending by the last
+          // close (utils/workingDayFit, the same rule the trigger applies).
+          const dayWindows: MinuteWindow[] = [];
+          for (const w of windows) {
             const open = toMinutes(w.start_time);
             const close = toMinutes(w.end_time);
-            return open != null && close != null && span.start >= open && span.end <= close;
-          });
+            if (open != null && close != null) dayWindows.push({ start: open, end: close });
+          }
+          const fits = fitsWorkingDay(dayWindows, span.start, span.end);
           if (!fits) {
             add(booking.id, booking.isEmergencyRequest
               ? emergencyIssue()
