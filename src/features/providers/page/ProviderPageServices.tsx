@@ -1607,7 +1607,7 @@ function ProviderPageServicesInner({
                         </Text>
                       ) : null}
                       {title.caps ? (
-                        <Text style={[styles.billboardPosterCaps, title.script ? [styles.billboardPosterCapsUnder, billboardCapsStep(title.caps)] : null, { color: TV.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+                        <Text style={withScriptRoom([styles.billboardPosterCaps, title.script ? [styles.billboardPosterCapsUnder, billboardCapsStep(title.caps)] : null, { color: TV.text }])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
                           {title.caps}
                         </Text>
                       ) : null}

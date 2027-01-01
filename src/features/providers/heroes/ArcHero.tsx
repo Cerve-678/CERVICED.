@@ -185,7 +185,7 @@ export function ArcHero({
 export function ArcTitle({ title, ink }: { title: string; ink: string }) {
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.titleWrap}>
-      <Text style={[styles.title, { color: ink }]} numberOfLines={2}>{title.toUpperCase()}</Text>
+      <Text style={withScriptRoom([styles.title, { color: ink }])} numberOfLines={2}>{title.toUpperCase()}</Text>
     </View>
   );
 }
@@ -325,7 +325,7 @@ export function ArcQuestions({ title, rows, ink, sub }: { title: string | null; 
   const line = withAlpha(ink, 0.25);
   return (
     <View style={styles.faq}>
-      {title ? <Text style={[styles.faqTitle, { color: ink }]} accessibilityRole="header">{title.toUpperCase()}</Text> : null}
+      {title ? <Text style={withScriptRoom([styles.faqTitle, { color: ink }])} accessibilityRole="header">{title.toUpperCase()}</Text> : null}
       <View style={styles.faqRows}>
         {rows.map(row => {
           const isOpen = open === row.label;

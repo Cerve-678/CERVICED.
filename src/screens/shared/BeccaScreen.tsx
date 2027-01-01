@@ -71,6 +71,7 @@ import { recordBeccaMiss } from '../../services/databaseService';
 import { abandonMiss, trackTurn, type MissRecord, type PendingMiss } from '../../services/becca/missLog';
 import { openLegalPage } from '../../utils/legalPage';
 import { openAboutPage } from '../../utils/aboutPage';
+import { withScriptRoom } from '../../features/providers/heroes/scriptRoom';
 
 // "Wednesday 5th" — compact day+date for the hero screen's top-right label.
 // No such formatter exists in dateUtils.ts (formatLongDate also includes
@@ -1188,7 +1189,7 @@ export default function BeccaScreen({
                     {isProviderMode ? t('shared.becca.badge.business') : t('shared.becca.badge.beauty')}
                   </Text>
                 </View>
-                <Text style={[styles.heroGreeting, { color: P.text }]}>
+                <Text style={withScriptRoom([styles.heroGreeting, { color: P.text }])}>
                   {t('shared.becca.hero.greetingBefore')}{"\n"}
                   <Text style={{ color: P.accentText }}>Becca</Text>{t('shared.becca.hero.greetingAfter')}
                 </Text>

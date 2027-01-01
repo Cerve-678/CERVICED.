@@ -1610,7 +1610,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.zineHero}>
             <View style={[mini.zineDot, { backgroundColor: zineColours(accent, sheet).second }]} />
             <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
-            <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
+            <Text style={withScriptRoom([mini.zineName, { color: zineColours(accent, sheet).accent }])} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'linenTop' ? (
           // Linen: centred, their logo, the name in light serif small capitals, its second half in their colour, a glossy pill.
@@ -1707,7 +1707,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'bulletinTop' ? (
           // Bulletin: the name in heavy lowercase, a photo beside a round one.
           <View style={mini.bulletinHero}>
-            <Text style={[mini.bulletinName, { color: ink }]} numberOfLines={2}>name{'\n'}here</Text>
+            <Text style={withScriptRoom([mini.bulletinName, { color: ink }])} numberOfLines={2}>name{'\n'}here</Text>
             <View style={mini.bulletinStrip}>
               <View style={[mini.bulletinPhoto, { backgroundColor: blend(accent, '#2A2420', 0.45) }]} />
               <View style={[mini.bulletinRound, { backgroundColor: blend(accent, '#2A2420', 0.25) }]} />
@@ -1759,7 +1759,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'arcTop' ? (
           // Arc: the name huge in condensed capitals, a row of circles and squares.
           <View style={mini.arcHero}>
-            <Text style={[mini.arcName, { color: ink }]} numberOfLines={1}>NAME</Text>
+            <Text style={withScriptRoom([mini.arcName, { color: ink }])} numberOfLines={1}>NAME</Text>
             <View style={mini.arcStrip}>
               {[true, false, false, true].map((round, i) => (
                 <View key={i} style={[mini.arcCell, round && mini.arcRound, { backgroundColor: blend(accent, '#FFFFFF', 0.3 + i * 0.08) }]} />
@@ -1771,7 +1771,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.bentoTop}>
             <View style={[mini.bentoPill, { backgroundColor: withAlpha(ink, 0.1) }]}><View style={[mini.bentoPillBook, { backgroundColor: accent }]} /></View>
             <View style={[mini.bentoHero, { backgroundColor: blend(accent, '#2A2224', 0.7) }]}>
-              <Text style={[mini.bentoName, { color: accentOnSheet(accent, '#2A2224', 3) }]} numberOfLines={1}>NAME</Text>
+              <Text style={withScriptRoom([mini.bentoName, { color: accentOnSheet(accent, '#2A2224', 3) }])} numberOfLines={1}>NAME</Text>
             </View>
           </View>
         ) : style.hero === 'hazeTop' ? (
@@ -1801,7 +1801,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'crossoverTop' ? (
           // Crossover: the name in a big serif in the accent beside two overlapping circles.
           <View style={mini.crossHero}>
-            <Text style={[mini.crossName, { color: accent }]} numberOfLines={2}>NA{'\n'}ME</Text>
+            <Text style={withScriptRoom([mini.crossName, { color: accent }])} numberOfLines={2}>NA{'\n'}ME</Text>
             <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#FFFFFF', 0.45), top: 6, right: 18 }]} />
             <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#000000', 0.35), top: 34, right: 6 }]} />
           </View>
@@ -1878,7 +1878,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'objectTop' ? (
           // Object: the name enormous in condensed caps.
           <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 6 }}>
-            <Text style={[mini.objectName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#111214' }]} numberOfLines={1} adjustsFontSizeToFit>NAME</Text>
+            <Text style={withScriptRoom([mini.objectName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#111214' }])} numberOfLines={1} adjustsFontSizeToFit>NAME</Text>
           </View>
         ) : style.hero === 'dollTop' ? (
           // Chrome Doll: a spiky star beside the name in a script of pale chrome, rimmed in dark ink.

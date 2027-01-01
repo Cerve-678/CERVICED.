@@ -41,10 +41,18 @@
 // that between its two lines. The room above does that job now, so a line
 // taller than the font stands is drawn at the font's height, and what it had
 // to spare goes above and below the whole name: one line stays where it was.
+//
+// Owner, 2027-01-01: "some time in all caps fonts get cut off". The room above
+// a tight line only knew the Business Name Fonts, so the faces a page style
+// letters its own words in (Anton's capitals on Arc and Bento, DM Serif
+// Display on Spotlight's 1.02 line, Prata, Bodoni, Jost) still lost their
+// tops on an iPhone. Every font the app registers now has its measured floor
+// (FONT_LINE_FLOORS), and any non-script font on a line below it gets the
+// shortfall as room above, whether or not it is a name font.
 
 import { Platform, StyleSheet, type StyleProp, type TextStyle } from "react-native";
 import { PROVIDER_FONTS } from "../../../constants/providerFonts";
-import { NAME_FONT_METRICS } from "./nameFontWidths";
+import { FONT_LINE_FLOORS, NAME_FONT_METRICS } from "./nameFontWidths";
 
 /** Measured from each font file (fontTools, 2026-12-19), as shares of the size.
  *  across: the furthest any letter, "&" or accented capital reaches past its
@@ -114,7 +122,7 @@ const EDGES: Edge[] = ["Top", "Bottom", "Left", "Right"];
 const AXIS: Record<Edge, "Vertical" | "Horizontal"> = { Top: "Vertical", Bottom: "Vertical", Left: "Horizontal", Right: "Horizontal" };
 
 /** The room round a name in this font at this size, or null for a font that
- *  needs none: a script all round, another name font above a tight line. A line set tighter than the font's own height needs the
+ *  needs none: a script all round, any other font the app ships above a tight line. A line set tighter than the font's own height needs the
  *  shortfall again above it, where iOS lets the letters out. */
 export function scriptRoom(
   fontFamily: string | undefined,
@@ -122,14 +130,12 @@ export function scriptRoom(
   lineHeight?: number,
 ): { across: number; down: number; up: number } | null {
   if (!fontFamily || !fontSize) return null;
-  if (NAME_FAMILIES.has(fontFamily)) {
-    const metrics = NAME_FONT_METRICS[fontFamily];
-    const floor = metrics?.lineFloor;
+  if (!SCRIPT_FAMILIES.has(fontFamily)) {
+    const floor = FONT_LINE_FLOORS[fontFamily] ?? NAME_FONT_METRICS[fontFamily]?.lineFloor;
     const short = floor && lineHeight ? Math.ceil(fontSize * floor - lineHeight) : 0;
     const across = Math.ceil(fontSize * (NAME_REACH.get(fontFamily) ?? 0));
     return short > 0 || across > 0 ? { across, down: 0, up: Math.max(0, short) } : null;
   }
-  if (!SCRIPT_FAMILIES.has(fontFamily)) return null;
   const metrics = SCRIPT_METRICS[fontFamily];
   const across = Math.ceil(fontSize * Math.max(ACROSS, metrics?.across ?? ACROSS));
   const down = Math.ceil(fontSize * DOWN);
@@ -165,7 +171,9 @@ function edgeValue(flat: TextStyle, kind: "padding" | "margin", edge: Edge): Tex
   return flat[`${kind}${edge}`] ?? flat[`${kind}${AXIS[edge]}`] ?? flat[kind];
 }
 
-/** The style with room for a script's loops added on every side; the style unchanged for any other font. */
+/** The style with room for a script's loops added on every side, or for any
+ *  other font's tops above a line tighter than it stands; the style unchanged
+ *  when it needs none. */
 export function withScriptRoom(style: StyleProp<TextStyle>): StyleProp<TextStyle> {
   const flat = StyleSheet.flatten(style) ?? {};
   const room = scriptRoom(

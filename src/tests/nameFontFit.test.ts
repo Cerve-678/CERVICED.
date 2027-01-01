@@ -118,8 +118,9 @@ describe("room above a tight line", () => {
     expect(scriptRoom("Prata-Regular", 50)).toBeNull();
   });
 
-  it("leaves a top's own face alone", () => {
-    expect(scriptRoom("Anton-Regular", 50, 40)).toBeNull();
+  it("gives a top's own face room above a tight line too (owner, 2027-01-01: all caps cut off)", () => {
+    expect(scriptRoom("Anton-Regular", 50, 40)).toEqual({ across: 0, down: 0, up: Math.ceil(50 * 1.26 - 40) });
+    expect(scriptRoom("Anton-Regular", 40, 60)).toBeNull();
   });
 });
 

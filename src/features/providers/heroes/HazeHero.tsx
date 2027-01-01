@@ -141,7 +141,7 @@ export function HazeTitle({ section, custom, title, ink, sub, rule }: {
         <View style={[styles.teeDrop, { backgroundColor: rule }]} />
       </View>
       {small ? <Text style={[styles.small, styles.titleSmall, { color: sub }]} numberOfLines={1}>{small}</Text> : null}
-      <Text style={[styles.big, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+      <Text style={withScriptRoom([styles.big, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
         {big.toUpperCase()}
       </Text>
       <View style={[styles.under, { backgroundColor: rule }]} />

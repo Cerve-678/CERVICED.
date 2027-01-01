@@ -248,7 +248,7 @@ export function SignpostTitle({ section, custom, title, ink }: { section: PageSe
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.titleWrap}>
       {small ? <Text style={[styles.titleLead, { color: ink }]}>{small.toUpperCase()}</Text> : null}
-      <Text style={[styles.titleBig, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{(big || title).toUpperCase()}</Text>
+      <Text style={withScriptRoom([styles.titleBig, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{(big || title).toUpperCase()}</Text>
     </View>
   );
 }

@@ -272,7 +272,7 @@ export function BulletinThankYou({ ink, sub, onChooseService }: { ink: string; s
   useTranslation();
   return (
     <View style={styles.thanks}>
-      <Text style={[styles.thanksBig, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+      <Text style={withScriptRoom([styles.thanksBig, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {tr("discover.page.bulletinThankYou").toUpperCase()}
       </Text>
       <Text style={withScriptRoom([styles.thanksScript, { color: ink }])}>{tr("discover.page.bulletinForBooking")}</Text>

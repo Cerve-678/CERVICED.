@@ -20,7 +20,8 @@ describe('Outline\'s tabbed titles', () => {
     const root = render(<PageSectionHeading section="services" palette={palette('#F5EEE9')} />);
     const lead = root.getByText('The');
     const caps = root.getByText('SERVICES');
-    expect(lead.props['style']).toEqual(expect.arrayContaining([expect.objectContaining({ fontFamily: 'MrsSaintDelafield-Regular' })]));
+    // The handwriting gets room round its loops (withScriptRoom), so its style is nested.
+    expect(StyleSheet.flatten(lead.props['style'])).toMatchObject({ fontFamily: 'MrsSaintDelafield-Regular' });
     expect(caps.props['style']).toEqual(expect.arrayContaining([expect.objectContaining({ fontFamily: 'LeagueGothic-Regular' })]));
     const box = root.getByLabelText('Services');
     expect(box.props['style']).toEqual(expect.arrayContaining([expect.objectContaining({ backgroundColor: '#F5EEE9' })]));

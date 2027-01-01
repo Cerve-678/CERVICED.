@@ -689,7 +689,7 @@ export function PageSectionHeading({
       // Outline, so their titles are set a size down to fit half a phone.
       const half = section === "hours" || section === "contact";
       const capsStyle = [headingStyles.tabCaps, half && headingStyles.tabCapsHalf, { color: ink }];
-      const scriptStyle = [headingStyles.tabScript, half && headingStyles.tabScriptHalf, { color: accent }];
+      const scriptStyle = withScriptRoom([headingStyles.tabScript, half && headingStyles.tabScriptHalf, { color: accent }]);
       return (
         <View {...a11y} accessible style={[headingStyles.tabBox, { borderColor: withAlpha(barePageLineAccent(style, palette.accent, palette.background), 0.6), backgroundColor: palette.background }]}>
           {capsFirst ? <Text style={capsStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{caps.toUpperCase()}</Text> : null}
@@ -844,7 +844,7 @@ export function PageSectionHeading({
       // the section's number on the right; a hairline under.
       return (
         <View {...a11y} accessible style={[headingStyles.objectRow, { borderBottomColor: sheetInk(palette.background).border }]}>
-          <Text style={[headingStyles.objectTitle, { color: ink }]} numberOfLines={2}>{title}</Text>
+          <Text style={withScriptRoom([headingStyles.objectTitle, { color: ink }])} numberOfLines={2}>{title}</Text>
           <View style={headingStyles.objectMark}>
             <ChromeDrop size={12} />
             <Text style={[headingStyles.objectNumber, { color: ink }]}>{SECTION_NUMBERS[section]}</Text>

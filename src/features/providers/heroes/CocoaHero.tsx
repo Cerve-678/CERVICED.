@@ -232,7 +232,7 @@ export function CocoaTitle({
         <View style={styles.pairHeartLeft}><CocoaHeart colour={sub} /></View>
         <View style={styles.pairHeartRight}><CocoaHeart colour={sub} /></View>
         <Text style={[styles.pairLead, glowStyle(glow, 8)]}>{tr("discover.page.cocoaBooking").toUpperCase()}</Text>
-        <Text style={[styles.pairBig, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([styles.pairBig, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {PAGE_SECTION_TITLES.policies.toUpperCase()}
         </Text>
       </View>

@@ -26,6 +26,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useReducedMotion } from 'react-native-reanimated';
 import WelcomeIntro, { WELCOME_INTRO_TOP_MARGIN } from '../../components/WelcomeIntro';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
+import { withScriptRoom } from '../../features/providers/heroes/scriptRoom';
 
 type Props = StackScreenProps<RootStackParamList, 'Welcome'>;
 
@@ -194,11 +195,11 @@ export default function WelcomeScreen({ navigation }: Props) {
           <View accessible accessibilityLabel="CERVICED. Beauty maintenance, sorted.">
             <Animated.Text style={[styles.wordmark, { color: t.text }, phase === 'afterIntro' ? null : { opacity: rows[0]! }]}>CERVICED.</Animated.Text>
             <View style={styles.headlineBlock}>
-              <Animated.Text style={[styles.headline, { color: t.text }, rowStyle(0)]}>Beauty</Animated.Text>
-              <Animated.Text style={[styles.headline, { color: t.text }, rowStyle(1)]}>maintenance,</Animated.Text>
+              <Animated.Text style={[withScriptRoom([styles.headline, { color: t.text }]), rowStyle(0)]}>Beauty</Animated.Text>
+              <Animated.Text style={[withScriptRoom([styles.headline, { color: t.text }]), rowStyle(1)]}>maintenance,</Animated.Text>
               <Animated.View style={[styles.sortedRow, rowStyle(2)]}>
-                <Animated.Text style={[styles.headline, { color: t.accent }, sortedStyle]}>sorted</Animated.Text>
-                <Animated.Text style={[styles.headline, { color: t.accent }, sortedDotStyle]}>.</Animated.Text>
+                <Animated.Text style={[withScriptRoom([styles.headline, { color: t.accent }]), sortedStyle]}>sorted</Animated.Text>
+                <Animated.Text style={[withScriptRoom([styles.headline, { color: t.accent }]), sortedDotStyle]}>.</Animated.Text>
               </Animated.View>
             </View>
             <Animated.View style={[styles.wordsRow, rowStyle(3)]}>
