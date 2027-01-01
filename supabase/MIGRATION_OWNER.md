@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  copy/saved-digest-favourite (20270101120000, not applied yet)
 ```
 
 ### APPLIED 2026-12-31 (saves notice drops "in Your Providers")
