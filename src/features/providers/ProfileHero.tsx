@@ -51,7 +51,7 @@ import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
 import { PlushHero } from "./heroes/PlushHero";
-import { AfterDarkHero } from "./heroes/AfterDarkHero";
+import { AFTER_DARK_LOGO_SIZE, AfterDarkHero } from "./heroes/AfterDarkHero";
 import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ParlourHero } from "./heroes/ParlourHero";
@@ -247,7 +247,7 @@ export interface ProfileHeroLayoutProps {
   /** The logo at a given size. */
   renderLogo: (size: number) => React.ReactNode;
   /** Whether they have a logo of their own (renderLogo draws their initials
-   *  without one): Brand board shows its initial in their font instead. */
+   *  without one): After Dark shows the logo only then. */
   hasLogo?: boolean;
   /** The name row (name + verified tick) at a multiple of the standard size. */
   renderName: (options: { scale: number; letterSpacing?: number }) => React.ReactNode;
@@ -2231,6 +2231,7 @@ function ProfileHeroLayoutBody({
           tick={tick}
           details={details}
           pickedNameStyle={pickedName(80)}
+          logo={hasLogo ? renderLogo(AFTER_DARK_LOGO_SIZE) : null}
         />
       );
 
