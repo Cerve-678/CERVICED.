@@ -1,12 +1,13 @@
--- A provider's daily saves notice, in the owner's words (2027-01-01):
---   one save:  "Wooo, you're someone's favourite!"
---   several:   "Wooo, you're 3 people's favourite!"
---   line:      "They can find you and book you easily."
+-- A provider's daily saves notice keeps its title ("1 person saved you today",
+-- "3 people saved you today") and takes the owner's words as its second line
+-- (2027-01-01):
+--   one save:  "Wooo, you're someone's favourite! They can find you and book you easily."
+--   several:   "Wooo, you're their favourite! They can find you and book you easily."
 --
 -- process_provider_saved_digest() redefined from live (pg_get_functiondef,
 -- md5 e8607e1503376cc1470d8588309b1417 read 2027-01-01, i.e. as left by
--- 20261231130000): only the title and message change. Notices already sent
--- are reworded from their stored count, so the list reads the same throughout.
+-- 20261231130000): only the message changes. Notices already sent are
+-- reworded from their stored count, so the list reads the same throughout.
 BEGIN;
 
 DO $$
@@ -62,9 +63,11 @@ begin
   select
     p.user_id,
     'provider_saved',
-    case when pp.n = 1 then 'Wooo, you''re someone''s favourite!'
-         else 'Wooo, you''re ' || pp.n || ' people''s favourite!' end,
-    'They can find you and book you easily.',
+    case when pp.n = 1 then '1 person saved you today'
+         else pp.n || ' people saved you today' end,
+    case when pp.n = 1
+         then 'Wooo, you''re someone''s favourite! They can find you and book you easily.'
+         else 'Wooo, you''re their favourite! They can find you and book you easily.' end,
     'low', true, pp.provider_id, 'provider',
     jsonb_build_object('kind', 'saved_digest', 'count', pp.n)
   from per_provider pp
@@ -78,10 +81,9 @@ $function$;
 REVOKE ALL ON FUNCTION public.process_provider_saved_digest() FROM PUBLIC, anon, authenticated;
 
 UPDATE public.notifications
-   SET title = CASE WHEN (metadata->>'count')::int = 1
-                    THEN 'Wooo, you''re someone''s favourite!'
-                    ELSE 'Wooo, you''re ' || (metadata->>'count')::int || ' people''s favourite!' END,
-       message = 'They can find you and book you easily.'
+   SET message = CASE WHEN (metadata->>'count')::int = 1
+                      THEN 'Wooo, you''re someone''s favourite! They can find you and book you easily.'
+                      ELSE 'Wooo, you''re their favourite! They can find you and book you easily.' END
  WHERE type = 'provider_saved'
    AND metadata->>'kind' = 'saved_digest'
    AND (metadata->>'count') ~ '^[0-9]+$';

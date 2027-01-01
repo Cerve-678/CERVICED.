@@ -1,7 +1,7 @@
--- A provider's daily saves notice, in the owner's words: "Wooo, you're
--- someone's favourite!" for one save, "Wooo, you're 3 people's favourite!" for
--- several, then "They can find you and book you easily." It never points them
--- at "Your Providers" (the client's list).
+-- A provider's daily saves notice keeps its count title and, in the owner's
+-- words, says "Wooo, you're someone's favourite! They can find you and book you
+-- easily." ("their favourite" for several). It never points them at "Your
+-- Providers" (the client's list).
 -- 20261231130000_saved_digest_drops_your_providers.sql,
 -- 20270101120000_saved_digest_favourite.sql. Run by scripts/sql-harness.sh.
 BEGIN;
@@ -21,13 +21,15 @@ BEGIN
 
   SELECT title, message INTO v_row FROM public.notifications
    WHERE user_id = tests.provider_user(v_one) AND type = 'provider_saved';
-  PERFORM tests.is(v_row.title, 'Wooo, you''re someone''s favourite!', 'one save: someone''s favourite');
-  PERFORM tests.is(v_row.message, 'They can find you and book you easily.', 'one save: the line');
+  PERFORM tests.is(v_row.title, '1 person saved you today', 'one save: the title counts one person');
+  PERFORM tests.is(v_row.message, 'Wooo, you''re someone''s favourite! They can find you and book you easily.',
+    'one save: someone''s favourite');
 
   SELECT title, message INTO v_row FROM public.notifications
    WHERE user_id = tests.provider_user(v_many) AND type = 'provider_saved';
-  PERFORM tests.is(v_row.title, 'Wooo, you''re 3 people''s favourite!', 'three saves: 3 people''s favourite');
-  PERFORM tests.is(v_row.message, 'They can find you and book you easily.', 'three saves: the same line');
+  PERFORM tests.is(v_row.title, '3 people saved you today', 'three saves: the title counts three');
+  PERFORM tests.is(v_row.message, 'Wooo, you''re their favourite! They can find you and book you easily.',
+    'three saves: their favourite');
 END $$;
 
 SELECT tests.ok(NOT EXISTS (SELECT 1 FROM public.notifications
