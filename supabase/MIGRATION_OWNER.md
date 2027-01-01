@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### APPLIED 2027-01-01 (saves notice: "Wooo, you're someone's favourite!")
+
+20270101120000_saved_digest_favourite.sql: `process_provider_saved_digest()` redefined from live behind an md5 guard read 2027-01-01 (`e8607e15…`, as left by 20261231130000); titles unchanged, the second line is now the owner's "Wooo, you're someone's favourite! They can find you and book you easily." ("their favourite" for several saves). The 14 notices already sent were reworded from their stored count. Dry run on live in a rolled-back transaction first; applied on the owner's "yes" once PR #1598's CI was green, frontier and md5 re-checked first, via `supabase db query --linked -f` with its ledger row. Verified live: ledger at 20270101120000 (live max), new md5 `7deceadc…`, 13 rows "someone's favourite" + 1 "their favourite", titles untouched, authenticated still can't run it. `supabase/tests/database/saved_digest_line.sql` green in CI. Lock released.
+
 ### APPLIED 2026-12-31 (saves notice drops "in Your Providers")
 
 20261231130000_saved_digest_drops_your_providers.sql: `process_provider_saved_digest()` redefined from live behind an md5 guard read 2026-12-31 (`faf67dd4…`); only the message changes, to "They can find you again." (owner's wording). The 14 notices already sent were reworded. Dry run on live in a rolled-back transaction first, then applied on the owner's "yes" via `supabase db query --linked -f` with its ledger row, frontier and md5 re-checked first. Verified live: ledger at 20261231130000 (live max), new md5 `e8607e15…`, 14 rows reworded and 0 left mentioning Your Providers, authenticated still can't run it. `supabase/tests/database/saved_digest_line.sql` green in CI on PR #1591. Lock released.
