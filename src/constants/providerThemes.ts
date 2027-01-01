@@ -685,8 +685,9 @@ const NO_TOP_PHOTOS_PART = 'notopphotos';
  *  their page (Branding → Background image, owner 2026-12-31). */
 const BLUR_BACKGROUND_PART = 'blurbg';
 
-/** How strongly a blurred background photo is softened, wherever it's drawn. */
-export const BACKGROUND_PHOTO_BLUR_RADIUS = 20;
+/** How strongly a blurred background photo is softened, wherever it's drawn.
+ *  Was 20 until 2027-01-01 (owner: "reduce blur a bit"). */
+export const BACKGROUND_PHOTO_BLUR_RADIUS = 14;
 
 /** The blur for the photo behind a page: none unless the provider switched it on. */
 export function backgroundPhotoBlur(key: string | null | undefined): number {
