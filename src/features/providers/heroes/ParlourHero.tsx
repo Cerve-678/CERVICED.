@@ -252,7 +252,7 @@ export function ParlourTitle({ section, custom, title, colours, small = false }:
     <Text
       accessibilityRole="header"
       accessibilityLabel={words}
-      style={[styles.caps, small ? styles.titleSmall : styles.title, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: size * TRACKING }]}
+      style={withScriptRoom([styles.caps, small ? styles.titleSmall : styles.title, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: size * TRACKING }])}
     >
       {words.toUpperCase()}
     </Text>

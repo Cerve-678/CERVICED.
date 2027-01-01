@@ -266,7 +266,7 @@ export function BentoAbout({
 export function BentoTitle({ title, colour }: { title: string; colour: string }) {
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.titleWrap}>
-      <Text style={[styles.title, { color: colour }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+      <Text style={withScriptRoom([styles.title, { color: colour }])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
         {title.toUpperCase()}
       </Text>
     </View>

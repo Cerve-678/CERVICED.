@@ -19,6 +19,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { formatLongDateNoYear, MONTH_NAMES_FULL, toLocalDate } from '../../utils/dateUtils';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
+import { withScriptRoom } from './heroes/scriptRoom';
 
 const LIGHT = {
   card: '#FFFFFF',
@@ -230,7 +231,7 @@ export default function FullyBookedCertificate({
             <View style={[st.frame, { borderColor: P.accent }]}>
               <Text style={[st.brand, { color: P.accent }]}>CERVICED</Text>
               <Text style={[st.eyebrow, { color: P.label }]}>CERTIFICATE OF</Text>
-              <Text style={[st.title, { color: isDarkMode ? P.text : P.accent }]} accessibilityRole="header">
+              <Text style={withScriptRoom([st.title, { color: isDarkMode ? P.text : P.accent }])} accessibilityRole="header">
                 {tr('achievements.name.fullyBookedFirst')}
               </Text>
               <View style={[st.rule, { backgroundColor: P.accent }]} />

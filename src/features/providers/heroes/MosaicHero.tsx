@@ -169,7 +169,7 @@ export function MosaicHero({
       ) : null}
       <View style={styles.row}>
         <View style={[styles.square, !side && styles.squareWide]} onLayout={onSquare}>
-          <Text style={[styles.about, { color: heroText, fontSize: aboutSize, lineHeight: Math.round(aboutSize * 1.16) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>
+          <Text style={withScriptRoom([styles.about, { color: heroText, fontSize: aboutSize, lineHeight: Math.round(aboutSize * 1.16) }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>
             {(aboutTitle ?? PAGE_SECTION_TITLES.about).toUpperCase()}
           </Text>
           <Text style={[styles.sig, { color: heroText }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>{name}</Text>
