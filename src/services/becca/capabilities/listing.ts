@@ -311,7 +311,7 @@ export const listingInfo: Capability = {
   // Its phrases are the provider questions' too: with no listing named,
   // "what are the reviews like" has to ask which provider, not tie here.
   onlyWith: "listing",
-  async run({ entities, rawMessage }): Promise<CapabilityResult> {
+  async run({ now, entities, rawMessage }): Promise<CapabilityResult> {
     const ref = entities.listing!.value;
     const listing = await getDirectoryListingDetail(ref.id);
     if (!listing) {
@@ -328,6 +328,6 @@ export const listingInfo: Capability = {
       ? { service: entities.service }
       : {};
     const focus = listingFocus(rest, service);
-    return { ...listingAnswer(listing, focus, service), suggestions: nextAsks(listing, focus) };
+    return { ...listingAnswer(listing, focus, service, now), suggestions: nextAsks(listing, focus) };
   },
 };
